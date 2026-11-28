@@ -1,3 +1,4 @@
+import {distanceKm, terrainFromSamples} from './observations.js';
 import {language, t} from './i18n.js';
 
 export async function request(url, options = {}) {
@@ -9,13 +10,6 @@ export async function request(url, options = {}) {
 export async function searchPlaces(query) {
   const params = new URLSearchParams({format:'jsonv2', countrycodes:'de', limit:'5', q:query, 'accept-language':language});
   return request('https://nominatim.openstreetmap.org/search?' + params);
-}
-
-function distance([lat, lon], [otherLat, otherLon]) {
-  const rad = Math.PI / 180;
-  const a = Math.sin((lat - otherLat) * rad / 2) ** 2
-    + Math.cos(lat * rad) * Math.cos(otherLat * rad) * Math.sin((lon - otherLon) * rad / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
 export async function scanHabitat(point, radius) {
@@ -33,13 +27,13 @@ export async function scanHabitat(point, radius) {
     .filter(item => item.point.every(Number.isFinite));
   const waters = locations.filter(({tags}) => tags.waterway || ['water','wetland'].includes(tags.natural));
   const candidates = locations.filter(({tags, point: coords}) =>
-    (tags.landuse === 'orchard' || tags.landuse === 'forest' || tags.natural === 'wood') && distance(point, coords) <= radius)
+    (tags.landuse === 'orchard' || tags.landuse === 'forest' || tags.natural === 'wood') && distanceKm(point, coords) <= radius)
     .map(item => {
       const {tags, point: coords} = item;
       const orchard = tags.landuse === 'orchard';
       const broad = tags.leaf_type === 'broadleaved' || tags.leaf_type === 'mixed';
       const conifer = tags.leaf_type === 'needleleaved' || tags.leaf_type === 'mixed';
-      const nearWater = waters.some(water => distance(coords, water.point) <= .5);
+      const nearWater = waters.some(water => distanceKm(coords, water.point) <= .5);
       const speise = [];
       const spitz = [];
       if (orchard) speise.push(t('habitat.orchardClue'));
@@ -51,7 +45,7 @@ export async function scanHabitat(point, radius) {
         if (/fraxinus|populus|prunus|ash|poplar|cherry/i.test(trees)) speise.push(t('habitat.treeClue', {trees}));
         if (/betula|abies|birch|fir/i.test(trees)) spitz.push(t('habitat.treeClue', {trees}));
       }
-      return {...item, speise, spitz, name:tags['name:' + language] || tags.name || (orchard ? t('habitat.orchard') : t('habitat.woodland')), km:distance(point,coords)};
+      return {...item, speise, spitz, name:tags['name:' + language] || tags.name || (orchard ? t('habitat.orchard') : t('habitat.woodland')), km:distanceKm(point,coords)};
     })
     .filter(item => item.speise.length || item.spitz.length)
     .sort((a,b) => a.km - b.km);
@@ -60,9 +54,9 @@ export async function scanHabitat(point, radius) {
 
 export async function weatherAt([lat, lon]) {
   const params = new URLSearchParams({
-    latitude:lat, longitude:lon, timezone:'auto', past_days:'14', forecast_days:'7',
-    daily:'temperature_2m_mean,precipitation_sum',
-    hourly:'soil_temperature_0cm,soil_moisture_0_to_1cm',
+    latitude:lat, longitude:lon, timezone:'auto', past_days:'30', forecast_days:'7',
+    daily:'temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,sunshine_duration,wind_speed_10m_max,wind_direction_10m_dominant,et0_fao_evapotranspiration',
+    hourly:'temperature_2m,relative_humidity_2m,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm',
   });
   return request('https://api.open-meteo.com/v1/forecast?' + params);
 }
@@ -72,4 +66,26 @@ export async function soilAt([lat, lon]) {
   const data = await request('https://rest.isric.org/soilgrids/v2.0/properties/query?' + params);
   const mean = data.properties?.layers?.[0]?.depths?.[0]?.values?.mean;
   return Number.isFinite(mean) && mean > 0 ? mean / 10 : null;
+}
+
+export async function terrainAt([lat, lon]) {
+  const spacing = 180;
+  const dLat = spacing / 111195;
+  const dLon = dLat / Math.cos(lat * Math.PI / 180);
+  if (Math.abs(lat) + dLat > 90 || Math.abs(lon) + dLon > 180) return null;
+  const params = new URLSearchParams({
+    latitude:[lat,lat+dLat,lat-dLat,lat,lat].map(value => value.toFixed(6)).join(','),
+    longitude:[lon,lon,lon,lon+dLon,lon-dLon].map(value => value.toFixed(6)).join(','),
+  });
+  const {elevation} = await request('https://api.open-meteo.com/v1/elevation?' + params);
+  return terrainFromSamples(elevation,spacing);
+}
+
+export async function historicalWeatherAt([lat, lon], year) {
+  if (!Number.isInteger(year) || year < 1940 || year >= new Date().getFullYear()) throw new RangeError('Unsupported archive year');
+  const params = new URLSearchParams({
+    latitude:lat, longitude:lon, start_date:year+'-02-01', end_date:year+'-06-30',
+    daily:'temperature_2m_mean,temperature_2m_min,precipitation_sum', timezone:'auto',
+  });
+  return request('https://archive-api.open-meteo.com/v1/archive?' + params);
 }

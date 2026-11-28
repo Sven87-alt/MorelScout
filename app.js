@@ -1,7 +1,9 @@
+import {initializeEnvironmentView} from './environment-view.js';
+import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {services} from './config.js';
 import {species, knowledge} from './species.js';
-import {request, scanHabitat, searchPlaces, soilAt, weatherAt} from './radar.js';
+import {request, scanHabitat, searchPlaces, soilAt} from './radar.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +15,7 @@ let point = defaultPoint;
 let editing;
 let entries = [];
 let scanRun = 0;
-let weatherRun = 0;
+
 let journalReadable = true;
 let journalDirty = false;
 const dateDisplay = new Intl.DateTimeFormat(locale, {dateStyle:'medium', timeZone:'UTC'});
@@ -81,12 +83,30 @@ function initMap(key, click) {
   L.control.zoom({zoomInTitle:t('map.zoomIn'), zoomOutTitle:t('map.zoomOut')}).addTo(map);
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+  });
+  if (key === 'radar') tiles.addTo(map);
+  else {
+    $('journal-tiles').onclick = () => {
+      if (map.hasLayer(tiles)) {
+        map.removeLayer(tiles);
+        $('journal-tiles').textContent = t('journal.loadTiles');
+      } else if (confirm(t('journal.tilesNotice'))) {
+        tiles.addTo(map);
+        $('journal-tiles').textContent = t('journal.hideTiles');
+      }
+    };
+  }
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
   });
   map.on('click', event => click([event.latlng.lat, event.latlng.lng]));
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map)};
+  if (key === 'journal') {
+    maps.journal.zero = L.layerGroup().addTo(map);
+    L.control.layers({}, {
+      [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
+    }).addTo(map);
+  }
   if (key === 'radar' && services.supabaseUrl && services.supabasePublishableKey) {
     maps.radar.publicSites = L.layerGroup().addTo(map);
     map.on('moveend', refreshPublicFindings);
@@ -132,9 +152,9 @@ async function refreshPublicFindings() {
 function setPoint(coords, pan = true) {
   point = coords;
   scanRun++;
-  weatherRun++;
   $('coords').textContent = point.map(n => format(n, 5)).join(' / ');
-  $('weather-result').replaceChildren();
+  for (const id of ['weather-result','terrain-result','archive-result']) $(id).replaceChildren();
+  renderLocalRadar();
   clearHabitats();
   const radar = maps.radar;
   if (!radar) return;
@@ -154,6 +174,7 @@ function clearHabitats() {
 }
 
 function setJournalPoint(coords, pan = false) {
+  clearGpsMetadata();
   fields.lat.value = coords[0].toFixed(5);
   fields.lon.value = coords[1].toFixed(5);
   journalDirty = true;
@@ -192,7 +213,13 @@ document.querySelectorAll('[data-gps]').forEach(control => {
     navigator.geolocation.getCurrentPosition(({coords}) => {
       const position = [coords.latitude, coords.longitude];
       if (radar) setPoint(position);
-      else setJournalPoint(position, true);
+      else {
+        setJournalPoint(position, true);
+        const captures = {gpsAccuracy:coords.accuracy,elevation:coords.altitude};
+        for (const [key,value] of Object.entries(captures)) {
+          if (Number.isFinite(value)) fields[key].value = value;
+        }
+      }
       status.textContent = t('gps.success');
       control.disabled = false;
     }, error => {
@@ -228,6 +255,7 @@ $('radius').oninput = event => {
   maps.radar?.circle.setRadius(radius * 1000);
   scanRun++;
   clearHabitats();
+  renderLocalRadar();
 };
 
 $('scan').onclick = async () => {
@@ -249,7 +277,7 @@ $('scan').onclick = async () => {
       const radar = maps.radar;
       if (radar) mapDot(radar.sites, item.point, '#b28205', item.name);
       return card(item.name,
-        node('p', t('habitat.distance', {distance:format(item.km)})),
+        node('p', t('evidence.mapped')+' · '+t('habitat.distance', {distance:format(item.km)})),
         node('h3',t('species.yellowMorel.name')), node('p', item.speise.join(' ') || t('habitat.noClues')),
         node('h3',t('species.blackMorel.name')), node('p', item.spitz.join(' ') || t('habitat.noClues')),
         ...(radar ? [button(t('habitat.showMap'), () => radar.map.setView(item.point, 14))] : []));
@@ -265,42 +293,6 @@ $('scan').onclick = async () => {
   }
 };
 
-$('weather').onclick = async () => {
-  const run = ++weatherRun;
-  const output = $('weather-result');
-  const control = $('weather');
-  control.disabled = true;
-  output.textContent = t('weather.loading');
-  try {
-    const {daily, hourly, timezone} = await weatherAt(point);
-    if (run !== weatherRun) return;
-    const table = node('table');
-    const dates = daily.time;
-    const row = (tag, values) => {
-      const element = node('tr');
-      element.append(...values.map(value => node(tag, value)));
-      return element;
-    };
-    const body = node('tbody');
-    dates.forEach((day, i) => {
-      const noon = hourly.time.indexOf(day + 'T12:00');
-      body.append(row('td', [displayDate(day), i < 14 ? t('weather.past') : t('weather.forecast'), format(daily.temperature_2m_mean[i]) + ' °C',
-        format(daily.precipitation_sum[i]) + ' mm', format(hourly.soil_temperature_0cm[noon]) + ' °C',
-        format(hourly.soil_moisture_0_to_1cm[noon], 3) + ' m³/m³']));
-    });
-    const head = node('thead');
-    head.append(row('th',[t('weather.date'),t('weather.period'),t('weather.air'),t('weather.rain'),t('weather.soilTemp'),t('weather.soilMoisture')]));
-    table.append(head, body);
-    const scroll = node('div', '', 'table-scroll');
-    scroll.append(table);
-    output.replaceChildren(node('p', t('weather.model', {timezone})), scroll);
-  } catch {
-    if (run === weatherRun) output.textContent = t('weather.failed');
-  } finally {
-    control.disabled = false;
-  }
-};
-
 function renderSpecies(filter = 'all') {
   const filters = ['all', ...new Set(species.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
@@ -309,18 +301,30 @@ function renderSpecies(filter = 'all') {
     return control;
   }));
   $('species').replaceChildren(...species.filter(([category]) => filter === 'all' || category === filter)
-    .map(([,id,latin,photos]) => {
+    .map(([category,id,latin,photos]) => {
       const key = 'species.' + id;
       const name = t(key + '.name');
+      const plant = category === 'plants' || category === 'trees' || (category === 'habitat' && id !== 'cupFungi');
+      const source = node('a', t(plant ? 'species.plantReference' : 'species.reference'));
+      const query = encodeURIComponent(latin.split(' ').slice(0,2).join(' '));
+      source.href = 'https://www.gbif.org/species/search?q=' + query;
       return card(name, node('em', latin), node('p', t(key + '.description')),
-        ...(photos.length ? [gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
+        ...(latin ? [source] : []),
+        ...(photos.length ? [node('p',t('species.tentative')), gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
     }));
 }
 
 function renderEntries() {
   for (const layer of Object.values(maps)) {
     layer.entries.clearLayers();
-    entries.forEach(entry => mapDot(layer.entries, [entry.lat, entry.lon], '#2879c7', entry.kind + ' · ' + displayDate(entry.date)));
+    layer.zero?.clearLayers();
+    entries.forEach(entry => {
+      const outcome = visitOutcome(entry);
+      if (outcome === 'none' && !layer.zero) return;
+      const color = outcome === 'none' ? '#626779' : '#2879c7';
+      mapDot(outcome === 'none' ? layer.zero : layer.entries, [entry.lat, entry.lon], color,
+        [entry.kind, t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '));
+    });
   }
   $('entries').replaceChildren(...entries.map(entry => {
     const actions = node('div', '', 'actions');
@@ -331,12 +335,24 @@ function renderEntries() {
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - 30);
     const age = entry.date < cutoff.toLocaleDateString('sv-SE') ? t('journal.historical') : t('public.current');
-    return card(entry.kind,
+    const outcome = t('outcome.'+visitOutcome(entry));
+    const details = Object.entries(entry.observation ?? {}).map(([key,value]) => {
+      const type = observationFields[key];
+      const rendered = Array.isArray(type) ? t((key === 'event' ? 'event.' : 'value.')+value)
+        : typeof value === 'number' ? format(value,2) : value;
+      return node('li',t('obs.'+key)+' · '+rendered);
+    });
+    const observationList = node('ul');
+    observationList.append(...details);
+    return card(entry.kind || outcome,
+      node('p',outcome),
       node('p', [displayDate(entry.date), age, quantity('journal.specimens', entry.count), entry.visibility === 'private' ? t('journal.private') : t('journal.localDraft')].join(' · ')),
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
       ...[entry.habitat, entry.plants, entry.notes].filter(Boolean).map(value => node('p', value)),
-      ...(entry.photos.length ? [gallery(entry.photos, entry.kind)] : []), actions);
+      ...(details.length ? [observationList] : []),
+      ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions);
   }));
+  renderLocalRadar();
 }
 
 function commitEntries(next, message) {
@@ -361,6 +377,9 @@ function startEditing(entry) {
   setJournalPoint([entry.lat,entry.lon], true);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
+  fields.outcome.value = visitOutcome(entry);
+  for (const [key,value] of Object.entries(entry.observation ?? {})) fields[key].value = value;
+  $('observation-details').open = Object.keys(entry.observation ?? {}).length > 0;
   journalDirty = false;
   $('entry-title').textContent = t('journal.editTitle');
   $('cancel-edit').hidden = false;
@@ -372,11 +391,29 @@ function resetForm() {
   journalDirty = false;
   journal.reset();
   fields.date.value = clock();
+  const now = new Date();
+  fields.time.value = [now.getHours(),now.getMinutes()].map(value => String(value).padStart(2,'0')).join(':');
+  $('observation-details').open = false;
+  if (maps.journal?.center) {
+    maps.journal.center.remove();
+    maps.journal.center = null;
+  }
   $('entry-title').textContent = t('journal.new');
   $('cancel-edit').hidden = true;
 }
 
-journal.addEventListener('input', () => { journalDirty = true; });
+function clearGpsMetadata() {
+  fields.gpsAccuracy.value = '';
+  fields.elevation.value = '';
+}
+journal.addEventListener('input', event => {
+  journalDirty = true;
+  if (['lat','lon'].includes(event.target.name)) clearGpsMetadata();
+});
+fields.outcome.addEventListener('change', () => {
+  if (['none','unvisited'].includes(fields.outcome.value)) fields.count.value = 0;
+  else if (fields.outcome.value === 'found' && Number(fields.count.value) < 1) fields.count.value = 1;
+});
 $('cancel-edit').onclick = resetForm;
 journal.onsubmit = async event => {
   event.preventDefault();
@@ -391,12 +428,16 @@ journal.onsubmit = async event => {
     const entry = {
       id:entryId || crypto.randomUUID(),
       date:data.get('date'), kind:data.get('kind').trim(),
-      count:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
+      outcome:data.get('outcome'), observation:observationData(Object.fromEntries(data)),
+      count:['none','unvisited'].includes(data.get('outcome')) ? 0 : Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
       visibility:data.get('visibility'),
       photos:photos.length || data.has('removePhotos') ? photos : previous?.photos || [],
     };
-    if (!entry.kind) throw new Error(t('journal.needKind'));
+    if (entry.outcome === 'found') {
+      if (!entry.kind) throw new Error(t('journal.needKind'));
+      if (entry.count < 1) throw new Error(t('outcome.needCount'));
+    }
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     if (commitEntries(next, t('journal.saved'))) resetForm();
   } catch (error) {
@@ -431,7 +472,49 @@ $('restore').onchange = async event => {
   }
 };
 
+function addOptions(select, variants, prefix, empty = false) {
+  if (empty) select.add(new Option('—', ''));
+  variants.forEach(value => select.add(new Option(t(prefix+value), value)));
+}
+
+function initObservationForm() {
+  addOptions(fields.outcome,outcomes,'outcome.');
+  addOptions($('season-region'),['other','kraichgau'],'value.');
+  $('season-region').addEventListener('change', renderLocalRadar);
+  for (const [name,type] of Object.entries(observationFields)) {
+    const label = node('label',t('obs.'+name));
+    const input = node(Array.isArray(type) ? 'select' : 'input');
+    input.name = name;
+    if (Array.isArray(type)) addOptions(input,type,name === 'event' ? 'event.' : 'value.',true);
+    else {
+      input.type = type === 'elevation' ? 'number' : type;
+      if (input.type === 'number') input.step = 'any';
+      if (type === 'number') input.min = '0';
+      if (name === 'disturbedPercent') input.max = '100';
+    }
+    label.append(input);
+    $('observation-fields').append(label);
+  }
+}
+
+function renderLocalRadar() {
+  const radius = Number($('radius').value);
+  const {phase,reason,sample} = seasonPhase(entries,$('season-region').value,clock(),point,radius);
+  $('season-result').replaceChildren(node('strong',t('season.'+phase)),
+    node('p',t('season.'+reason,{days:format(phenologyMaxAge,0)})),
+    ...(sample ? [node('p',t('season.sample',{
+      event:t('event.'+sample.observation.event),date:displayDate(sample.date),
+    }))] : []));
+  const {counts,years} = summarizeVisits(entries,point,radius);
+  const line = values => outcomes.filter(key => values[key]).map(key => t('outcome.'+key)+': '+format(values[key],0)).join(' · ');
+  const text = line(counts);
+  $('visit-summary').replaceChildren(node('p',text || t('status.historyEmpty')),
+    ...Object.keys(years).sort().reverse().map(year => node('p',year+' · '+line(years[year]))));
+}
+
 translateDocument(document);
+initObservationForm();
+initializeEnvironmentView(() => point,displayDate);
 $('radius-value').textContent = t('unit.distance', {value:format(Number($('radius').value), 0)});
 
 const languagePicker = $('language');
@@ -471,10 +554,10 @@ initMap('radar', setPoint);
 setPoint(defaultPoint);
 renderEntries();
 renderSpecies();
-$('knowledge').append(...knowledge.map(([id, count]) => {
+$('knowledge').append(...knowledge.map(([id, count, evidence]) => {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
-  return card(t(key + '.title'), ...paragraphs);
+  return card(t(key + '.title'), ...(evidence ? [node('strong',t('evidence.'+evidence))] : []), ...paragraphs);
 }));
 window.addEventListener('hashchange', route);
 route();

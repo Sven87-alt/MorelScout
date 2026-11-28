@@ -21,6 +21,15 @@ export const species = [
   ["habitat", "anemone", "Anemone nemorosa", []],
   ["habitat", "horsetail", "Equisetum spp.", []],
   ["habitat", "ivy", "Hedera helix", []],
+  ["morels", "veinedCup", "Disciotis venosa", []],
+  ["lookalikes", "thimbleConica", "Verpa conica", []],
+  ["plants", "arum", "Arum maculatum", []],
+  ["plants", "nettle", "Urtica dioica", []],
+  ["plants", "sloe", "Prunus spinosa", []],
+  ["plants", "apple", "Malus domestica", []],
+  ["plants", "pear", "Pyrus communis", []],
+  ["plants", "stoneFruit", "Prunus spp.", []],
+  ["plants", "dandelion", "Taraxacum spp.", []],
 ];
 
 // Topic ID and number of paragraphs.
@@ -33,4 +42,7 @@ export const knowledge = [
   ['safety', 2],
   ['conservation', 2],
   ['calendar', 4],
+  ['fieldHabitats', 3, 'plausible'],
+  ['kraichgau2026', 3, 'personal'],
+  ['fieldSignals', 3, 'experimental'],
 ];

@@ -1,3 +1,4 @@
+import {observationData, visitOutcome} from './observations.js';
 import {t} from './i18n.js';
 
 const key = 'morelscout.journal.v1';
@@ -11,6 +12,7 @@ function normalize(entry) {
   return {
     id: typeof entry.id === 'string' && entry.id ? entry.id : crypto.randomUUID(),
     lat:entry.lat, lon:entry.lon, kind:entry.kind,
+    outcome:visitOutcome(entry), observation:observationData(entry.observation),
     date:typeof entry.date === 'string' ? entry.date : '',
     count:Number.isFinite(entry.count) ? Math.max(0, Math.floor(entry.count)) : 0,
     habitat:String(entry.habitat ?? ''), plants:String(entry.plants ?? ''), notes:String(entry.notes ?? ''),
