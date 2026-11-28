@@ -64,7 +64,7 @@ export default {
   "profile.languageReload": "Beim Sprachwechsel wird die Ansicht neu geladen.",
   "profile.unsaved": "Beim Sprachwechsel gehen ungespeicherte Änderungen am Fund verloren. Sprache wechseln?",
   "profile.languageError": "Die Spracheinstellung konnte nicht gespeichert werden.",
-  "footer.notice": "MorelScout 0.5 · Entwicklungsstand · Keine Verzehrfreigabe",
+  "footer.notice": "MorelScout 0.5 Beta · Keine Verzehrfreigabe",
   "common.close": "Schließen",
   "map.unavailable": "Karte derzeit nicht erreichbar. GPS und Koordinateneingabe sind weiterhin verfügbar.",
   "map.partial": "Karte: Kartenkacheln teilweise nicht verfügbar",
@@ -378,5 +378,9 @@ export default {
   "knowledge.fieldSignals.p3": "Nach Schafbeweidung wurden regional manchmal weniger braune und weiterhin gelbliche Exemplare beobachtet. Neben zufälliger Aufnahme kommen Tritt, Sichtbarkeit, Entwicklungsstand und zeitliche Schwankung infrage. Erfasse Vorher- und Nachher-Begehungen samt Suchdauer, Mahd oder anderen Eingriffen separat.",
   "species.reference": "Taxonomische Referenz",
   "species.tentative": "Artzuordnung vorhandener Fotos vorläufig",
-  "species.plantReference": "Botanische Referenz"
+  "species.plantReference": "Botanische Referenz",
+  "beta.review": "Pilzporträts, Bestimmungshilfen und noch nicht fachlich freigegebene Sicherheitstexte sind in der Beta ausgeblendet.",
+  "beta.archive": "Originalfotoarchiv",
+  "beta.archiveNote": "Die Fotos dienen der Dokumentation. Keine Artzuordnung oder Verzehrfreigabe.",
+  "beta.photo": "Originalfoto {number}"
 };

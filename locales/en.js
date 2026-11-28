@@ -64,7 +64,7 @@ export default {
   "profile.languageReload": "Changing the language reloads the page.",
   "profile.unsaved": "Changing the language will discard unsaved changes to your find. Change language?",
   "profile.languageError": "The language preference could not be saved.",
-  "footer.notice": "MorelScout 0.5 · Development version · Do not use this app to decide whether a mushroom is safe to eat",
+  "footer.notice": "MorelScout 0.5 Beta · Do not use this app to decide whether a mushroom is safe to eat",
   "common.close": "Close",
   "map.unavailable": "The map is currently unavailable. GPS and coordinate entry are still available.",
   "map.partial": "Map: some map tiles are unavailable",
@@ -378,5 +378,9 @@ export default {
   "knowledge.fieldSignals.p3": "Local observations sometimes found fewer brown specimens and some yellowish ones still standing after sheep grazing. Accidental ingestion, trampling, visibility, developmental stage and changes over time are possible explanations. Record before-and-after visits separately, with search effort, mowing and other disturbances.",
   "species.reference": "Taxonomic reference",
   "species.tentative": "Identification of existing photos is tentative",
-  "species.plantReference": "Botanical reference"
+  "species.plantReference": "Botanical reference",
+  "beta.review": "Mushroom profiles, identification aids and safety information awaiting expert review are hidden in this beta.",
+  "beta.archive": "Original photo archive",
+  "beta.archiveNote": "These photos document observations. They do not establish a species identification or whether a mushroom is safe to eat.",
+  "beta.photo": "Original photo {number}"
 };

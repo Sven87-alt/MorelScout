@@ -2,7 +2,7 @@ import {initializeEnvironmentView} from './environment-view.js';
 import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {services} from './config.js';
-import {species, knowledge} from './species.js';
+import {archivePhotos, publishedKnowledge, publishedSpecies} from './publication.js';
 import {request, scanHabitat, searchPlaces, soilAt} from './radar.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
@@ -49,10 +49,10 @@ function card(title, ...content) {
 
 function gallery(photos, title) {
   const element = node('div', '', 'gallery');
-  photos.forEach(src => {
+  photos.forEach((src, index) => {
     const image = node('img');
     image.src = src;
-    image.alt = title;
+    image.alt = title || t('beta.photo', {number:index + 1});
     image.loading = 'lazy';
     const open = () => {
       const dialog = $('photo-dialog');
@@ -294,13 +294,13 @@ $('scan').onclick = async () => {
 };
 
 function renderSpecies(filter = 'all') {
-  const filters = ['all', ...new Set(species.map(([category]) => category))];
+  const filters = ['all', ...new Set(publishedSpecies.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
     const control = button(t('filter.' + category), () => renderSpecies(category));
     control.setAttribute('aria-pressed', String(category === filter));
     return control;
   }));
-  $('species').replaceChildren(...species.filter(([category]) => filter === 'all' || category === filter)
+  $('species').replaceChildren(...publishedSpecies.filter(([category]) => filter === 'all' || category === filter)
     .map(([category,id,latin,photos]) => {
       const key = 'species.' + id;
       const name = t(key + '.name');
@@ -554,7 +554,9 @@ initMap('radar', setPoint);
 setPoint(defaultPoint);
 renderEntries();
 renderSpecies();
-$('knowledge').append(...knowledge.map(([id, count, evidence]) => {
+$('photo-archive').append(card(t('beta.archive'), node('p', t('beta.archiveNote')),
+  gallery(archivePhotos.map(id => 'photos/' + id + '.jpg'))));
+$('knowledge').append(...publishedKnowledge.map(([id, count, evidence]) => {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
   return card(t(key + '.title'), ...(evidence ? [node('strong',t('evidence.'+evidence))] : []), ...paragraphs);

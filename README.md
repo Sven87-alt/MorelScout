@@ -82,3 +82,14 @@ Die Hangdarstellung verwendet Open-Meteo / [Copernicus DEM GLO-90](https://datas
 ### Prüfungen
 
 `node --test tests/*.test.mjs` prüft Saisonregeln, Datenlücken, Geländegradienten, Fundbuch-Kompatibilität, Nullfunde, Kataloge, Anbieterparameter und Fehlerfälle. Chromium prüfte Nullfund und Ereigniserfassung, lokale Speicherung und Bearbeitung ohne API-Abfrage, die regionale Auswertung, mobiles Layout, Wetter- und Archivdarstellung mit Testantworten sowie den Offline-Neustart. Es gibt keinen Build-Schritt und keinen konfigurierten Linter. JavaScript kann mit `node --check` geprüft werden.
+
+## GitHub Pages: Beta und Rückfall
+
+Der Entwicklungsbranch `feature/morelscout-0.5` ist für einen Pull Request gegen `main` vorgesehen. Bei der Beta steuert `publication.js` ausdrücklich, welche Steckbriefe und Wissensartikel die App anzeigt. Ungeprüfte Pilzporträts, Verwechslungs- und Verzehrhinweise sind in der Oberfläche ausgeblendet. Ihre Entwürfe bleiben im Quellcode. Alle 21 Originalfotos erscheinen in einem Archiv ohne Artzuordnungen. Die Wetter-, GPS- und Standortfunktionen bleiben verfügbar. Das Profil speichert seine bisherigen Einstellungen weiterhin auf demselben Ursprung.
+
+1. Den Pull Request auf GitHub prüfen und nach erfolgreicher Prüfung in `main` übernehmen.
+2. Unter **Settings → Pages → Build and deployment** die aktuelle Quelle kontrollieren. Falls bereits **Deploy from a branch → main → /(root)** aktiv ist, löst die Übernahme die Bereitstellung aus. Falls eine andere Quelle aktiv ist, deren Bereitstellungsprozess prüfen, bevor die Einstellung geändert wird. Für die direkte statische Veröffentlichung aus dem Repo-Stamm `main` und `/(root)` wählen. Die App benötigt keinen Build.
+3. Unter **Actions** den Pages-Lauf prüfen und die in **Settings → Pages** angezeigte URL öffnen. Den Titel „MorelScout 0.5 Beta“, das Fotoarchiv, GPS, Wetter und das lokale Fundbuch testen. Eine zuvor installierte PWA nach dem Update vollständig schließen und erneut öffnen.
+4. Für einen Rückfall bei Veröffentlichung aus einem Branch in **Settings → Pages** vorübergehend **`rollback/morelscout-0.4` → `/(root)`** wählen. Der Branch zeigt auf Commit `3283f6d`. Bei einer dauerhaften Rückkehr den Merge mit einem neuen Revert-Commit rückgängig machen. Keine Branch-Historie überschreiben. Vor der Rückkehr beta-eigene Funde exportieren, da 0.4 das erweiterte Beta-Fundbuch nicht anzeigt.
+
+Erst nach dokumentierter fachlicher Prüfung der Inhalte und Sprachfassungen die Beta-Listen in `publication.js` erweitern und die Service-Worker-Version erhöhen.
