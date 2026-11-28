@@ -76,12 +76,27 @@ function gallery(photos, title) {
 }
 
 function initMap(key, click) {
-  const id = key === 'radar' ? 'map' : 'journal-map';
-  if (!window.L) {
-    $(id).textContent = t('map.unavailable');
-    return;
+  const container = $(key === 'radar' ? 'map' : 'journal-map');
+  let map;
+  try {
+    if (window.L) {
+      map = L.map(container, {zoomControl:false});
+      map.setView(searchLocation.center, searchLocation.zoom);
+      configureMap(key, map, click);
+      return;
+    }
+  } catch (error) {
+    delete maps[key];
+    if (map) {
+      try { map.remove(); }
+      catch (cleanupError) { console.warn('Map cleanup failed', cleanupError); }
+    }
+    console.warn('Map initialization failed', error);
   }
-  const map = L.map(id, {zoomControl:false}).setView(searchLocation.center, searchLocation.zoom);
+  container.textContent = t('map.unavailable');
+}
+
+function configureMap(key, map, click) {
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   map.on('popupopen', ({popup}) => {
     popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', t('map.closePopup'));
@@ -257,7 +272,9 @@ function setJournalPoint(coords) {
 function route() {
   const id = location.hash.slice(1);
   const current = ['radar','arten','wissen','fundbuch','profil'].includes(id) ? id : 'radar';
-  document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
+  if (!CSS.supports('selector(main:has(> section:target))')) {
+    document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
+  }
   document.querySelectorAll('nav a').forEach(link => {
     if (link.hash === '#' + current) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
