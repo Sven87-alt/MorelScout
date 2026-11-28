@@ -41,6 +41,18 @@ Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurie
 
 - Chromium bei 390, 768 und 1440 px: alle fünf Ansichten ohne horizontalen Seitenüberlauf geöffnet.
 - Lokale Altdaten übernommen. Eintrag gespeichert, bearbeitet, JSON importiert und einen Eintrag gelöscht.
-- 21 Originalbilder per HTTP geprüft. Service Worker speicherte die 33 Dateien der App-Shell. Offline-Neustart erfolgreich.
+- 21 Originalbilder per HTTP geprüft. Service Worker speicherte die 36 Dateien der App-Shell. Offline-Neustart erfolgreich.
 - GPS-Übernahme, Ortssuche, Habitat-Hinweise samt pH und 21 Wetterzeilen mit simulierten Browser- und API-Antworten geprüft.
 - Live-Zugriffe auf alle sechs Dienste in dieser Cloud durch HTTP 403 am Proxy blockiert. Produktive GPS-Berechtigung und Supabase-Regeln benötigen zusätzlich eine geeignete Testumgebung.
+
+## Sprachen und fachliche Freigabe
+
+Im Profil kann zwischen automatischer Erkennung, Deutsch und Englisch gewählt werden. Automatisch verwendet die App die erste unterstützte Sprache in der Prioritätenliste des Browsers und fällt andernfalls auf Deutsch zurück. Eine manuelle Wahl bleibt in diesem Browser gespeichert. Der Wechsel lädt die Ansicht neu und fragt bei ungespeicherten Fundänderungen nach. Bereits gespeicherte Inhalte bleiben erhalten.
+
+`locales/de.js` ist der Referenzkatalog, `locales/en.js` enthält den vollständigen englischen Katalog. Übersetzbare HTML-Knoten und Attribute referenzieren stabile Schlüssel. Arten und Wissen liegen unter `species.*` und `knowledge.*`, während wissenschaftliche Namen und Fotopfade gemeinsam in `species.js` gepflegt werden. Freitext in Funden und von Diensten gelieferte Namen bleiben Originaldaten. Die Ortssuche bittet den Anbieter um Namen in der gewählten Sprache und behält die Suche in Deutschland bei.
+
+Französisch, Italienisch, Polnisch, Tschechisch und Spanisch sind in `i18n.js` registriert. Sie erscheinen erst mit vollständigen Katalogen in der Sprachauswahl. Für eine neue Sprache alle Referenzschlüssel und Platzhalter übernehmen, sprachspezifische Pluralformen ergänzen und den Katalog ins Offline-Manifest in `sw.js` aufnehmen. Danach die Cache-Version erhöhen und Sprachauswahl, Fallback und Offline-Neustart prüfen.
+
+**Veröffentlichungssperre für sicherheitsrelevante Texte:** Der englische Katalog ist eine Entwicklungsfassung ohne dokumentierte fachliche Freigabe. Vor der Veröffentlichung muss eine qualifizierte mykologische Fachperson die Warnungen, Giftigkeits- und Verwechslungsbeschreibungen, Aussagen zur Bestimmung und zum Verzehr sowie die Hinweise bei Vergiftungsverdacht je Sprachfassung gegenlesen. Die Rechts-, Sammel- und Notrufhinweise zusätzlich für das ausdrücklich genannte Land prüfen. Die Freigabe mit Sprache, Datum, Prüfperson und geprüftem Commit dokumentieren. Den Entwicklungsstand vorher weder in den veröffentlichten Branch übernehmen noch über Pages ausrollen. Diese Prüfung gilt erneut bei inhaltlichen Änderungen und für jede weitere Sprache.
+
+Sprachprüfung in Chromium: automatische Erkennung, manuelle Wahl und Speicherung, Abbruch bei ungespeichertem Fund, lokalisierte GPS- und Suchfehler sowie Offline-Wechsel zwischen Deutsch und Englisch. Beide Kataloge wurden auf identische Schlüssel und Platzhalter geprüft.

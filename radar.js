@@ -1,3 +1,5 @@
+import {language, t} from './i18n.js';
+
 export async function request(url, options = {}) {
   const response = await fetch(url, {signal: AbortSignal.timeout(30000), ...options});
   if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -5,7 +7,7 @@ export async function request(url, options = {}) {
 }
 
 export async function searchPlaces(query) {
-  const params = new URLSearchParams({format:'jsonv2', countrycodes:'de', limit:'5', q:query});
+  const params = new URLSearchParams({format:'jsonv2', countrycodes:'de', limit:'5', q:query, 'accept-language':language});
   return request('https://nominatim.openstreetmap.org/search?' + params);
 }
 
@@ -40,16 +42,16 @@ export async function scanHabitat(point, radius) {
       const nearWater = waters.some(water => distance(coords, water.point) <= .5);
       const speise = [];
       const spitz = [];
-      if (orchard) speise.push('Als Obstfläche kartiert. Streuobst und Nutzungsintensität vor Ort prüfen.');
-      if (broad) speise.push('Laubanteil kartiert.');
-      if (conifer) spitz.push('Nadelanteil kartiert. Die Spitzmorchel-Gruppe umfasst Arten mit unterschiedlichen Ansprüchen.');
-      if (nearWater) speise.push('Ein kartiertes Gewässer oder Feuchtgebiet liegt nach Mittelpunkt-Näherung höchstens 500 m entfernt. Auwaldstatus unbekannt.');
+      if (orchard) speise.push(t('habitat.orchardClue'));
+      if (broad) speise.push(t('habitat.broadClue'));
+      if (conifer) spitz.push(t('habitat.coniferClue'));
+      if (nearWater) speise.push(t('habitat.waterClue'));
       const trees = tags.species || tags.genus || tags.trees;
       if (trees) {
-        if (/fraxinus|populus|prunus|ash|poplar|cherry/i.test(trees)) speise.push('Kartierte Begleitbäume: ' + trees);
-        if (/betula|abies|birch|fir/i.test(trees)) spitz.push('Kartierte Begleitbäume: ' + trees);
+        if (/fraxinus|populus|prunus|ash|poplar|cherry/i.test(trees)) speise.push(t('habitat.treeClue', {trees}));
+        if (/betula|abies|birch|fir/i.test(trees)) spitz.push(t('habitat.treeClue', {trees}));
       }
-      return {...item, speise, spitz, name:tags.name || (orchard ? 'Obstfläche' : 'Waldfläche'), km:distance(point,coords)};
+      return {...item, speise, spitz, name:tags['name:' + language] || tags.name || (orchard ? t('habitat.orchard') : t('habitat.woodland')), km:distance(point,coords)};
     })
     .filter(item => item.speise.length || item.spitz.length)
     .sort((a,b) => a.km - b.km);

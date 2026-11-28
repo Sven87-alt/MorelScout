@@ -1,24 +1,36 @@
-export const species = [["Morcheln", "Speisemorchel-Gruppe", "Morchella esculenta agg.", "Rundliche bis eiförmige, unregelmäßig wabenartige Hüte. Häufig auf nährstoffreichen Böden, in Auen und Obstwiesen. Frühjahr.", [1771, 1773, 1778, 1753, 1754, 1926, 1822]], ["Morcheln", "Spitzmorchel-Gruppe", "Morchella sect. Distantes", "Häufig längliche, kegelige Hüte mit längs verlaufenden Rippen. Je nach Art unterschiedliche Habitate.", [1777, 2015]], ["Morcheln", "Käppchenmorchel", "Morchella semilibera", "Der Hut ist etwa auf halber Höhe mit dem Stiel verwachsen, der untere Hutrand hängt frei. Bei Verpeln sitzt der Hut am oberen Stielende. Einzelmerkmale reichen für eine Bestimmung nicht aus.", []], ["Verwechslung", "Frühjahrslorchel", "Gyromitra esculenta", "Lebensgefährlich giftig. Gyromitrin kann schwere und verzögert einsetzende Vergiftungen auslösen. Der Hut ist oft hirnartig gewunden.", []], ["Verwechslung", "Riesenlorchel", "Gyromitra gigas", "Gefalteter, oft heller Hut. Giftigkeit und Gehalte können variieren. Als potenziell giftig behandeln und keinesfalls essen.", []], ["Verwechslung", "Böhmische Verpel", "Verpa bohemica", "Der glockige, oft runzelige Hut ist an der Stielspitze befestigt. Kann mit der Käppchenmorchel verwechselt werden. Als potenziell unverträglich behandeln und keinesfalls essen.", []], ["Standort", "Morchelbecherlinge", "Pezizales", "Schalenförmige Fruchtkörper. Vom Betreiber als Morchelbecherlinge identifiziert. Unabhängige Bestätigung und genauer Zusammenhang mit Morcheln offen.", [1747, 1780, 1781, 2343]], ["Standort", "Bärlauch", "Allium ursinum", "Vom Betreiber identifiziert. Typisch für frische, nährstoffreiche Laubwaldstandorte. Kein sicherer Morchelzeiger.", [1746]], ["Standort", "Schlüsselblume", "Primula sp.", "Vom Betreiber identifiziert. Frühjahrsblüher mit je nach Art unterschiedlichen Standortansprüchen.", [2321]], ["Standort", "Knabenkraut", "Orchis sp.", "Vom Betreiber als Knabenkraut identifiziert. Die genaue Art ist offen. Wildorchideen stehen unter Schutz.", [1823, 1824]], ["Saison", "Wildkirschblüte", "Prunus avium – Nutzerzuordnung", "Vom Betreiber identifiziert. Persönlicher Saisonindikator des Betreibers: Beginn der Wildkirschblüte als Anlass zur Morchelsuche. Noch nicht validiert.", [2148]], ["Galerie", "Dokumentierte Funde", "", "Eigene Fundaufnahmen, keine bestätigten Artbestimmungen oder Verzehrfreigaben.", [1775, 2219, 2328]]];
-
-export const indicatorPlants = [
-  ['Begleitbäume','Esche','Fraxinus excelsior','Wächst häufig auf gut versorgten, frischen Böden. Ihr Vorkommen kann bei der Geländewahl helfen, belegt aber kein Pilzvorkommen.',[]],
-  ['Begleitbäume','Pappel','Populus spp.','Pappeln kommen unter anderem in Auen und auf nährstoffreichen Böden vor. Als regionaler Suchhinweis für Käppchenmorcheln und Verpeln behandeln.',[]],
-  ['Begleitbäume','Wildkirsche','Prunus avium','Kommt in lichten Laubwäldern und an Waldrändern vor. Der Betreiber nutzt Wildkirschen als möglichen Hinweis bei der Suche nach Käppchenmorcheln und Verpeln.',[]],
-  ['Begleitbäume','Birke','Betula spp.','Birken besiedeln sehr unterschiedliche Böden. Der Bezug zur Spitzmorchelsuche ist ein möglicher Suchhinweis, abhängig von Art, Region und Standort.',[]],
-  ['Begleitbäume','Tanne','Abies spp.','Nadelwald kann für einzelne Spitzmorchel-Arten ein Suchraum sein. Tannen allein sind kein Standortnachweis.',[]],
-  ['Standort','Scharbockskraut','Ficaria verna','Häufig auf frischen bis feuchten, nährstoffreichen Standorten. Ein Hinweis auf Standortbedingungen.',[]],
-  ['Standort','Buschwindröschen','Anemone nemorosa','Frühjahrsblüher lichter Laubwälder. Blüte zeigt die saisonale Entwicklung am Beobachtungsort.',[]],
-  ['Standort','Schachtelhalm','Equisetum spp.','Je nach Art von feuchten Böden bis zu anderen Standorten verbreitet. Art und Umgebung zusammen betrachten.',[]],
-  ['Standort','Efeu','Hedera helix','Lockerer Efeubewuchs ist ein persönlicher Erfahrungsindikator des Betreibers. Dichte Efeuteppiche zählen für ihn nicht zu bevorzugten Suchflächen. Ein wissenschaftlich gesicherter Ausschluss ist daraus nicht ableitbar.',[]],
+// Category, translation ID, scientific name and original photo IDs.
+export const species = [
+  ["morels", "yellowMorel", "Morchella esculenta agg.", [1771, 1773, 1778, 1753, 1754, 1926, 1822]],
+  ["morels", "blackMorel", "Morchella sect. Distantes", [1777, 2015]],
+  ["morels", "halfFree", "Morchella semilibera", []],
+  ["lookalikes", "falseMorel", "Gyromitra esculenta", []],
+  ["lookalikes", "giantFalseMorel", "Gyromitra gigas", []],
+  ["lookalikes", "thimbleCap", "Verpa bohemica", []],
+  ["habitat", "cupFungi", "Pezizales", [1747, 1780, 1781, 2343]],
+  ["habitat", "wildGarlic", "Allium ursinum", [1746]],
+  ["habitat", "primrose", "Primula sp.", [2321]],
+  ["habitat", "orchid", "Orchis sp.", [1823, 1824]],
+  ["season", "cherryBlossom", "Prunus avium", [2148]],
+  ["gallery", "finds", "", [1775, 2219, 2328]],
+  ["trees", "ash", "Fraxinus excelsior", []],
+  ["trees", "poplar", "Populus spp.", []],
+  ["trees", "wildCherry", "Prunus avium", []],
+  ["trees", "birch", "Betula spp.", []],
+  ["trees", "fir", "Abies spp.", []],
+  ["habitat", "celandine", "Ficaria verna", []],
+  ["habitat", "anemone", "Anemone nemorosa", []],
+  ["habitat", "horsetail", "Equisetum spp.", []],
+  ["habitat", "ivy", "Hedera helix", []],
 ];
 
+// Topic ID and number of paragraphs.
 export const knowledge = [
-  ['Biologie und Wachstum','Morcheln sind Schlauchpilze. Der größte Teil des Pilzes lebt als Myzel im Substrat. Die sichtbaren Fruchtkörper bilden sich nur bei geeigneten Bedingungen und tragen die Sporen in Vertiefungen der Hutoberfläche.','Morchella umfasst mehrere schwer unterscheidbare Arten. Die im Radar verwendeten Gruppen fassen Arten mit teils unterschiedlichen Ansprüchen zusammen. Vorkommen und Fruchtkörperbildung variieren mit Standort, Saison und Jahr.'],
-  ['Lebensräume','Speisemorcheln können in lichten Laubwäldern, Auen und Obstwiesen vorkommen. Käppchenmorcheln werden unter anderem in feuchten Laubbeständen gefunden. Spitzmorcheln umfassen auch Arten von Nadelwaldstandorten und gestörten Flächen wie Rindenmulch.','Waldränder sind Übergänge mit wechselndem Licht und Feuchte. Baumarten, Karteneinträge und Gewässernähe sind Anhaltspunkte. Für ein Suchgebiet zählt die Kombination aus Gelände, Nutzung, Boden und Witterung.'],
-  ['Boden und Kalk','Basenreiche oder kalkhaltige Böden können für die Suche interessant sein. Der pH-Wert beschreibt die Bodenreaktion. Er entspricht keinem direkten Nachweis von Kalk. Humus beeinflusst Nährstoffversorgung und Wasserhaltevermögen. Lehm hält häufig mehr Wasser als Sand, kann bei Verdichtung aber vernässen.','Trockene, nährstoffarme Sandböden, wie sie in Teilen Brandenburgs vorkommen, sind häufig weniger vielversprechend. Feuchte Senken, lokal basenreiche Auflagen oder andere Substrate können auch in sandigen Regionen abweichende Bedingungen schaffen.'],
-  ['Witterung','Niederschlag kann trockene Böden befeuchten. Wirkung und Dauer hängen von Bodenart, Beschattung, Wind und Vorfeuchte ab. Niederschlagssummen allein beschreiben die Bodenfeuchte daher nur unvollständig.','Warme Frühlingstage können die Saisonentwicklung beschleunigen. Frost kann junge Fruchtkörper schädigen oder die Entwicklung unterbrechen. Modellwerte für die Bodenoberfläche können von geschützten Mikrostandorten abweichen.'],
-  ['Suchstrategie','Vergleiche verschiedene strukturreiche Standorte im gleichen Gebiet. Halte Datum, Witterung, Habitat, Begleitpflanzen und erfolglose Begehungen fest. Folge vorhandenen Wegen und beachte Betretungsrechte.','Kartendaten dienen der Vorbereitung. Prüfe im Gelände, ob eine kartierte Obstfläche tatsächlich Streuobst ist und ob der Waldrand lockere Vegetation und passende Feuchte bietet.'],
-  ['Giftige Verwechslungen','Frühjahrslorcheln können lebensgefährlich vergiften. Riesenlorcheln und Böhmische Verpeln gehören ebenfalls nicht in den Sammelkorb. Morcheln können roh oder unzureichend gegart Beschwerden verursachen.','Bei Beschwerden nach Pilzverzehr unverzüglich den Giftnotruf kontaktieren, bei schweren Symptomen 112 anrufen. Reste und Fotos für die Identifikation sichern. Die App ersetzt keine Prüfung durch Pilzsachverständige.'],
-  ['Naturschutz in Deutschland','Morcheln zählen zu den besonders geschützten Arten. Die Bundesartenschutzverordnung erlaubt unter bestimmten Voraussetzungen die Entnahme geringer Mengen für den eigenen Bedarf. Schutzgebietsregeln und örtliche Einschränkungen können strenger sein.','Vor dem Sammeln örtliche Regeln und Betretungsrechte prüfen. Sensible Standorte schonen und keine Fundkoordinaten ohne Abwägung öffentlich machen.'],
-  ['Phänologischer Saisonkalender','Wildkirschblüte – Der Betreiber beobachtet sie als persönlichen Hinweis auf einen möglichen Saisonbeginn.','Birnenblüte – Ein weiterer regionaler Marker für die fortschreitende Frühjahrsentwicklung. Sorten, Lage und Exposition verschieben den Zeitpunkt.','Apfelblüte – Kann regional eine spätere Frühjahrsphase anzeigen. Höhenlage, Kaltluft und Jahreswitterung beeinflussen die Blüte. Die Reihenfolge und Überschneidung variieren.','Beobachte die Blüte vor Ort und vergleiche sie mit Bodenfeuchte und Witterung. Aus keinem dieser Signale ergibt sich ein garantierter Zeitraum.'],
+  ['biology', 2],
+  ['habitats', 2],
+  ['soil', 2],
+  ['weather', 2],
+  ['strategy', 2],
+  ['safety', 2],
+  ['conservation', 2],
+  ['calendar', 4],
 ];

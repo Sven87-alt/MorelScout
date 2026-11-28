@@ -1,10 +1,12 @@
+import {t} from './i18n.js';
+
 const key = 'morelscout.journal.v1';
 const allowedPhoto = /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i;
 
 function normalize(entry) {
   if (!entry || !Number.isFinite(entry.lat) || !Number.isFinite(entry.lon)
     || Math.abs(entry.lat) > 90 || Math.abs(entry.lon) > 180 || typeof entry.kind !== 'string') {
-    throw new Error('Ungültige Funddaten');
+    throw new Error('Invalid find data');
   }
   return {
     id: typeof entry.id === 'string' && entry.id ? entry.id : crypto.randomUUID(),
@@ -40,7 +42,7 @@ export function writeEntries(entries) {
 
 export function mergeEntries(current, backup) {
   const raw = Array.isArray(backup) ? backup : backup?.version === 1 && backup.entries;
-  if (!Array.isArray(raw)) throw new Error('Unbekanntes Sicherungsformat');
+  if (!Array.isArray(raw)) throw new Error('Unknown backup format');
   const merged = new Map(current.map(entry => [entry.id, entry]));
   raw.map(normalize).forEach(entry => merged.set(entry.id, entry));
   return [...merged.values()];
@@ -49,12 +51,12 @@ export function mergeEntries(current, backup) {
 export async function readPhotos(files) {
   const list = Array.from(files);
   if (list.length > 4 || list.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 750000)) {
-    throw new Error('Bis zu vier JPEG-, PNG- oder WebP-Fotos mit je maximal 750 KB.');
+    throw new Error(t('journal.photoLimits'));
   }
   return Promise.all(list.map(file => new Promise((resolve,reject) => {
     const reader = new FileReader();
-    reader.onload = () => allowedPhoto.test(reader.result) ? resolve(reader.result) : reject(new Error('Ungültiges Foto'));
-    reader.onerror = () => reject(new Error('Foto konnte nicht gelesen werden'));
+    reader.onload = () => allowedPhoto.test(reader.result) ? resolve(reader.result) : reject(new Error(t('journal.photoInvalid')));
+    reader.onerror = () => reject(new Error(t('journal.photoReadFailed')));
     reader.readAsDataURL(file);
   })));
 }
