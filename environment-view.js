@@ -1,0 +1,118 @@
+import {historicalWeatherAt, terrainAt, weatherAt} from './radar.js';
+import {rainHistory} from './observations.js';
+import {locale, t} from './i18n.js';
+
+const $ = id => document.getElementById(id);
+const numeric = (value, digits = 1) => Number.isFinite(value) ? value.toLocaleString(locale, {maximumFractionDigits:digits}) : '–';
+function textElement(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function table(headers, rows) {
+  const element = document.createElement('table');
+  const header = element.createTHead().insertRow();
+  headers.forEach(value => header.append(textElement('th', value)));
+  const body = element.createTBody();
+  rows.forEach(values => {
+    const row = body.insertRow();
+    values.forEach(value => row.append(textElement('td', value)));
+  });
+  const container = document.createElement('div');
+  container.className = 'table-scroll';
+  container.append(element);
+  return container;
+}
+
+function weatherView(output, {daily, hourly, timezone}, displayDate) {
+  if (!Array.isArray(daily?.time) || !daily.time.length || !Array.isArray(hourly?.time)) throw new Error('Missing weather series');
+  const completedCount = daily.time.length - 7;
+  if (completedCount < 0) throw new Error('Missing forecast days');
+  const hourlyIndices = new Map(hourly.time.map((time,index) => [time,index]));
+  const rows = daily.time.map((day,i) => {
+    const noon = hourlyIndices.get(day + 'T12:00');
+    const night = hourlyIndices.get(day + 'T03:00');
+    return [displayDate(day), t(i < completedCount ? 'weather.past' : 'weather.forecast'),
+      numeric(daily.temperature_2m_mean?.[i]), [daily.temperature_2m_min?.[i],daily.temperature_2m_max?.[i]].map(value => numeric(value)).join(' / '),
+      numeric(hourly.temperature_2m?.[night]), numeric(daily.precipitation_sum?.[i]),
+      numeric(hourly.soil_temperature_0cm?.[noon]), numeric(hourly.soil_temperature_6cm?.[noon]),
+      numeric(hourly.soil_moisture_0_to_1cm?.[noon],3),
+      numeric(hourly.relative_humidity_2m?.[noon],0), numeric(daily.sunshine_duration?.[i] / 3600),
+      [daily.wind_speed_10m_max?.[i],daily.wind_direction_10m_dominant?.[i]].map(value => numeric(value,0)).join(' / '),
+      numeric(daily.et0_fao_evapotranspiration?.[i])];
+  });
+  const rain = daily.precipitation_sum?.slice(0,completedCount) ?? [];
+  const windows = rainHistory(rain).map(({days,total}) => t('weather.rainWindow',{days:numeric(days,0),rain:numeric(total)}));
+  let dry = 0;
+  for (let i=rain.length-1; i>=0 && Number.isFinite(rain[i]) && rain[i] < 1; i--) dry++;
+  const dryCount = rain.length === 0 || !Number.isFinite(rain[rain.length-dry-1])
+    ? (dry ? '≥ ' + numeric(dry,0) : '–') : numeric(dry,0);
+  const keys = ['date','period','air','minMax','night','rain','soilTemp','soil6','soilMoisture','humidity','sun','wind','et'];
+  const units = ['','','°C','°C','°C','mm','°C','°C','m³/m³','%','','km/h · °',''];
+  const headers = keys.map((key,i) => t('weather.'+key) + (units[i] ? ' · ' + units[i] : ''));
+  output.replaceChildren(textElement('p',t('weather.model',{timezone})),
+    textElement('strong',t('weather.rainHistory')),textElement('p',windows.join(' · ')),
+    textElement('p',t('weather.dryRun',{count:dryCount})),
+    textElement('p',t('weather.analysisNote')),table(headers,rows));
+}
+
+function archiveView(output, {daily}) {
+  if (!Array.isArray(daily?.time) || !daily.time.length) throw new Error('Missing archive data');
+  const monthFormat = new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'});
+  const months = new Map();
+  for (const [i,date] of daily.time.entries()) {
+    const month = date.slice(0,7);
+    if (!months.has(month)) months.set(month,{rain:[],min:[],air:[]});
+    const sample = months.get(month);
+    sample.rain.push(daily.precipitation_sum?.[i]);
+    sample.min.push(daily.temperature_2m_min?.[i]);
+    sample.air.push(daily.temperature_2m_mean?.[i]);
+  }
+  const rows = [...months].map(([month,{rain,min,air}]) => {
+    const [year,number] = month.split('-').map(Number);
+    const days = new Date(Date.UTC(year,number,0)).getUTCDate();
+    const complete = values => values.length === days && values.every(Number.isFinite);
+    return [monthFormat.format(new Date(month+'-01')),
+      numeric(complete(rain) ? rain.reduce((a,b) => a+b,0) : null),
+      numeric(complete(air) ? air.reduce((a,b) => a+b,0) / days : null),
+      numeric(complete(min) ? min.filter(value => value < 0).length : null,0)];
+  });
+  output.replaceChildren(table([t('weather.date'),t('weather.rain')+' · mm',t('weather.air')+' · °C',t('weather.frostDays')],rows));
+}
+
+export function initializeEnvironmentView(getPoint, displayDate) {
+  function bind(control, event, result, loading, failure, load, render) {
+    control.addEventListener(event, async input => {
+      input.preventDefault();
+      const target = control.tagName === 'FORM' ? control.querySelector('button') : control;
+      const output = $(result);
+      const point = getPoint();
+      output.textContent = t(loading);
+      target.disabled = true;
+      try {
+        const data = await load(point);
+        if (getPoint() === point) render(output,data,displayDate);
+      } catch {
+        if (getPoint() === point) output.textContent = t(failure);
+      } finally {
+        target.disabled = false;
+      }
+    });
+  }
+  bind($('weather'),'click','weather-result','weather.loading','weather.failed',weatherAt,weatherView);
+  bind($('terrain'),'click','terrain-result','terrain.loading','terrain.failed',terrainAt,(output,terrain) => {
+    if (!terrain) throw new Error('Missing terrain data');
+    const directions = ['n','ne','e','se','s','sw','w','nw'];
+    const {elevation,slope,aspect} = terrain;
+    const direction = aspect === null ? t('terrain.flat') : t('terrain.direction',{
+      direction:t('terrain.'+directions[Math.round(aspect / 45) % 8]), angle:numeric(Math.round(aspect) % 360,0),
+    });
+    output.replaceChildren(textElement('p',t('terrain.value',{elevation:numeric(elevation,0),slope:numeric(slope),aspect:direction})),
+      textElement('p',t('terrain.source')),textElement('p',t('terrain.context')));
+  });
+  const archive = $('archive-form');
+  const year = archive.elements.year;
+  year.max = year.value = new Date().getFullYear() - 1;
+  bind(archive,'submit','archive-result','weather.loading','weather.failed',point => historicalWeatherAt(point,Number(year.value)),archiveView);
+}
