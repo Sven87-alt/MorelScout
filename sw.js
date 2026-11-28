@@ -1,5 +1,5 @@
-const cacheName = 'morelscout-shell-05-v4';
-const shell = ['./', './index.html', './style.css', './app.js', './species.js', './publication.js', './radar.js', './observations.js', './environment-view.js',
+const cacheName = 'morelscout-shell-051-v1';
+const shell = ['./', './index.html', './style.css', './app.js', './species.js', './knowledge.js', './location-state.js', './radar.js', './observations.js', './environment-view.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './manifest.json', './icon.svg', './icon.png', './icon512.png',
   ...[1746,1747,1753,1754,1771,1773,1775,1777,1778,1780,1781,1822,1823,1824,1926,2015,2148,2219,2321,2328,2343]
     .map(id => './photos/' + id + '.jpg')];

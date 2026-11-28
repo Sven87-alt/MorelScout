@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f4eb">
-<title>MorelScout 0.5 Beta</title>
+<title>MorelScout 0.5.1 Beta</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="style.css">
@@ -18,7 +18,7 @@
   <header class="intro"><div><h1 data-i18n="radar.title">Habitatradar</h1><p data-i18n="radar.intro">Erkunde Landschaftsmerkmale rund um deinen Suchpunkt.</p></div></header>
   <div class="dashboard">
     <article class="card map-card"><h2 data-i18n="radar.area">Suchgebiet</h2><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><p class="legend"><span class="yellow" data-i18n="legend.habitat">Potenzielle Habitate</span><span class="blue" data-i18n="legend.private">Private Funde</span><span class="green" data-i18n="legend.confirmed">Bestätigt</span><span class="orange" data-i18n="legend.pending">Öffentlich ungeprüft</span></p><div id="public-status" role="status"></div></article>
-    <aside class="card"><h2 data-i18n="radar.selectPoint">Suchpunkt wählen</h2><form id="search"><label><span data-i18n="search.label">Ort oder PLZ</span><input name="place" required minlength="2" placeholder="z. B. Bretten" data-i18n-placeholder="search.placeholder"></label><button data-i18n="search.button">Suchen</button></form><div id="search-results" aria-live="polite"></div><button type="button" data-gps="radar" class="secondary" data-i18n="gps.button">GPS verwenden</button>
+    <aside class="card"><h2 data-i18n="radar.selectPoint">Suchpunkt wählen</h2><form id="search"><label><span data-i18n="search.label">Ort oder PLZ</span><input name="place" required minlength="2" placeholder="z. B. Bretten" data-i18n-placeholder="search.placeholder"></label><button data-i18n="search.button">Suchen</button></form><div id="search-results" aria-live="polite"></div><button type="button" data-gps="radar" class="secondary" data-i18n="gps.myLocation">Mein Standort</button>
     <p id="coords"></p><label><span data-i18n="radar.radius">Suchradius</span> <output id="radius-value"></output><input id="radius" type="range" min="1" max="25" value="10"></label>
     <button id="scan" data-i18n="radar.scan">Habitate analysieren</button><p id="habitat-status" role="status"></p></aside>
   </div>
@@ -36,14 +36,14 @@
     <p data-i18n="archive.note"></p><div id="archive-result" aria-live="polite"></div></details></article>
   <article class="card weather"><h2 data-i18n="status.uncertainty"></h2><p data-i18n="status.uncertaintyNote"></p><p data-i18n="status.experiment"></p></article>
 </section>
-<section id="arten" hidden><header class="intro"><div><h1 data-i18n="nav.species">Artenlexikon</h1><p data-i18n="species.intro">Morcheln, Verwechslungspartner und Begleitpflanzen.</p></div></header><p data-i18n="beta.review"></p><div id="filters" class="actions"></div><div id="species" class="cards"></div><div id="photo-archive"></div></section>
-<section id="wissen" hidden><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Saison und verantwortungsvolle Suche.</p></div></header><p data-i18n="beta.review"></p><div id="knowledge" class="cards"></div></section>
+<section id="arten" hidden><header class="intro"><div><h1 data-i18n="nav.species">Artenlexikon</h1><p data-i18n="species.intro">Morcheln, Verwechslungspartner und Begleitpflanzen.</p></div></header><p data-i18n="editor.safety"></p><div id="filters" class="actions"></div><div id="species" class="cards"></div></section>
+<section id="wissen" hidden><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Saison und verantwortungsvolle Suche.</p></div></header><p data-i18n="editor.safety"></p><div id="knowledge" class="knowledge-chapters"></div></section>
 <section id="fundbuch" hidden>
   <header class="intro"><div><h1 data-i18n="nav.journal">Fundbuch</h1><p data-i18n="journal.intro">Verwalte deine Funde und sichere sie als Datei.</p></div></header>
   <div class="dashboard">
-    <article class="card map-card"><h2 data-i18n="journal.map">Fundkarte</h2><div id="journal-map" class="map" aria-label="Karte der Fundorte" data-i18n-label="journal.mapLabel"></div><p data-i18n="journal.localMap"></p><button type="button" id="journal-tiles" class="secondary" data-i18n="journal.loadTiles"></button><div id="journal-layers"></div><p data-i18n="journal.mapHint">Klicke auf die Karte, um den Fundort zu setzen.</p></article>
+    <article class="card map-card"><h2 data-i18n="journal.map">Fundkarte</h2><p id="journal-search-point"></p><button type="button" data-gps="search" class="secondary" data-i18n="gps.myLocation">Mein Standort</button><div id="journal-map" class="map" aria-label="Karte der Fundorte" data-i18n-label="journal.mapLabel"></div><p data-i18n="journal.localMap"></p><button type="button" id="journal-tiles" class="secondary" data-i18n="journal.loadTiles"></button><div id="journal-layers"></div><p data-i18n="journal.mapHint">Klicke auf die Karte, um den Fundort zu setzen.</p></article>
     <form id="entry-form" class="card"><h2 id="entry-title" data-i18n="journal.new">Fund eintragen</h2><div class="fields"><label><span data-i18n="journal.latitude">Breitengrad</span><input name="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-i18n="journal.longitude">Längengrad</span><input name="lon" type="number" min="-180" max="180" step="any" required></label></div>
-    <button type="button" class="secondary" data-gps="journal" data-i18n="gps.button">GPS verwenden</button>
+    <button type="button" class="secondary" data-gps="journal" data-i18n="gps.recordLocation">GPS als Fundpunkt übernehmen</button>
     <div class="fields"><label><span data-i18n="journal.date">Funddatum</span><input name="date" type="date" required></label><label><span data-i18n="journal.count">Anzahl</span><input name="count" type="number" min="0" value="1" required></label></div>
     <label><span data-i18n="outcome.label"></span><select name="outcome"></select></label><p data-i18n="outcome.noneHint"></p><label><span data-i18n="journal.kind">Pilzart</span><input name="kind" list="kinds"></label><datalist id="kinds"><option data-i18n="kind.yellowMorel">Speisemorchel</option><option data-i18n="kind.blackMorel">Spitzmorchel</option><option data-i18n="kind.halfFree">Käppchenmorchel</option><option data-i18n="kind.unknown">Unbekannt</option></datalist>
     <label><span data-i18n="journal.habitat">Habitat</span><input name="habitat"></label><label><span data-i18n="journal.plants">Begleitpflanzen</span><input name="plants"></label><label><span data-i18n="journal.notes">Notizen</span><textarea name="notes" rows="2"></textarea></label>
@@ -58,7 +58,7 @@
 </section>
 <section id="profil" hidden><header class="intro"><div><h1 data-i18n="nav.profile">Profil</h1><p data-i18n="profile.local">Lokaler Modus</p></div></header><article class="card"><label for="language" data-i18n="profile.language">Sprache</label><select id="language"></select><p data-i18n="profile.languageReload">Beim Sprachwechsel wird die Ansicht neu geladen.</p><p id="language-status" role="status" hidden></p></article><article class="card"><h2 data-i18n="profile.data">Deine Daten</h2><p data-i18n="profile.storage">Funddaten und Fotos bleiben im Speicher dieses Browsers. Sichere sie regelmäßig im Fundbuch. Öffentliche Entwürfe bleiben lokal, bis eine Veröffentlichung mit einem verbundenen Konto möglich ist.</p><p data-i18n="profile.services">Karten-, Such-, Habitat- und Wetteranfragen gehen an externe Dienste. GPS wird nur auf Knopfdruck abgefragt.</p><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a></article></section>
 </main>
-<footer data-i18n="footer.notice">MorelScout 0.5 Beta · Keine Verzehrfreigabe</footer>
+<footer data-i18n="footer.notice">MorelScout 0.5.1 Beta · Keine Verzehrfreigabe</footer>
 <dialog id="photo-dialog"><form method="dialog"><button class="secondary" data-i18n="common.close">Schließen</button></form><img alt=""></dialog>
 </body>
 </html>

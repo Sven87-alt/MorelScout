@@ -44,3 +44,7 @@ dialog{border:1px solid var(--line);border-radius:1rem}
 dialog img{display:block;max-width:85vw;max-height:75vh;margin:.6rem 0}
 footer{padding:2rem 0;color:var(--muted)}
 @media(max-width:760px){.top{align-items:flex-start;flex-direction:column;gap:.35rem}nav a{padding:.3rem .45rem;font-size:.88rem}.dashboard{grid-template-columns:1fr}.intro{margin-top:1.6rem}.map{height:340px}}
+
+.knowledge-chapters{display:grid;gap:1rem;max-width:58rem;margin:1rem auto}
+.knowledge-chapters td,.knowledge-chapters th{white-space:normal;vertical-align:top}
+.knowledge-chapters h3{margin-top:1rem}

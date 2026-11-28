@@ -1,8 +1,10 @@
+import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
 import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {services} from './config.js';
-import {archivePhotos, publishedKnowledge, publishedSpecies} from './publication.js';
+import {chapters, references, tables} from './knowledge.js';
+import {species} from './species.js';
 import {request, scanHabitat, searchPlaces, soilAt} from './radar.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
@@ -10,8 +12,12 @@ const $ = id => document.getElementById(id);
 const journal = $('entry-form');
 const fields = journal.elements;
 const maps = {};
-const defaultPoint = [49.12, 8.85];
-let point = defaultPoint;
+const searchLocation = readLocation();
+let point = searchLocation.point;
+let activeMap;
+let syncingMap = false;
+let habitatItems = [];
+let publicRows = [];
 let editing;
 let entries = [];
 let scanRun = 0;
@@ -49,10 +55,10 @@ function card(title, ...content) {
 
 function gallery(photos, title) {
   const element = node('div', '', 'gallery');
-  photos.forEach((src, index) => {
+  photos.forEach(src => {
     const image = node('img');
     image.src = src;
-    image.alt = title || t('beta.photo', {number:index + 1});
+    image.alt = title;
     image.loading = 'lazy';
     const open = () => {
       const dialog = $('photo-dialog');
@@ -75,7 +81,7 @@ function initMap(key, click) {
     $(id).textContent = t('map.unavailable');
     return;
   }
-  const map = L.map(id, {zoomControl:false}).setView(point, 11);
+  const map = L.map(id, {zoomControl:false}).setView(searchLocation.center, searchLocation.zoom);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   map.on('popupopen', ({popup}) => {
     popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', t('map.closePopup'));
@@ -99,19 +105,31 @@ function initMap(key, click) {
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
   });
-  map.on('click', event => click([event.latlng.lat, event.latlng.lng]));
+  map.on('click', event => {
+    const wrapped = event.latlng.wrap();
+    click([wrapped.lat, wrapped.lng]);
+  });
+  map.on('moveend', () => {
+    if (syncingMap || activeMap !== key) return;
+    const center = map.getCenter().wrap();
+    searchLocation.center = [center.lat,center.lng];
+    searchLocation.zoom = map.getZoom();
+    saveLocation(searchLocation);
+    if (maps.radar?.publicSites) refreshPublicFindings(map);
+  });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map)};
+  maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'journal') {
-    maps.journal.zero = L.layerGroup().addTo(map);
     L.control.layers({}, {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
     }).addTo(map);
   }
-  if (key === 'radar' && services.supabaseUrl && services.supabasePublishableKey) {
-    maps.radar.publicSites = L.layerGroup().addTo(map);
-    map.on('moveend', refreshPublicFindings);
-    refreshPublicFindings();
-  }
+  if (services.supabaseUrl && services.supabasePublishableKey) maps[key].publicSites = L.layerGroup().addTo(map);
+  syncSearchOverlay(maps[key]);
+  renderHabitatMarkers();
+  renderPublicMarkers();
+  if (key === 'journal' && fields.lat.value !== '' && fields.lon.value !== '') renderDraftMarker();
+
 }
 
 function mapDot(layer, coords, color, label) {
@@ -119,14 +137,27 @@ function mapDot(layer, coords, color, label) {
   return L.circleMarker(coords, {radius:8, color, fillOpacity:.82, weight:2}).addTo(layer).bindPopup(description);
 }
 
+function renderPublicMarkers() {
+  Object.values(maps).forEach(({publicSites}) => {
+    if (!publicSites) return;
+    publicSites.clearLayers();
+    for (const row of publicRows) {
+      const state = {pending:t('public.pending'), confirmed:t('legend.confirmed'), operator_confirmed:t('public.operatorConfirmed')}[row.review_state];
+      const age = row.historical ? t('public.historical') : t('public.current');
+      mapDot(publicSites, [Number(row.latitude),Number(row.longitude)], row.review_state === 'pending' ? '#d16a1d' : '#388044',
+        [row.species, displayDate(row.observed_on), state, age].join(' · '));
+    }
+  });
+}
+
 let publicRun = 0;
-async function refreshPublicFindings() {
+async function refreshPublicFindings(map) {
   const run = ++publicRun;
-  const {map, publicSites} = maps.radar;
   const bounds = map.getBounds();
   const status = $('public-status');
-  publicSites.clearLayers();
   if (map.getZoom() < 8) {
+    publicRows = [];
+    renderPublicMarkers();
     status.textContent = t('public.zoom');
     return;
   }
@@ -137,52 +168,90 @@ async function refreshPublicFindings() {
       body:JSON.stringify({south:bounds.getSouth(), west:bounds.getWest(), north:bounds.getNorth(), east:bounds.getEast()}),
     });
     if (run !== publicRun) return;
-    for (const row of rows) {
-      const state = {pending:t('public.pending'), confirmed:t('legend.confirmed'), operator_confirmed:t('public.operatorConfirmed')}[row.review_state];
-      const age = row.historical ? t('public.historical') : t('public.current');
-      mapDot(publicSites, [Number(row.latitude),Number(row.longitude)], row.review_state === 'pending' ? '#d16a1d' : '#388044',
-        [row.species, displayDate(row.observed_on), state, age].join(' · '));
-    }
+    publicRows = rows;
+    renderPublicMarkers();
     status.textContent = rows.length === 200 ? t('public.limit', {count:format(rows.length, 0)}) : '';
   } catch {
     if (run === publicRun) status.textContent = t('public.unavailable');
   }
 }
 
-function setPoint(coords, pan = true) {
-  point = coords;
+function syncSearchOverlay(target) {
+  if (!target.center) {
+    target.center = L.marker(point, {title:t('map.marker'), alt:t('map.marker'), interactive:false}).addTo(target.map);
+    target.circle = L.circle(point, {color:'#517e52', fillOpacity:.1, interactive:false}).addTo(target.map);
+  }
+  target.center.setLatLng(point);
+  target.circle.setLatLng(point).setRadius(searchLocation.radius * 1000);
+}
+
+function syncViewport() {
+  const map = maps[activeMap]?.map;
+  if (!map) return;
+  syncingMap = true;
+  try {
+    map.invalidateSize({pan:false});
+    map.setView(searchLocation.center, searchLocation.zoom, {animate:false});
+  } finally { syncingMap = false; }
+  if (maps.radar?.publicSites) refreshPublicFindings(map);
+}
+
+function showSearchPoint() {
+  const status = [searchLocation.label, point.map(n => format(n,5)).join(' / '),
+    t('map.source.'+searchLocation.source), t('unit.distance',{value:format(searchLocation.radius,0)})].filter(Boolean).join(' · ');
+  $('coords').textContent = status;
+  $('journal-search-point').textContent = status;
+  Object.values(maps).forEach(syncSearchOverlay);
+}
+
+function setPoint(coords, {source = 'manual', label = ''} = {}) {
+  if (!validCoordinates(coords)) return;
+  point = searchLocation.point = coords;
+  searchLocation.center = coords;
+  searchLocation.source = source;
+  searchLocation.label = label;
+  saveLocation(searchLocation);
   scanRun++;
-  $('coords').textContent = point.map(n => format(n, 5)).join(' / ');
+  showSearchPoint();
+  syncViewport();
   for (const id of ['weather-result','terrain-result','archive-result']) $(id).replaceChildren();
   renderLocalRadar();
   clearHabitats();
-  const radar = maps.radar;
-  if (!radar) return;
-  if (!radar.center) {
-    radar.center = L.marker(point, {title:t('map.marker'), alt:t('map.marker')}).addTo(radar.map);
-    radar.circle = L.circle(point, {color:'#517e52', fillOpacity:.1}).addTo(radar.map);
-  }
-  radar.center.setLatLng(point);
-  radar.circle.setLatLng(point).setRadius(Number($('radius').value) * 1000);
-  if (pan) radar.map.setView(point, 11);
+}
+
+function renderHabitatMarkers() {
+  Object.values(maps).forEach(({sites}) => {
+    sites.clearLayers();
+    habitatItems.forEach(item => mapDot(sites,item.point,'#b28205',item.name));
+  });
 }
 
 function clearHabitats() {
   $('habitats').replaceChildren();
   $('habitat-status').textContent = '';
-  maps.radar?.sites.clearLayers();
+  habitatItems = [];
+  renderHabitatMarkers();
 }
 
-function setJournalPoint(coords, pan = false) {
+function renderDraftMarker() {
+  const target = maps.journal;
+  if (!target) return;
+  const coords = [fields.lat.valueAsNumber,fields.lon.valueAsNumber];
+  if (!validCoordinates(coords)) {
+    target.draft?.remove();
+    target.draft = null;
+    return;
+  }
+  if (!target.draft) target.draft = L.marker(coords, {title:t('map.findMarker'), alt:t('map.findMarker'), zIndexOffset:100}).addTo(target.map);
+  target.draft.setLatLng(coords);
+}
+
+function setJournalPoint(coords) {
   clearGpsMetadata();
   fields.lat.value = coords[0].toFixed(5);
   fields.lon.value = coords[1].toFixed(5);
   journalDirty = true;
-  const target = maps.journal;
-  if (!target) return;
-  if (!target.center) target.center = L.marker(coords, {title:t('map.findMarker'), alt:t('map.findMarker')}).addTo(target.map);
-  target.center.setLatLng(coords);
-  if (pan) target.map.setView(coords, 14);
+  renderDraftMarker();
 }
 
 function route() {
@@ -197,13 +266,14 @@ function route() {
     initMap('journal', setJournalPoint);
     renderEntries();
   }
-  requestAnimationFrame(() => maps[current === 'fundbuch' ? 'journal' : current]?.map.invalidateSize());
+  activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
+  syncViewport();
 }
 
 document.querySelectorAll('[data-gps]').forEach(control => {
   control.onclick = () => {
-    const radar = control.dataset.gps === 'radar';
-    const status = $(radar ? 'habitat-status' : 'journal-status');
+    const search = control.dataset.gps !== 'journal';
+    const status = $(activeMap !== 'journal' ? 'habitat-status' : 'journal-status');
     if (!navigator.geolocation) {
       status.textContent = t('gps.unavailable');
       return;
@@ -212,9 +282,9 @@ document.querySelectorAll('[data-gps]').forEach(control => {
     status.textContent = t('gps.loading');
     navigator.geolocation.getCurrentPosition(({coords}) => {
       const position = [coords.latitude, coords.longitude];
-      if (radar) setPoint(position);
+      if (search) setPoint(position, {source:'gps'});
       else {
-        setJournalPoint(position, true);
+        setJournalPoint(position);
         const captures = {gpsAccuracy:coords.accuracy,elevation:coords.altitude};
         for (const [key,value] of Object.entries(captures)) {
           if (Number.isFinite(value)) fields[key].value = value;
@@ -238,7 +308,7 @@ $('search').onsubmit = async event => {
   try {
     const items = await searchPlaces(new FormData(event.currentTarget).get('place').trim());
     output.replaceChildren(...items.map(item => button(item.display_name, () => {
-      setPoint([Number(item.lat), Number(item.lon)]);
+      setPoint([Number(item.lat), Number(item.lon)], {label:item.display_name});
       output.replaceChildren(node('p', item.display_name));
     })));
     if (!items.length) output.textContent = t('search.empty');
@@ -252,7 +322,9 @@ $('search').onsubmit = async event => {
 $('radius').oninput = event => {
   const radius = Number(event.target.value);
   $('radius-value').textContent = t('unit.distance', {value:format(radius, 0)});
-  maps.radar?.circle.setRadius(radius * 1000);
+  searchLocation.radius = radius;
+  saveLocation(searchLocation);
+  showSearchPoint();
   scanRun++;
   clearHabitats();
   renderLocalRadar();
@@ -273,9 +345,10 @@ $('scan').onclick = async () => {
     status.textContent = items.length
       ? quantity(truncated ? 'habitat.resultsLimited' : 'habitat.results', items.length)
       : t('habitat.empty');
+    habitatItems = items;
+    renderHabitatMarkers();
     $('habitats').append(...items.map(item => {
       const radar = maps.radar;
-      if (radar) mapDot(radar.sites, item.point, '#b28205', item.name);
       return card(item.name,
         node('p', t('evidence.mapped')+' · '+t('habitat.distance', {distance:format(item.km)})),
         node('h3',t('species.yellowMorel.name')), node('p', item.speise.join(' ') || t('habitat.noClues')),
@@ -294,13 +367,13 @@ $('scan').onclick = async () => {
 };
 
 function renderSpecies(filter = 'all') {
-  const filters = ['all', ...new Set(publishedSpecies.map(([category]) => category))];
+  const filters = ['all', ...new Set(species.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
     const control = button(t('filter.' + category), () => renderSpecies(category));
     control.setAttribute('aria-pressed', String(category === filter));
     return control;
   }));
-  $('species').replaceChildren(...publishedSpecies.filter(([category]) => filter === 'all' || category === filter)
+  $('species').replaceChildren(...species.filter(([category]) => filter === 'all' || category === filter)
     .map(([category,id,latin,photos]) => {
       const key = 'species.' + id;
       const name = t(key + '.name');
@@ -308,9 +381,10 @@ function renderSpecies(filter = 'all') {
       const source = node('a', t(plant ? 'species.plantReference' : 'species.reference'));
       const query = encodeURIComponent(latin.split(' ').slice(0,2).join(' '));
       source.href = 'https://www.gbif.org/species/search?q=' + query;
-      return card(name, node('em', latin), node('p', t(key + '.description')),
+      const description = category === 'lookalikes' ? t('editor.profilePending') : t(key + '.description');
+      return card(name, node('em', latin), node('p', description),
         ...(latin ? [source] : []),
-        ...(photos.length ? [node('p',t('species.tentative')), gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
+        ...(photos.length ? [node('p',t('editor.ownerPhoto')), gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
     }));
 }
 
@@ -374,9 +448,10 @@ function startEditing(entry) {
   journalDirty = false;
   journal.reset();
   for (const key of ['date','kind','count','habitat','plants','notes','visibility']) fields[key].value = entry[key];
-  setJournalPoint([entry.lat,entry.lon], true);
+  setJournalPoint([entry.lat,entry.lon]);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
+  renderDraftMarker();
   fields.outcome.value = visitOutcome(entry);
   for (const [key,value] of Object.entries(entry.observation ?? {})) fields[key].value = value;
   $('observation-details').open = Object.keys(entry.observation ?? {}).length > 0;
@@ -394,10 +469,7 @@ function resetForm() {
   const now = new Date();
   fields.time.value = [now.getHours(),now.getMinutes()].map(value => String(value).padStart(2,'0')).join(':');
   $('observation-details').open = false;
-  if (maps.journal?.center) {
-    maps.journal.center.remove();
-    maps.journal.center = null;
-  }
+  renderDraftMarker();
   $('entry-title').textContent = t('journal.new');
   $('cancel-edit').hidden = true;
 }
@@ -408,7 +480,10 @@ function clearGpsMetadata() {
 }
 journal.addEventListener('input', event => {
   journalDirty = true;
-  if (['lat','lon'].includes(event.target.name)) clearGpsMetadata();
+  if (['lat','lon'].includes(event.target.name)) {
+    clearGpsMetadata();
+    renderDraftMarker();
+  }
 });
 fields.outcome.addEventListener('change', () => {
   if (['none','unvisited'].includes(fields.outcome.value)) fields.count.value = 0;
@@ -513,6 +588,7 @@ function renderLocalRadar() {
 }
 
 translateDocument(document);
+$('radius').value = searchLocation.radius;
 initObservationForm();
 initializeEnvironmentView(() => point,displayDate);
 $('radius-value').textContent = t('unit.distance', {value:format(Number($('radius').value), 0)});
@@ -551,15 +627,40 @@ catch {
 }
 resetForm();
 initMap('radar', setPoint);
-setPoint(defaultPoint);
+showSearchPoint();
 renderEntries();
 renderSpecies();
-$('photo-archive').append(card(t('beta.archive'), node('p', t('beta.archiveNote')),
-  gallery(archivePhotos.map(id => 'photos/' + id + '.jpg'))));
-$('knowledge').append(...publishedKnowledge.map(([id, count, evidence]) => {
+function chapterTable(kind) {
+  const wrapper = node('div', '', 'table-scroll');
+  const table = node('table');
+  const header = table.createTHead().insertRow();
+  for (const key of ['event','observation']) header.append(node('th',t('editor.table.'+key)));
+  const body = table.createTBody();
+  for (const id of tables[kind]) {
+    const row = body.insertRow();
+    const key = 'editor.table.'+kind+'.'+id;
+    const label = node('th', t(key+'.key'));
+    label.scope = 'row';
+    row.append(label,node('td',t(key+'.value')));
+  }
+  wrapper.append(table);
+  return wrapper;
+}
+
+$('knowledge').append(...chapters.map(([id, count, sources, tableKind]) => {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
-  return card(t(key + '.title'), ...(evidence ? [node('strong',t('evidence.'+evidence))] : []), ...paragraphs);
+  const sourceList = node('ul');
+  for (const source of sources) {
+    const [author,year,title,url] = references[source];
+    const item = node('li');
+    const link = node('a', title);
+    link.href = url;
+    item.append(author+' ('+(year ?? t('bio.undated'))+'). ',link);
+    sourceList.append(item);
+  }
+  return card(t(key + '.title'), ...paragraphs, ...(tableKind ? [chapterTable(tableKind)] : []),
+    ...(sources.length ? [node('h3',t('bio.label')), sourceList] : []));
 }));
 window.addEventListener('hashchange', route);
 route();
