@@ -1,1 +1,24 @@
-const C='mr04';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.png','./icon512.png','./photos/1771.jpg','./photos/1773.jpg','./photos/1778.jpg','./photos/1753.jpg','./photos/1754.jpg','./photos/1926.jpg','./photos/1822.jpg','./photos/1777.jpg','./photos/2015.jpg','./photos/1747.jpg','./photos/1780.jpg','./photos/1781.jpg','./photos/2343.jpg','./photos/1746.jpg','./photos/2321.jpg','./photos/1823.jpg','./photos/1824.jpg','./photos/2148.jpg','./photos/1775.jpg','./photos/2219.jpg','./photos/2328.jpg']))) });self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})
+const cacheName = 'morelscout-shell-05-v1';
+const shell = ['./', './index.html', './style.css', './app.js', './species.js', './radar.js',
+  './journal.js', './config.js', './manifest.json', './icon.svg', './icon.png', './icon512.png',
+  ...[1746,1747,1753,1754,1771,1773,1775,1777,1778,1780,1781,1822,1823,1824,1926,2015,2148,2219,2321,2328,2343]
+    .map(id => './photos/' + id + '.jpg')];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key !== cacheName && (key.startsWith('morelscout-shell-') || key === 'mr04' || key === 'mr03'))
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(request).catch(async () => {
+    const cache = await caches.open(cacheName);
+    return await cache.match(request) || (request.mode === 'navigate' && await cache.match('./')) || Response.error();
+  }));
+});

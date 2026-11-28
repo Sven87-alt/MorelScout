@@ -1,18 +1,45 @@
-# Morchelradar 0.3
+# MorelScout 0.5 – Habitat & Wissen
 
-Eigenständige statische Testversion, kein Build und keine API-Schlüssel erforderlich.
+Statische Progressive Web App für die Erkundung von Morchel-Lebensräumen und ein lokales Fundbuch. Sie benötigt keinen Build und keine Paketinstallation.
 
-## Lokal testen
-Im Ordner mit index.html einen lokalen Webserver starten, zum Beispiel `python -m http.server 8000`, dann http://localhost:8000 öffnen. Nicht per Doppelklick auf index.html testen: GPS und Service Worker benötigen einen sicheren Kontext (localhost oder HTTPS). Internet ist für Leaflet, Kartenkacheln, Suche und Wetter nötig. Die App-Oberfläche und lokale Einträge sind nach erstem Besuch grundsätzlich offline erreichbar; Karte, Suche und Wetter sind nicht offline verfügbar. Installierbarkeit hängt vom Browser ab.
+## Entwickeln
 
-## GitHub Pages
-1. ZIP entpacken. Auf github.com anmelden und über New repository ein öffentliches Repository `morchelradar` erstellen.
-2. Unter Add file → Upload files **den Inhalt** des entpackten Ordners hochladen, sodass index.html direkt im Repository liegt. Commit changes wählen.
-3. Settings → Pages öffnen. Unter Build and deployment bei Source „Deploy from a branch“, dann Branch `main` und Ordner `/(root)` wählen und speichern.
-4. Nach dem Deployment die unter Settings → Pages angezeigte HTTPS-Adresse öffnen, üblicherweise https://BENUTZERNAME.github.io/morchelradar/ . GPS-Zugriff bei Nachfrage erlauben. Zur Installation das Browser-Menü „App installieren“ bzw. auf iPhone/iPad „Zum Home-Bildschirm“ nutzen, soweit verfügbar.
-5. Änderungen durch erneutes Hochladen und Commit veröffentlichen; die Aktualisierung kann etwas dauern. Die App im Browser neu laden.
+Im Checkout `python3 -m http.server 8000 --bind 127.0.0.1` ausführen. Die App im Browser über Loopback öffnen. GPS und Service Worker benötigen einen sicheren Kontext (Loopback oder HTTPS). Nach dem ersten erfolgreichen Laden sind Oberfläche, Lexikonfotos und Fundbuch auch offline verfügbar. Live-Daten benötigen Internet. Der Entwicklungsbranch ist für die Prüfung vorgesehen. GitHub Pages weiterhin vom bisherigen produktiven Branch aus betreiben.
 
-## Datenschutz und Grenzen
-Funde liegen unverschlüsselt im lokalen Browser-Speicher des jeweiligen Ursprungs und sind weder synchronisiert noch vor anderen Gerätenutzern geschützt. Browserdaten löschen entfernt sie; JSON-Export regelmäßig sichern. Beim Import werden gleiche IDs ersetzt. Suchbegriffe und die gewählten Koordinaten werden zur Suche bzw. Wetterabfrage an Open-Meteo übertragen. Beim Laden der Karte erhält der Kacheldienst Kartenbereich und IP-Adresse; Leaflet wird über unpkg geladen. GPS wird nur auf Knopfdruck angefragt. Vor öffentlichem Betrieb sind Datenschutzhinweise, Dienstbedingungen, Nutzungsgrenzen, rechtliche Prüfung und ggf. geeignete kommerzielle Dienste notwendig. GitHub Pages veröffentlicht den Quellcode und die Seite bei einem öffentlichen Repository; private Funddaten werden nicht ins Repository geschrieben.
+## Habitatradar und Datenquellen
 
-Das Radar ist eine rein illustrative, nicht validierte Wetterregel und weder Habitatkarte noch Fundwahrscheinlichkeit. Keine Bestimmung oder Verzehrfreigabe. Open-Meteo-Daten sind modellbasiert. Dienste und Kacheln benötigen Internet. Die App ist eine Testversion, ohne Werbung, Kauf oder Abo.
+| Dienst | Einsatz und Grenzen |
+| --- | --- |
+| [OSM / Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) | Kartierte Obstflächen, Wälder, Gewässer, vereinzelt Blatt- und Baumarten. OSM-Daten unter ODbL mit Attribution. Overpass-Instanzen haben Lastgrenzen und keine garantierte Verfügbarkeit. Die App fragt auf Knopfdruck bis 25 km Radius ab, begrenzt auf 400 Objekte und zeigt maximal 24 begründete Hinweise. Für dauerhaft hohe Last einen geeigneten Anbieter oder eigenen Dienst vorsehen. |
+| [OSM-Kacheln](https://operations.osmfoundation.org/policies/tiles/) und [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Öffentliche Dienste mit separaten Nutzungsregeln. Keine automatische Vervollständigung und kein Kachel-Prefetch. Für einen breiten öffentlichen oder kommerziellen Einsatz einen geeigneten Anbieter samt Limits und Attribution auswählen. |
+| [ISRIC SoilGrids](https://docs.isric.org/globaldata/soilgrids/) | Modellierter pH in Wasser (0–5 cm) am Suchpunkt, ca. 250 m Auflösung. Dataset-Lizenz CC BY 4.0. REST-API experimentell und ggf. nicht verfügbar. pH allein belegt weder Kalk noch die Bodenverhältnisse an einzelnen Kartenmarkierungen. |
+| [Open-Meteo](https://open-meteo.com/en/terms) | 14 vergangene Tage und 7 Prognosetage einschließlich heute. Tagesmittel der Lufttemperatur und Tagessumme Niederschlag, Bodenmodellwerte um 12 Uhr Ortszeit (Temperatur 0 cm, Feuchte 0–1 cm). Raster und Modellwahl variieren regional. Kostenfreier öffentlicher Endpunkt für nichtkommerzielle Nutzung gemäß Anbieterbedingungen. Vor Werbung oder Pro-Tarif Angebot und Datenlizenz prüfen. |
+| [BGR](https://www.bgr.bund.de/) | Kandidat für deutsche Boden- und Geodaten. Kartenwerke unterscheiden sich in Maßstab, Abdeckung, Attributen und Lizenz. Vor Integration ein konkretes Produkt samt maschinenlesbarem Zugriff und Nutzungsrechten auswählen. |
+| [Copernicus Land Monitoring](https://land.copernicus.eu/en) | Kandidat für flächenhafte Wald- und Landbedeckung. Auflösung und Aktualität hängen vom Produkt ab. Abgeleitete Landbedeckung identifiziert keine einzelnen Bäume und liefert keinen Nachweis eines Pilzfundorts. |
+
+Overpass-Mittelpunkte dienen als Näherung, auch beim Gewässerabstand. Obstflächen sind nicht zwangsläufig Streuobstwiesen. Die App bewertet kartierte Merkmale getrennt für Speise- und Spitzmorchelgruppen. Direkte Bestimmung von Kalk, Auwald, Waldrand und Baumart ist ohne passende Geodaten nur teilweise oder gar nicht möglich. Boden und Wetter werden separat am Suchpunkt ausgewiesen. Die Hinweise sind keine Fundwahrscheinlichkeiten.
+
+Die Cloud benötigt für die Live-Funktionen HTTPS-Zugriff auf `unpkg.com`, `tile.openstreetmap.org`, `nominatim.openstreetmap.org`, `api.open-meteo.com`, `overpass-api.de` und `rest.isric.org`.
+
+## Fundbuch, Fotos und Veröffentlichung
+
+Funde sind standardmäßig privat. Die App übernimmt ältere Funde aus dem lokalen Speicher desselben Web-Ursprungs. Ein anderer Browser, eine andere Domain oder ein anderer Port verfügt über einen eigenen Speicher. „Fundbuch sichern“ exportiert alle Einträge einschließlich Fotos und exakter Koordinaten als JSON. Sicherungen vertraulich aufbewahren. Beim Import werden gleiche IDs ersetzt, andere Funde bleiben erhalten. Bei vielen Fotos kann das Speicherlimit des Browsers erreicht werden.
+
+Öffentliche Sichtbarkeit im lokalen Formular ist ein Entwurf. Für Konten, Upload und Freigabe ist eine bereitgestellte Datenbank mit angeschlossenem Auth- und Veröffentlichungsablauf erforderlich. Im Repository liegen die Migration mit serverseitigen Regeln und ein optionaler öffentlicher Karten-Leseclient.
+
+1. Ein Supabase-Testprojekt bereitstellen und die Migration in `supabase/migrations/` anwenden. Auth-Anbieter, HTTPS-Weiterleitungen und erlaubte Domains für die Bereitstellung konfigurieren.
+2. Für den optionalen Kartenfeed Projekt-URL und den öffentlichen Publishable Key in `config.js` setzen. Service-Role-Schlüssel ausschließlich in vertrauenswürdiger Serverumgebung verwenden.
+3. Betreiberrolle über Supabase Admin Auth in `app_metadata.morelscout_role = "operator"` setzen. Rollenänderungen greifen mit erneuertem JWT. Der vertrauliche Fotobucket erlaubt Uploads in den eigenen UUID-Ordner und Lesezugriff für Eigentümer und Betreiber.
+4. Die App für Kontoregistrierung und Login, Upload von Fotobelegen, Schreiben und Bearbeiten von Meldungen sowie einen Moderationsablauf ergänzen. Ungeprüfte öffentliche Meldungen werden im Kartenfeed orange dargestellt. Der Betreiber prüft Fotos und bestätigt über `review_finding`. Eigene Funde älter als 30 Tage können über denselben RPC ausdrücklich als historisch und betreiberbestätigt freigegeben werden.
+5. Vor Aktivierung mit zwei Testkonten und einer Betreiberrolle prüfen: Fremdzugriff auf private Datensätze abweisen, Fotopflicht erzwingen, Rolleneskalation abweisen, Änderungen bestätigen lassen, ungefähre Koordinaten nur gerundet ausgeben. Der öffentliche RPC liefert keine Notizen, Eigentümer-ID oder Fotos. Gerundete Koordinaten können zusammen mit anderen Informationen Rückschlüsse auf einen Fundort zulassen.
+
+Die 21 Originalaufnahmen bleiben unter ihren bisherigen Pfaden erhalten. Für Käppchenmorchel, Frühjahrslorchel, Riesenlorchel und Böhmische Verpel fehlen weiterhin überprüfte und für kommerzielle Nutzung freigegebene Bestimmungsfotos. Bei Ergänzungen Urheber, konkrete Lizenz, Quellenlink und erforderliche Attribution pro Foto dokumentieren. Wissenschaftliche Quellen zur weiteren fachlichen Prüfung sind [DGfM](https://www.dgfm-ev.de/), [FloraWeb](https://www.floraweb.de/) und die [Bundesartenschutzverordnung](https://www.gesetze-im-internet.de/bartschv_2005/).
+
+Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurierbar. Künftige Pro-Berechtigungen bei Bedarf serverseitig prüfen und einen kommerziell zulässigen Datenzugriff vor der Freigabe sicherstellen.
+
+## Prüfstand
+
+- Chromium bei 390, 768 und 1440 px: alle fünf Ansichten ohne horizontalen Seitenüberlauf geöffnet.
+- Lokale Altdaten übernommen. Eintrag gespeichert, bearbeitet, JSON importiert und einen Eintrag gelöscht.
+- 21 Originalbilder per HTTP geprüft. Service Worker speicherte die 33 Dateien der App-Shell. Offline-Neustart erfolgreich.
+- Live-Zugriffe auf alle sechs Dienste in dieser Cloud durch HTTP 403 am Proxy blockiert. Produktive GPS-Berechtigung und Supabase-Regeln benötigen zusätzlich eine geeignete Testumgebung.
