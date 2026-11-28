@@ -31,18 +31,3 @@ export const species = [
   ["plants", "stoneFruit", "Prunus spp.", []],
   ["plants", "dandelion", "Taraxacum spp.", []],
 ];
-
-// Topic ID and number of paragraphs.
-export const knowledge = [
-  ['biology', 2],
-  ['habitats', 2],
-  ['soil', 2],
-  ['weather', 2],
-  ['strategy', 2],
-  ['safety', 2],
-  ['conservation', 2],
-  ['calendar', 4],
-  ['fieldHabitats', 3, 'plausible'],
-  ['kraichgau2026', 3, 'personal'],
-  ['fieldSignals', 3, 'experimental'],
-];
