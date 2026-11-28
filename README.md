@@ -42,4 +42,5 @@ Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurie
 - Chromium bei 390, 768 und 1440 px: alle fünf Ansichten ohne horizontalen Seitenüberlauf geöffnet.
 - Lokale Altdaten übernommen. Eintrag gespeichert, bearbeitet, JSON importiert und einen Eintrag gelöscht.
 - 21 Originalbilder per HTTP geprüft. Service Worker speicherte die 33 Dateien der App-Shell. Offline-Neustart erfolgreich.
+- GPS-Übernahme, Ortssuche, Habitat-Hinweise samt pH und 21 Wetterzeilen mit simulierten Browser- und API-Antworten geprüft.
 - Live-Zugriffe auf alle sechs Dienste in dieser Cloud durch HTTP 403 am Proxy blockiert. Produktive GPS-Berechtigung und Supabase-Regeln benötigen zusätzlich eine geeignete Testumgebung.
