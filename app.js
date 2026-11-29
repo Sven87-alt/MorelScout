@@ -829,11 +829,11 @@ function lexiconCredits(id, latin, photos) {
   return details;
 }
 
-function renderSpecies(filter = 'all') {
+function renderSpecies(filter = 'morels') {
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
-    const categories = ['all', ...new Set(species.map(([category]) => category))];
+    const categories = ['morels','lookalikes','plants','trees'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
         const control = button(t('filter.' + choice), () => renderSpecies(choice));
