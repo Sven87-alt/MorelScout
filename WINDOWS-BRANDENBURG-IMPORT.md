@@ -26,3 +26,28 @@ node scripts/verify-brandenburg-radar.mjs habitat-data-brandenburg
 ```
 
 Der Lauf schreibt für jeden Referenzpunkt und Radius eine JSON-Zeile mit Abdeckung und Objektzahlen. Der normale Windows-Import benötigt Node.js nicht. Die echten Geofabrik-, LfU- und BKG-Downloads waren aus Codex Cloud per CONNECT 403 blockiert. Zahlen für Originaldaten werden erst durch den lokalen Lauf erzeugt.
+
+## In MorelScout bereitgestellter Stand
+
+Der Export `brandenburg-20261129-144505` ist im Repository unter `habitat-data-brandenburg/` aktiviert. Die Daten und die beiden [Originalprüfberichte](docs/brandenburg-import/) wurden bytegenau aus dem bereitgestellten ZIP übernommen. SHA-256 des ZIP: `d186241441f9e34d5498fe6d964eea1cd9ca9e39cc09e59d40d7cc5fb17cff89`.
+
+| Paket | Kacheln | Datenvolumen einschließlich Manifest |
+| --- | ---: | ---: |
+| Brandenburg | 90 | 27.304.824 Byte |
+| Karlsruhe | 29 | 8.826.574 Byte |
+| **Gesamt** | **119** | **36.131.398 Byte** |
+
+Brandenburg enthält 9.095 eindeutige Objekte. Darunter sind 90 Streuobstflächen, 558 sonstige Obstflächen, 7.817 amtliche Auwald-Biotope und 630 Nadelwald-Wiesen-Übergänge. Der Importbericht dokumentiert 76 Geometriereparaturen und keine verworfenen oder fehlenden Geometrien. Archiv, Kachelindex, Dubletten, Quellenverweise, Geometriegültigkeit und Lage innerhalb des Ausschnitts wurden erneut geprüft. Der Ausschnitt enthält die BKG-Grenzangabe und schließt Berlin aus. Karlsruhe blieb unverändert.
+
+Das gelieferte Paket weist 7.374 Objekte mit 91E0 und 443 mit 91F0 aus. Es enthält keine separat codierten 91E0-Subtypen, keine ausgewiesenen Standort- oder Schutzgebietsfelder und vier OSM-Zugangsangaben. Fehlende Schutzangaben bleiben unbekannt. Die Quellenangaben für Geofabrik/OSM (ODbL 1.0), LfU und BKG (DL-DE-BY 2.0) stehen im Manifest. Die Fachdaten sind kartierte Biotope und Suchhinweise. Aus ihnen lässt sich keine Zugangs- oder Sammelerlaubnis ableiten.
+
+Die folgenden Trefferzahlen stammen aus dem ausgelieferten Paket bei gesperrtem Overpass. Die Angaben zur Abdeckung beziehen sich auf den Suchkreis, unabhängig von örtlichen Kartierungslücken.
+
+| Prüfort | 5 km | 10 km | 25 km |
+| --- | --- | --- | --- |
+| Lübbenau | 160 · voll | 407 · voll | 1.028 · voll |
+| Burg im Spreewald | 63 · voll | 300 · voll | 825 · voll |
+| Letschin | 3 · voll | 72 · teilweise | 388 · teilweise |
+| Werder (Havel) | 46 · voll | 206 · voll | 721 · teilweise |
+
+Die Lübbenauer Karte und Flächendetails wurden zusätzlich in Chromium mit gesperrtem Overpass und Nominatim geöffnet. Der Karlsruhe-Regressionslauf verwendete dieselbe Konfiguration mit beiden Paketen und erhielt für Bretten bei 10 km weiterhin 260 gespeicherte Umrisse.
