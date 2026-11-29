@@ -2,9 +2,20 @@ import {terrainFromSamples} from './observations.js';
 import {language} from './i18n.js';
 
 export async function request(url, options = {}) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(30000), ...options});
-  if (!response.ok) throw new Error('HTTP ' + response.status);
-  return response.json();
+  const {signal,timeout = 30000,...fetchOptions} = options;
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener('abort',cancel,{once:true});
+  const timer = setTimeout(cancel,timeout);
+  try {
+    const response = await fetch(url,{...fetchOptions,signal:controller.signal});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort',cancel);
+  }
 }
 
 export async function searchPlaces(query) {

@@ -21,7 +21,7 @@ test('0.4 photo assignments and all original images are retained', () => {
 });
 
 test('all chapters have both languages and valid source references', () => {
-  assert.equal(chapters.length,12);
+  assert.equal(chapters.length,13);
   for (const [id, count, sources, table] of chapters) {
     for (const messages of [de,en]) {
       assert.ok(messages['knowledge.'+id+'.title']);

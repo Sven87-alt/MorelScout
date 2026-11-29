@@ -3,7 +3,7 @@ import {request, soilAt, terrainAt, weatherAt} from './radar.js';
 
 export const habitatSpecies = ['yellow','black','halfFree'];
 export const habitatColors = {high:'#145333', good:'#73aa47', conditional:'#d3a021', unknown:'#727b82'};
-const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const scanLimit = 650;
 const contextLimit = 500;
 const cache = new Map();
@@ -99,9 +99,10 @@ function boundsOf(points) {
 function samplePoint(polygons,bounds) {
   const middle = [(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2];
   if (polygons.some(([outer,...holes]) => contains(outer,middle) && !holes.some(hole => contains(hole,middle)))) {
-    return middle.toReversed();
+    return [middle[1],middle[0]];
   }
-  return polygons[0][0][0].toReversed();
+  const [lon,lat] = polygons[0][0][0];
+  return [lat,lon];
 }
 
 function nearBoundary(bounds,polygonPoints,contexts,threshold) {
@@ -135,13 +136,20 @@ export function evidenceFor(tags, kind, nearWater, nearTrack, nearDitch) {
   const broad = ['broadleaved','mixed'].includes(tags.leaf_type);
   const orchard = kind === 'orchard';
   const ash = match(trees,/fraxinus|esche|\bash\b/i);
+  const oak = match(trees,/quercus|eiche|\boak\b/i);
   const birch = match(trees,/betula|birke|birch/i);
   const poplar = match(trees,/populus|pappel|poplar/i);
   const cherry = match(trees,/prunus avium|kirsch|cherry/i);
   const flood = kind === 'swamp' || tags.flood_prone === 'yes';
+  const floodplain = (kind === 'wood' && (nearWater || flood)) || kind === 'swamp';
+  const existingEvidence = [orchard && (tags.orchard === 'meadow_orchard' ? ['orchardMeadow',4] : ['orchard',3]),
+    broad && ['broad',2], ash && ['ash',3], nearWater && ['water',1], flood && ['flood',1]];
+  const floodplainEvidence = floodplain ? [
+    broad && ['broad',2], ash && ['ash',3], oak && ['oak',3], nearWater && ['water',1], flood && ['flood',1],
+  ] : null;
   return {
-    yellow:[orchard && (tags.orchard === 'meadow_orchard' ? ['orchardMeadow',4] : ['orchard',3]),
-      broad && ['broad',2],ash && ['ash',3],nearWater && ['water',1],flood && ['flood',1]],
+    yellow:floodplainEvidence ?? existingEvidence,
+    yellowProfile:floodplain ? 'floodplain' : orchard ? 'orchard' : null,
     black:[birch && ['birch',4],nearTrack && ['track',2],kind === 'disturbed' && ['disturbed',3],
       tags.leaf_type === 'mixed' && ['mixed',1]],
     halfFree:[poplar && ['poplar',4],cherry && ['cherry',3],broad && ['broad',2],
@@ -180,7 +188,7 @@ export function processHabitats(elements, point) {
       const kind = areaTags(item.tags);
       const evidence = evidenceFor(item.tags,kind,nearBoundary(bounds,points,waters,.25),
         nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12));
-      return {id:item.type+'/'+item.id,kind,tags:item.tags,geometry,point:sample,
+      return {id:item.type+'/'+item.id,kind,yellowProfile:evidence.yellowProfile,tags:item.tags,geometry,point:sample,
         km:distanceKm(point,sample), ratings:Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]))};
     }).sort((a,b) => a.km-b.km),
     incomplete:areas.length >= scanLimit || context.length >= contextLimit || possible.length < areas.length-represented.size,
@@ -191,20 +199,33 @@ export async function findHabitats(point,radius,{signal,progress=()=>{}}={}) {
   const query = overpassQuery(point,radius);
   const key = 'osm:'+query;
   return cached(key,20*60*1000,async () => {
+    let partial;
+    let failure;
     for (const [index,url] of endpoints.entries()) {
-      signal?.throwIfAborted();
+      if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
       progress(index);
       try {
         const data = await request(url,{
-          method:'POST', body:new URLSearchParams({data:query}),
-          signal:signal ? AbortSignal.any([signal,AbortSignal.timeout(32000)]) : AbortSignal.timeout(32000),
+          method:'POST',body:new URLSearchParams({data:query}),signal,timeout:28000,
         });
-        if (!Array.isArray(data.elements) || data.remark) throw new Error('Incomplete Overpass response');
-        return processHabitats(data.elements,point);
+        if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
+        if (!Array.isArray(data.elements)) throw new Error('Invalid Overpass response');
+        const result = processHabitats(data.elements,point);
+        if (!data.remark) {
+          if (result.items.length || !partial) return result;
+          continue;
+        }
+        if (result.items.length && (!partial || result.items.length > partial.items.length)) {
+          partial = {...result,incomplete:true};
+        }
+        failure = new Error('Incomplete Overpass response');
       } catch (error) {
-        if (signal?.aborted || index === endpoints.length-1) throw error;
+        if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
+        failure = error;
       }
     }
+    if (partial) return partial;
+    throw failure;
   },signal);
 }
 
@@ -217,6 +238,20 @@ export async function areaEnvironment(point) {
   ];
   const results = await Promise.allSettled(providers);
   return results.map(result => result.status === 'fulfilled' ? result.value : null);
+}
+
+export const floodplainSiteFields = ['ashOak','calcareous','moistDrained','openGround','denseGround'];
+export const floodplainSeasonFields = ['closedCanopy','garlicBloom'];
+
+export function floodplainSite(observations) {
+  return Object.fromEntries(floodplainSiteFields
+    .filter(key => typeof observations[key] === 'boolean').map(key => [key,observations[key]]));
+}
+
+export function floodplainSeason(observations) {
+  if (floodplainSeasonFields.some(key => observations[key] === true)) return 'ending';
+  if (floodplainSeasonFields.every(key => observations[key] === false)) return 'noEndSigns';
+  return 'seasonUnknown';
 }
 
 export function growthIndex(weather, phenology) {

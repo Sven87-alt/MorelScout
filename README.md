@@ -36,11 +36,19 @@ Die App sendet beim Freigeben nur einen kontogebundenen Meldeschlüssel, den Wer
 
 Die frühere Tabelle `findings`, private Fotos sowie alle lokalen Funde und Freigabeentwürfe werden bei der Migration erhalten. Der alte öffentliche Feed entfällt. Altmeldungen werden nicht automatisch erneut veröffentlicht. Die privaten Fundbuchdetails synchronisieren sich weiterhin nicht. Sign-in-Daten bleiben nur für die geöffnete Seite im Arbeitsspeicher.
 
+### Community-Erfahrungsberichte
+
+Die Ansicht **Community** liest Erfahrungsberichte und Antworten zentral aus Supabase. Sie verwendet die Kontoanmeldung unter **Profil**. Kostenloser und anonymer Lesezugriff ist möglich. Schreibzugriff erfordert den vom Betreiber serverseitig gesetzten App-Metadatenwert `morelscout_pro: true` (JSON-Boolean). Für die Moderation gilt `morelscout_role: "operator"`. Die Migration liest beide Werte beim jeweiligen Aufruf aus dem aktuellen Auth-Konto. Der Betreiber vergibt sie über die Supabase-Verwaltung beziehungsweise eine vertrauenswürdige Admin-Integration. Die App enthält keine Zahlungs- oder Tarifverwaltung.
+
+Für die Freigabe die neue Migration `202611290002_experiences.sql` nach den bisherigen Migrationen anwenden, Supabase in `config.js` konfigurieren und Testkonten für Pro, kostenlos und Betreiber bereitstellen. In **Community** kann der Betreiber gemeldete Inhalte aufrufen und Beiträge oder Antworten löschen. Eine Post-Löschung entfernt auch zugehörige Antworten, Fotos und Meldungen.
+
+Fotos werden vor dem Versand als verkleinerte PNGs aus den Bildpixeln neu erzeugt. Der Datenbank-RPC entfernt zusätzliche PNG-Metadatenblöcke vor der Speicherung. Der Bericht sendet keine Fundbucheinträge oder Gerätekoordinaten mit. Die optionale Region und der Freitext werden ausdrücklich von der Person eingegeben und öffentlich angezeigt. Berichte und Antworten sind von den vorhandenen Rastermeldungen, dem Fachwissen und der Radar-Auswertung getrennt.
+
 **Prüfung:** Zwei isolierte Chromium-Browserkontexte, darunter eine Mobilansicht mit Touch-Eingabe, wurden mit echtem PostgreSQL, Supabase Auth (GoTrue) und PostgREST lokal getestet. Geprüft wurden Klick, Antippen, Veröffentlichung, anonymes Abrufen, die drei Popup-Felder, Widerruf und Erhalt der privaten Daten. API-Tests bestätigten den gesperrten Zugriff auf die Tabellen, das Entfernen des alten RPC, die Kontotrennung beim Widerruf und die Ablehnung von Dezimalwerten als Rasterindizes. Zusätzlich bestätigte ein PostgreSQL-Rollentest den Schutz alter Funddetails und Fotopfade. Ein gehostetes Produktionsprojekt war für diesen Test nicht eingerichtet.
 
 Die 21 Originalaufnahmen bleiben unter ihren bisherigen Pfaden erhalten. Für Käppchenmorchel, Frühjahrslorchel, Riesenlorchel und Böhmische Verpel fehlen weiterhin überprüfte und für kommerzielle Nutzung freigegebene Bestimmungsfotos. Bei Ergänzungen Urheber, konkrete Lizenz, Quellenlink und erforderliche Attribution pro Foto dokumentieren. Wissenschaftliche Quellen zur weiteren fachlichen Prüfung sind [DGfM](https://www.dgfm-ev.de/), [FloraWeb](https://www.floraweb.de/) und die [Bundesartenschutzverordnung](https://www.gesetze-im-internet.de/bartschv_2005/).
 
-Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurierbar. Künftige Pro-Berechtigungen bei Bedarf serverseitig prüfen und einen kommerziell zulässigen Datenzugriff vor der Freigabe sicherstellen.
+Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurierbar. Ein kommerziell zulässiger Datenzugriff ist vor der Freigabe sicherzustellen.
 
 ## Prüfstand
 
@@ -135,3 +143,33 @@ Der **Wachstumsindex** zählt erfüllte Bedingungen unter den verfügbaren Werte
 | Lübbenau (Spreewald) | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
 
 Die Open-Meteo-Höhen- und Wetterabfragen für einen Kraichgau-Stichpunkt lieferten HTTP 200. SoilGrids, BGR und LGRB waren in der Cloud gesperrt. Zum Wiederholen der regionalen Live-Prüfung aus einem Netz mit Overpass-Zugriff nacheinander nach den fünf Ortsnamen suchen, zunächst 5 km wählen und die Treffer mit den verlinkten OSM-Objekten vergleichen. Kontrollierte Testdaten dienen nur der automatisierten Prüfung der Verarbeitung und sind nicht in der App hinterlegt.
+
+
+### Auwaldprofil für Speisemorcheln
+
+Das Radar zeigt bei kartierten Gehölzen mit Gewässernähe oder Überflutungshinweis sowie bei kartiertem Sumpfwald ein mögliches Auwaldprofil. Kartierte Eschen und Eichen sind positive Hinweise. Das Streuobstwiesenprofil bleibt separat. Kalkgehalt, Staunässe, Bodenbewuchs, Blätterdach und Bärlauchblüte werden ohne Vor-Ort-Prüfung als unbekannt behandelt. Im Flächendetail lassen sich diese Feldmerkmale für die aktuelle Ansicht ergänzen. Die grundsätzliche Habitateignung und die Feldzeichen zum Ende der Hauptsaison erscheinen getrennt von den Wetterwerten. Boden-pH aus SoilGrids bestätigt keinen Kalkgehalt.
+
+## Mobile Ladezeitprüfung vom 29.11.2026
+
+Der Vergleich verwendet die Radar-Startseite aus Commit `4ec8b70` und den Stand von `feature/pagespeed`. Die lokalen Werte sind Mediane aus je drei Kaltstarts mit Lighthouse 13.6.0, Chromium 156, dem mobilen Standardprofil (simuliert, 150 ms RTT, 1,6 Mbit/s, CPU-Faktor 4) und derselben lokalen gzip-fähigen HTTP-Konfiguration. Die OpenStreetMap-Kacheln wurden live abgerufen. Im Labor wurde die Zertifikatsprüfung für den Cloud-Proxy ausgesetzt. GitHub Pages antwortete aus der Messumgebung mit HTTP 403. Der Vergleich misst daher weder die produktive Bereitstellung noch die reale Cache-Header-Konfiguration von GitHub Pages.
+
+| Kennzahl | Mobiler PageSpeed-Ausgangsbericht | Lokal vorher | Lokal nachher |
+| --- | ---: | ---: | ---: |
+| Performance | 84 | 84 | 97 |
+| Barrierefreiheit | 100 | 100 | 100 |
+| Best Practices | 96 | 92 | 96 |
+| SEO | 91 | 91 | 100 |
+| First Contentful Paint | 1,5 s | 1,47 s | 0,76 s |
+| Largest Contentful Paint | 3,6 s | 4,09 s | 2,35 s |
+| Total Blocking Time | 0 ms | 126 ms | 107 ms |
+| Cumulative Layout Shift | 0,135 | 0,030 | 0,020 |
+| Speed Index | 2,6 s | 1,67 s | 0,88 s |
+| Geschätzte Einsparung bei Render-Blockern | 740 ms | 836 ms | 88 ms |
+
+Leaflet bleibt bei Version 1.9.4 und wird lokal mit Lizenz ausgeliefert. Das Karten-Stylesheet wird erst bei Kartenbedarf geladen. Die anfänglich sichtbare zentrale Radar-Kachel erhält Ladepriorität. Lexikon und Wissensartikel werden beim ersten Aufruf ihrer Ansicht aufgebaut. Der Lighthouse-Hinweis zu ungenutztem JavaScript betrifft nach der Änderung vor allem Leaflet. Die Startseitenmessung deckt spätere Karteninteraktionen und Fundbuchfunktionen nur teilweise ab.
+
+Die 61 Galeriequellen liegen in beiden Bildrichtungen bei mindestens 900 Pixeln. Die 210-Pixel-Vorschauserie hat zusammen 1,20 MB, die 420-Pixel-Serie 3,87 MB und die Originale 24,00 MB. Das sind Paketgrößen. Pro sichtbarem Foto lädt der Browser eine passende Vorschau. Die Vergrößerung öffnet weiterhin die unveränderte Quelldatei. Vorschauen lassen sich mit `python scripts/make-previews.py` und Pillow reproduzieren. Bei Änderung einer Quelldatei die Vorschauen neu erstellen und ihre Cache-Version aktualisieren. Lighthouse beanstandete auf der Radar-Seite die OpenStreetMap-Kacheln und den Leaflet-Markerschatten auf dem simulierten hochauflösenden Display. Für höhere Auflösung müssten mehr Kartendaten übertragen oder ein anderer Dienst eingesetzt werden. Die Kartenbilder bleiben im bisherigen Format.
+
+Der Service Worker prüft Anwendungsdateien bei einer Navigation für die Online-Nutzung, aktualisiert den versionsgebundenen Cache und verwendet ihn offline. Gleichbleibende Vorschaubilder werden aus dem Browsercache bedient. Die 21 ursprünglichen Lexikonfotos werden ab 15 Sekunden nach Abschluss des Seitenladens im Hintergrund für die spätere Offline-Vergrößerung zwischengespeichert. GitHub Pages bietet für dieses Repository keine Konfiguration eigener Sicherheits- oder Cache-Header. Die HTML-CSP beschränkt Skripte und Formularziele auf die eigene Herkunft und sperrt Objekt-Einbettung sowie die Änderung der Basis-URL. Karten, Bilddaten und konfigurierbare API-Verbindungen funktionieren weiterhin. Lighthouse weist weiterhin auf eine HTTP-Header-CSP und Trusted Types hin.
+
+Geprüft wurden JavaScript-Tests, Radar und Fundbuch im Browser, die bestehende Rasterfreigabe, Community mit lokalem Supabase-Backend, Galerie-Vorschau und Originalvergrößerung, direkte Wissenslinks sowie Offline-Zugriff und der Wechsel vom vorherigen Service Worker.

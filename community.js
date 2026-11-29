@@ -50,7 +50,7 @@ export async function reportReference(entryId, userId) {
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
 }
 
-async function api(path, options = {}) {
+export async function api(path, options = {}) {
   const {body,token} = options;
   const url = new URL(path,services.supabaseUrl);
   const headers = {apikey:services.supabasePublishableKey,'Content-Type':'application/json'};

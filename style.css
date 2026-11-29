@@ -75,3 +75,16 @@ footer{padding:2rem 0;color:var(--muted)}
 .habitat-target-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
 #habitat-legend{margin:.75rem 0}
 #habitat-detail article{scroll-margin-top:1rem}
+
+#experience-feed { grid-template-columns: minmax(0, 1fr); }
+#experience-actions > button, #experience-actions > a { margin: .5rem .5rem .5rem 0; }
+.experience-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.experience-thread { margin-top: .75rem; }
+
+/* Match the initialized control and legend geometry on the first paint. */
+#habitat-legend .habitat-high{--dot:#145333}
+#habitat-legend .habitat-good{--dot:#73aa47}
+#habitat-legend .habitat-conditional{--dot:#d3a021}
+#habitat-legend .habitat-unknown{--dot:#727b82}
+#coords,#journal-search-point{min-block-size:1.55em}
+.gallery img{flex-shrink:0}

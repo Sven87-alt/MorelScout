@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f4eb">
+<meta name="description" content="MorelScout hilft bei der Morchelsuche mit Habitatradar, Artenlexikon, Wissen zu Standort und Saison sowie einem privaten Fundbuch.">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>MorelScout 0.5.1 Beta</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="style.css">
 <style>
   /* Keep hash links usable even when the application module cannot start. */
@@ -15,64 +17,72 @@
     main:has(> section:target, > section :target) > #radar:not(:target) { display: none; }
   }
 </style>
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link rel="modulepreload" href="location-state.js">
+<script type="module" src="map-assets.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="top"><a href="#radar" class="brand"><img src="icon.svg" alt="">MorelScout</a><nav aria-label="Hauptnavigation" data-i18n-label="nav.label"><a href="#radar" data-i18n="nav.radar">Radar</a><a href="#arten" data-i18n="nav.species">Artenlexikon</a><a href="#wissen" data-i18n="nav.knowledge">Wissen</a><a href="#fundbuch" data-i18n="nav.journal">Fundbuch</a><a href="#profil" data-i18n="nav.profile">Profil</a></nav></header>
+<header class="top"><a href="#radar" class="brand"><img src="icon.svg" width="32" height="32" alt="">MorelScout</a><nav aria-label="Hauptnavigation" data-i18n-label="nav.label"><a href="#radar" data-i18n="nav.radar">Radar</a><a href="#arten" data-i18n="nav.species">Artenlexikon</a><a href="#wissen" data-i18n="nav.knowledge">Wissen</a><a href="#fundbuch" data-i18n="nav.journal">Fundbuch</a><a href="#community" data-i18n="nav.community">Community</a><a href="#profil" data-i18n="nav.profile">Profil</a></nav></header>
 <main>
 <section id="radar">
   <header class="intro"><div><h1 data-i18n="radar.title">Habitatradar</h1><p data-i18n="radar.intro">Erkunde Landschaftsmerkmale rund um deinen Suchpunkt.</p></div></header>
   <div class="dashboard">
-    <article class="card map-card"><h2 data-i18n="radar.area">Suchgebiet</h2><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><p class="legend"><span class="blue" data-i18n="legend.private">Private Funde</span></p>
-    <div id="habitat-legend" class="legend"></div><div class="community-legend"></div><div class="community-status" role="status"></div></article>
+    <article class="card map-card"><h2 data-i18n="radar.area">Suchgebiet</h2><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><p class="legend"><span class="blue" data-i18n="legend.private">Private Funde ohne Artfarbe</span></p>
+    <div id="habitat-legend" class="legend"><span class="habitat-high" data-i18n="habitat.high">Hohe modellierte Eignung</span><span class="habitat-good" data-i18n="habitat.good">Gute modellierte Eignung</span><span class="habitat-conditional" data-i18n="habitat.conditional">Bedingte Eignung</span><span class="habitat-unknown" data-i18n="habitat.unknown">Unzureichende Datengrundlage</span></div><div class="community-legend"></div><div class="community-status" role="status"></div></article>
     <aside class="card"><h2 data-i18n="radar.selectPoint">Suchpunkt wählen</h2><form id="search"><label><span data-i18n="search.label">Ort oder PLZ</span><input name="place" required minlength="2" placeholder="z. B. Bretten" data-i18n-placeholder="search.placeholder"></label><button data-i18n="search.button">Suchen</button></form><div id="search-results" aria-live="polite"></div><button type="button" data-gps="radar" class="secondary" data-i18n="gps.myLocation">Mein Standort</button>
     <p id="coords"></p><label><span data-i18n="radar.radius">Suchradius</span> <output id="radius-value"></output><select id="radius"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label>
-    <label><span data-i18n="habitat.species"></span><select id="habitat-species"></select></label>
-    <label><span data-i18n="habitat.minimum"></span><select id="habitat-minimum"></select></label>
+    <label><span data-i18n="habitat.species">Morchelart</span><select id="habitat-species"><option value="all" data-i18n="habitat.all">Alle Morchelarten</option></select></label>
+    <label><span data-i18n="habitat.minimum">Mindesteignung</span><select id="habitat-minimum"><option value="unknown" data-i18n="habitat.showAll">Alle Flächen, auch bei unzureichenden Daten</option></select></label>
     <button id="scan" data-i18n="radar.scan">Potenzielle Habitate finden</button>
-    <p data-i18n="habitat.modelNote"></p><p id="habitat-status" role="status"></p></aside>
+    <p data-i18n="habitat.modelNote">Vorläufige, erfahrungsbasierte Habitatprofile. Punkte zählen kartierte Hinweise; sie schätzen keine Fundwahrscheinlichkeit.</p><p id="habitat-status" role="status"></p></aside>
   </div>
   <div class="cards">
-    <article class="card"><h2 data-i18n="season.title"></h2><p data-i18n="season.intro"></p>
-      <label><span data-i18n="season.choose"></span><select id="season-region"></select></label>
+    <article class="card"><h2 data-i18n="season.title">Regionale Saisonphase</h2><p data-i18n="season.intro">Auswertung eigener, lokal gespeicherter Phänologie im Suchradius. Für andere Regionen liegen derzeit keine Regeln vor.</p>
+      <label><span data-i18n="season.choose">Regelregion</span><select id="season-region"></select></label>
       <p><a href="#wissen-season" data-i18n="knowledge.radarSeason">Blühphasen und Morchelsaison</a></p>
-      <div id="season-result" aria-live="polite"></div><a href="#fundbuch" data-i18n="profile.openJournal"></a>
+      <div id="season-result" aria-live="polite"></div><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a>
     </article>
-    <article class="card"><h2 data-i18n="status.history"></h2><p data-i18n="status.historyIntro"></p><div id="visit-summary"></div></article>
-    <article class="card"><h2 data-i18n="terrain.title"></h2><button id="terrain" data-i18n="terrain.load"></button><div id="terrain-result" aria-live="polite"></div></article>
+    <article class="card"><h2 data-i18n="status.history">Persönliche Standortaktivität</h2><p data-i18n="status.historyIntro">Auswertung lokaler Einträge im Suchradius. Unterschiede in Aufwand und Abdeckung begrenzen den Vergleich.</p><div id="visit-summary"></div></article>
+    <article class="card"><h2 data-i18n="terrain.title">Gelände am Suchpunkt</h2><button id="terrain" data-i18n="terrain.load">Gelände laden</button><div id="terrain-result" aria-live="polite"></div></article>
   </div>
   <p><a href="#wissen-sites" data-i18n="knowledge.radarHabitats">Lebensräume und Standortmerkmale</a></p>
   <div id="habitat-detail" aria-live="polite"></div>
-  <details class="card habitat-results"><summary data-i18n="habitat.areaDetails"></summary><div id="habitats" class="cards"></div></details>
-  <details class="card habitat-results"><summary data-i18n="habitat.targets"></summary><div id="habitat-targets"></div></details>
-  <article class="card weather"><h2 data-i18n="weather.title">Wetter und Boden</h2><p data-i18n="weather.intro">Open-Meteo-Modellwerte für den Suchpunkt.</p><button id="weather" data-i18n="weather.load">Wetter laden</button><div id="weather-result" aria-live="polite"></div><details><summary data-i18n="archive.title"></summary>
-    <form id="archive-form"><label><span data-i18n="archive.year"></span><input name="year" type="number" min="1940" required></label><button data-i18n="archive.load"></button></form>
-    <p data-i18n="archive.note"></p><div id="archive-result" aria-live="polite"></div></details></article>
-  <article class="card weather"><h2 data-i18n="status.uncertainty"></h2><p data-i18n="status.uncertaintyNote"></p><p data-i18n="status.experiment"></p></article>
+  <details class="card habitat-results"><summary data-i18n="habitat.areaDetails">Habitat- und Wachstumsdaten</summary><div id="habitats" class="cards"></div></details>
+  <details class="card habitat-results"><summary data-i18n="habitat.targets">Private Suchziele</summary><div id="habitat-targets"></div></details>
+  <article class="card weather"><h2 data-i18n="weather.title">Wetter und Boden</h2><p data-i18n="weather.intro">Open-Meteo-Modellwerte für den Suchpunkt.</p><button id="weather" data-i18n="weather.load">Wetter laden</button><div id="weather-result" aria-live="polite"></div><details><summary data-i18n="archive.title">Wetterarchiv Februar bis Juni</summary>
+    <form id="archive-form"><label><span data-i18n="archive.year">Historisches Jahr</span><input name="year" type="number" min="1940" required></label><button data-i18n="archive.load">Archiv laden</button></form>
+    <p data-i18n="archive.note">Open-Meteo-Reanalysewerte für abgeschlossene Jahre. Monatsniederschlag und Frosttage erscheinen nur bei vollständigen Daten.</p><div id="archive-result" aria-live="polite"></div></details></article>
+  <article class="card weather"><h2 data-i18n="status.uncertainty">Datenqualität und Prognosesicherheit</h2><p data-i18n="status.uncertaintyNote">Kartierte Merkmale, Modellwerte und persönliche Beobachtungen werden getrennt angezeigt. Ein kalibrierter Suchindex liegt noch nicht vor.</p><p data-i18n="status.experiment">Tieraktivität und Vegetationsmerkmale bleiben experimentelle Beobachtungen und werden nicht gewichtet.</p></article>
 </section>
-<section id="arten"><header class="intro"><div><h1 data-i18n="nav.species">Artenlexikon</h1><p data-i18n="species.intro">Morcheln, Verwechslungspartner und Begleitpflanzen.</p></div></header><p data-i18n="editor.safety"></p><div id="filters" class="actions"></div><div id="species" class="cards"></div></section>
-<section id="wissen"><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Saison und verantwortungsvolle Suche.</p></div></header><div id="knowledge-contents" class="knowledge-contents" role="navigation" data-i18n-label="knowledge.contents"></div><div id="knowledge" class="knowledge-chapters"></div></section>
+<section id="arten"><header class="intro"><div><h1 data-i18n="nav.species">Artenlexikon</h1><p data-i18n="species.intro">Morcheln, Verwechslungspartner und Begleitpflanzen.</p></div></header><p data-i18n="editor.safety">Die Bildzuordnungen sind teilweise vorläufig. Pilze vor dem Verzehr im Zweifel von einer Pilzsachverständigen oder einem Pilzsachverständigen prüfen lassen.</p><div id="filters" class="actions"></div><div id="species" class="cards"></div></section>
+<section id="wissen"><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Boden, Saison und Merkmale im Gelände.</p></div></header><div id="knowledge-contents" class="knowledge-contents" role="navigation" data-i18n-label="knowledge.contents"></div><div id="knowledge" class="knowledge-chapters"><section class="knowledge-group" id="wissen-sites"></section><section class="knowledge-group" id="wissen-conditions"></section><section class="knowledge-group" id="wissen-season"></section><section class="knowledge-group" id="wissen-field"></section></div></section>
 <section id="fundbuch">
   <header class="intro"><div><h1 data-i18n="nav.journal">Fundbuch</h1><p data-i18n="journal.intro">Verwalte deine Funde und sichere sie als Datei.</p></div></header>
   <div class="dashboard">
-    <article class="card map-card"><h2 data-i18n="journal.map">Fundkarte</h2><p id="journal-search-point"></p><button type="button" data-gps="search" class="secondary" data-i18n="gps.myLocation">Mein Standort</button><div id="journal-map" class="map" aria-label="Karte der Fundorte" data-i18n-label="journal.mapLabel"></div><p data-i18n="journal.localMap"></p><button type="button" id="journal-tiles" class="secondary" data-i18n="journal.loadTiles"></button><div id="journal-layers"></div><div class="community-legend"></div><div class="community-status" role="status"></div><p data-i18n="journal.mapHint">Klicke auf die Karte, um den Fundort zu setzen.</p></article>
+    <article class="card map-card"><h2 data-i18n="journal.map">Fundkarte</h2><p id="journal-search-point"></p><button type="button" data-gps="search" class="secondary" data-i18n="gps.myLocation">Mein Standort</button><div id="journal-map" class="map" aria-label="Karte der Fundorte" data-i18n-label="journal.mapLabel"></div><p data-i18n="journal.localMap">Die Fundkarte zeigt deine Punkte ohne externe Kartendaten. Eine Basiskarte kannst du für diese Ansicht ausdrücklich laden.</p><button type="button" id="journal-tiles" class="secondary" data-i18n="journal.loadTiles">Externe Basiskarte laden</button><div id="journal-layers"></div><div class="community-legend"></div><div class="community-status" role="status"></div><p data-i18n="journal.mapHint">Klicke auf die Karte, um den Fundort zu setzen.</p></article>
     <form id="entry-form" class="card"><h2 id="entry-title" data-i18n="journal.new">Fund eintragen</h2><div class="fields"><label><span data-i18n="journal.latitude">Breitengrad</span><input name="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-i18n="journal.longitude">Längengrad</span><input name="lon" type="number" min="-180" max="180" step="any" required></label></div>
     <button type="button" class="secondary" data-gps="journal" data-i18n="gps.recordLocation">GPS als Fundpunkt übernehmen</button>
     <div class="fields"><label><span data-i18n="journal.date">Funddatum</span><input name="date" type="date" required></label><label><span data-i18n="journal.count">Anzahl</span><input name="count" type="number" min="0" value="1" required></label></div>
-    <label><span data-i18n="outcome.label"></span><select name="outcome"></select></label><p data-i18n="outcome.noneHint"></p><label><span data-i18n="journal.kind">Pilzart</span><input name="kind" list="kinds"></label><datalist id="kinds"><option data-i18n="kind.yellowMorel">Speisemorchel</option><option data-i18n="kind.blackMorel">Spitzmorchel</option><option data-i18n="kind.halfFree">Käppchenmorchel</option><option data-i18n="kind.unknown">Unbekannt</option></datalist>
+    <label><span data-i18n="outcome.label">Suchergebnis</span><select name="outcome"></select></label><p data-i18n="outcome.noneHint">Nullfunde dokumentieren den Suchgang, nicht die Abwesenheit von Morcheln.</p><label><span data-i18n="journal.kind">Pilzart</span><input name="kind" list="kinds"></label><datalist id="kinds"><option data-i18n="kind.yellowMorel">Speisemorchel</option><option data-i18n="kind.blackMorel">Spitzmorchel</option><option data-i18n="kind.halfFree">Käppchenmorchel</option><option data-i18n="kind.unknown">Unbekannt</option></datalist>
     <label><span data-i18n="journal.habitat">Habitat</span><input name="habitat"></label><label><span data-i18n="journal.plants">Begleitpflanzen</span><input name="plants"></label><label><span data-i18n="journal.notes">Notizen</span><textarea name="notes" rows="2"></textarea></label>
     <label><span data-i18n="journal.photos">Fotos</span><input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><label><input type="checkbox" name="removePhotos"> <span data-i18n="journal.removePhotos">Vorhandene Fotos entfernen</span></label>
-    <details id="observation-details"><summary data-i18n="journal.observation"></summary><div id="observation-fields"></div></details>
+    <details id="observation-details"><summary data-i18n="journal.observation">Weitere Beobachtungen</summary><div id="observation-fields"></div></details>
     <div class="actions"><button data-i18n="journal.save">Speichern</button><button type="button" id="cancel-edit" class="secondary" hidden data-i18n="common.cancel">Abbrechen</button></div></form>
   </div>
   <p id="journal-status" role="status"></p>
   <div class="actions"><button id="backup" data-i18n="journal.backup">Fundbuch sichern</button><label class="file-label"><span data-i18n="journal.restore">Sicherung importieren</span><input id="restore" type="file" accept=".json,application/json"></label></div>
   <div id="entries" class="cards"></div>
 </section>
+<section id="community">
+  <header class="intro"><div><h1 data-i18n="nav.community">Community</h1><p data-i18n="experience.intro">Persönliche Erfahrungsberichte von Mitgliedern rund um die Morchelsuche.</p></div></header>
+  <button id="experience-refresh" type="button" class="secondary" data-i18n="experience.refresh">Erfahrungsberichte aktualisieren</button>
+  <div id="experience-actions"></div>
+  <p id="experience-status" role="status"></p>
+  <div id="experience-feed" class="cards"></div>
+</section>
 <section id="profil"><header class="intro"><div><h1 data-i18n="nav.profile">Profil</h1><p data-i18n="profile.local">Lokaler Modus</p></div></header><article class="card"><label for="language" data-i18n="profile.language">Sprache</label><select id="language"></select><p data-i18n="profile.languageReload">Beim Sprachwechsel wird die Ansicht neu geladen.</p><p id="language-status" role="status" hidden></p></article><article class="card"><h2 data-i18n="profile.data">Deine Daten</h2><p data-i18n="profile.storage">Funddaten und Fotos bleiben im Speicher dieses Browsers. Sichere sie regelmäßig im Fundbuch. Eine Community-Freigabe veröffentlicht ausschließlich Art und ungefähre Rasterregion.</p><p data-i18n="profile.services">Karten-, Such-, Habitat- und Wetteranfragen gehen an externe Dienste. GPS wird nur auf Knopfdruck abgefragt.</p><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a></article><article class="card community-panel">
   <h2 data-i18n="community.title">Community-Meldungen</h2>
-  <p data-i18n="community.explain"></p><p id="community-account-status" role="status"></p>
+  <p data-i18n="community.explain">Erst eine ausdrückliche Freigabe veröffentlicht Art und Rasterregion. Das Raster misst 0,1° je Richtung. Private Fundbuchdaten bleiben auf diesem Gerät.</p><p id="community-account-status" role="status"></p>
   <form id="community-login" hidden>
     <label><span data-i18n="community.email">E-Mail</span><input name="email" type="email" autocomplete="username" required></label>
     <label><span data-i18n="community.password">Passwort</span><input name="password" type="password" autocomplete="current-password" required></label>

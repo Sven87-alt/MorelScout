@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {evidenceFor, findHabitats, geometryFor, growthIndex, habitatIndex, overpassQuery, processHabitats} from '../habitat.js';
+import {evidenceFor, findHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, overpassQuery, processHabitats} from '../habitat.js';
 
 const geo = points => points.map(([lon,lat]) => ({lon,lat}));
 const outer = [[8,49],[8.002,49],[8.002,49.002],[8,49.002],[8,49]];
@@ -57,6 +57,56 @@ test('Overpass adapter falls back and caches a successful polygon response', asy
     const result = await findHabitats([49,8],50);
     assert.equal(result.items.length,1);
     assert.equal(await findHabitats([49,8],50),result);
-    assert.deepEqual(hosts,['overpass-api.de','overpass.kumi.systems']);
+    assert.deepEqual(hosts,['overpass-api.de','overpass.private.coffee']);
+  } finally { globalThis.fetch = original; }
+});
+
+test('floodplain woodland has a distinct yellow-morel profile with evidence for oak', () => {
+  const wood = {...orchard,id:2,tags:{natural:'wood',flood_prone:'yes',genus:'Quercus',leaf_type:'broadleaved'}};
+  const {items} = processHabitats([orchard,wood],[49,8]);
+  assert.equal(items[0].yellowProfile,'orchard');
+  assert.deepEqual(items[0].ratings.yellow.notes,['orchardMeadow']);
+  assert.equal(items[1].yellowProfile,'floodplain');
+  assert.deepEqual(items[1].ratings.yellow.notes,['broad','oak','flood']);
+  assert.equal(evidenceFor({natural:'wood'},'wood',false,false,false).yellowProfile,null);
+});
+
+test('floodplain season and site checks are independent and missing observations stay unknown', () => {
+  assert.deepEqual(floodplainSite({}),{});
+  assert.deepEqual(floodplainSite({closedCanopy:true,moistDrained:false,calcareous:true}),{calcareous:true,moistDrained:false});
+  assert.equal(floodplainSeason({calcareous:true}),'seasonUnknown');
+  assert.equal(floodplainSeason({closedCanopy:false}),'seasonUnknown');
+  assert.equal(floodplainSeason({closedCanopy:true}),'ending');
+  assert.equal(floodplainSeason({garlicBloom:true}),'ending');
+  assert.equal(floodplainSeason({closedCanopy:false,garlicBloom:false}),'noEndSigns');
+});
+
+test('usable Overpass partial data survives an unsuccessful fallback', async () => {
+  const original = fetch;
+  let attempts = 0;
+  globalThis.fetch = async () => ++attempts === 1
+    ? Response.json({elements:[orchard],remark:'runtime error: Query timed out'})
+    : new Response(null,{status:503});
+  try {
+    const {items,incomplete} = await findHabitats([49,8],25);
+    assert.equal(attempts,2);
+    assert.equal(items[0].id,'way/1');
+    assert.equal(incomplete,true);
+  } finally { globalThis.fetch = original; }
+});
+
+test('cancelled Overpass search does not query the fallback', async () => {
+  const original = fetch;
+  const controller = new AbortController();
+  let attempts = 0;
+  globalThis.fetch = async (url,{signal}) => {
+    attempts++;
+    controller.abort();
+    assert.equal(signal.aborted,true);
+    return new Response(null,{status:503});
+  };
+  try {
+    await assert.rejects(findHabitats([49,8],10,{signal:controller.signal}), {name:'AbortError'});
+    assert.equal(attempts,1);
   } finally { globalThis.fetch = original; }
 });
