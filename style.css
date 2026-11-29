@@ -177,3 +177,15 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 
 /* Desktop radar summary: use both columns without empty tracks. */
 @media(min-width:761px){#radar > .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Dark Forest theme: retain functional map and season colours. */
+:root{color-scheme:dark;--paper:#101c16;--white:#24372c;--ink:#e6f0e8;--muted:#b9cbbd;--line:#40594a;--green:#83b68d;--soft:#30483a}
+.top{background:#172820}
+button,.habitat-navigation-link{color:#102017}
+button.secondary,button[aria-pressed="false"],.file-label{color:var(--ink)}
+input,textarea,select{background:#172820;color:var(--ink);border-color:#607c68}
+dialog{background:var(--white);color:var(--ink)}
+.leaflet-container{color-scheme:light;color:#23372a}
+.leaflet-popup-content p{color:#34483a}
+.leaflet-container a{color:#315c3d}
+:focus-visible{outline:2px solid #a6d5ad;outline-offset:2px}
