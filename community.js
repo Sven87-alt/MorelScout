@@ -1,6 +1,7 @@
 import {services} from './config.js';
 
 export const communitySpecies = Object.freeze({
+  veinedCup:{label:'species.veinedCup.name',color:'#875c38',names:[]},
   yellow:{label:'species.yellowMorel.name', color:'#a05b00', names:['speisemorchel','speisemorchel-gruppe','yellow morel','yellow morel group','morchella esculenta agg.']},
   black:{label:'species.blackMorel.name', color:'#5f3792', names:['spitzmorchel','spitzmorchel-gruppe','black morel','black morel group','morchella sect. distantes']},
   halfFree:{label:'kind.halfFree', color:'#00756c', names:['käppchenmorchel','half-free morel','morchella semilibera']},
