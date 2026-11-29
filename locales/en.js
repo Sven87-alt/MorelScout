@@ -319,6 +319,7 @@ export default {
   "filter.plants": "Indicator plants",
   "filter.limeIndicators": "Indicator plants for potential morel sites (lime and base indicators)",
   "filter.blackIndicators": "Indicator plants for potential black morel sites",
+  "filter.seasonIndicators": "Indicator plants for the right collecting season",
   "species.coltsfoot.name": "Coltsfoot",
   "lexicon.coltsfoot.recognition": "Yellow flowers often appear before the leaves.",
   "lexicon.coltsfoot.habitat": "Open banks and track margins.",
