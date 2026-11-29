@@ -420,7 +420,9 @@ function packageGallery(id) {
   const photos = imagesFor(id);
   if (!photos.length) return [];
   const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : 'provisional';
-  return [node('p',t('images.'+type)),gallery(photos.map(image => image.pfad),t('species.'+id+'.name'))];
+  const label = id === 'giantFalseMorel' ? t('images.yellowGiant') : t('species.'+id+'.name');
+  return [...(id === 'giantFalseMorel' ? [node('p',label)] : []),
+    node('p',t('images.'+type)),gallery(photos.map(image => image.pfad),label)];
 }
 
 function renderSpecies(filter = 'all') {

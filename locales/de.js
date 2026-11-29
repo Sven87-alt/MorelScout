@@ -429,6 +429,7 @@ export default {
   "community.markerStyle": "Artfarben für private und öffentliche Funde. Öffentliche Marker haben einen gestrichelten Rand.",
   "images.provisional": "Vorläufig zugeordnetes Bildmaterial. Keine bestätigte Artbestimmung und keine Verzehrfreigabe.",
   "images.illustration": "KI-generierte Illustration. Kein Foto und keine Bestimmungshilfe.",
+  "images.yellowGiant": "Bildzuordnung des Betreibers: Gelbe Riesenlorchel.",
   "images.archive": "Zeichnung aus dem Archiv. Keine Bestimmungshilfe.",
   "images.phenology": "Wildkirsch-, Birken- und Apfelblüte, Eschenknospen und Löwenzahn ergänzen persönliche phänologische Beobachtungen. Die Abbildungen zeigen Vegetationsmerkmale und ändern die Saisonregel zur Birnenblüte nicht.",
   "species.conifers.name": "Nadelbäume",

@@ -1,7 +1,8 @@
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {imagesFor} from '../image-catalog.js';
+import {packageImages} from '../package-images.js';
 
 test('all 40 assignments have an album and the selected half-free morel comes first', () => {
   const data = JSON.parse(readFileSync(new URL('../bildzuordnung.json',import.meta.url),'utf8'));
@@ -13,4 +14,10 @@ test('all 40 assignments have an album and the selected half-free morel comes fi
   assert.equal(new Set(linked.map(image => image.pfad)).size,40);
   assert.deepEqual(linked.map(image => image.pfad).sort(),data.map(image => image.pfad).sort());
   assert.equal(imagesFor('halfFree',data)[0].datei,'pexels-chris-f-38966-31937698.jpg');
+});
+
+test('the published package contains every assigned web copy', () => {
+  const assignments = JSON.parse(readFileSync(new URL('../bildzuordnung.json',import.meta.url),'utf8'));
+  assert.deepEqual(packageImages,assignments);
+  for (const image of packageImages) assert.ok(existsSync(new URL('../'+image.pfad,import.meta.url)),image.pfad);
 });

@@ -429,6 +429,7 @@ export default {
   "community.markerStyle": "Species colours apply to private and public finds. Public markers have a dashed border.",
   "images.provisional": "Provisionally assigned imagery. It does not establish an identification or whether a specimen is safe to eat.",
   "images.illustration": "AI-generated illustration. Not a photograph or an identification aid.",
+  "images.yellowGiant": "Image assigned by the operator: yellow giant false morel.",
   "images.archive": "Drawing from the archive. Not an identification aid.",
   "images.phenology": "Wild cherry, birch and apple blossom, ash buds and dandelions accompany personal phenological observations. The images show vegetation features and do not change the pear blossom season rule.",
   "species.conifers.name": "Conifers",

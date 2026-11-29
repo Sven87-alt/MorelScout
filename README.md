@@ -102,3 +102,9 @@ Der Wissensbereich enthält zwölf Kapitel auf Deutsch und Englisch in vier Them
 Radar und Fundbuch teilen Suchpunkt, Ortsname, Kartenausschnitt, Zoom und Radius. Diese Angaben werden lokal gespeichert. „Mein Standort“ wählt den per GPS ermittelten Suchpunkt ausdrücklich aus. „GPS als Fundpunkt übernehmen“, Kartenklick und Koordinateneingabe im Fundbuch ändern nur den Fundentwurf. Für die Fundkarte gilt weiterhin die gesonderte Zustimmung zum Laden externer Basiskarten.
 
 Chromium prüfte mit echtem Leaflet und simulierten Orts- und GPS-Antworten den Wechsel zwischen Lübbenau, Aachen und München, die Rückkehr per GPS, die lokale Wiederherstellung des Suchgebiets und die sofortige Aktualisierung beider Karten beim Anlegen, Bearbeiten und Löschen.
+
+## Bildpaket
+
+Die 40 zusätzlichen Webkopien liegen unter `bilder/`. `bildzuordnung.json` enthält die redaktionellen Zuordnungen. Die Art- und Pflanzenkarten sowie ausgewählte Wissensartikel nutzen denselben Katalog. Die Zuordnungen sind vorläufig. Die Maiglöckchen-Darstellung ist als KI-Illustration markiert und die Knospenzeichnung liegt im Archiv. Alle 21 bisherigen Originalfotos unter `photos/` bleiben erhalten.
+
+Bei einem erneuten Import beide ZIP-Teile in dasselbe Verzeichnis entpacken. Mit Python und Pillow aus dem Repository `python3 scripts/import-images.py VERZEICHNIS` ausführen, wobei `VERZEICHNIS` den Ordner `bilder/` enthält. Der Import setzt alle 40 Dateien voraus und erstellt Webkopien mit maximal 1600 Pixeln an der längsten Seite ohne EXIF- und XMP-Daten. Bereits geladene Paketbilder bleiben im Offline-Cache verfügbar.
