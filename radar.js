@@ -1,5 +1,6 @@
 import {terrainFromSamples} from './observations.js';
 import {language} from './i18n.js';
+import {services} from './config.js';
 
 export async function request(url, options = {}) {
   const {signal,timeout = 30000,...fetchOptions} = options;
@@ -20,9 +21,38 @@ export async function request(url, options = {}) {
   }
 }
 
+let nominatimQueue = Promise.resolve();
+let nextNominatimRequest = 0;
+
+function nominatim(path, params, signal) {
+  const result = nominatimQueue.then(async () => {
+    if (!services.nominatimUrl) throw new Error('Nominatim is disabled');
+    const wait = nextNominatimRequest-Date.now();
+    if (wait > 0) await new Promise(resolve => setTimeout(resolve,wait));
+    if (signal?.aborted) throw signal.reason;
+    const url = new URL(path,services.nominatimUrl);
+    url.search = params;
+    try {
+      return await request(url.href,{signal,timeout:8000});
+    } finally {
+      nextNominatimRequest = Date.now()+1000;
+    }
+  });
+  nominatimQueue = result.catch(() => {});
+  return result;
+}
+
+export async function lookupOutline(type,id,signal) {
+  const params = new URLSearchParams({
+    format:'jsonv2',osm_ids:(type === 'way' ? 'W' : 'R')+id,polygon_geojson:'1',
+  });
+  const results = await nominatim('lookup',params,signal);
+  return results.find(item => item.osm_type === type && Number(item.osm_id) === Number(id))?.geojson;
+}
+
 export async function searchPlaces(query) {
   const params = new URLSearchParams({format:'jsonv2', countrycodes:'de', limit:'5', q:query, 'accept-language':language});
-  return request('https://nominatim.openstreetmap.org/search?' + params);
+  return nominatim('search',params);
 }
 
 export async function weatherAt([lat, lon], options) {

@@ -198,3 +198,32 @@ test('a rate-limited host is skipped on later batches while the backup is availa
   await findHabitats([49.01,8],10);
   assert.deepEqual(hosts,['overpass-api.de',...Array(4).fill('overpass.private.coffee')]);
 });
+
+test('a failed Overpass outline can be recovered by exact OSM ID with its interior ring', async t => {
+  let lookupCount = 0;
+  const actualId = 48252415;
+  const outline = {type:'Polygon',coordinates:[outer,inner]};
+  t.mock.method(globalThis,'fetch',async (url,{body} = {}) => {
+    const parsed = new URL(url);
+    if (parsed.hostname === 'nominatim.openstreetmap.org') {
+      lookupCount++;
+      assert.equal(parsed.pathname,'/lookup');
+      assert.equal(parsed.searchParams.get('osm_ids'),'W'+actualId);
+      assert.equal(parsed.searchParams.get('polygon_geojson'),'1');
+      return Response.json([
+        {osm_type:'way',osm_id:6,geojson:{type:'Point',coordinates:[8,49]}},
+        {osm_type:'way',osm_id:actualId,geojson:outline},
+      ]);
+    }
+    if (body.get('data').includes('->.site')) return Response.json({elements:[]});
+    return new Response(null,{status:503});
+  });
+  const item = {id:'way/'+actualId,tags:{landuse:'forest',leaf_type:'mixed'}};
+  const stages = [];
+  const result = await loadHabitatDetails(item,[49,8],{progress:stage => stages.push(stage)});
+  assert.deepEqual(result.geometry,outline);
+  assert.deepEqual(result.ratings.yellow.notes,['broad']);
+  assert.ok(stages.includes('outlineFallback'));
+  await loadHabitatDetails(item,[49,8]);
+  assert.equal(lookupCount,1);
+});
