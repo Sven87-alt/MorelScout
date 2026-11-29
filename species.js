@@ -9,7 +9,6 @@ export const species = [
   ["plants", "wildGarlic", "Allium ursinum", [1746]],
   ["plants", "primrose", "Primula sp.", [2321]],
   ["plants", "orchid", "Orchis sp.", [1823, 1824]],
-  ["gallery", "finds", "", [1775, 2219, 2328]],
   ["trees", "ash", "Fraxinus excelsior", []],
   ["trees", "poplar", "Populus spp.", []],
   ["trees", "wildCherry", "Prunus avium", [2148]],
@@ -41,6 +40,7 @@ const seasonalIndicators = new Set(['apple', 'sloe', 'pear', 'stoneFruit', 'dand
 export function speciesForFilter(filter) {
   if (filter === 'all') return species;
   if (filter === 'plants') return [];
+  if (filter === 'trees') return species.filter(([category,id]) => category === 'trees' || id === 'apple');
   if (!indicatorGroups.includes(filter)) return species.filter(([category]) => category === filter);
   return species.filter(([category, id]) => {
     if (category !== 'plants') return false;
