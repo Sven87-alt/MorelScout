@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historicalWeatherAt, terrainAt, weatherAt} from '../radar.js';
+import {historicalWeatherAt, sharedWeatherAt, terrainAt, weatherAt} from '../radar.js';
 
 test('provider adapters use documented parameters and validated terrain samples', async () => {
   const original = fetch;
@@ -22,9 +22,18 @@ test('provider adapters use documented parameters and validated terrain samples'
     assert.equal(seen[1].searchParams.get('end_date'),'2025-06-30');
     await weatherAt([49,8]);
     assert.equal(seen[2].searchParams.get('past_days'),'30');
+    assert.equal(seen[2].searchParams.get('forecast_days'),'8');
     assert.match(seen[2].searchParams.get('hourly'),/soil_temperature_6cm/);
     await assert.rejects(historicalWeatherAt([49,8],1939),RangeError);
     globalThis.fetch = async () => new Response(null,{status:503});
     await assert.rejects(weatherAt([49,8]),/503/);
   } finally { globalThis.fetch = original; }
+});
+
+test('season outlook and weather panel share a request only for the same point', async t => {
+  const fetch = t.mock.method(globalThis,'fetch',async () => Response.json({daily:{time:[]}}));
+  const first = sharedWeatherAt([49.12,8.85]);
+  assert.equal(sharedWeatherAt([49.12,8.85]),first);
+  await Promise.all([first,sharedWeatherAt([51.76,14.33])]);
+  assert.equal(fetch.mock.callCount(),2);
 });

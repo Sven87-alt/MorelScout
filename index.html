@@ -37,10 +37,11 @@
   </div>
   <aside id="habitat-detail" aria-labelledby="habitat-detail-title" hidden></aside>
   <div class="cards">
-    <article class="card"><h2 data-i18n="season.title">Regionale Saisonphase</h2><p data-i18n="season.intro">Auswertung eigener, lokal gespeicherter Phänologie im Suchradius. Für andere Regionen liegen derzeit keine Regeln vor.</p>
-      <label><span data-i18n="season.choose">Regelregion</span><select id="season-region"></select></label>
-      <p><a href="#wissen-season" data-i18n="knowledge.radarSeason">Blühphasen und Morchelsaison</a></p>
-      <div id="season-result" aria-live="polite"></div><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a>
+    <article class="card season-card">
+      <h2 data-i18n="season.title">Regionale Saisonphase</h2>
+      <p data-i18n="season.intro">Experimentelle Suchhilfe für Spitz- und Speisemorcheln.</p>
+      <div id="season-result"></div>
+      <a href="#wissen-season" data-i18n="knowledge.radarSeason">Blühphasen und Morchelsaison</a>
     </article>
     <article class="card"><h2 data-i18n="status.history">Persönliche Standortaktivität</h2><p data-i18n="status.historyIntro">Auswertung lokaler Einträge im Suchradius. Unterschiede in Aufwand und Abdeckung begrenzen den Vergleich.</p><div id="visit-summary"></div></article>
     <article class="card"><h2 data-i18n="terrain.title">Gelände am Suchpunkt</h2><button id="terrain" data-i18n="terrain.load">Gelände laden</button><div id="terrain-result" aria-live="polite"></div></article>
