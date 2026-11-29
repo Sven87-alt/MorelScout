@@ -55,9 +55,25 @@ export async function searchPlaces(query) {
   return nominatim('search',params);
 }
 
+const weatherCache = new Map();
+const weatherLifetime = 15*60*1000;
+
+export function sharedWeatherAt(point) {
+  const key = point.join(',');
+  const existing = weatherCache.get(key);
+  if (existing && existing.expires > Date.now()) return existing.result;
+  if (weatherCache.size >= 12) weatherCache.delete(weatherCache.keys().next().value);
+  const entry = {expires:Date.now()+weatherLifetime,result:weatherAt(point)};
+  weatherCache.set(key,entry);
+  entry.result.catch(() => {
+    if (weatherCache.get(key) === entry) weatherCache.delete(key);
+  });
+  return entry.result;
+}
+
 export async function weatherAt([lat, lon], options) {
   const params = new URLSearchParams({
-    latitude:lat, longitude:lon, timezone:'auto', past_days:'30', forecast_days:'7',
+    latitude:lat, longitude:lon, timezone:'auto', past_days:'30', forecast_days:'8',
     daily:'temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,sunshine_duration,wind_speed_10m_max,wind_direction_10m_dominant,et0_fao_evapotranspiration',
     hourly:'temperature_2m,relative_humidity_2m,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm',
   });

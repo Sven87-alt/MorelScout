@@ -1,4 +1,4 @@
-import {historicalWeatherAt, terrainAt, weatherAt} from './radar.js';
+import {historicalWeatherAt, terrainAt, sharedWeatherAt} from './radar.js';
 import {rainHistory} from './observations.js';
 import {locale, t} from './i18n.js';
 
@@ -27,7 +27,7 @@ function table(headers, rows) {
 
 function weatherView(output, {daily, hourly, timezone}, displayDate) {
   if (!Array.isArray(daily?.time) || !daily.time.length || !Array.isArray(hourly?.time)) throw new Error('Missing weather series');
-  const completedCount = daily.time.length - 7;
+  const completedCount = daily.time.length - 8;
   if (completedCount < 0) throw new Error('Missing forecast days');
   const hourlyIndices = new Map(hourly.time.map((time,index) => [time,index]));
   const rows = daily.time.map((day,i) => {
@@ -100,7 +100,7 @@ export function initializeEnvironmentView(getPoint, displayDate) {
       }
     });
   }
-  bind($('weather'),'click','weather-result','weather.loading','weather.failed',weatherAt,weatherView);
+  bind($('weather'),'click','weather-result','weather.loading','weather.failed',sharedWeatherAt,weatherView);
   bind($('terrain'),'click','terrain-result','terrain.loading','terrain.failed',terrainAt,(output,terrain) => {
     if (!terrain) throw new Error('Missing terrain data');
     const directions = ['n','ne','e','se','s','sw','w','nw'];

@@ -3,7 +3,8 @@ import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
-import {distanceKm, observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
+import {initializeSeasonView} from './season-view.js';
+import {distanceKm, observationData, observationFields, outcomes, regions, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, references, tables} from './knowledge.js';
@@ -13,6 +14,7 @@ import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColor
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
+const updateSeason = initializeSeasonView($('season-result'));
 const journal = $('entry-form');
 const fields = journal.elements;
 const maps = {};
@@ -634,6 +636,7 @@ function route() {
   if (current === 'community') refreshExperiences();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   if (activeMap === 'journal') renderEntries();
+  else refreshSeason();
   if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
   syncViewport();
 }
@@ -1204,8 +1207,6 @@ function initializeCommunity() {
 
 function initObservationForm() {
   addOptions(fields.outcome,outcomes,'outcome.');
-  addOptions($('season-region'),['other','kraichgau'],'value.');
-  $('season-region').addEventListener('change', renderLocalRadar);
   for (const [name,type] of Object.entries(observationFields)) {
     const label = node('label',t('obs.'+name));
     const input = node(Array.isArray(type) ? 'select' : 'input');
@@ -1222,14 +1223,13 @@ function initObservationForm() {
   }
 }
 
+function refreshSeason() {
+  updateSeason({point,label:searchLocation.label,finds:entries,radius:searchLocation.radius,visible:activeMap === 'radar'});
+}
+
 function renderLocalRadar() {
+  refreshSeason();
   const radius = Number($('radius').value);
-  const {phase,reason,sample} = seasonPhase(entries,$('season-region').value,clock(),point,radius);
-  $('season-result').replaceChildren(node('strong',t('season.'+phase)),
-    node('p',t('season.'+reason,{days:format(phenologyMaxAge,0)})),
-    ...(sample ? [node('p',t('season.sample',{
-      event:t('event.'+sample.observation.event),date:displayDate(sample.date),
-    }))] : []));
   const {counts,years} = summarizeVisits(entries,point,radius);
   const line = values => outcomes.filter(key => values[key]).map(key => t('outcome.'+key)+': '+format(values[key],0)).join(' · ');
   const text = line(counts);
@@ -1350,6 +1350,8 @@ function renderKnowledge() {
 }
 refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:() => communitySession});
 window.addEventListener('hashchange', route);
+window.addEventListener('focus',refreshSeason);
+setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
 route();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(() => {

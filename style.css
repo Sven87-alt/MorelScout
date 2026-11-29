@@ -133,3 +133,17 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
   max-inline-size: 100%;
   white-space: normal;
 }
+
+.season-card{grid-column:1/-1}
+.season-card h3{margin-block:1.15rem .4rem}
+.season-grid,.season-current{display:grid;gap:.5rem}
+.season-grid{list-style:none;padding:0;margin:0 0 .85rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr))}
+.season-current{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.season-grid li,.season-current>div{display:grid;align-content:start;justify-items:start;gap:.25rem;padding:.6rem;border:1px solid var(--line);border-radius:.65rem}
+.season-grid small{margin-block-start:.2rem}
+.season-current p{margin:.2rem 0}
+.season-rating{display:inline-block;padding:.13rem .42rem;border-radius:.35rem;font-size:.88rem;font-weight:650}
+.season-outside,.season-missing{background:#e9ebea;color:#3f4943}
+.season-low{background:#f8dfdb;color:#751b19}
+.season-moderate{background:#f9ecb7;color:#574002}
+.season-good{background:#dcedd8;color:#204d2f}
