@@ -1,7 +1,7 @@
 import {speciesForName} from './community.js';
 import {distanceKm, visitOutcome} from './observations.js';
 
-export const seasonMonths = [2,3,4,5];
+const seasonMonths = Array.from({length:12},(_,i) => i+1);
 export const seasonSpecies = ['black','yellow'];
 const baseline = {2:1,3:2,4:3,5:2};
 const gradeNames = ['outside','low','moderate','good'];
@@ -16,11 +16,16 @@ const climateReferences = [
   ['Cottbus',[51.76,14.33],4.8,10.0,'cottbus'],
   ['Potsdam',[52.40,13.06],4.7,9.9,'potsdam'],
 ];
-const regionalReports = [
-  {point:[53.89,11.46],key:'wismar',species:'yellow',month:3,
-    url:'https://www.steinpilz-wismar.de/cms/?cat=123'},
-  {point:[48.63,12.50],key:'isar',species:'black',month:5,
-    url:'https://dingolfing-landau.bund-naturschutz.de/pilze-in-unserem-landkreis/pilz-presseartikel/spitzmorchel'},
+// Qualitative summaries of public reports. Anchors identify broad areas, not find sites.
+const regionalProfiles = [
+  {point:[53.89,11.46],radius:95,windows:[
+    {species:'yellow',start:'04-01',end:'04-14',delta:-1},
+    {species:'yellow',start:'05-01',end:'05-14',delta:1},
+  ]},
+  {point:[48.65,12.65],radius:105,windows:[
+    {species:'black',start:'03-22',end:'03-31',delta:1},
+    {species:'black',start:'05-22',end:'05-31',delta:-1},
+  ]},
 ];
 const calendar = new Intl.DateTimeFormat('en-CA',{
   timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23',
@@ -40,8 +45,10 @@ export function seasonClock(now = new Date()) {
   return {date:year+'-'+month+'-'+day,hour};
 }
 
+const inLateTail = date => date.slice(5,8) === '06-' && Number(date.slice(8)) <= 7;
+
 export function seasonWeatherRelevant(date) {
-  return dateRange(date,0,8).some(day => Boolean(baseline[dayIndex(day)]));
+  return dateRange(date,0,8).some(day => Boolean(baseline[dayIndex(day)]) || inLateTail(day));
 }
 
 function regionalContext(point,finds,elevation,date,radius) {
@@ -50,32 +57,39 @@ function regionalContext(point,finds,elevation,date,radius) {
     name:reference[0],march:reference[2],april:reference[3],
     url:'https://wetteratlas.de/stationen/'+reference[4],
   } : null;
-  const reports = regionalReports.filter(report => distanceKm(point,report.point) <= 40);
+  const [profile,profileDistance] = nearest(regionalProfiles,point,row => row.point);
+  const regional = profileDistance <= profile.radius ? profile : null;
   const years = new Map();
   for (const entry of finds) {
     if (visitOutcome(entry) !== 'found' || !validDay(entry.date) || entry.date.slice(0,4) >= date.slice(0,4)
         || distanceKm(point,[entry.lat,entry.lon]) > radius) continue;
     const species = speciesForName(entry.kind);
     if (!seasonSpecies.includes(species)) continue;
-    const key = species+':'+dayIndex(entry.date);
+    const key = species+':'+dayIndex(entry.date)+':'+Math.min(3,Math.floor((Number(entry.date.slice(8))-1)/7));
     if (!years.has(key)) years.set(key,new Set());
     years.get(key).add(entry.date.slice(0,4));
   }
-  return {climate,reports,years,elevation:Number.isFinite(elevation) ? elevation : null};
+  return {climate,regional,years,elevation:Number.isFinite(elevation) ? elevation : null};
 }
 
-function regionalGrade(month,species,region) {
+function regionalGrade(date,species,region) {
+  const month = dayIndex(date);
   let value = baseline[month];
-  if (!value) return 'outside';
-  if (species === 'black' && month === 3) value++;
-  if ((species === 'black' && month === 5) || (species === 'yellow' && month === 3)) value--;
-  if (month === 3 && region.climate) {
+  if (!value) return inLateTail(date) ? 'veryLow' : 'outside';
+  const monthDay = date.slice(5);
+  const window = region.regional?.windows.find(rule =>
+    species === rule.species && rule.start <= monthDay && monthDay <= rule.end);
+  let adjustment = window?.delta ?? 0;
+  if (!window && region.regional && region.climate && monthDay >= '03-15' && monthDay <= '04-07') {
     const earlySpring = (region.climate.march+region.climate.april)/2;
-    value += earlySpring >= 9 ? 1 : earlySpring < 7.5 ? -1 : 0;
+    if (earlySpring < 7.5) adjustment = -1;
   }
-  if (region.elevation !== null && region.elevation >= 650 && [3,4].includes(month)) value--;
-  if (region.reports.some(report => report.species === species && report.month === month)) value = Math.max(2,value);
-  if ((region.years.get(species+':'+month)?.size ?? 0) >= 3) value = clamp(value)+1;
+  if (region.regional && region.elevation >= 650 && monthDay >= '03-15' && monthDay <= '04-14') {
+    adjustment = Math.min(adjustment,-1);
+  }
+  value += adjustment;
+  const slot = Math.min(3,Math.floor((Number(date.slice(8))-1)/7));
+  if ((region.years.get(species+':'+month+':'+slot)?.size ?? 0) >= 3) value = clamp(value)+1;
   return gradeNames[clamp(value)];
 }
 
@@ -114,10 +128,18 @@ function weatherFor(day,current,weather) {
   return {soil,trend,air,rain,frost,dry,forecastRain:weather.rain.get(day) ?? null};
 }
 
-function weatherGrade(base,kind,metrics,forecast) {
-  if (base === 'outside') return {grade:base,reasons:['exceptions'],partial:false};
+function weatherGrade(base,kind,metrics,forecast,region) {
+  if (base === 'outside') return {grade:base,reasons:['outside'],partial:false};
   const {soil,trend,air,rain,frost,dry,forecastRain} = metrics;
   const [week,fortnight,month] = rain;
+  if (base === 'veryLow') {
+    const complete = [soil,trend,air,week,frost,dry].every(Number.isFinite);
+    const coolLocation = region.elevation >= 650
+      || (region.climate && (region.climate.march+region.climate.april)/2 < 7.5);
+    const possible = complete && coolLocation && soil >= (kind === 'black' ? 6 : 8)
+      && air >= 7 && air <= 16 && week >= 7 && frost === 0 && dry < 7 && trend >= -1.5;
+    return {grade:base,reasons:[possible ? 'latePossible' : 'lateRare'],partial:!complete};
+  }
   const partial = [soil,trend,air,week,fortnight,month,frost,dry,...(forecast ? [forecastRain] : [])].some(x => x === null);
   if ([soil,trend,air,week,fortnight,month,frost,dry].every(x => x === null)) {
     return {grade:'missing',reasons:['missing'],partial:true};
@@ -152,13 +174,24 @@ export function buildSeasonOutlook({point,finds = [],radius = 25,weather,now = n
   const daily = dateRange(current.date,0,8).map((date,i) => {
     const metrics = weatherFor(date,current,data);
     return {date,metrics,grades:Object.fromEntries(seasonSpecies.map(kind => [
-      kind,weatherGrade(regionalGrade(dayIndex(date),kind,region),kind,metrics,i>0),
+      kind,weatherGrade(regionalGrade(date,kind,region),kind,metrics,i>0,region),
     ]))};
   });
-  return {
-    region,
-    months:seasonMonths.map(month => ({month,baseline:gradeNames[baseline[month]],
-      grades:Object.fromEntries(seasonSpecies.map(kind => [kind,regionalGrade(month,kind,region)]))})),
-    today:daily[0], forecast:daily.slice(1),
-  };
+  const year = Number(current.date.slice(0,4));
+  const months = seasonMonths.map(month => ({
+    month,
+    baseline:month === 6 ? 'veryLow' : gradeNames[baseline[month] ?? 0],
+    weeks:[1,8,15,22].map((day,index) => {
+      const start = new Date(Date.UTC(year,month-1,day)).toISOString().slice(0,10);
+      const end = new Date(Date.UTC(year,index === 3 ? month : month-1,index === 3 ? 0 : day+6)).toISOString().slice(0,10);
+      const contains = date => date >= start && date <= end;
+      const upcoming = daily.find(item => contains(item.date));
+      return {start,end,current:contains(current.date),weatherDate:upcoming?.date,
+        grades:Object.fromEntries(seasonSpecies.map(kind => [kind,{
+          history:regionalGrade(start,kind,region),
+          weather:upcoming?.grades[kind].grade,
+        }]))};
+    }),
+  }));
+  return {region,months,today:daily[0],forecast:daily.slice(1)};
 }

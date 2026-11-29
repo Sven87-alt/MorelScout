@@ -1224,7 +1224,7 @@ function initObservationForm() {
 }
 
 function refreshSeason() {
-  updateSeason({point,label:searchLocation.label,finds:entries,radius:searchLocation.radius,visible:activeMap === 'radar'});
+  updateSeason({point,finds:entries,radius:searchLocation.radius,visible:activeMap === 'radar'});
 }
 
 function renderLocalRadar() {

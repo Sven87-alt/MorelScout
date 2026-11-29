@@ -2,7 +2,7 @@ import {locale, t} from './i18n.js';
 import {sharedWeatherAt} from './radar.js';
 import {buildSeasonOutlook, seasonClock, seasonSpecies, seasonWeatherRelevant} from './seasonal-outlook.js';
 
-const monthFormat = new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC'});
+const monthFormat = new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'});
 const dayFormat = new Intl.DateTimeFormat(locale,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const number = value => value === null ? '–' : value.toLocaleString(locale,{maximumFractionDigits:1});
 const speciesName = kind => t(kind === 'black' ? 'season.black' : 'season.yellow');
@@ -14,42 +14,67 @@ function element(tag,text,className) {
   return node;
 }
 
-function source(label,url) {
-  const link = element('a',label);
-  link.href = url;
-  return link;
-}
-
 function rating(grade) {
   return element('span',t('season.grade.'+grade),'season-rating season-'+grade);
 }
 
-function render(output,model,{point,label,status}) {
-  const {region,months,today,forecast} = model;
-  const area = label || point.map(value => value.toLocaleString(locale,{maximumFractionDigits:4})).join(' / ');
-  const heading = element('p',t('season.selected',{area}));
-  const context = element('p');
-  if (region.climate) {
-    context.append(t('season.station',{station:region.climate.name})+' ',source('DWD / Wetteratlas',region.climate.url));
-  } else {
-    context.textContent = t('season.noClimate');
-  }
-  if (region.elevation !== null) context.append(' · '+t('season.height',{value:number(region.elevation)}));
-  for (const report of region.reports) {
-    context.append(' · ',source(t('season.report.'+report.key),report.url));
-  }
-  if ([...region.years.values()].some(years => years.size >= 3)) {
-    context.append(' · '+t('season.localFinds'));
-  }
+const symbols = {outside:'–',veryLow:'·',low:'1',moderate:'2',good:'3'};
+const dateLabel = date => dayFormat.format(new Date(date+'T00:00:00Z'));
+const gradeLabel = grade => t('season.grade.'+grade);
 
-  const calendar = element('ul','','season-grid season-months');
-  for (const {month,baseline,grades} of months) {
+function yearBar(months,status) {
+  const calendar = element('ul','','season-year');
+  for (const {month,baseline,weeks} of months) {
     const row = element('li');
-    row.append(element('strong',monthFormat.format(new Date(Date.UTC(2000,month-1,1)))),
-      element('small',t('season.base')),rating(baseline));
-    for (const kind of seasonSpecies) row.append(element('small',speciesName(kind)),rating(grades[kind]));
+    const title = element('strong',monthFormat.format(new Date(Date.UTC(2000,month-1,1))));
+    title.title = t('season.base')+' · '+gradeLabel(baseline);
+    row.append(title);
+    if (weeks.some(week => week.current)) {
+      row.setAttribute('aria-current','date');
+      title.append(element('span',' '+t('season.today'),'season-today-label'));
+    }
+    for (const kind of seasonSpecies) {
+      const track = element('div','','season-track');
+      track.setAttribute('role','group');
+      track.setAttribute('aria-label',speciesName(kind));
+      for (const week of weeks) {
+        const {history,weather} = week.grades[kind];
+        const hasWeather = status === 'ready' && weather && !['outside','missing'].includes(weather);
+        const grade = hasWeather ? weather : history;
+        const segment = element('span',symbols[grade],'season-segment season-'+grade);
+        let label = dateLabel(week.start)+' – '+dateLabel(week.end)+' · '+gradeLabel(history);
+        if (hasWeather) {
+          segment.classList.add('season-weather-segment');
+          label += ' · '+t('season.weatherSegment',{date:dateLabel(week.weatherDate),grade:gradeLabel(grade)});
+        }
+        if (week.current) {
+          segment.classList.add('season-today-segment');
+          label += ' · '+t('season.today');
+        }
+        segment.title = label;
+        segment.setAttribute('role','img');
+        segment.setAttribute('aria-label',label);
+        track.append(segment);
+      }
+      row.append(track);
+    }
     calendar.append(row);
   }
+  return calendar;
+}
+
+function render(output,model,{status}) {
+  const {region,months,today,forecast} = model;
+  const hasLocalFinds = [...region.years.values()].some(years => years.size >= 3);
+  const context = element('p',t(region.regional || hasLocalFinds ? 'season.regionalBasis' : 'season.nationalBasis'));
+  if (hasLocalFinds) context.append(' · '+t('season.localFinds'));
+  const legend = element('ul','','season-legend');
+  for (const [grade,symbol] of Object.entries(symbols)) {
+    const item = element('li');
+    item.append(element('span',symbol,'season-segment season-'+grade),gradeLabel(grade));
+    legend.append(item);
+  }
+  const calendar = yearBar(months,status);
 
   const current = element('div','','season-current');
   for (const kind of seasonSpecies) {
@@ -82,8 +107,8 @@ function render(output,model,{point,label,status}) {
   const progress = element('p',status === 'loading' || status === 'failed' ? t('season.'+status) : '');
   progress.setAttribute('role','status');
   progress.hidden = !progress.textContent;
-  output.replaceChildren(heading,context,
-    element('h3',t('season.history')),element('p',t('season.historyHelp')),calendar,
+  output.replaceChildren(element('h3',t('season.history')),context,
+    element('p',t('season.historyHelp')),legend,calendar,
     element('h3',t('season.current')),progress,current,metrics,
     element('h3',t('season.forecast')),week);
 }
@@ -91,7 +116,7 @@ function render(output,model,{point,label,status}) {
 export function initializeSeasonView(output) {
   let selected;
   let timer;
-  return ({point,label,finds,radius,visible}) => {
+  return ({point,finds,radius,visible}) => {
     const now = new Date();
     const {date,hour} = seasonClock(now);
     const key = JSON.stringify([point,date,visible]);
@@ -112,9 +137,9 @@ export function initializeSeasonView(output) {
       }
     }
     selected.draw = () => render(output,buildSeasonOutlook({point,finds,radius,weather:selected.weather,now}),
-      {point,label,status:selected.status});
+      {status:selected.status});
     if (!visible) return;
-    const drawKey = JSON.stringify([label,radius,hour]);
+    const drawKey = JSON.stringify([radius,hour]);
     if (selected.drawKey !== drawKey || selected.finds !== finds) {
       selected.drawKey = drawKey;
       selected.finds = finds;
