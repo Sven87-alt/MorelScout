@@ -1,0 +1,82 @@
+"""Offline integration check for the GDAL import. Temporary data only."""
+import json
+import runpy
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+from osgeo import gdal, ogr, osr
+
+ROOT = Path(__file__).resolve().parents[1]
+script = runpy.run_path(str(ROOT/'scripts'/'import-habitat-geofabrik.py'))
+builder = script['builder']
+gdal.UseExceptions()
+ogr.UseExceptions()
+osr.UseExceptions()
+
+
+def osm_fixture(path):
+    tags = [
+        (8.01,{'landuse':'orchard','orchard':'meadow_orchard'}),
+        (8.02,{'landuse':'orchard'}),
+        (8.03,{'landuse':'forest','leaf_type':'needleleaved','flood_prone':'yes'}),
+        (8.034,{'landuse':'meadow'}),
+        (8.05,{'natural':'wood','leaf_type':'mixed'}),
+        (8.06,{'natural':'wood','leaf_type':'needleleaved','area':'no'}),
+    ]
+    nodes,ways = [],[]
+    for index,(x,attributes) in enumerate(tags,1):
+        for n,(lon,lat) in enumerate([(x,49.01),(x+.004,49.01),(x+.004,49.014),(x,49.014)],index*10):
+            nodes.append(f'<node id="{n}" lon="{lon}" lat="{lat}"/>')
+        refs = [index*10+i for i in [0,1,2,3,0]]
+        ways.append(f'<way id="{index}">'+''.join(f'<nd ref="{ref}"/>' for ref in refs)
+                    +''.join(f'<tag k="{key}" v="{value}"/>' for key,value in attributes.items())+'</way>')
+    path.write_text('<osm version="0.6">'+''.join(nodes+ways)+'</osm>',encoding='utf-8')
+
+
+def official_fixture(path,archive):
+    ds = ogr.GetDriverByName('GPKG').CreateDataSource(str(path))
+    layer = ds.CreateLayer('wbk',builder['crs'](4326),ogr.wkbPolygon)
+    for key in ('BiotopNr','FFHT_CODE_NR','BiotopName'):
+        layer.CreateField(ogr.FieldDefn(key,ogr.OFTString))
+    for x,code in [(8.10,'91E0*'),(8.11,'91F0'),(8.12,'91D0')]:
+        feature = ogr.Feature(layer.GetLayerDefn())
+        feature.SetField('BiotopNr',str(x))
+        feature.SetField('FFHT_CODE_NR',code)
+        feature.SetField('BiotopName','Test')
+        feature.SetGeometry(builder['rectangle']([x,49.01,x+.003,49.014]))
+        layer.CreateFeature(feature)
+    ds = None
+    with ZipFile(archive,'w') as zipped:
+        zipped.write(path,'fixture/fva.gpkg')
+
+
+with tempfile.TemporaryDirectory() as directory:
+    work = Path(directory)
+    (work/'region.poly').write_text(
+        'Region\n1\n 7.9 48.9\n 8.2 48.9\n 8.2 49.2\n 7.9 49.2\nEND\n'
+        '!2\n 7.92 49.1\n 7.94 49.1\n 7.94 49.12\n 7.92 49.12\nEND\nEND\n',encoding='utf-8')
+    region = script['parse_poly'](work/'region.poly')
+    assert not region.Contains(ogr.CreateGeometryFromWkt('POINT (7.93 49.11)'))
+    osm_fixture(work/'fixture.osm')
+    official_fixture(work/'official.gpkg',work/'official.zip')
+    paths = script['extract_osm'](work/'fixture.osm',work)
+    paths['floodplain'] = script['extract_fva'](work/'official.zip',work,region)
+    sources = [{'source':kind,'kind':kind,'path':str(path),'attribution':'Test only',
+                'license':'Fixture','date':'2026-01-01','url':'https://example.test/'+kind}
+               for kind,path in paths.items()]
+    spec = {'version':'fixture','coverage':builder['envelope'](region),
+            'footprint':json.loads(region.ExportToJson()),'layers':sources}
+    package = work/'habitat-data'
+    builder['build'](spec,package,work)
+    manifest,validation = script['validate_package'](package)
+    assert validation['counts'] == {'orchard':1,'floodplain':2,'potentialFloodplain':1,'coniferMeadow':1}
+    assert manifest['footprint']['type'] in {'Polygon','MultiPolygon'}
+    tile = next((package/'fixture').glob('*.json'))
+    tile.unlink()
+    try:
+        script['validate_package'](package)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Missing tile was not detected')
