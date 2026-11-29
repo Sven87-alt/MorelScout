@@ -263,6 +263,7 @@ export default {
   "season.history": "Saisonverlauf im Jahresüberblick",
   "season.historyHelp": "Je Monat vier Wochenabschnitte. Obere Reihe: Spitzmorcheln. Untere Reihe: Speisemorcheln. Der Rahmen markiert heute, ein Unterstrich die Wettereinschätzung für den ersten verfügbaren Tag im Abschnitt. Im Februar steigen die geringen Aussichten eher gegen Monatsende.",
   "season.nationalBasis": "Deutschlandweites Grundfenster als historische Grundlage.",
+  "season.offSeasonSummary": "Für Spitz- und Speisemorcheln bestehen derzeit keine regulären Suchaussichten. Die Sieben-Tage-Prognose erscheint wieder, sobald das saisonale Suchfenster näher rückt.",
   "season.regionalBasis": "Regionales Suchfenster auf Grundlage historischer Fundmeldungen.",
   "season.today": "Heute",
   "season.weatherSegment": "Wetter am {date}: {grade}",
