@@ -7,7 +7,7 @@ import {initializeSeasonView} from './season-view.js';
 import {distanceKm, observationData, observationFields, outcomes, regions, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
-import {groups, references, tables} from './knowledge.js';
+import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
 import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
@@ -1290,24 +1290,30 @@ catch {
 resetForm();
 showSearchPoint();
 renderEntries();
-function chapterTable(kind) {
-  const wrapper = node('div', '', 'table-scroll');
-  const table = node('table');
-  const header = table.createTHead().insertRow();
-  for (const key of ['event','observation']) header.append(node('th',t('editor.table.'+key)));
-  const body = table.createTBody();
-  for (const id of tables[kind]) {
-    const row = body.insertRow();
-    const key = 'editor.table.'+kind+'.'+id;
-    const label = node('th', t(key+'.key'));
-    label.scope = 'row';
-    row.append(label,node('td',t(key+'.value')));
+function renderPhenologyPhase({id,paragraphs,cues,photos}) {
+  const key = 'knowledge.phenology.'+id;
+  const section = node('section','','phenology-phase');
+  const title = node('h4',t(key+'.title'));
+  title.id = 'phenology-'+id;
+  section.setAttribute('aria-labelledby',title.id);
+  section.append(title);
+  for (let i = 1; i <= paragraphs; i++) {
+    if (cues && i === 2) {
+      section.append(node('p',t(key+'.cues')));
+      const list = node('ul');
+      list.append(...cues.map(cue => node('li',t(key+'.'+cue))));
+      section.append(list);
+    }
+    section.append(node('p',t(key+'.p'+i)));
   }
-  wrapper.append(table);
-  return wrapper;
+  if (photos?.length) {
+    const images = photos.map(([caption,path]) => ({path,caption:t('knowledge.phenology.photo.'+caption)}));
+    section.append(lexiconGallery(images,title.textContent));
+  }
+  return section;
 }
 
-function renderChapter([id, count, sources, tableKind]) {
+function renderChapter([id, count, sources]) {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
   const sourceList = node('ul');
@@ -1322,7 +1328,6 @@ function renderChapter([id, count, sources, tableKind]) {
   const chapter = node('article', '', 'card');
   const illustrations = {
     floodplain:['ash','wildGarlic','yellowMorel'],
-    phenology:['wildCherry','birch','apple','ash','dandelion','pear'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
     halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'], cup:['veinedCup'],
     plants:['wildGarlic','autumnCrocus','lilyIllustration'],
@@ -1335,10 +1340,9 @@ function renderChapter([id, count, sources, tableKind]) {
         const originals = species.find(([,key]) => key === group)[3];
         illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name')));
       }
-      if (id === 'phenology') return [node('h4',t('species.'+group+'.name')),node('p',t('knowledge.phenology.'+group)),...illustrations];
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
-    ...(tableKind ? [chapterTable(tableKind)] : []),
+    ...(id === 'phenology' ? phenologyPhases.map(renderPhenologyPhase) : []),
     ...(sources.length ? [node('h4',t('bio.label')), sourceList] : []));
   return chapter;
 }

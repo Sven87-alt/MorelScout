@@ -25,7 +25,7 @@ export const groups = [
     ['microclimate',2,['topography']],
   ]],
   ['season', [
-    ['phenology',2,['dwd'],'phenology'],
+    ['phenology',2,['dwd']],
     ['plants',2,['flora']],
   ]],
   ['field', [
@@ -37,4 +37,21 @@ export const groups = [
 
 export const chapters = groups.flatMap(([,items]) => items);
 
-export const tables = {phenology:['wildCherry','apple','pear']};
+// Photos are selected for the visible development stage, independently of the lexicon.
+export const phenologyPhases = [
+  {id:'hazel',paragraphs:1},
+  {id:'springFlowers',paragraphs:2,photos:[
+    ['primrose','photos/2321.jpg'],
+    ['anemone','bilder/pflanzen/buschwindroeschen/camera-man-flowers-7902374_1920.jpg'],
+    ['celandine','bilder/pflanzen/scharbockskraut/alicja-flower-3339686_1920.jpg'],
+  ]},
+  {id:'stoneFruit',paragraphs:2,photos:[['cherryBlossom','photos/2148.jpg']]},
+  {id:'peak',paragraphs:2,cues:['ash','dandelion','moisture','temperature'],photos:[
+    ['appleBlossom','bilder/pflanzen/apfel/pexels-peter-dyllong-2158803154-37042424.jpg'],
+    ['dandelion','bilder/pflanzen/loewenzahn/pexels-markusspiske-1036576.jpg'],
+  ]},
+  {id:'late',paragraphs:3,photos:[
+    ['pearBlossom','bilder/pflanzen/birne/pexels-aleksandar-radojkovic-211352419-37048764.jpg'],
+  ]},
+  {id:'regional',paragraphs:3},
+];

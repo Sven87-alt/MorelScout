@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readdirSync, readFileSync} from 'node:fs';
-import {chapters, references, tables} from '../knowledge.js';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {chapters, phenologyPhases, references} from '../knowledge.js';
 import {species} from '../species.js';
 import {normalizeLocation} from '../location-state.js';
 import de from '../locales/de.js';
@@ -22,15 +22,30 @@ test('0.4 photo assignments and all original images are retained', () => {
 
 test('all chapters have both languages and valid source references', () => {
   assert.equal(chapters.length,13);
-  for (const [id, count, sources, table] of chapters) {
+  for (const [id, count, sources] of chapters) {
     for (const messages of [de,en]) {
       assert.ok(messages['knowledge.'+id+'.title']);
       for (let i=1;i<=count;i++) assert.ok(messages['knowledge.'+id+'.p'+i]);
-      if (table) for (const row of tables[table]) {
-        for (const field of ['key','value']) assert.ok(messages['editor.table.'+table+'.'+row+'.'+field]);
-      }
     }
     for (const source of sources) assert.equal(new URL(references[source][3]).protocol,'https:');
+  }
+});
+
+test('the chronological phenology guide has localized phases and unique existing images', () => {
+  assert.deepEqual(phenologyPhases.map(phase => phase.id),['hazel','springFlowers','stoneFruit','peak','late','regional']);
+  const images = new Set();
+  for (const {id,paragraphs,cues,photos = []} of phenologyPhases) {
+    const key = 'knowledge.phenology.'+id;
+    const fields = ['title',...Array.from({length:paragraphs},(_,i) => 'p'+(i+1)),...(cues ? ['cues',...cues] : [])];
+    for (const messages of [de,en]) {
+      for (const field of fields) assert.ok(messages[key+'.'+field],key+'.'+field);
+      for (const [caption] of photos) assert.ok(messages['knowledge.phenology.photo.'+caption],caption);
+    }
+    for (const [,path] of photos) {
+      assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
+      assert.ok(!images.has(path),path);
+      images.add(path);
+    }
   }
 });
 
