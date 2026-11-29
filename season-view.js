@@ -69,7 +69,7 @@ function yearBar(months,status) {
 function render(output,model,{status}) {
   const {region,months,today,forecast} = model;
   const hasLocalFinds = [...region.years.values()].some(years => years.size >= 3);
-  const context = element('p',t(region.regional || hasLocalFinds ? 'season.regionalBasis' : 'season.nationalBasis'));
+  const context = element('p',t(region.regional || hasLocalFinds || Object.values(region.history ?? {}).some(counts => counts.reduce((a,b)=>a+b,0) >= 20) ? 'season.regionalBasis' : 'season.nationalBasis'));
   if (hasLocalFinds) context.append(' · '+t('season.localFinds'));
   const legend = element('ul','','season-legend');
   for (const [grade,symbol] of Object.entries(symbols)) {
