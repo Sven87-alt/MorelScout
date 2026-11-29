@@ -1,4 +1,4 @@
-const cacheName = 'morelscout-shell-051-v11';
+const cacheName = 'morelscout-shell-051-v12';
 const scope = self.registration.scope;
 const shell = ['./', './index.html', './style.css', './app.js', './map-assets.js', './species.js', './image-catalog.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './observations.js', './environment-view.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './icon.svg', './icon.png', './icon512.png',

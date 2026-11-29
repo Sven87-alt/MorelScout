@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {evidenceFor, findHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, overpassQuery, processHabitats} from '../habitat.js';
+import {evidenceFor, findHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, loadHabitatDetails, overpassQuery, processHabitats} from '../habitat.js';
 
 const geo = points => points.map(([lon,lat]) => ({lon,lat}));
 const outer = [[8,49],[8.002,49],[8.002,49.002],[8,49.002],[8,49]];
 const inner = [[8.0005,49.0005],[8.0015,49.0005],[8.0015,49.0015],[8.0005,49.0015],[8.0005,49.0005]];
 const orchard = {id:1,type:'way',geometry:geo(outer),tags:{landuse:'orchard',orchard:'meadow_orchard'}};
+
+const orchardCenter = {id:orchard.id,type:orchard.type,tags:orchard.tags,center:{lat:49.001,lon:8.001}};
 
 test('real-geometry pipeline closes relation segments, retains holes and avoids duplicate ways', () => {
   const relation = {id:2,type:'relation',tags:orchard.tags,members:[
@@ -42,23 +44,71 @@ test('growth remains separate and reports missing values', () => {
   assert.deepEqual(result.checks.at(-1),['season',false]);
 });
 
-test('Overpass adapter falls back and caches a successful polygon response', async () => {
-  const original = fetch;
-  const hosts = [];
-  globalThis.fetch = async (url,options) => {
-    hosts.push(new URL(url).hostname);
+test('scan requests two lightweight categories, reuses a working host and caches complete batches', async t => {
+  const calls = [];
+  t.mock.method(globalThis,'fetch',async (url,options) => {
+    const query = options.body.get('data');
+    calls.push([new URL(url).hostname,query]);
     assert.equal(options.method,'POST');
-    assert.match(options.body.get('data'),/around:50000/);
-    if (hosts.length === 1) return new Response(null,{status:503});
-    return Response.json({elements:[orchard]});
-  };
-  try {
-    assert.match(overpassQuery([49,8],5),/out geom/);
-    const result = await findHabitats([49,8],50);
-    assert.equal(result.items.length,1);
-    assert.equal(await findHabitats([49,8],50),result);
-    assert.deepEqual(hosts,['overpass-api.de','overpass.private.coffee']);
-  } finally { globalThis.fetch = original; }
+    assert.equal(options.headers.Accept,'application/json');
+    assert.match(query,/around:50000/);
+    assert.match(query,/out tags center 325/);
+    assert.doesNotMatch(query,/out geom|highway|waterway/);
+    if (calls.length === 1) return new Response(null,{status:503});
+    return Response.json({elements:query.includes('"orchard"') ? [orchardCenter] : []});
+  });
+  assert.match(overpassQuery([49,8],5,'orchards'),/is_closed\(\)/);
+  const result = await findHabitats([49,8],50);
+  assert.equal(result.items.length,1);
+  assert.equal(result.items[0].geometry,undefined);
+  assert.deepEqual(result.items[0].point,[49.001,8.001]);
+  assert.deepEqual(await findHabitats([49,8],50),result);
+  assert.deepEqual(calls.map(([host]) => host),['overpass-api.de','overpass.private.coffee','overpass.private.coffee']);
+});
+
+test('orchard results arrive before the woodland response and survive its failure', async t => {
+  let woodlandAttempts = 0;
+  let resolveWoodland;
+  t.mock.method(globalThis,'fetch',async (_url,{body}) => {
+    if (body.get('data').includes('"orchard"')) return Response.json({elements:[orchardCenter]});
+    if (++woodlandAttempts > 1) return new Response(null,{status:503});
+    return new Promise(resolve => { resolveWoodland = resolve; });
+  });
+  const updates = [];
+  const scan = findHabitats([49,8],5,{onResults:result => updates.push(result)});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(updates.length,1);
+  assert.equal(updates[0].items[0].id,'way/1');
+  resolveWoodland(new Response(null,{status:503}));
+  assert.deepEqual(await scan,{items:updates[0].items,incomplete:true});
+  assert.equal(woodlandAttempts,2);
+});
+
+test('selecting an area loads its outline before nearby evidence, and failed water leaves track evidence intact', async t => {
+  const track = {type:'way',id:100,tags:{highway:'track'},geometry:geo([[7.9999,49],[8.0021,49]])};
+  const calls = [];
+  t.mock.method(globalThis,'fetch',async (_url,{body}) => {
+    const query = body.get('data');
+    calls.push(query);
+    if (query.includes('waterway')) return new Response(null,{status:503});
+    return Response.json({elements:[query.includes('highway') ? track : orchard]});
+  });
+  const stages = [];
+  const result = await loadHabitatDetails({id:'way/1'},[49,8],{
+    progress:stage => stages.push(stage),
+    onOutline: area => {
+      assert.equal(calls.length,1);
+      assert.equal(area.geometry.type,'Polygon');
+      assert.deepEqual(area.ratings.black.notes,[]);
+    },
+  });
+  assert.match(calls[0],/way\(1\);out geom/);
+  assert.match(calls[1],/way\(1\)->\.site;.*around\.site:250/);
+  assert.match(calls.at(-1),/around\.site:80/);
+  assert.deepEqual(stages,['outline','waters','retry','tracks']);
+  assert.equal(result.contextComplete,false);
+  assert.deepEqual(result.ratings.black.notes,['track']);
+  assert.deepEqual(result.ratings.yellow.notes,['orchardMeadow']);
 });
 
 test('floodplain woodland has a distinct yellow-morel profile with evidence for oak', () => {
@@ -81,18 +131,44 @@ test('floodplain season and site checks are independent and missing observations
   assert.equal(floodplainSeason({closedCanopy:false,garlicBloom:false}),'noEndSigns');
 });
 
-test('usable Overpass partial data survives an unsuccessful fallback', async () => {
-  const original = fetch;
-  let attempts = 0;
-  globalThis.fetch = async () => ++attempts === 1
-    ? Response.json({elements:[orchard],remark:'runtime error: Query timed out'})
-    : new Response(null,{status:503});
-  try {
-    const {items,incomplete} = await findHabitats([49,8],25);
-    assert.equal(attempts,2);
-    assert.equal(items[0].id,'way/1');
-    assert.equal(incomplete,true);
-  } finally { globalThis.fetch = original; }
+test('usable Overpass partial data survives the fallback and is retried on the next scan', async t => {
+  let orchardAttempts = 0;
+  t.mock.method(globalThis,'fetch',async (_url,{body}) => {
+    if (!body.get('data').includes('"orchard"')) return Response.json({elements:[]});
+    if (++orchardAttempts === 1) {
+      return Response.json({elements:[orchardCenter],remark:'runtime error: Query timed out'});
+    }
+    if (orchardAttempts === 2) return new Response(null,{status:503});
+    return Response.json({elements:[orchardCenter]});
+  });
+  const {items,incomplete} = await findHabitats([49,8],25);
+  assert.equal(items[0].id,'way/1');
+  assert.equal(incomplete,true);
+  assert.equal((await findHabitats([49,8],25)).incomplete,false);
+  assert.equal(orchardAttempts,3);
+});
+
+test('cancelling one scan does not cancel a queued scan or invalidate its completed cache', async t => {
+  const first = new AbortController();
+  const second = new AbortController();
+  let requests = 0;
+  let queued;
+  t.mock.method(globalThis,'fetch',async (_url,{body,signal}) => {
+    requests++;
+    if (requests === 1) {
+      queued = findHabitats([49.002,8],10,{signal:second.signal});
+      first.abort();
+      throw signal.reason;
+    }
+    return Response.json({elements:body.get('data').includes('"orchard"') ? [orchardCenter] : []});
+  });
+  const cancelled = findHabitats([49.002,8],10,{signal:first.signal});
+  await assert.rejects(cancelled,{name:'AbortError'});
+  const result = await queued;
+  second.abort();
+  assert.deepEqual(await findHabitats([49.002,8],10),result);
+  await assert.rejects(findHabitats([49.002,8],10,{signal:second.signal}),{name:'AbortError'});
+  assert.equal(requests,3);
 });
 
 test('cancelled Overpass search does not query the fallback', async () => {
@@ -109,4 +185,16 @@ test('cancelled Overpass search does not query the fallback', async () => {
     await assert.rejects(findHabitats([49,8],10,{signal:controller.signal}), {name:'AbortError'});
     assert.equal(attempts,1);
   } finally { globalThis.fetch = original; }
+});
+
+test('a rate-limited host is skipped on later batches while the backup is available', async t => {
+  const hosts = [];
+  t.mock.method(globalThis,'fetch',async url => {
+    hosts.push(new URL(url).hostname);
+    return hosts.length === 1 ? new Response(null,{status:429,headers:{'Retry-After':'120'}})
+      : Response.json({elements:[]});
+  });
+  await findHabitats([49.01,8],5);
+  await findHabitats([49.01,8],10);
+  assert.deepEqual(hosts,['overpass-api.de',...Array(4).fill('overpass.private.coffee')]);
 });
