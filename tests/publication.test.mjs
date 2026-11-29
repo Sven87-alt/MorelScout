@@ -11,7 +11,7 @@ test('0.4 photo assignments and all original images are retained', () => {
   const assignments = Object.fromEntries(species.filter(([, , ,photos]) => photos.length).map(([,id,,photos]) => [id,photos]));
   assert.deepEqual(assignments, {
     yellowMorel:[1771,1773,1778,1753,1754,1926,1822], blackMorel:[1777,2015],
-    cupFungi:[1747,1780,1781,2343], wildGarlic:[1746], primrose:[2321], orchid:[1823,1824],
+    veinedCup:[1747,1780,1781,2343], wildGarlic:[1746], primrose:[2321], orchid:[1823,1824],
     cherryBlossom:[2148], finds:[1775,2219,2328],
   });
   const files = readdirSync(new URL('../photos/', import.meta.url)).filter(name => name.endsWith('.jpg')).sort();
@@ -20,8 +20,8 @@ test('0.4 photo assignments and all original images are retained', () => {
   for (const photo of Object.values(assignments).flat()) assert.match(worker,new RegExp('\\b'+photo+'\\b'));
 });
 
-test('all eleven chapters have both languages and valid source references', () => {
-  assert.equal(chapters.length,11);
+test('all chapters have both languages and valid source references', () => {
+  assert.equal(chapters.length,12);
   for (const [id, count, sources, table] of chapters) {
     for (const messages of [de,en]) {
       assert.ok(messages['knowledge.'+id+'.title']);
