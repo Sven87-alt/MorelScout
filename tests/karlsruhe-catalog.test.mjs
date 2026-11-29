@@ -51,3 +51,40 @@ test('the shipped Karlsruhe data covers the expected radii and retains outlines 
     }
   }
 });
+
+test('real catalog evidence reaches the existing profiles for all three core habitats', async () => {
+  const {rateCatalogArea} = await import('../habitat.js');
+  const root = new URL('../habitat-data/',import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json',root)));
+  let alder, orchard, transition;
+  for (const tile of manifest.tiles) {
+    const records = JSON.parse(await readFile(new URL(manifest.version+'/'+tile+'.json',root)));
+    alder ??= records.find(record => record.tags.name === 'Erlenwald im NSG "Weissacher Tal"');
+    orchard ??= records.find(record => record.kind === 'orchard');
+    transition ??= records.find(record => record.kind === 'coniferMeadow');
+    if (alder && orchard && transition) break;
+  }
+  const rate = record => rateCatalogArea({...record,source:manifest.sources[record.source]},[49,8]);
+  const floodplain = rate(alder);
+  assert.equal(floodplain.catalogCode,'91E0');
+  assert.equal(floodplain.catalogSource.license,'DL-DE-BY 2.0');
+  assert.equal(floodplain.tags.leaf_type,undefined);
+  assert.deepEqual(floodplain.nameHints,['broad']);
+  assert.deepEqual(floodplain.ratings.yellow,{notes:['broad','floodplainMapped'],index:3,grade:'good'});
+  assert.deepEqual(floodplain.ratings.halfFree,{notes:['broad'],index:2,grade:'conditional'});
+  assert.deepEqual(floodplain.ratings.black,{notes:[],index:0,grade:'unknown'});
+  assert.ok(rate(orchard).ratings.yellow.notes.includes('orchardMeadow'));
+  assert.equal(rate(transition).tags.leaf_type,'needleleaved');
+  assert.deepEqual(rate(transition).ratings.black,{notes:[],index:0,grade:'unknown'});
+
+  const typed = rate({...alder,tags:{...alder.tags,name:'Eichenwald',genus:'Fraxinus',leaf_type:'mixed'}});
+  assert.deepEqual(typed.nameHints,[]);
+  assert.deepEqual(typed.ratings.yellow.notes,['broad','ash','floodplainMapped']);
+  const named = rate({...alder,tags:{...alder.tags,name:'Eichenwald im NSG Birkenwald'}});
+  assert.deepEqual(named.nameHints,['broad','oak']);
+  assert.deepEqual(named.ratings.yellow.notes,['broad','oak','floodplainMapped']);
+  assert.equal(named.ratings.black.grade,'unknown');
+  const generic = rate({...alder,tags:{...alder.tags,name:'Wald bei Eichenwald'}});
+  assert.deepEqual(generic.nameHints,[]);
+  assert.deepEqual(generic.ratings.yellow.notes,['floodplainMapped']);
+});

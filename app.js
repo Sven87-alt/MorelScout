@@ -490,17 +490,23 @@ async function showHabitat(item) {
     const treeTags = [...new Set([item.tags.species,item.tags['species:de'],item.tags.genus,item.tags.trees].filter(Boolean))];
     const leafType = ['broadleaved','mixed','needleleaved'].includes(item.tags.leaf_type) ? item.tags.leaf_type : 'unknown';
     evidenceCoverage.replaceChildren(
-      node('p',t('habitat.osmVegetation',{leaf:t('habitat.leaf.'+leafType),trees:treeTags.join(' · ') || t('habitat.unknownMeasurements')})),
-      node('p',t(item.contextComplete ? 'habitat.checkedContext' : 'habitat.provisional')),
+      node('p',t(item.catalog ? 'habitat.catalogVegetation' : 'habitat.osmVegetation',{leaf:t('habitat.leaf.'+leafType),trees:treeTags.join(' · ') || t('habitat.unknownMeasurements')})),
+      node('p',t(item.catalog ? 'habitat.catalogCoverage' : item.contextComplete ? 'habitat.checkedContext' : 'habitat.provisional')),
+      ...(item.catalogCode ? [node('p',t('habitat.catalogLrt',{code:item.catalogCode}))] : []),
+      ...(item.catalogKind === 'coniferMeadow' ? [node('p',t('habitat.catalogTransitionNote'))] : []),
       ...(item.yellowProfile === 'floodplain' && item.catalogKind !== 'floodplain' ? [node('p',t('habitat.floodplainUnconfirmed'))] : []),
       ...(item.oldestCache ? [node('p',t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}))] : []));
 
     ratingRows.replaceChildren(...selected.map(species => {
       const rating = item.ratings[species];
       const profile = species === 'yellow' && item.yellowProfile;
-      return node('p', [t(communitySpecies[species].label),...(profile ? [t('floodplain.profile.'+profile)] : []),t('habitat.'+rating.grade),
-        t('habitat.habitatScore',{index:format(rating.index,0)}),
-        rating.notes.map(reason => t('habitat.reason.'+reason)).join(', ') || t('habitat.cupUnknown')].join(' · '));
+      const labels = [t(communitySpecies[species].label),...(profile ? [t('floodplain.profile.'+profile)] : [])];
+      if (item.catalog && !rating.notes.length) {
+        return node('p',[...labels,t('habitat.catalogRatingOpen')].join(' · '));
+      }
+      const notes = rating.notes.map(reason => t((item.nameHints?.includes(reason) ? 'habitat.nameHint.' : 'habitat.reason.')+reason));
+      return node('p',[...labels,t('habitat.'+rating.grade),t('habitat.habitatScore',{index:format(rating.index,0)}),
+        notes.join(', ') || t('habitat.cupUnknown')].join(' · '));
     }));
     if (selected.includes('yellow') && item.yellowProfile === 'floodplain' && !fieldAssessment.hasChildNodes()) {
       fieldAssessment.append(floodplainAssessment());
