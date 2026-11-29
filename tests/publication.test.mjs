@@ -12,7 +12,7 @@ test('0.4 photo assignments and all original images are retained', () => {
   assert.deepEqual(assignments, {
     yellowMorel:[1771,1773,1778,1753,1754,1926,1822], blackMorel:[1777,2015],
     veinedCup:[1747,1780,1781,2343], wildGarlic:[1746], primrose:[2321], orchid:[1823,1824],
-    cherryBlossom:[2148], finds:[1775,2219,2328],
+    wildCherry:[2148], finds:[1775,2219,2328],
   });
   const files = readdirSync(new URL('../photos/', import.meta.url)).filter(name => name.endsWith('.jpg')).sort();
   assert.deepEqual(Object.values(assignments).flat().map(id => id+'.jpg').sort(),files);

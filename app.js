@@ -65,36 +65,46 @@ function card(title, ...content) {
   return element;
 }
 
+function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px') {
+  const image = node('img');
+  image.width = 210;
+  image.height = 180;
+  image.decoding = 'async';
+  image.loading = 'lazy';
+  const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
+    ? src.replace(/\.(jpg|png)$/,'.webp') : null;
+  if (preview) {
+    image.sizes = sizes;
+    image.srcset = [210,420].map(width => `previews/v1/${width}/${preview} ${width}w`).join(', ');
+    image.onerror = () => {
+      image.onerror = null;
+      image.removeAttribute('srcset');
+      image.src = src;
+    };
+    image.src = 'previews/v1/210/'+preview;
+  } else {
+    image.src = src;
+  }
+  image.alt = title;
+  return image;
+}
+
+function openPhoto(src, title, caption = '') {
+  const dialog = $('photo-dialog');
+  const large = dialog.querySelector('img');
+  large.src = src;
+  large.alt = title;
+  const label = $('photo-caption');
+  label.textContent = caption;
+  label.hidden = !caption;
+  dialog.showModal();
+}
+
 function gallery(photos, title) {
   const element = node('div', '', 'gallery');
   photos.forEach(src => {
-    const image = node('img');
-    image.width = 210;
-    image.height = 180;
-    image.decoding = 'async';
-    image.loading = 'lazy';
-    const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
-      ? src.replace(/\.(jpg|png)$/,'.webp') : null;
-    if (preview) {
-      image.sizes = '(max-width: 300px) calc(90vw - 62px), 210px';
-      image.srcset = [210,420].map(width => `previews/v1/${width}/${preview} ${width}w`).join(', ');
-      image.onerror = () => {
-        image.onerror = null;
-        image.removeAttribute('srcset');
-        image.src = src;
-      };
-      image.src = 'previews/v1/210/'+preview;
-    } else {
-      image.src = src;
-    }
-    image.alt = title;
-    const open = () => {
-      const dialog = $('photo-dialog');
-      const large = dialog.querySelector('img');
-      large.src = src;
-      large.alt = image.alt;
-      dialog.showModal();
-    };
+    const image = previewImage(src,title);
+    const open = () => openPhoto(src,image.alt);
     image.tabIndex = 0;
     image.onclick = open;
     image.onkeydown = event => { if (event.key === 'Enter') open(); };
@@ -640,12 +650,6 @@ $('scan').onclick = async () => {
   }
 };
 
-const packagePortraits = [
-  ['trees','conifers','',[]], ['plants','autumnCrocus','Colchicum autumnale',[]],
-  ['gallery','lilyIllustration','',[]], ['gallery','budArchive','',[]],
-];
-const portraits = [...species, ...packagePortraits.filter(([,id]) => imagesFor(id).length)];
-
 function packageGallery(id) {
   const photos = imagesFor(id);
   if (!photos.length) return [];
@@ -655,32 +659,107 @@ function packageGallery(id) {
     ...(type ? [node('p',t('images.'+type))] : []),gallery(photos.map(image => image.pfad),label)];
 }
 
-const toxicSpecies = new Set(['falseMorel','giantFalseMorel','autumnCrocus']);
+const lexiconSources = {
+  ash:[['Waldwissen','https://www.waldwissen.net/de/lebensraum-wald/baeume-und-waldpflanzen/laubbaeume/laubbaeume-im-winter-erkennen']],
+  wildGarlic:[['BfR','https://www.bfr.bund.de/presseinformation/baerlauch-vorsicht-vor-verwechslungen/'],
+    ['Universitätsklinikum Freiburg','https://www.uniklinik-freiburg.de/giftberatung/aktuelle-themen/vorsicht-beim-baerlauchsammeln.html']],
+  lilyOfValley:[['BfR','https://www.bfr.bund.de/bfr-giftgarten/maigloeckchen/']],
+  autumnCrocus:[['Universitätsklinikum Freiburg','https://www.uniklinik-freiburg.de/giftberatung/aktuelle-themen/vorsicht-beim-baerlauchsammeln.html']],
+  arum:[['GIZ Bonn','https://gizbonn.de/giftzentrale-bonn/pflanzen/aronstab-gefleckter']],
+  ivy:[['GIZ Bonn','https://gizbonn.de/giftzentrale-bonn/pflanzen/efeugemeiner']],
+  anemone:[['GIZ Bonn','https://gizbonn.de/giftzentrale-bonn/pflanzen/buschwindroeschen']],
+  horsetail:[['Universität Zürich','https://www.vetpharm.uzh.ch/GIFTDB/PFLANZEN/0043_bot.htm']],
+  celandine:[['Botanischer Garten Potsdam','https://www.uni-potsdam.de/de/botanischer-garten/aktuelles/pflanze-des-monats/archiv/ficaria-verna']],
+};
+
+function lexiconGallery(photos, name) {
+  const grid = node('div','','lexicon-gallery');
+  for (const {path,caption} of photos) {
+    const figure = node('figure');
+    const label = caption ? name+' · '+caption : name;
+    const zoom = button('',() => openPhoto(path,label,caption),'lexicon-zoom');
+    zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
+    zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px'));
+    figure.append(zoom);
+    if (caption) figure.append(node('figcaption',caption));
+    grid.append(figure);
+  }
+  return grid;
+}
+
+function lexiconCredits(id, latin, photos) {
+  const links = [...(lexiconSources[id] ?? [])];
+  if (latin) {
+    const query = encodeURIComponent(latin.split(' ').slice(0,2).join(' '));
+    links.push(['GBIF','https://www.gbif.org/species/search?q='+query]);
+  }
+  const platforms = new Set();
+  for (const photo of photos) {
+    if (!photo.file) {
+      links.push([t('lexicon.photo',{id:photo.id}),photo.path]);
+      continue;
+    }
+    const pexels = /^pexels-.+-(\d+)\.jpg$/i.exec(photo.file);
+    const pixabay = /-(\d+)(?:_1920)?\.(?:jpg|png)$/i.exec(photo.file);
+    if (pexels) {
+      platforms.add('Pexels');
+      links.push([photo.file,'https://www.pexels.com/photo/'+pexels[1]+'/']);
+    } else if (pixabay) {
+      platforms.add('Pixabay');
+      links.push([photo.file,'https://pixabay.com/photos/id-'+pixabay[1]+'/']);
+    }
+  }
+  if (platforms.has('Pexels')) links.push([t('lexicon.license',{platform:'Pexels'}),'https://www.pexels.com/license/']);
+  if (platforms.has('Pixabay')) links.push([t('lexicon.license',{platform:'Pixabay'}),'https://pixabay.com/service/license-summary/']);
+  const details = node('details','','lexicon-credits');
+  const list = node('ul');
+  for (const [label,url] of links) {
+    const row = node('li');
+    const link = node('a',label);
+    link.href = url;
+    row.append(link);
+    list.append(row);
+  }
+  details.append(node('summary',t('lexicon.credits')),list);
+  return details;
+}
 
 function renderSpecies(filter = 'all') {
-  const filters = ['all', ...new Set(portraits.map(([category]) => category))];
+  const filters = ['all', ...new Set(species.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
     const control = button(t('filter.' + category), () => renderSpecies(category));
     control.setAttribute('aria-pressed', String(category === filter));
     return control;
   }));
-  $('species').replaceChildren(...portraits.filter(([category]) => filter === 'all' || category === filter)
-    .map(([category,id,latin,photos]) => {
-      const key = 'species.' + id;
-      const name = t(key + '.name');
-      const plant = category === 'plants' || category === 'trees' || (category === 'habitat');
-      const source = node('a', t(plant ? 'species.plantReference' : 'species.reference'));
-      const query = encodeURIComponent(latin.split(' ').slice(0,2).join(' '));
-      source.href = 'https://www.gbif.org/species/search?q=' + query;
-      const toxic = toxicSpecies.has(id);
-      const portrait = card(name, node('em', latin),
-        ...(toxic ? [node('p',t('species.toxic'),'species-toxicity')] : []),
-        node('p',t(key + '.description')),
-        ...(latin ? [source] : []),
-        ...packageGallery(id),
-        ...(photos.length ? [node('p',t('editor.ownerPhoto')), gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
-      if (toxic) portrait.classList.add('toxic-species');
-      return portrait;
+  $('species').replaceChildren(...species.filter(([category]) => filter === 'all' || category === filter)
+    .map(([category,id,latin,originals]) => {
+      const name = t('species.'+id+'.name');
+      const plant = ['plants','trees','habitat'].includes(category);
+      const warningKey = 'lexicon.'+id+'.warning';
+      const warning = t(warningKey);
+      const photos = [
+        ...imagesFor(id).map(image => ({path:image.pfad,file:image.datei,
+          caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
+            : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
+        ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
+      ];
+      const content = [];
+      if (latin) content.push(node('em',latin));
+      if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
+      if (plant) {
+        const facts = node('dl','','lexicon-facts');
+        for (const [field,label] of [['recognition','recognize'],['habitat','where'],['search','search'],['bloom','bloom']]) {
+          const key = 'lexicon.'+id+'.'+field;
+          const value = t(key);
+          if (value !== key) facts.append(node('dt',t('lexicon.'+label)),node('dd',value));
+        }
+        content.push(facts);
+      } else {
+        content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
+      }
+      if (photos.length) content.push(lexiconGallery(photos,name));
+      content.push(lexiconCredits(id,latin,photos));
+      return card(name,...content);
     }));
 }
 

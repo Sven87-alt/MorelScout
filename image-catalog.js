@@ -21,8 +21,8 @@ const assignments = {
   'pilze/boehmische_verpel':'thimbleCap',
   'pilze/kaeppchenmorchel':'halfFree',
   'pilze/gelbe_riesenlorchel':'giantFalseMorel',
-  'illustrationen/maigloeckchen':'lilyIllustration',
-  'archiv/knospenzeichnung':'budArchive',
+  'illustrationen/maigloeckchen':'lilyOfValley',
+  'archiv/knospenzeichnung':'ash',
 };
 
 export function imagesFor(id, images = packageImages) {
