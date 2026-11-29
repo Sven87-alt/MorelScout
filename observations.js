@@ -1,6 +1,6 @@
 export const outcomes = ['found','none','partial','uncertain','unvisited'];
 export const phases = {
-  cupFungi:'pre', sloeBloom:'early', stoneBloom:'rising', pearBloom:'main',
+  cupFungi:'pre', sloeBloom:'early', stoneBloom:'rising', pearBloom:'late',
   appleStart:'main', appleFull:'late', garlicBloom:'late', dandelionFade:'late',
   appleEnd:'end', ashLeaves:'end',
 };

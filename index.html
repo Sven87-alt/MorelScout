@@ -11,8 +11,8 @@
 <style>
   /* Keep hash links usable even when the application module cannot start. */
   @supports selector(main:has(> section:target)) {
-    main > section:not(#radar):not(:target),
-    main:has(> section:target) > #radar:not(:target) { display: none; }
+    main > section:not(#radar):not(:target):not(:has(:target)),
+    main:has(> section:target, > section :target) > #radar:not(:target) { display: none; }
   }
 </style>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -32,11 +32,13 @@
   <div class="cards">
     <article class="card"><h2 data-i18n="season.title"></h2><p data-i18n="season.intro"></p>
       <label><span data-i18n="season.choose"></span><select id="season-region"></select></label>
+      <p><a href="#wissen-season" data-i18n="knowledge.radarSeason">Blühphasen und Morchelsaison</a></p>
       <div id="season-result" aria-live="polite"></div><a href="#fundbuch" data-i18n="profile.openJournal"></a>
     </article>
     <article class="card"><h2 data-i18n="status.history"></h2><p data-i18n="status.historyIntro"></p><div id="visit-summary"></div></article>
     <article class="card"><h2 data-i18n="terrain.title"></h2><button id="terrain" data-i18n="terrain.load"></button><div id="terrain-result" aria-live="polite"></div></article>
   </div>
+  <p><a href="#wissen-sites" data-i18n="knowledge.radarHabitats">Lebensräume und Standortmerkmale</a></p>
   <div id="habitats" class="cards"></div>
   <article class="card weather"><h2 data-i18n="weather.title">Wetter und Boden</h2><p data-i18n="weather.intro">Open-Meteo-Modellwerte für den Suchpunkt.</p><button id="weather" data-i18n="weather.load">Wetter laden</button><div id="weather-result" aria-live="polite"></div><details><summary data-i18n="archive.title"></summary>
     <form id="archive-form"><label><span data-i18n="archive.year"></span><input name="year" type="number" min="1940" required></label><button data-i18n="archive.load"></button></form>
@@ -44,7 +46,7 @@
   <article class="card weather"><h2 data-i18n="status.uncertainty"></h2><p data-i18n="status.uncertaintyNote"></p><p data-i18n="status.experiment"></p></article>
 </section>
 <section id="arten"><header class="intro"><div><h1 data-i18n="nav.species">Artenlexikon</h1><p data-i18n="species.intro">Morcheln, Verwechslungspartner und Begleitpflanzen.</p></div></header><p data-i18n="editor.safety"></p><div id="filters" class="actions"></div><div id="species" class="cards"></div></section>
-<section id="wissen"><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Saison und verantwortungsvolle Suche.</p></div></header><p data-i18n="editor.safety"></p><div id="knowledge" class="knowledge-chapters"></div></section>
+<section id="wissen"><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Saison und verantwortungsvolle Suche.</p></div></header><p data-i18n="editor.safety"></p><div id="knowledge-contents" class="knowledge-contents" role="navigation" data-i18n-label="knowledge.contents"></div><div id="knowledge" class="knowledge-chapters"></div></section>
 <section id="fundbuch">
   <header class="intro"><div><h1 data-i18n="nav.journal">Fundbuch</h1><p data-i18n="journal.intro">Verwalte deine Funde und sichere sie als Datei.</p></div></header>
   <div class="dashboard">

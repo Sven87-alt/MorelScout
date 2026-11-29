@@ -3,7 +3,7 @@ import {initializeEnvironmentView} from './environment-view.js';
 import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {services} from './config.js';
-import {chapters, references, tables} from './knowledge.js';
+import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
 import {request, scanHabitat, searchPlaces, soilAt} from './radar.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
@@ -271,7 +271,10 @@ function setJournalPoint(coords) {
 
 function route() {
   const id = location.hash.slice(1);
-  const current = ['radar','arten','wissen','fundbuch','profil'].includes(id) ? id : 'radar';
+  const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
+  const current = knowledgeGroup ? 'wissen' : ['radar','arten','wissen','fundbuch','profil'].includes(id) ? id : 'radar';
+  // Group anchors are rendered at startup, after the browser first reads the URL.
+  if (knowledgeGroup) document.getElementById(id)?.scrollIntoView();
   if (!CSS.supports('selector(main:has(> section:target))')) {
     document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
   }
@@ -664,7 +667,7 @@ function chapterTable(kind) {
   return wrapper;
 }
 
-$('knowledge').append(...chapters.map(([id, count, sources, tableKind]) => {
+function renderChapter([id, count, sources, tableKind]) {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
   const sourceList = node('ul');
@@ -676,9 +679,26 @@ $('knowledge').append(...chapters.map(([id, count, sources, tableKind]) => {
     item.append(author+' ('+(year ?? t('bio.undated'))+'). ',link);
     sourceList.append(item);
   }
-  return card(t(key + '.title'), ...paragraphs, ...(tableKind ? [chapterTable(tableKind)] : []),
-    ...(sources.length ? [node('h3',t('bio.label')), sourceList] : []));
-}));
+  const chapter = node('article', '', 'card');
+  chapter.append(node('h3',t(key + '.title')), ...paragraphs,
+    ...(tableKind ? [chapterTable(tableKind)] : []),
+    ...(sources.length ? [node('h4',t('bio.label')), sourceList] : []));
+  return chapter;
+}
+
+for (const [group, items] of groups) {
+  const title = t('knowledge.group.'+group);
+  const section = node('section','','knowledge-group');
+  section.id = 'wissen-' + group;
+  const heading = node('h2',title);
+  heading.id = section.id + '-title';
+  section.setAttribute('aria-labelledby',heading.id);
+  section.append(heading,...items.map(renderChapter));
+  const link = node('a',title);
+  link.href = '#' + section.id;
+  $('knowledge-contents').append(link);
+  $('knowledge').append(section);
+}
 window.addEventListener('hashchange', route);
 route();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline mode unavailable', error));

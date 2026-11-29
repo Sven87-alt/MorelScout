@@ -13,7 +13,7 @@ const record = (event, date, extra = {}) => ({
 
 test('season is regional, local, fresh and independent of display language', () => {
   const pear = record('pearBloom','2026-04-10');
-  assert.equal(seasonPhase([pear],'kraichgau','2026-04-12',point,2).phase,'main');
+  assert.equal(seasonPhase([pear],'kraichgau','2026-04-12',point,2).phase,'late');
   assert.equal(seasonPhase([pear],'other','2026-04-12',point,2).reason,'region');
   assert.equal(seasonPhase([pear],'kraichgau','2026-04-12',[50,8],2).reason,'missing');
   assert.equal(seasonPhase([pear],'kraichgau','2026-04-09',point,2).reason,'missing');

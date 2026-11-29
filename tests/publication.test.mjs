@@ -20,8 +20,8 @@ test('0.4 photo assignments and all original images are retained', () => {
   for (const photo of Object.values(assignments).flat()) assert.match(worker,new RegExp('\\b'+photo+'\\b'));
 });
 
-test('all eleven chapters have both languages and valid source references', () => {
-  assert.equal(chapters.length,11);
+test('all chapters have both languages and valid source references', () => {
+  assert.equal(chapters.length,12);
   for (const [id, count, sources, table] of chapters) {
     for (const messages of [de,en]) {
       assert.ok(messages['knowledge.'+id+'.title']);

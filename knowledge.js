@@ -7,26 +7,33 @@ export const references = {
   dwd:['Deutscher Wetterdienst',null,'Climate Data Center: Phänologische Beobachtungen in Deutschland','https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/'],
   flora:['Bundesamt für Naturschutz',null,'FloraWeb: Daten und Informationen zu Wildpflanzen Deutschlands','https://www.floraweb.de/'],
   law:['Bundesministerium der Justiz und Bundesamt für Justiz',2005,'Bundesartenschutzverordnung, § 2 und Anlage 1','https://www.gesetze-im-internet.de/bartschv_2005/'],
+  neurology:['Philippe Saviuc et al.',2010,'Can morels (Morchella sp.) induce a toxic neurological syndrome?','https://pubmed.ncbi.nlm.nih.gov/?term=Saviuc+Can+morels+induce+a+toxic+neurological+syndrome'],
   outbreak:['Centers for Disease Control and Prevention (MMWR)',2024,'Outbreak Linked to Morel Mushroom Consumption — Montana, 2023','https://pubmed.ncbi.nlm.nih.gov/?term=Outbreak+Linked+to+Morel+Mushroom+Consumption+Montana+2023'],
 };
 
-// Only these chapters are used by the reader. References support the stated
-// scope of the relevant paragraphs, rather than every claim on the page.
-export const chapters = [
-  ['biology',2,['richard','odonnell']],
-  ['yellowHabitats',2,['richard']],
-  ['blackHabitats',2,['richard','odonnell']],
-  ['geology',2,['soilgrids']],
-  ['water',2,['era5']],
-  ['phenology',2,['dwd'],'phenology'],
-  ['plants',2,['flora']],
-  ['microclimate',2,['topography']],
-  ['fieldNotes',4,[],'field'],
-  ['method',2,['law']],
-  ['identification',2,['richard','outbreak']],
+export const groups = [
+  ['sites', [
+    ['yellowHabitats',3,['richard']],
+    ['halfFreeHabitats',2,[]],
+    ['blackHabitats',3,['richard','odonnell']],
+    ['cup',2,[]],
+  ]],
+  ['conditions', [
+    ['geology',2,['soilgrids']],
+    ['water',2,['era5']],
+    ['microclimate',2,['topography']],
+  ]],
+  ['season', [
+    ['phenology',2,['dwd'],'phenology'],
+    ['plants',2,['flora']],
+  ]],
+  ['field', [
+    ['method',2,['law']],
+    ['biology',2,['richard','odonnell']],
+    ['identification',2,['richard','outbreak','neurology']],
+  ]],
 ];
 
-export const tables = {
-  phenology:['sloe','pear','appleEnd'],
-  field:['march','thirteen','late'],
-};
+export const chapters = groups.flatMap(([,items]) => items);
+
+export const tables = {phenology:['wildCherry','apple','pear']};
