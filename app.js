@@ -385,7 +385,7 @@ function renderHabitatResults() {
   $('habitat-status').textContent = habitatItems.length
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
     : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
-  if (habitatResults.catalogVersion) $('habitat-status').append(' '+t('habitat.catalogVersion',{version:habitatResults.catalogVersion}));
+  if (habitatResults.catalogVersion) $('habitat-status').append(' '+t(habitatResults.catalogPartial ? 'habitat.catalogPartial' : 'habitat.catalogVersion',{version:habitatResults.catalogVersion}));
   if (habitatResults.oldestCache) {
     $('habitat-status').append(' '+t('habitat.cachedDate',{date:displayDate(new Date(habitatResults.oldestCache).toISOString())}));
   }

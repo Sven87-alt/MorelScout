@@ -1,1 +1,3 @@
 Habitatkataster-importieren.cmd text eol=crlf
+habitat-data/** -text whitespace=cr-at-eol
+docs/karlsruhe-import/Pruefbericht.* -text whitespace=cr-at-eol

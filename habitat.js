@@ -305,19 +305,29 @@ function validCenter(item) {
 
 export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=services.habitatCatalogUrl}={}) {
   checkAbort(signal);
+  const items = new Map();
+  const catalogOsmIds = new Set();
+  let catalogVersion;
   if (catalogUrl) {
     try {
       progress('catalog');
-      const result = await searchHabitatCatalog(catalogUrl,point,radius,{signal});
+      const result = await searchHabitatCatalog(catalogUrl,point,radius,{signal,allowPartial:true});
       if (result) {
         const context = habitatContext([]);
-        const items = result.records.map(record => {
+        const catalogItems = result.records.map(record => {
           const item = rateArea(record.id,record.tags,record.geometry,point,context);
           const profile = ['floodplain','potentialFloodplain'].includes(record.kind) ? 'floodplain' : item.yellowProfile;
           return {...item,yellowProfile:profile,catalogKind:record.kind,catalogSource:record.source,
             catalog:true,memberIds:[]};
         });
-        return {items,incomplete:false,catalogVersion:result.version};
+        if (!result.partial) return {items:catalogItems,incomplete:false,catalogVersion:result.version};
+        catalogVersion = result.version;
+        for (const item of catalogItems) {
+          items.set(item.id,item);
+          const match = /^catalog\/orchard\/geofabrik-osm\/((?:way|relation)\/\d+)$/.exec(item.id);
+          if (match) catalogOsmIds.add(match[1]);
+        }
+        onResults({items:catalogItems,incomplete:true,catalogVersion,catalogPartial:true});
       }
     } catch (error) {
       checkAbort(signal);
@@ -325,12 +335,12 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
     }
   }
   const options = {signal,progress,hosts:[...endpoints],timeout:16000};
-  const items = new Map();
-  let incomplete = false;
+  let incomplete = Boolean(catalogVersion);
   let success = false;
   let oldestCache;
   const failures = [];
-  const snapshot = () => ({items:[...items.values()],incomplete,...(oldestCache ? {oldestCache} : {})});
+  const snapshot = () => ({items:[...items.values()],incomplete,...(oldestCache ? {oldestCache} : {}),
+    ...(catalogVersion ? {catalogVersion,catalogPartial:true} : {})});
   for (const category of Object.keys(areaFilters)) {
     progress(category);
     try {
@@ -344,6 +354,7 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
         const evidence = evidenceFor(tags,kind,false,false,false);
         const ratings = Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]));
         const key = type+'/'+id;
+        if (catalogOsmIds.has(key)) continue;
         items.set(key,{id:key,kind,tags,point:sample,km:distanceKm(point,sample),
           yellowProfile:evidence.yellowProfile,ratings});
       }
@@ -354,7 +365,7 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
     }
     if (success) onResults(snapshot());
   }
-  if (!success) throw new Error(failures.join(' / '));
+  if (!success && !catalogVersion) throw new Error(failures.join(' / '));
   return snapshot();
 }
 
