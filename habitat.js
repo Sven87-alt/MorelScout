@@ -1,3 +1,5 @@
+import {searchHabitatCatalog} from './habitat-catalog.js';
+import {services} from './config.js';
 import {readHabitatCache, writeHabitatCache} from './habitat-cache.js';
 import {distanceKm, rainHistory} from './observations.js';
 import {lookupOutline, request, soilAt, terrainAt, weatherAt} from './radar.js';
@@ -301,8 +303,27 @@ function validCenter(item) {
     && Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180;
 }
 
-export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{}}={}) {
+export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=services.habitatCatalogUrl}={}) {
   checkAbort(signal);
+  if (catalogUrl) {
+    try {
+      progress('catalog');
+      const result = await searchHabitatCatalog(catalogUrl,point,radius,{signal});
+      if (result) {
+        const context = habitatContext([]);
+        const items = result.records.map(record => {
+          const item = rateArea(record.id,record.tags,record.geometry,point,context);
+          const profile = ['floodplain','potentialFloodplain'].includes(record.kind) ? 'floodplain' : item.yellowProfile;
+          return {...item,yellowProfile:profile,catalogKind:record.kind,catalogSource:record.source,
+            catalog:true,memberIds:[]};
+        });
+        return {items,incomplete:false,catalogVersion:result.version};
+      }
+    } catch (error) {
+      checkAbort(signal);
+      console.warn('Habitat catalog unavailable',error.message);
+    }
+  }
   const options = {signal,progress,hosts:[...endpoints],timeout:16000};
   const items = new Map();
   let incomplete = false;

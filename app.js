@@ -381,10 +381,11 @@ function renderHabitatResults() {
     .sort((a,b) => b.index-a.index || a.km-b.km);
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
-  $('habitat-preview').hidden = !habitatResults.items.some(item => !habitatDetails.get(item.id)?.geometry);
+  $('habitat-preview').hidden = !habitatResults.items.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
     : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
+  if (habitatResults.catalogVersion) $('habitat-status').append(' '+t('habitat.catalogVersion',{version:habitatResults.catalogVersion}));
   if (habitatResults.oldestCache) {
     $('habitat-status').append(' '+t('habitat.cachedDate',{date:displayDate(new Date(habitatResults.oldestCache).toISOString())}));
   }
@@ -491,7 +492,7 @@ async function showHabitat(item) {
     evidenceCoverage.replaceChildren(
       node('p',t('habitat.osmVegetation',{leaf:t('habitat.leaf.'+leafType),trees:treeTags.join(' · ') || t('habitat.unknownMeasurements')})),
       node('p',t(item.contextComplete ? 'habitat.checkedContext' : 'habitat.provisional')),
-      ...(item.yellowProfile === 'floodplain' ? [node('p',t('habitat.floodplainUnconfirmed'))] : []),
+      ...(item.yellowProfile === 'floodplain' && item.catalogKind !== 'floodplain' ? [node('p',t('habitat.floodplainUnconfirmed'))] : []),
       ...(item.oldestCache ? [node('p',t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}))] : []));
 
     ratingRows.replaceChildren(...selected.map(species => {
@@ -512,14 +513,25 @@ async function showHabitat(item) {
     renderRatings();
     renderHabitatResults();
   };
-  const osm = node('a',t('habitat.geometry'));
-  osm.href = 'https://www.openstreetmap.org/'+item.id;
+  const source = item.catalogSource;
+  const sourceLabel = source
+    ? node('p',source.attribution+' · '+source.license+' · '+source.date)
+    : node('a',t('habitat.geometry'));
+  if (source) {
+    for (const url of source.links ?? [source.url]) {
+      if (!/^https:\/\//.test(url)) continue;
+      const link = node('a',new URL(url).hostname);
+      link.href = url;
+      sourceLabel.append(' · ',link);
+    }
+  }
+  if (!source) sourceLabel.href = 'https://www.openstreetmap.org/'+item.id;
   const save = button(t('habitat.targetSave'),() => {
     const targets = readTargets().filter(target => target.id !== item.id);
     if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
   });
   renderRatings();
-  detail.replaceChildren(card(habitatName(item),node('p',t('habitat.type.'+item.kind)),osm,status,ratingRows,
+  detail.replaceChildren(card(habitatName(item),node('p',t(item.catalogKind ? 'habitat.catalog.'+item.catalogKind : 'habitat.type.'+item.kind)),sourceLabel,status,ratingRows,
     node('h3',t('habitat.quality')),evidenceCoverage,node('p',t('habitat.missing')),save,fieldAssessment,conditions,officialSoilMaps()));
   requestAnimationFrame(() => {
     if (!signal.aborted) detail.scrollIntoView({block:'nearest'});
@@ -529,8 +541,8 @@ async function showHabitat(item) {
     conditions.textContent = t('habitat.enriching');
     environment = areaEnvironment(sample,signal);
   };
-  if (item.geometry && item.contextComplete) loadEnvironment(item.point);
-  if (!item.contextComplete) {
+  if (item.geometry && (item.contextComplete || item.catalog)) loadEnvironment(item.point);
+  if (!item.contextComplete && !item.catalog) {
     try {
       const latest = await loadHabitatDetails(item,point,{
         signal,progress:stage => { status.textContent = t('habitat.progress.'+stage); },
