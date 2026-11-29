@@ -5,14 +5,13 @@ import {imagesFor} from '../image-catalog.js';
 import {packageImages} from '../package-images.js';
 import {species} from '../species.js';
 
-test('all 40 assignments have an album and the selected half-free morel comes first', () => {
+test('all assignments have an album and the selected half-free morel comes first', () => {
   const data = JSON.parse(readFileSync(new URL('../bildzuordnung.json',import.meta.url),'utf8'));
   const ids = ['conifers','wildCherry','pear','apple','dandelion','poplar','birch','autumnCrocus',
     'anemone','celandine','ash','arum','ivy','wildGarlic','horsetail','falseMorel','blackMorel',
-    'thimbleCap','halfFree','giantFalseMorel','lilyOfValley'];
+    'thimbleCap','halfFree','giantFalseMorel','lilyOfValley','sloe','coltsfoot'];
   const linked = ids.flatMap(id => imagesFor(id,data));
-  assert.equal(data.length,40);
-  assert.equal(new Set(linked.map(image => image.pfad)).size,40);
+  assert.equal(new Set(linked.map(image => image.pfad)).size,data.length);
   assert.deepEqual(linked.map(image => image.pfad).sort(),data.map(image => image.pfad).sort());
   assert.equal(imagesFor('halfFree',data)[0].datei,'pexels-chris-f-38966-31937698.jpg');
 });
@@ -37,7 +36,7 @@ test('every gallery source has both responsive preview variants', () => {
 
 test('the lily illustration and bud drawing belong to plant profiles while all originals remain', () => {
   const lily = species.find(([,id]) => id === 'lilyOfValley');
-  assert.deepEqual(lily.slice(0,3),['habitat','lilyOfValley','Convallaria majalis']);
+  assert.deepEqual(lily.slice(0,3),['plants','lilyOfValley','Convallaria majalis']);
   assert.equal(imagesFor('lilyOfValley')[0].gruppe,'illustrationen/maigloeckchen');
   assert.ok(imagesFor('ash').some(image => image.gruppe === 'archiv/knospenzeichnung'));
   assert.deepEqual(species.filter(([category]) => category === 'gallery').map(([,id]) => id),['finds']);

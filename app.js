@@ -7,7 +7,7 @@ import {observationData, observationFields, outcomes, phenologyMaxAge, regions, 
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, references, tables} from './knowledge.js';
-import {species} from './species.js';
+import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
 import {findHabitats, habitatCategory, habitatColors, loadHabitatDetails} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
@@ -701,9 +701,13 @@ function lexiconCredits(id, latin, photos) {
     }
     const pexels = /^pexels-.+-(\d+)\.jpg$/i.exec(photo.file);
     const pixabay = /-(\d+)(?:_1920)?\.(?:jpg|png)$/i.exec(photo.file);
-    if (pexels) {
+    const unsplash = /-([a-zA-Z0-9_-]{11})-unsplash\.jpg$/.exec(photo.file);
+    if (unsplash) {
+      platforms.add('Unsplash');
+      links.push([photo.credit ?? photo.file,'https://unsplash.com/photos/'+unsplash[1]]);
+    } else if (pexels) {
       platforms.add('Pexels');
-      links.push([photo.file,'https://www.pexels.com/photo/'+pexels[1]+'/']);
+      links.push([photo.credit ?? photo.file,'https://www.pexels.com/photo/'+pexels[1]+'/']);
     } else if (pixabay) {
       platforms.add('Pixabay');
       links.push([photo.file,'https://pixabay.com/photos/id-'+pixabay[1]+'/']);
@@ -711,6 +715,7 @@ function lexiconCredits(id, latin, photos) {
   }
   if (platforms.has('Pexels')) links.push([t('lexicon.license',{platform:'Pexels'}),'https://www.pexels.com/license/']);
   if (platforms.has('Pixabay')) links.push([t('lexicon.license',{platform:'Pixabay'}),'https://pixabay.com/service/license-summary/']);
+  if (platforms.has('Unsplash')) links.push([t('lexicon.license',{platform:'Unsplash'}),'https://unsplash.com/license']);
   const details = node('details','','lexicon-credits');
   const list = node('ul');
   for (const [label,url] of links) {
@@ -725,32 +730,36 @@ function lexiconCredits(id, latin, photos) {
 }
 
 function renderSpecies(filter = 'all') {
-  const filters = ['all', ...new Set(species.map(([category]) => category))];
-  $('filters').replaceChildren(...filters.map(category => {
-    const control = button(t('filter.' + category), () => renderSpecies(category));
-    control.setAttribute('aria-pressed', String(category === filter || (category === 'plants' && ['limeIndicators','blackIndicators','seasonIndicators'].includes(filter))));
-    return control;
-  }));
-  const subfilters = ['limeIndicators','blackIndicators','seasonIndicators'];
-  const blackIndicators = new Set(['coltsfoot','butterbur']);
-  const seasonIndicators = new Set(['apple','sloe','pear','stoneFruit','dandelion']);
-  if (filter === 'plants' || subfilters.includes(filter)) {
-    const choices = node('div','','actions');
-    for (const group of subfilters) {
-      const control = button(t('filter.' + group), () => renderSpecies(group));
-      control.setAttribute('aria-pressed',String(group === filter));
-      choices.append(control);
+  const mainFilters = $('filters');
+  const plantFilters = $('indicator-filters');
+  if (!mainFilters.childElementCount) {
+    const categories = ['all', ...new Set(species.map(([category]) => category))];
+    for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
+      for (const choice of choices) {
+        const control = button(t('filter.' + choice), () => renderSpecies(choice));
+        control.dataset.speciesFilter = choice;
+        container.append(control);
+      }
     }
-    $('filters').append(choices);
   }
-  $('species').replaceChildren(...species.filter(([category,id]) => filter === 'all' || (filter === 'plants' ? false : filter === 'limeIndicators' ? category === 'plants' && !blackIndicators.has(id) && !seasonIndicators.has(id) : filter === 'seasonIndicators' ? category === 'plants' && seasonIndicators.has(id) : filter === 'blackIndicators' ? category === 'plants' && blackIndicators.has(id) : category === filter))
+
+  const selectedGroup = indicatorGroups.includes(filter);
+  plantFilters.hidden = filter !== 'plants' && !selectedGroup;
+  for (const control of mainFilters.children) {
+    control.setAttribute('aria-pressed', String(control.dataset.speciesFilter === (selectedGroup ? 'plants' : filter)));
+  }
+  for (const control of plantFilters.children) {
+    control.setAttribute('aria-pressed', String(control.dataset.speciesFilter === filter));
+  }
+
+  $('species').replaceChildren(...speciesForFilter(filter)
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
       const plant = ['plants','trees','habitat'].includes(category);
       const warningKey = 'lexicon.'+id+'.warning';
       const warning = t(warningKey);
       const photos = [
-        ...imagesFor(id).map(image => ({path:image.pfad,file:image.datei,
+        ...imagesFor(id).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
           caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
             : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
         ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),

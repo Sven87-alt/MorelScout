@@ -278,5 +278,63 @@ export const packageImages = [
     "gruppe": "pilze/kaeppchenmorchel",
     "status": "vorlaeufige Arbeitszuordnung",
     "hauptbild": true
+  },
+  {
+    "datei": "elsemargriet-coltsfoot-7090479_1920.jpg",
+    "pfad": "bilder/pflanzen/huflattich/elsemargriet-coltsfoot-7090479_1920.jpg",
+    "gruppe": "pflanzen/huflattich",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": true
+  },
+  {
+    "datei": "natalia-gusakova-iT587qRNhq8-unsplash.jpg",
+    "pfad": "bilder/pflanzen/huflattich/natalia-gusakova-iT587qRNhq8-unsplash.jpg",
+    "gruppe": "pflanzen/huflattich",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false,
+    "credit": "Natalia Gusakova"
+  },
+  {
+    "datei": "pexels-jana-259137194-14042694.jpg",
+    "pfad": "bilder/pflanzen/schlehe/pexels-jana-259137194-14042694.jpg",
+    "gruppe": "pflanzen/schlehe",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": true
+  },
+  {
+    "datei": "pexels-tetiana-hutsu-2151030711-32569114.jpg",
+    "pfad": "bilder/pflanzen/birne/pexels-tetiana-hutsu-2151030711-32569114.jpg",
+    "gruppe": "pflanzen/birne",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-94104251-9896754.jpg",
+    "pfad": "bilder/pflanzen/schlehe/pexels-94104251-9896754.jpg",
+    "gruppe": "pflanzen/schlehe",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-afroditi-terzidou-terzidou-2163330252-38856996.jpg",
+    "pfad": "bilder/pflanzen/apfel/pexels-afroditi-terzidou-terzidou-2163330252-38856996.jpg",
+    "gruppe": "pflanzen/apfel",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-peter-dyllong-2158803154-37042424.jpg",
+    "pfad": "bilder/pflanzen/apfel/pexels-peter-dyllong-2158803154-37042424.jpg",
+    "gruppe": "pflanzen/apfel",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-strannik-sk-39486642.jpg",
+    "pfad": "bilder/pflanzen/birne/pexels-strannik-sk-39486642.jpg",
+    "gruppe": "pflanzen/birne",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false,
+    "credit": "SK-STRANNIK (Sergej Karpow)"
   }
 ];
