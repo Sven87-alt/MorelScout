@@ -29,4 +29,6 @@ export const species = [
   ["plants", "pear", "Pyrus communis", []],
   ["plants", "stoneFruit", "Prunus spp.", []],
   ["plants", "dandelion", "Taraxacum spp.", []],
+  ["plants", "coltsfoot", "Tussilago farfara", []],
+  ["plants", "butterbur", "Petasites hybridus", []],
 ];
