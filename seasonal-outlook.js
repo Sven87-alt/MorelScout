@@ -45,10 +45,11 @@ export function seasonClock(now = new Date()) {
   return {date:year+'-'+month+'-'+day,hour};
 }
 
+const inEarlyTail = date => date.slice(5,8) === '02-' && Number(date.slice(8)) >= 15 && Number(date.slice(8)) <= 21;
 const inLateTail = date => date.slice(5,8) === '06-' && Number(date.slice(8)) <= 7;
 
 export function seasonWeatherRelevant(date) {
-  return dateRange(date,0,8).some(day => Boolean(baseline[dayIndex(day)]) || inLateTail(day));
+  return dateRange(date,0,8).some(day => (dayIndex(day) === 2 ? Number(day.slice(8)) >= 15 : Boolean(baseline[dayIndex(day)])) || inLateTail(day));
 }
 
 function regionalContext(point,finds,elevation,date,radius) {
@@ -74,6 +75,8 @@ function regionalContext(point,finds,elevation,date,radius) {
 
 function regionalGrade(date,species,region) {
   const month = dayIndex(date);
+  if (month === 2 && Number(date.slice(8)) < 15) return 'outside';
+  if (inEarlyTail(date)) return 'veryLow';
   let value = baseline[month];
   if (!value) return inLateTail(date) ? 'veryLow' : 'outside';
   const monthDay = date.slice(5);
@@ -125,13 +128,14 @@ function weatherFor(day,current,weather) {
     if (value >= 1) break;
     dry++;
   }
-  return {soil,trend,air,rain,frost,dry,forecastRain:weather.rain.get(day) ?? null};
+  return {date:day,soil,trend,air,rain,frost,dry,forecastRain:weather.rain.get(day) ?? null};
 }
 
 function weatherGrade(base,kind,metrics,forecast,region) {
   if (base === 'outside') return {grade:base,reasons:['outside'],partial:false};
   const {soil,trend,air,rain,frost,dry,forecastRain} = metrics;
   const [week,fortnight,month] = rain;
+  if (base === 'veryLow' && inEarlyTail(metrics.date ?? '')) return {grade:base,reasons:['baseline'],partial:false};
   if (base === 'veryLow') {
     const complete = [soil,trend,air,week,frost,dry].every(Number.isFinite);
     const coolLocation = region.elevation >= 650
