@@ -169,3 +169,8 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 .phenology-phase ul{padding-inline-start:1.3rem;margin:.35rem 0 .8rem}
 .phenology-phase .lexicon-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));max-width:42rem}
 .phenology-phase figure:only-child{max-width:19rem}
+
+/* Radar: full-width map, controls below legend. */
+#radar > .dashboard{grid-template-columns:minmax(0,1fr)}
+#radar #map{height:clamp(420px,65vh,760px)}
+@media(max-width:760px){#radar #map{height:clamp(340px,58vh,560px)}}
