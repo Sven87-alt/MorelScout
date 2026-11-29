@@ -174,3 +174,6 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 #radar > .dashboard{grid-template-columns:minmax(0,1fr)}
 #radar #map{height:clamp(420px,65vh,760px)}
 @media(max-width:760px){#radar #map{height:clamp(340px,58vh,560px)}}
+
+/* Desktop radar summary: use both columns without empty tracks. */
+@media(min-width:761px){#radar > .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
