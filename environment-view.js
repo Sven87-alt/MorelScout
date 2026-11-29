@@ -100,7 +100,40 @@ export function initializeEnvironmentView(getPoint, displayDate) {
       }
     });
   }
-  bind($('weather'),'click','weather-result','weather.loading','weather.failed',sharedWeatherAt,weatherView);
+  const weatherButton = $('weather');
+  let weatherKey, weatherRequest = 0, weatherTimer;
+  function updateWeather(force = false) {
+    const point = getPoint(), key = JSON.stringify(point);
+    if (!force && weatherKey === key) return;
+    weatherKey = key;
+    const request = ++weatherRequest;
+    clearTimeout(weatherTimer);
+    const output = $('weather-result');
+    output.textContent = t('weather.loading');
+    weatherButton.hidden = true;
+    weatherTimer = setTimeout(async () => {
+      try {
+        const data = await sharedWeatherAt(point);
+        if (request !== weatherRequest || JSON.stringify(getPoint()) !== key) return;
+        const parts = new Intl.DateTimeFormat('sv-SE',{timeZone:data.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+        const part = type => parts.find(p=>p.type===type)?.value;
+        const date = part('year')+'-'+part('month')+'-'+part('day');
+        const i = data.hourly.time.indexOf(date+'T'+part('hour')+':00');
+        const d = data.daily.time.indexOf(date);
+        const h = key => data.hourly[key]?.[i];
+        const rows = [['air',h('temperature_2m'),'°C'],['soilTemp',h('soil_temperature_0cm'),'°C'],['soil6',h('soil_temperature_6cm'),'°C'],['soilMoisture',h('soil_moisture_0_to_1cm'),'m³/m³'],['rain',data.daily.precipitation_sum?.[d],'mm']];
+        const details = document.createElement('details');
+        details.append(textElement('summary',t('weather.details')));
+        const history = document.createElement('div');
+        details.append(history);
+        details.addEventListener('toggle',()=>{if(details.open && !history.childElementCount) weatherView(history,data,displayDate);});
+        output.replaceChildren(textElement('p',t('weather.currentModel')), ...rows.map(([name,value,unit])=>textElement('p',t('weather.'+name)+': '+numeric(value,name==='soilMoisture'?3:1)+' '+unit)),details);
+      } catch {
+        if(request===weatherRequest && JSON.stringify(getPoint())===key) {output.textContent=t('weather.failed');weatherButton.hidden=false;}
+      }
+    },300);
+  }
+  weatherButton.addEventListener('click',()=>updateWeather(true));
   const terrainButton = $('terrain');
   const renderTerrain = (output,terrain) => {
     if (!terrain) throw new Error('Missing terrain data');
@@ -142,5 +175,5 @@ export function initializeEnvironmentView(getPoint, displayDate) {
   const year = archive.elements.year;
   year.max = year.value = new Date().getFullYear() - 1;
   bind(archive,'submit','archive-result','weather.loading','weather.failed',point => historicalWeatherAt(point,Number(year.value)),archiveView);
-  return updateTerrain;
+  return force => { updateTerrain(force); updateWeather(force); };
 }
