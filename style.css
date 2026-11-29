@@ -87,3 +87,17 @@ footer{padding:2rem 0;color:var(--muted)}
 #habitat-legend .habitat-other{--dot:#727b82}
 #coords,#journal-search-point{min-block-size:1.55em}
 .gallery img{flex-shrink:0}
+
+/* Artenlexikon */
+#arten #species{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#arten #species > article{min-width:0}
+.lexicon-facts{margin:.85rem 0}
+.lexicon-facts dt{font-weight:700;margin-top:.65rem}
+.lexicon-facts dd{margin:.15rem 0 0}
+.lexicon-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;margin:.85rem 0}
+.lexicon-gallery figure{margin:0;min-width:0}
+.lexicon-gallery figcaption{font-size:.85rem;margin-top:.25rem}
+button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(--soft);overflow:hidden;cursor:zoom-in}
+.lexicon-zoom img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.lexicon-credits{margin-top:.7rem;font-size:.85rem;overflow-wrap:anywhere}
+.lexicon-credits summary{cursor:pointer}
