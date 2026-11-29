@@ -101,7 +101,8 @@ export function initializeEnvironmentView(getPoint, displayDate) {
     });
   }
   bind($('weather'),'click','weather-result','weather.loading','weather.failed',sharedWeatherAt,weatherView);
-  bind($('terrain'),'click','terrain-result','terrain.loading','terrain.failed',terrainAt,(output,terrain) => {
+  const terrainButton = $('terrain');
+  const renderTerrain = (output,terrain) => {
     if (!terrain) throw new Error('Missing terrain data');
     const directions = ['n','ne','e','se','s','sw','w','nw'];
     const {elevation,slope,aspect} = terrain;
@@ -110,9 +111,36 @@ export function initializeEnvironmentView(getPoint, displayDate) {
     });
     output.replaceChildren(textElement('p',t('terrain.value',{elevation:numeric(elevation,0),slope:numeric(slope),aspect:direction})),
       textElement('p',t('terrain.source')),textElement('p',t('terrain.context')));
-  });
+  };
+  let terrainRequest = 0;
+  let lastPoint;
+  let timer;
+  function updateTerrain(force = false) {
+    const point = getPoint();
+    const key = JSON.stringify(point);
+    if (!force && key === lastPoint) return;
+    lastPoint = key;
+    const request = ++terrainRequest;
+    clearTimeout(timer);
+    const output = $('terrain-result');
+    terrainButton.hidden = true;
+    output.textContent = t('terrain.loading');
+    timer = setTimeout(async () => {
+      try {
+        const data = await terrainAt(point);
+        if (request === terrainRequest && JSON.stringify(getPoint()) === key) renderTerrain(output,data);
+      } catch {
+        if (request === terrainRequest && JSON.stringify(getPoint()) === key) {
+          output.textContent = t('terrain.failed');
+          terrainButton.hidden = false;
+        }
+      }
+    },300);
+  }
+  terrainButton.addEventListener('click', () => updateTerrain(true));
   const archive = $('archive-form');
   const year = archive.elements.year;
   year.max = year.value = new Date().getFullYear() - 1;
   bind(archive,'submit','archive-result','weather.loading','weather.failed',point => historicalWeatherAt(point,Number(year.value)),archiveView);
+  return updateTerrain;
 }
