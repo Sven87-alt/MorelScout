@@ -1316,6 +1316,7 @@ function renderPhenologyPhase({id,paragraphs,cues,photos}) {
 function renderChapter([id, count, sources]) {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
+  if (id === 'plants') paragraphs.splice(0, paragraphs.length, ...paragraphs.flatMap((p,i) => [node('h4',t(key + '.heading' + (i+1))),p]));
   const sourceList = node('ul');
   for (const source of sources) {
     const [author,year,title,url] = references[source];
