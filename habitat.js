@@ -135,13 +135,20 @@ export function evidenceFor(tags, kind, nearWater, nearTrack, nearDitch) {
   const broad = ['broadleaved','mixed'].includes(tags.leaf_type);
   const orchard = kind === 'orchard';
   const ash = match(trees,/fraxinus|esche|\bash\b/i);
+  const oak = match(trees,/quercus|eiche|\boak\b/i);
   const birch = match(trees,/betula|birke|birch/i);
   const poplar = match(trees,/populus|pappel|poplar/i);
   const cherry = match(trees,/prunus avium|kirsch|cherry/i);
   const flood = kind === 'swamp' || tags.flood_prone === 'yes';
+  const floodplain = (kind === 'wood' && (nearWater || flood)) || kind === 'swamp';
+  const existingEvidence = [orchard && (tags.orchard === 'meadow_orchard' ? ['orchardMeadow',4] : ['orchard',3]),
+    broad && ['broad',2], ash && ['ash',3], nearWater && ['water',1], flood && ['flood',1]];
+  const floodplainEvidence = floodplain ? [
+    broad && ['broad',2], ash && ['ash',3], oak && ['oak',3], nearWater && ['water',1], flood && ['flood',1],
+  ] : null;
   return {
-    yellow:[orchard && (tags.orchard === 'meadow_orchard' ? ['orchardMeadow',4] : ['orchard',3]),
-      broad && ['broad',2],ash && ['ash',3],nearWater && ['water',1],flood && ['flood',1]],
+    yellow:floodplainEvidence ?? existingEvidence,
+    yellowProfile:floodplain ? 'floodplain' : orchard ? 'orchard' : null,
     black:[birch && ['birch',4],nearTrack && ['track',2],kind === 'disturbed' && ['disturbed',3],
       tags.leaf_type === 'mixed' && ['mixed',1]],
     halfFree:[poplar && ['poplar',4],cherry && ['cherry',3],broad && ['broad',2],
@@ -180,7 +187,7 @@ export function processHabitats(elements, point) {
       const kind = areaTags(item.tags);
       const evidence = evidenceFor(item.tags,kind,nearBoundary(bounds,points,waters,.25),
         nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12));
-      return {id:item.type+'/'+item.id,kind,tags:item.tags,geometry,point:sample,
+      return {id:item.type+'/'+item.id,kind,yellowProfile:evidence.yellowProfile,tags:item.tags,geometry,point:sample,
         km:distanceKm(point,sample), ratings:Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]))};
     }).sort((a,b) => a.km-b.km),
     incomplete:areas.length >= scanLimit || context.length >= contextLimit || possible.length < areas.length-represented.size,
@@ -217,6 +224,20 @@ export async function areaEnvironment(point) {
   ];
   const results = await Promise.allSettled(providers);
   return results.map(result => result.status === 'fulfilled' ? result.value : null);
+}
+
+export const floodplainSiteFields = ['ashOak','calcareous','moistDrained','openGround','denseGround'];
+export const floodplainSeasonFields = ['closedCanopy','garlicBloom'];
+
+export function floodplainSite(observations) {
+  return Object.fromEntries(floodplainSiteFields
+    .filter(key => typeof observations[key] === 'boolean').map(key => [key,observations[key]]));
+}
+
+export function floodplainSeason(observations) {
+  if (floodplainSeasonFields.some(key => observations[key] === true)) return 'ending';
+  if (floodplainSeasonFields.every(key => observations[key] === false)) return 'noEndSigns';
+  return 'seasonUnknown';
 }
 
 export function growthIndex(weather, phenology) {

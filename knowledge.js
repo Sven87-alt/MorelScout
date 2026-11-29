@@ -14,6 +14,7 @@ export const references = {
 export const groups = [
   ['sites', [
     ['yellowHabitats',3,['richard']],
+    ['floodplain',3,[]],
     ['halfFreeHabitats',2,[]],
     ['blackHabitats',3,['richard','odonnell']],
     ['cup',2,[]],

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {evidenceFor, findHabitats, geometryFor, growthIndex, habitatIndex, overpassQuery, processHabitats} from '../habitat.js';
+import {evidenceFor, findHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, overpassQuery, processHabitats} from '../habitat.js';
 
 const geo = points => points.map(([lon,lat]) => ({lon,lat}));
 const outer = [[8,49],[8.002,49],[8.002,49.002],[8,49.002],[8,49]];
@@ -59,4 +59,24 @@ test('Overpass adapter falls back and caches a successful polygon response', asy
     assert.equal(await findHabitats([49,8],50),result);
     assert.deepEqual(hosts,['overpass-api.de','overpass.kumi.systems']);
   } finally { globalThis.fetch = original; }
+});
+
+test('floodplain woodland has a distinct yellow-morel profile with evidence for oak', () => {
+  const wood = {...orchard,id:2,tags:{natural:'wood',flood_prone:'yes',genus:'Quercus',leaf_type:'broadleaved'}};
+  const {items} = processHabitats([orchard,wood],[49,8]);
+  assert.equal(items[0].yellowProfile,'orchard');
+  assert.deepEqual(items[0].ratings.yellow.notes,['orchardMeadow']);
+  assert.equal(items[1].yellowProfile,'floodplain');
+  assert.deepEqual(items[1].ratings.yellow.notes,['broad','oak','flood']);
+  assert.equal(evidenceFor({natural:'wood'},'wood',false,false,false).yellowProfile,null);
+});
+
+test('floodplain season and site checks are independent and missing observations stay unknown', () => {
+  assert.deepEqual(floodplainSite({}),{});
+  assert.deepEqual(floodplainSite({closedCanopy:true,moistDrained:false,calcareous:true}),{calcareous:true,moistDrained:false});
+  assert.equal(floodplainSeason({calcareous:true}),'seasonUnknown');
+  assert.equal(floodplainSeason({closedCanopy:false}),'seasonUnknown');
+  assert.equal(floodplainSeason({closedCanopy:true}),'ending');
+  assert.equal(floodplainSeason({garlicBloom:true}),'ending');
+  assert.equal(floodplainSeason({closedCanopy:false,garlicBloom:false}),'noEndSigns');
 });

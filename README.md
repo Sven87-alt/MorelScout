@@ -36,11 +36,19 @@ Die App sendet beim Freigeben nur einen kontogebundenen Meldeschlüssel, den Wer
 
 Die frühere Tabelle `findings`, private Fotos sowie alle lokalen Funde und Freigabeentwürfe werden bei der Migration erhalten. Der alte öffentliche Feed entfällt. Altmeldungen werden nicht automatisch erneut veröffentlicht. Die privaten Fundbuchdetails synchronisieren sich weiterhin nicht. Sign-in-Daten bleiben nur für die geöffnete Seite im Arbeitsspeicher.
 
+### Community-Erfahrungsberichte
+
+Die Ansicht **Community** liest Erfahrungsberichte und Antworten zentral aus Supabase. Sie verwendet die Kontoanmeldung unter **Profil**. Kostenloser und anonymer Lesezugriff ist möglich. Schreibzugriff erfordert den vom Betreiber serverseitig gesetzten App-Metadatenwert `morelscout_pro: true` (JSON-Boolean). Für die Moderation gilt `morelscout_role: "operator"`. Die Migration liest beide Werte beim jeweiligen Aufruf aus dem aktuellen Auth-Konto. Der Betreiber vergibt sie über die Supabase-Verwaltung beziehungsweise eine vertrauenswürdige Admin-Integration. Die App enthält keine Zahlungs- oder Tarifverwaltung.
+
+Für die Freigabe die neue Migration `202611290002_experiences.sql` nach den bisherigen Migrationen anwenden, Supabase in `config.js` konfigurieren und Testkonten für Pro, kostenlos und Betreiber bereitstellen. In **Community** kann der Betreiber gemeldete Inhalte aufrufen und Beiträge oder Antworten löschen. Eine Post-Löschung entfernt auch zugehörige Antworten, Fotos und Meldungen.
+
+Fotos werden vor dem Versand als verkleinerte PNGs aus den Bildpixeln neu erzeugt. Der Datenbank-RPC entfernt zusätzliche PNG-Metadatenblöcke vor der Speicherung. Der Bericht sendet keine Fundbucheinträge oder Gerätekoordinaten mit. Die optionale Region und der Freitext werden ausdrücklich von der Person eingegeben und öffentlich angezeigt. Berichte und Antworten sind von den vorhandenen Rastermeldungen, dem Fachwissen und der Radar-Auswertung getrennt.
+
 **Prüfung:** Zwei isolierte Chromium-Browserkontexte, darunter eine Mobilansicht mit Touch-Eingabe, wurden mit echtem PostgreSQL, Supabase Auth (GoTrue) und PostgREST lokal getestet. Geprüft wurden Klick, Antippen, Veröffentlichung, anonymes Abrufen, die drei Popup-Felder, Widerruf und Erhalt der privaten Daten. API-Tests bestätigten den gesperrten Zugriff auf die Tabellen, das Entfernen des alten RPC, die Kontotrennung beim Widerruf und die Ablehnung von Dezimalwerten als Rasterindizes. Zusätzlich bestätigte ein PostgreSQL-Rollentest den Schutz alter Funddetails und Fotopfade. Ein gehostetes Produktionsprojekt war für diesen Test nicht eingerichtet.
 
 Die 21 Originalaufnahmen bleiben unter ihren bisherigen Pfaden erhalten. Für Käppchenmorchel, Frühjahrslorchel, Riesenlorchel und Böhmische Verpel fehlen weiterhin überprüfte und für kommerzielle Nutzung freigegebene Bestimmungsfotos. Bei Ergänzungen Urheber, konkrete Lizenz, Quellenlink und erforderliche Attribution pro Foto dokumentieren. Wissenschaftliche Quellen zur weiteren fachlichen Prüfung sind [DGfM](https://www.dgfm-ev.de/), [FloraWeb](https://www.floraweb.de/) und die [Bundesartenschutzverordnung](https://www.gesetze-im-internet.de/bartschv_2005/).
 
-Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurierbar. Künftige Pro-Berechtigungen bei Bedarf serverseitig prüfen und einen kommerziell zulässigen Datenzugriff vor der Freigabe sicherstellen.
+Werbung und Zahlungsabwicklung sind deaktiviert. Dienste sind separat konfigurierbar. Ein kommerziell zulässiger Datenzugriff ist vor der Freigabe sicherzustellen.
 
 ## Prüfstand
 
@@ -135,3 +143,8 @@ Der **Wachstumsindex** zählt erfüllte Bedingungen unter den verfügbaren Werte
 | Lübbenau (Spreewald) | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
 
 Die Open-Meteo-Höhen- und Wetterabfragen für einen Kraichgau-Stichpunkt lieferten HTTP 200. SoilGrids, BGR und LGRB waren in der Cloud gesperrt. Zum Wiederholen der regionalen Live-Prüfung aus einem Netz mit Overpass-Zugriff nacheinander nach den fünf Ortsnamen suchen, zunächst 5 km wählen und die Treffer mit den verlinkten OSM-Objekten vergleichen. Kontrollierte Testdaten dienen nur der automatisierten Prüfung der Verarbeitung und sind nicht in der App hinterlegt.
+
+
+### Auwaldprofil für Speisemorcheln
+
+Das Radar zeigt bei kartierten Gehölzen mit Gewässernähe oder Überflutungshinweis sowie bei kartiertem Sumpfwald ein mögliches Auwaldprofil. Kartierte Eschen und Eichen sind positive Hinweise. Das Streuobstwiesenprofil bleibt separat. Kalkgehalt, Staunässe, Bodenbewuchs, Blätterdach und Bärlauchblüte werden ohne Vor-Ort-Prüfung als unbekannt behandelt. Im Flächendetail lassen sich diese Feldmerkmale für die aktuelle Ansicht ergänzen. Die grundsätzliche Habitateignung und die Feldzeichen zum Ende der Hauptsaison erscheinen getrennt von den Wetterwerten. Boden-pH aus SoilGrids bestätigt keinen Kalkgehalt.

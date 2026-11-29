@@ -19,7 +19,7 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="top"><a href="#radar" class="brand"><img src="icon.svg" alt="">MorelScout</a><nav aria-label="Hauptnavigation" data-i18n-label="nav.label"><a href="#radar" data-i18n="nav.radar">Radar</a><a href="#arten" data-i18n="nav.species">Artenlexikon</a><a href="#wissen" data-i18n="nav.knowledge">Wissen</a><a href="#fundbuch" data-i18n="nav.journal">Fundbuch</a><a href="#profil" data-i18n="nav.profile">Profil</a></nav></header>
+<header class="top"><a href="#radar" class="brand"><img src="icon.svg" alt="">MorelScout</a><nav aria-label="Hauptnavigation" data-i18n-label="nav.label"><a href="#radar" data-i18n="nav.radar">Radar</a><a href="#arten" data-i18n="nav.species">Artenlexikon</a><a href="#wissen" data-i18n="nav.knowledge">Wissen</a><a href="#fundbuch" data-i18n="nav.journal">Fundbuch</a><a href="#community" data-i18n="nav.community">Community</a><a href="#profil" data-i18n="nav.profile">Profil</a></nav></header>
 <main>
 <section id="radar">
   <header class="intro"><div><h1 data-i18n="radar.title">Habitatradar</h1><p data-i18n="radar.intro">Erkunde Landschaftsmerkmale rund um deinen Suchpunkt.</p></div></header>
@@ -69,6 +69,13 @@
   <p id="journal-status" role="status"></p>
   <div class="actions"><button id="backup" data-i18n="journal.backup">Fundbuch sichern</button><label class="file-label"><span data-i18n="journal.restore">Sicherung importieren</span><input id="restore" type="file" accept=".json,application/json"></label></div>
   <div id="entries" class="cards"></div>
+</section>
+<section id="community">
+  <header class="intro"><div><h1 data-i18n="nav.community">Community</h1><p data-i18n="experience.intro"></p></div></header>
+  <button id="experience-refresh" type="button" class="secondary" data-i18n="experience.refresh"></button>
+  <div id="experience-actions"></div>
+  <p id="experience-status" role="status"></p>
+  <div id="experience-feed" class="cards"></div>
 </section>
 <section id="profil"><header class="intro"><div><h1 data-i18n="nav.profile">Profil</h1><p data-i18n="profile.local">Lokaler Modus</p></div></header><article class="card"><label for="language" data-i18n="profile.language">Sprache</label><select id="language"></select><p data-i18n="profile.languageReload">Beim Sprachwechsel wird die Ansicht neu geladen.</p><p id="language-status" role="status" hidden></p></article><article class="card"><h2 data-i18n="profile.data">Deine Daten</h2><p data-i18n="profile.storage">Funddaten und Fotos bleiben im Speicher dieses Browsers. Sichere sie regelmäßig im Fundbuch. Eine Community-Freigabe veröffentlicht ausschließlich Art und ungefähre Rasterregion.</p><p data-i18n="profile.services">Karten-, Such-, Habitat- und Wetteranfragen gehen an externe Dienste. GPS wird nur auf Knopfdruck abgefragt.</p><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a></article><article class="card community-panel">
   <h2 data-i18n="community.title">Community-Meldungen</h2>

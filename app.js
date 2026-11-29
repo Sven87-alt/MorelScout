@@ -1,3 +1,4 @@
+import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
@@ -7,7 +8,7 @@ import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports
 import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
 import {searchPlaces} from './radar.js';
-import {areaEnvironment, findHabitats, growthIndex, habitatColors, habitatSpecies} from './habitat.js';
+import {areaEnvironment, findHabitats, floodplainSeason, floodplainSeasonFields, floodplainSite, floodplainSiteFields, growthIndex, habitatColors, habitatSpecies} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -21,6 +22,7 @@ let syncingMap = false;
 let habitatItems = [];
 let publicRows = [];
 let communitySession;
+let refreshExperiences;
 let ownedReports = [];
 let communityBusy = false;
 let editing;
@@ -363,6 +365,34 @@ function renderHabitatTargets() {
   if (!targets.length) $('habitat-targets').append(node('p',t('habitat.targetsEmpty')));
 }
 
+function floodplainAssessment() {
+  const fieldset = node('fieldset');
+  const summary = node('div');
+  const observations = {};
+  fieldset.append(node('legend',t('floodplain.observations')),node('p',t('floodplain.note')));
+  const render = () => {
+    const clues = Object.entries(floodplainSite(observations));
+    summary.replaceChildren(node('h4',t('floodplain.site')),
+      ...(clues.length ? clues.map(([key,yes]) => node('p',t('floodplain.'+key)+' · '+t(yes?'floodplain.yes':'floodplain.no')))
+        : [node('p',t('floodplain.unknown'))]),
+      node('h4',t('habitat.growth')),node('p',t('floodplain.'+floodplainSeason(observations))));
+  };
+  for (const key of [...floodplainSiteFields,...floodplainSeasonFields]) {
+    const label = node('label',t('floodplain.'+key));
+    const input = node('select');
+    for (const option of ['unknown','yes','no']) input.add(new Option(t('floodplain.'+option),option));
+    input.onchange = () => {
+      observations[key] = input.value === 'unknown' ? undefined : input.value === 'yes';
+      render();
+    };
+    label.append(input);
+    fieldset.append(label);
+  }
+  fieldset.append(summary);
+  render();
+  return fieldset;
+}
+
 async function showHabitat(item) {
   const run = ++detailRun;
   const detail = $('habitat-detail');
@@ -370,7 +400,8 @@ async function showHabitat(item) {
   const selected = speciesToShow();
   const ratingRows = selected.map(species => {
     const rating = item.ratings[species];
-    return node('p', [t(communitySpecies[species].label),t('habitat.'+rating.grade),
+    const profile = species === 'yellow' && item.yellowProfile;
+    return node('p', [t(communitySpecies[species].label),...(profile ? [t('floodplain.profile.'+profile)] : []),t('habitat.'+rating.grade),
       t('habitat.habitatScore',{index:format(rating.index,0)}),
       rating.notes.map(reason => t('habitat.reason.'+reason)).join(', ') || t('habitat.cupUnknown')].join(' · '));
   });
@@ -381,12 +412,14 @@ async function showHabitat(item) {
     if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
   });
   detail.replaceChildren(card(habitatName(item),node('p',t('habitat.type.'+item.kind)),osm,
-    ...ratingRows,node('h3',t('habitat.quality')),node('p',t('habitat.missing')),save,conditions));
+    ...ratingRows,node('h3',t('habitat.quality')),node('p',t('habitat.missing')),save,
+    ...(selected.includes('yellow') && item.yellowProfile === 'floodplain' ? [floodplainAssessment()] : []),conditions));
   requestAnimationFrame(() => detail.scrollIntoView({block:'nearest'}));
   const [weather,terrain,ph] = await areaEnvironment(item.point);
   if (run !== detailRun) return;
   const phenology = seasonPhase(entries,$('season-region').value,clock(),item.point,5).phase;
-  const growth = growthIndex(weather,phenology);
+  const floodplainGrowth = item.yellowProfile === 'floodplain' && selected.includes('yellow');
+  const growth = growthIndex(weather,floodplainGrowth ? undefined : phenology);
   const aspect = terrain?.aspect;
   const slopeClue = selected.includes('yellow') && Number.isFinite(aspect)
     ? (phenology === 'early' && aspect >= 135 && aspect <= 225 ? 'earlySlope'
@@ -398,10 +431,10 @@ async function showHabitat(item) {
     node('p',terrain ? t('habitat.terrainSample',{
       slope:format(terrain.slope),aspect:terrain.aspect === null ? unknown : format(terrain.aspect,0)+'°',
     }) : t('habitat.terrainMissing')),
-    ...(slopeClue ? [node('p',t('habitat.'+slopeClue))] : []),
+    ...(slopeClue && !floodplainGrowth ? [node('p',t('habitat.'+slopeClue))] : []),
     node('h3',t('habitat.growth')),
     node('p',growth.index === null ? unknown : t('habitat.growthScore',{index:growth.index,total:growth.total})),
-    node('p',t('habitat.growthNote')),
+    node('p',t(floodplainGrowth ? 'floodplain.weatherNote' : 'habitat.growthNote')),
     node('p',t('habitat.growthFields',{temp:format(growth.temp),moisture:format(growth.moisture,3)})),
     ...growth.checks.map(([key,result]) => node('p',t('habitat.growth.'+key)+' · '+t(result?'habitat.growthMet':'habitat.growthNotMet'))));
 }
@@ -430,7 +463,7 @@ function setJournalPoint(coords) {
 function route() {
   const id = location.hash.slice(1);
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
-  const current = knowledgeGroup ? 'wissen' : ['radar','arten','wissen','fundbuch','profil'].includes(id) ? id : 'radar';
+  const current = knowledgeGroup ? 'wissen' : ['radar','arten','wissen','fundbuch','community','profil'].includes(id) ? id : 'radar';
   // Group anchors are rendered at startup, after the browser first reads the URL.
   if (knowledgeGroup) document.getElementById(id)?.scrollIntoView();
   if (!CSS.supports('selector(main:has(> section:target))')) {
@@ -444,6 +477,7 @@ function route() {
     initMap('journal', setJournalPoint);
     renderEntries();
   }
+  if (current === 'community') refreshExperiences();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   syncViewport();
 }
@@ -898,6 +932,7 @@ function initializeCommunity() {
   };
   $('community-logout').onclick = () => {
     communitySession = undefined;
+    refreshExperiences();
     ownedReports = [];
     status.textContent = '';
     renderCommunityAccount();
@@ -1026,6 +1061,7 @@ function renderChapter([id, count, sources, tableKind]) {
   }
   const chapter = node('article', '', 'card');
   const illustrations = {
+    floodplain:['ash','wildGarlic','yellowMorel'],
     phenology:['wildCherry','birch','pear','apple','ash','dandelion'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
     halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'],
@@ -1036,6 +1072,10 @@ function renderChapter([id, count, sources, tableKind]) {
     ...(id === 'phenology' && groups.some(group => imagesFor(group).length) ? [node('p',t('images.phenology'))] : []),
     ...groups.flatMap(group => {
       const illustrations = packageGallery(group);
+      if (id === 'floodplain' && group !== 'ash') {
+        const originals = species.find(([,key]) => key === group)[3];
+        illustrations.unshift(gallery(originals.slice(0,1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name')));
+      }
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
     ...(tableKind ? [chapterTable(tableKind)] : []),
@@ -1056,6 +1096,7 @@ for (const [group, items] of groups) {
   $('knowledge-contents').append(link);
   $('knowledge').append(section);
 }
+refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:() => communitySession});
 window.addEventListener('hashchange', route);
 route();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline mode unavailable', error));
