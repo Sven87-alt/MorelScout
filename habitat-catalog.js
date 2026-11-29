@@ -64,7 +64,7 @@ async function readJson(url,signal,cache = 'no-cache') {
   return response.json();
 }
 
-export async function searchHabitatCatalog(url,point,radius,{signal,base = globalThis.location?.href} = {}) {
+export async function searchHabitatCatalog(url,point,radius,{signal,allowPartial = false,base = globalThis.location?.href} = {}) {
   if (!url) return null;
   const manifestUrl = new URL(url,base);
   if (base && manifestUrl.origin !== new URL(base).origin) throw new Error('Habitat catalog must share the app origin');
@@ -78,12 +78,18 @@ export async function searchHabitatCatalog(url,point,radius,{signal,base = globa
   loadedUrl = manifestUrl.href;
   loadedManifest = metadata;
   const bounds = getBounds(point,radius);
-  if (!containsBounds(metadata.coverage,bounds)) return null;
+  const coverage = metadata.coverage;
+  let complete = containsBounds(coverage,bounds);
+  if (!complete && (!allowPartial || bounds[0] > coverage[2] || bounds[1] > coverage[3]
+      || bounds[2] < coverage[0] || bounds[3] < coverage[1])) return null;
   if (metadata.footprint) {
     const [lat,lon] = point;
     const inside = polygons(metadata.footprint).some(([outer,...holes]) =>
       contains([lon,lat],outer) && !holes.some(ring => contains([lon,lat],ring)));
-    if (!inside || withinRadius(metadata.footprint,point,radius,true)) return null;
+    const touchesBoundary = withinRadius(metadata.footprint,point,radius,true);
+    if (!inside && !touchesBoundary) return null;
+    complete &&= inside && !touchesBoundary;
+    if (!complete && !allowPartial) return null;
   }
   const tiles = new Set(metadata.tiles);
   const records = new Map();
@@ -105,5 +111,5 @@ export async function searchHabitatCatalog(url,point,radius,{signal,base = globa
       }
     }
   }
-  return {records:[...records.values()],version:metadata.version};
+  return {records:[...records.values()],version:metadata.version,...(!complete ? {partial:true} : {})};
 }

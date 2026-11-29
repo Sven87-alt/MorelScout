@@ -218,7 +218,7 @@ Geprüft wurden JavaScript-Tests, Radar und Fundbuch im Browser, die bestehende 
 
 Für den lokalen Karlsruhe-Import mit Originaldaten gibt es eine [Windows-Startdatei mit Schritt-für-Schritt-Anleitung](WINDOWS-HABITATIMPORT.md).
 
-Der Kataster trennt stabile Suchflächen von aktuellen Modellwerten. Ist der gesamte Suchradius durch einen bereitgestellten Kataster abgedeckt, fragt das Radar ausschließlich die überlappenden Katasterkacheln ab. Der Filter prüft die Entfernung zum Polygon einschließlich seiner Löcher. Flächen über Kachelgrenzen hinweg erscheinen einmal. Beim Auswählen nutzt das Radar den gespeicherten Umriss und lädt die aktuellen Wetter- und Geländedaten separat. Bei einem fehlenden, nicht erreichbaren oder für den Suchradius unzureichenden Paket verwendet das Radar den bisherigen Abruf.
+Der Kataster trennt stabile Suchflächen von aktuellen Modellwerten. Ist der gesamte Suchradius durch einen bereitgestellten Kataster abgedeckt, fragt das Radar ausschließlich die überlappenden Katasterkacheln ab. Der Filter prüft die Entfernung zum Polygon einschließlich seiner Löcher. Flächen über Kachelgrenzen hinweg erscheinen einmal. Beim Auswählen nutzt das Radar den gespeicherten Umriss und lädt die aktuellen Wetter- und Geländedaten separat. Bei teilweise abgedecktem Radius zeigt das Radar zuerst die Katastertreffer und ergänzt sie, soweit möglich, über Overpass. Fehlt ein erreichbares Paket für das Suchgebiet, verwendet das Radar den bisherigen Abruf.
 
 | Kategorie | Eingangsdaten und Interpretation |
 | --- | --- |
@@ -232,7 +232,7 @@ Der Kataster trennt stabile Suchflächen von aktuellen Modellwerten. Ist der ges
 1. Vollständige Polygonlayer für das deklarierte Rechteck beschaffen, beim Wiesenlayer einschließlich Randpuffer. Pro Layer ein einzelnes GeoJSON, GeoPackage oder Shapefile mit CRS und einem dauerhaft eindeutigen Feld `source_id` exportieren. OSM-IDs als Text mit Objekttyp übernehmen. Koniferen- und Wiesenflächen getrennt selektieren. Detailliertere Quellen, beispielsweise LGRB und LUBW, separat lizenzieren und fachlich normalisieren. Eine fehlende Eingangsdatenquelle darf nicht durch einen leeren Ersatzlayer als erfasste Region ausgegeben werden.
 2. Eine JSON-Importspezifikation anlegen. Sie enthält `version` (neuer eindeutiger Bezeichner), `coverage` als `[West, Süd, Ost, Nord]` in WGS84 und `layers`. Jeder Eintrag enthält `kind` (`orchard`, `floodplain`, optional `potentialFloodplain`, `conifer` oder `meadow`), den zur Spezifikation relativen `path`, die Quellenkennung `source`, `attribution`, `license`, den Datenstand `date` als ISO-Datum sowie die HTTPS-`url` zur Quelle. Optionale OSM-Attribute wie `leaf_type`, `orchard`, `species` und `genus` werden übernommen. `meadowDistanceMetres` ändert bei Bedarf den Suchabstand.
 3. Mit GDAL einschließlich Python-Bindings und GEOS aus dem Repo `python3 scripts/build-habitat-catalog.py PFAD_ZUR_SPEZIFIKATION habitat-data` ausführen. Der Import erzeugt `habitat-data/manifest.json` und unveränderliche 0,25°-Kacheln im Versionsordner. Er meldet Flächenzahlen, Kachelzahl sowie Gesamt- und Maximalgröße in Byte. Für Aktualisierungen eine neue Version erzeugen und zuerst deren Kacheln hochladen. Danach das Manifest austauschen.
-4. Das Ausgabeverzeichnis mit der App auf demselben Origin bereitstellen und `habitatCatalogUrl` in `config.js` auf `./habitat-data/manifest.json` setzen. Mit ausgeschaltetem Overpass an Innen- und Randpunkten testen. Eine Suche, deren Bounding Box über das deklarierte Rechteck hinausgeht, nutzt den bisherigen Abruf. Die Abdeckung eines Rechtecks beschreibt die geprüfte Reichweite der Eingangsdaten. Sie garantiert keine lückenlose Kartierung innerhalb dieser Reichweite.
+4. Das Ausgabeverzeichnis mit der App auf demselben Origin bereitstellen und `habitatCatalogUrl` in `config.js` auf `./habitat-data/manifest.json` setzen. Mit ausgeschaltetem Overpass an Innen- und Randpunkten testen. Bei einem teilweise abgedeckten Suchradius bleiben Katastertreffer auch bei einem Overpass-Ausfall sichtbar. Die Abdeckung eines Rechtecks beschreibt die geprüfte Reichweite der Eingangsdaten. Sie garantiert keine lückenlose Kartierung innerhalb dieser Reichweite.
 
 ### Quellen und Größen
 
@@ -240,4 +240,19 @@ Geofabrik listet rund 4,6 GB für den Deutschland-PBF, 622 MB für Baden-Württe
 
 OSM-Daten erfordern Namensnennung und unterliegen der ODbL. Bei öffentlicher Nutzung einer daraus abgeleiteten Datenbank gelten die Weitergabepflichten der ODbL. Amtliche Datensätze benötigen eine eigene Lizenzprüfung. Quellprodukte und Rechte vor einer Zusammenführung prüfen, insbesondere für den aus zwei Quellen abgeleiteten Nadelwald-Wiesen-Übergang. Die App zeigt die aus dem Paket übernommene Attribution, das Datum, die Lizenz und den Quellenlink. [OSM Copyright und Lizenz](https://www.openstreetmap.org/copyright) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 
-Der Import und die Radiusabfrage wurden mit temporären Testpolygonen geprüft. Die Testpolygone werden nicht ausgeliefert. Bei der Live-Prüfung blockierte der Cloud-Proxy den Download der Geofabrik-Auszüge für Karlsruhe und Baden-Württemberg (CONNECT 403). Dieser Stand liefert daher noch keinen produktiven Kataster aus. Die bestehende Suche ist standardmäßig aktiv.
+### Aktives Paket für Karlsruhe
+
+Das unveränderte Datenpaket `karlsruhe-20261129-135949` aus dem lokalen Import ist unter `habitat-data/` aktiviert. Es enthält 2.767 Streuobstflächen, 895 amtlich kartierte Biotope mit Auwald-LRT und 53 Nadelwald-Wiesen-Übergänge in 29 Kacheln. Für die Kategorie potenzieller Auwaldstandorte enthält der Import null Objekte. Manifest und Kacheln belegen 8.826.574 Byte. Der Paketvalidator prüfte Quellenverweise, gültige Polygongeometrien, Kachelindex und Dubletten. Alle eindeutigen Flächen schneiden das im Manifest hinterlegte Ausschnittspolygon. Die ZIP-Prüfsumme (SHA-256) lautet `3d3b0ed338217c9ddbbc3b26ae882b6d92e37e9bc9809aa7448a953c1182d443`.
+
+Die Geometrien und Attribute aus OSM werden als herunterladbare JSON-Daten unter ODbL bereitgestellt. Die FVA-Flächen bleiben separat über ihre Quellenkennung nachvollziehbar und stehen unter DL-DE-BY 2.0. Die ausgewählten FVA-Biotopgrenzen können über den Auwald-Lebensraumtyp hinausreichen. [Prüfbericht mit Quellen und Lizenzen](docs/karlsruhe-import/Pruefbericht.md) · [Maschinenlesbarer Prüfbericht](docs/karlsruhe-import/Pruefbericht.json)
+
+Die Tabelle zeigt die Katastertreffer der Referenzsuchpunkte ohne Arten- oder Eignungsfilter. In allen Fällen war Overpass im Test gesperrt. Bei Teilabdeckung bleibt der nicht im Kataster abgedeckte Teil ohne Live-Ergänzung. „Voll“ gibt die Abdeckung des Suchkreises durch den Ausschnitt an. Kartierungslücken innerhalb des Ausschnitts sind weiterhin möglich.
+
+| Suchpunkt | 5 km | 10 km | 25 km | 50 km |
+| --- | --- | --- | --- | --- |
+| Oberderdingen | 38 · voll | 198 · teilweise | 1.515 · teilweise | 2.865 · teilweise |
+| Flehingen | 107 · voll | 210 · teilweise | 1.580 · teilweise | 2.890 · teilweise |
+| Kürnbach | 38 · teilweise | 172 · teilweise | 1.386 · teilweise | 2.761 · teilweise |
+| Bretten | 33 · voll | 260 · voll | 1.646 · teilweise | 3.083 · teilweise |
+
+Der Chromium-Test prüfte bei Oberderdingen die Darstellung gespeicherter Umrisse und das Öffnen eines Flächendetails ohne Overpass oder Nominatim. Bei 10 km blieben die gespeicherten Treffer trotz blockierter Live-Ergänzung sichtbar.

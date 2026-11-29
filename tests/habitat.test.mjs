@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {evidenceFor, findHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, loadHabitatDetails, overpassQuery, processHabitats} from '../habitat.js';
+import {evidenceFor, findHabitats as scanHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, loadHabitatDetails, overpassQuery, processHabitats} from '../habitat.js';
+
+const findHabitats = (point,radius,options) => scanHabitats(point,radius,{...options,catalogUrl:''});
 
 const geo = points => points.map(([lon,lat]) => ({lon,lat}));
 const outer = [[8,49],[8.002,49],[8.002,49.002],[8,49.002],[8,49]];

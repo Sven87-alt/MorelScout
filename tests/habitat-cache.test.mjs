@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {writeHabitatCache} from '../habitat-cache.js';
-import {findHabitats, overpassQuery, recentHabitatWeather} from '../habitat.js';
+import {findHabitats as scanHabitats, overpassQuery, recentHabitatWeather} from '../habitat.js';
+
+const findHabitats = (point,radius,options) => scanHabitats(point,radius,{...options,catalogUrl:''});
 
 test('durable OSM data avoids repeated calls while fresh and is marked stale on a failed refresh', async t => {
   const originalLocation = globalThis.location;
