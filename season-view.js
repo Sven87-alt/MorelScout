@@ -37,6 +37,9 @@ function yearBar(months,status) {
       const track = element('div','','season-track');
       track.setAttribute('role','group');
       track.setAttribute('aria-label',speciesName(kind));
+      const label = element('span',speciesName(kind),'season-track-label');
+      label.style.cssText = 'display:block;grid-column:1 / -1;font-size:0.72rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;';
+      track.append(label);
       for (const week of weeks) {
         const {history,weather} = week.grades[kind];
         const hasWeather = status === 'ready' && weather && !['outside','missing'].includes(weather);
