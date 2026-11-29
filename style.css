@@ -178,21 +178,14 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 /* Desktop radar summary: use both columns without empty tracks. */
 @media(min-width:761px){#radar > .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Dark Forest theme: retain functional map and season colours. */
-:root{color-scheme:dark;--paper:#101c16;--white:#24372c;--ink:#e6f0e8;--muted:#b9cbbd;--line:#40594a;--green:#83b68d;--soft:#30483a}
-.top{background:#172820}
-button,.habitat-navigation-link{color:#102017}
-button.secondary,button[aria-pressed="false"],.file-label{color:var(--ink)}
-input,textarea,select{background:#172820;color:var(--ink);border-color:#607c68}
-dialog{background:var(--white);color:var(--ink)}
-.leaflet-container{color-scheme:light;color:#23372a}
-.leaflet-popup-content p{color:#34483a}
-.leaflet-container a{color:#315c3d}
-:focus-visible{outline:2px solid #a6d5ad;outline-offset:2px}
 
-/* Woodland camouflage: decorative framing only. */
-:root{--woodland-pattern:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22160%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%2326392b%22%2F%3E%3Cpath%20fill%3D%22%23526044%22%20d%3D%22M0%200H90Q120%2025%2075%2055T0%2090ZM180%200H290Q260%2045%20220%2050T145%2095Q105%2070%20180%200ZM320%2085V160H220Q245%20125%20320%2085Z%22%2F%3E%3Cpath%20fill%3D%22%23827657%22%20d%3D%22M0%20105Q55%2065%20100%20110T170%20160H0ZM105%200H165Q180%2035%20135%2045T105%200ZM270%2045Q310%2025%20320%2045V85Q275%20100%20270%2045Z%22%2F%3E%3Cpath%20fill%3D%22%2315241b%22%20d%3D%22M0%2035Q45%2010%2065%2035T0%2065ZM110%2065Q155%2040%20180%2080T220%20125Q165%20145%20135%20110ZM280%200H320V25Q290%2035%20280%200Z%22%2F%3E%3C%2Fsvg%3E")}
-body{border-inline:clamp(4px,1vw,12px) solid transparent;border-image:var(--woodland-pattern) 24 repeat;min-height:100vh}
-.top{background-image:linear-gradient(#101c16b8,#101c16b8),var(--woodland-pattern);background-size:auto,320px 160px;border-bottom:3px solid #526044}
-.card{border:2px solid transparent;background:linear-gradient(var(--white),var(--white)) padding-box,var(--woodland-pattern) border-box;background-size:auto,320px 160px}
-footer{border-top:4px solid transparent;border-image:var(--woodland-pattern) 24 repeat}
+/* Light Woodland: daylight-friendly palette, camouflage restricted to header. */
+:root{color-scheme:light;--paper:#e7e9de;--white:#faf9f3;--ink:#35432f;--muted:#59634f;--line:#b5bea5;--green:#536843;--soft:#e1e7d8}
+.top{background-color:#536348;background-image:linear-gradient(#35432f55,#35432f55),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22180%22%20viewBox%3D%220%200%20360%20180%22%3E%3Crect%20width%3D%22360%22%20height%3D%22180%22%20fill%3D%22%23536348%22%2F%3E%3Cpath%20fill%3D%22%23647357%22%20d%3D%22M0%200H120C150%2035%2065%2055%2080%2095S30%20150%200%20130ZM210%200H360V75C300%2095%20290%2035%20240%2065S170%2040%20210%200Z%22%2F%3E%3Cpath%20fill%3D%22%2378816a%22%20d%3D%22M0%20155C70%20105%20115%20165%20150%20125S220%20110%20250%20180H0ZM360%20100C305%2080%20280%20135%20315%20180H360Z%22%2F%3E%3Cpath%20fill%3D%22%2345563e%22%20d%3D%22M120%200C95%2055%20175%2045%20150%2090S205%20125%20230%2080S190%2025%20210%200Z%22%2F%3E%3C%2Fsvg%3E");background-size:auto,360px 180px;border-bottom:1px solid #45563e}
+.brand,nav a{color:#fff}
+nav a[aria-current]{background:#faf9f3;color:#35432f}
+h1{font-family:inherit;font-weight:700;font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.035em}
+.card{border:1px solid var(--line);box-shadow:0 2px 8px #35432f0b}
+input,textarea,select{background:#fff;color:var(--ink);border-color:#9ba88f}
+button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3px}
+.top a:focus-visible{outline-color:#fff}
