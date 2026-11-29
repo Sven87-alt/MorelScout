@@ -189,3 +189,10 @@ dialog{background:var(--white);color:var(--ink)}
 .leaflet-popup-content p{color:#34483a}
 .leaflet-container a{color:#315c3d}
 :focus-visible{outline:2px solid #a6d5ad;outline-offset:2px}
+
+/* Woodland camouflage: decorative framing only. */
+:root{--woodland-pattern:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22160%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%2326392b%22%2F%3E%3Cpath%20fill%3D%22%23526044%22%20d%3D%22M0%200H90Q120%2025%2075%2055T0%2090ZM180%200H290Q260%2045%20220%2050T145%2095Q105%2070%20180%200ZM320%2085V160H220Q245%20125%20320%2085Z%22%2F%3E%3Cpath%20fill%3D%22%23827657%22%20d%3D%22M0%20105Q55%2065%20100%20110T170%20160H0ZM105%200H165Q180%2035%20135%2045T105%200ZM270%2045Q310%2025%20320%2045V85Q275%20100%20270%2045Z%22%2F%3E%3Cpath%20fill%3D%22%2315241b%22%20d%3D%22M0%2035Q45%2010%2065%2035T0%2065ZM110%2065Q155%2040%20180%2080T220%20125Q165%20145%20135%20110ZM280%200H320V25Q290%2035%20280%200Z%22%2F%3E%3C%2Fsvg%3E")}
+body{border-inline:clamp(4px,1vw,12px) solid transparent;border-image:var(--woodland-pattern) 24 repeat;min-height:100vh}
+.top{background-image:linear-gradient(#101c16b8,#101c16b8),var(--woodland-pattern);background-size:auto,320px 160px;border-bottom:3px solid #526044}
+.card{border:2px solid transparent;background:linear-gradient(var(--white),var(--white)) padding-box,var(--woodland-pattern) border-box;background-size:auto,320px 160px}
+footer{border-top:4px solid transparent;border-image:var(--woodland-pattern) 24 repeat}
