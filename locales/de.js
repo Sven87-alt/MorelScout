@@ -319,6 +319,7 @@ export default {
   "filter.plants": "Zeigerpflanzen",
   "filter.limeIndicators": "Zeigerpflanzen für potenzielle Morchelstandorte (Kalk- und Basenzeiger)",
   "filter.blackIndicators": "Zeigerpflanzen für potenzielle Spitzmorchelstandorte",
+  "filter.seasonIndicators": "Zeigerpflanzen für den richtigen Sammelzeitpunkt",
   "species.coltsfoot.name": "Huflattich",
   "lexicon.coltsfoot.recognition": "Gelbe Blüten erscheinen häufig vor den Blättern.",
   "lexicon.coltsfoot.habitat": "Offene Böschungen und Wegränder.",
