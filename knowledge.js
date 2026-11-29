@@ -28,7 +28,7 @@ export const groups = [
     ['plants',2,['flora']],
   ]],
   ['field', [
-    ['method',2,['law']],
+    ['method',4,['law']],
     ['biology',2,['richard','odonnell']],
     ['identification',2,['richard','outbreak','neurology']],
   ]],
