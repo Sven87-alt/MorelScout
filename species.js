@@ -30,11 +30,12 @@ export const species = [
   ["plants", "dandelion", "Taraxacum spp.", []],
   ["plants", "coltsfoot", "Tussilago farfara", []],
   ["plants", "butterbur", "Petasites hybridus", []],
+  ["plants", "foxglove", "Digitalis spp.", []],
 ];
 
 export const indicatorGroups = ['limeIndicators', 'blackIndicators', 'seasonIndicators'];
 
-const blackMorelIndicators = new Set(['coltsfoot', 'butterbur']);
+const blackMorelIndicators = new Set(['coltsfoot', 'butterbur', 'foxglove']);
 const seasonalIndicators = new Set(['apple', 'sloe', 'pear', 'stoneFruit', 'dandelion']);
 
 export function speciesForFilter(filter) {
