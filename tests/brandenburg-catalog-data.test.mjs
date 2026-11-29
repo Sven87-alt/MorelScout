@@ -65,3 +65,21 @@ test('both shipped regional catalogs return stored habitat outlines when Overpas
   assert.ok(karlsruhe.items.every(item => item.geometry && item.catalog));
   assert.ok(fetchSource.mock.calls.slice(before).every(call => call.arguments[0].startsWith(base+'habitat-data/')));
 });
+
+test('stored water proximity feeds existing species evidence without treating water as habitat', async () => {
+  const {rateCatalogArea} = await import('../habitat.js');
+  const root = new URL('../habitat-data-brandenburg/',import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json',root)));
+  const tile = JSON.parse(await readFile(new URL(manifest.version+'/'+manifest.tiles[0]+'.json',root)));
+  const biotope = tile.find(record => record.kind === 'floodplain');
+  const point = [52,13];
+  const baseline = rateCatalogArea(biotope,point);
+  assert.deepEqual(baseline.ratings.yellow.notes,['floodplainMapped']);
+  assert.equal(baseline.ratings.yellow.index,1);
+  assert.equal(baseline.ratings.halfFree.index,0);
+  const enriched = rateCatalogArea({...biotope,tags:{...biotope.tags,water_nearby:'yes',ditch_nearby:'yes'}},point);
+  assert.equal(enriched.catalogKind,'floodplain');
+  assert.deepEqual(enriched.ratings.yellow.notes,['water','floodplainMapped']);
+  assert.deepEqual(enriched.ratings.halfFree.notes,['ditch','water']);
+  assert.equal(enriched.ratings.black.index,0);
+});

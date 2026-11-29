@@ -276,8 +276,8 @@ function rateArea(id,tags,geometry,point,{waters,tracks,ditches},catalogEvidence
   const bounds = boundsOf(points);
   const sample = samplePoint(polygons,bounds);
   const kind = areaTags(tags);
-  const evidence = evidenceFor(tags,kind,nearBoundary(bounds,points,waters,.25),
-    nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12),catalogEvidence);
+  const evidence = evidenceFor(tags,kind,catalogEvidence?.nearWater || nearBoundary(bounds,points,waters,.25),
+    nearBoundary(bounds,points,tracks,.08),catalogEvidence?.nearDitch || nearBoundary(bounds,points,ditches,.12),catalogEvidence);
   return {id,kind,yellowProfile:evidence.yellowProfile,tags,geometry,point:sample,
     km:distanceKm(point,sample), ratings:Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]))};
 }
@@ -329,7 +329,10 @@ export function rateCatalogArea(record,point,context = habitatContext([])) {
   if (record.kind === 'coniferMeadow' && !tags.leaf_type) tags.leaf_type = 'needleleaved';
   const nameHints = ['floodplain','potentialFloodplain'].includes(record.kind) ? catalogNameHints(tags) : [];
   const catalogFloodplain = record.kind === 'floodplain';
-  const area = rateArea(record.id,tags,record.geometry,point,context,{catalogFloodplain,nameHints});
+  const area = rateArea(record.id,tags,record.geometry,point,context,{
+    catalogFloodplain,nameHints,
+    nearWater:tags.water_nearby === 'yes',nearDitch:tags.ditch_nearby === 'yes',
+  });
   const yellowProfile = record.kind === 'potentialFloodplain' ? 'floodplain' : area.yellowProfile;
   const catalogCode = catalogFloodplain ? record.tags.habitat_code ?? /-(91E0|91F0)$/.exec(record.id)?.[1] : undefined;
   return {...area,yellowProfile,catalogKind:record.kind,catalogSource:record.source,catalogCode,nameHints,

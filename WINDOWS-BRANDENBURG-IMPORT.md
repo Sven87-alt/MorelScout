@@ -51,3 +51,5 @@ Die folgenden Trefferzahlen stammen aus dem ausgelieferten Paket bei gesperrtem 
 | Werder (Havel) | 46 · voll | 206 · voll | 721 · teilweise |
 
 Die Lübbenauer Karte und Flächendetails wurden zusätzlich in Chromium mit gesperrtem Overpass und Nominatim geöffnet. Der Karlsruhe-Regressionslauf verwendete dieselbe Konfiguration mit beiden Paketen und erhielt für Bretten bei 10 km weiterhin 260 gespeicherte Umrisse.
+
+Der [Diagnosebericht zu Gewässern und Auwald](docs/brandenburg-import/Diagnose-Gewaesser-Auwald.md) dokumentiert die sechs Prüfumgebungen sowie die ergänzte Gewässerauswertung des nächsten Windows-Imports.

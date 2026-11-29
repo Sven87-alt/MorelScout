@@ -16,7 +16,7 @@ CELL_SIZE = 0.25
 KINDS = {'orchard', 'otherOrchard', 'floodplain', 'potentialFloodplain', 'conifer', 'meadow'}
 TAGS = ('name', 'name:de', 'name:en', 'leaf_type', 'orchard', 'species', 'species:de',
         'genus', 'trees', 'flood_prone', 'habitat_code', 'protection', 'site',
-        'protect_class', 'protection_title', 'access')
+        'protect_class', 'protection_title', 'access', 'water_nearby', 'ditch_nearby')
 
 
 def crs(code):
@@ -216,6 +216,8 @@ def build(spec, output, base):
                     'tiles': sorted(index), 'counts': dict(counts), 'meadowDistanceMetres': tolerance}
         if footprint:
             manifest['footprint'] = footprint
+        if spec.get('waterSource'):
+            manifest['waterSource'] = spec['waterSource']
         if spec.get('boundarySource'):
             manifest['boundarySource'] = spec['boundarySource']
         write_json(staging / 'manifest.json', manifest)
