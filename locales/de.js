@@ -22,6 +22,8 @@ export default {
   "unit.distance": "{value} km",
   "radar.scan": "Potenzielle Habitate finden",
   "weather.title": "Wetter und Boden",
+  "weather.details": "Ausführlicher Wetterverlauf",
+  "weather.currentModel": "Aktuelle Modellwerte · Niederschlag als Tagessumme",
   "weather.intro": "Open-Meteo-Modellwerte für den Suchpunkt.",
   "weather.load": "Wetter laden",
   "species.intro": "Morcheln, Verwechslungspartner und Begleitpflanzen.",
