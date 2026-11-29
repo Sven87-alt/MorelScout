@@ -1206,7 +1206,7 @@ function renderChapter([id, count, sources, tableKind]) {
     floodplain:['ash','wildGarlic','yellowMorel'],
     phenology:['wildCherry','birch','pear','apple','ash','dandelion'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
-    halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'],
+    halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'], cup:['veinedCup'],
     plants:['wildGarlic','autumnCrocus','lilyIllustration'],
   };
   const groups = illustrations[id] ?? [];
@@ -1214,9 +1214,9 @@ function renderChapter([id, count, sources, tableKind]) {
     ...(id === 'phenology' && groups.some(group => imagesFor(group).length) ? [node('p',t('images.phenology'))] : []),
     ...groups.flatMap(group => {
       const illustrations = packageGallery(group);
-      if (id === 'floodplain' && group !== 'ash') {
+      if ((id === 'floodplain' && group !== 'ash') || id === 'cup') {
         const originals = species.find(([,key]) => key === group)[3];
-        illustrations.unshift(gallery(originals.slice(0,1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name')));
+        illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name')));
       }
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
