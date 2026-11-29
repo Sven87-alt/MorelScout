@@ -51,3 +51,5 @@ OSM-Daten © OpenStreetMap-Mitwirkende, über Geofabrik, unter ODbL 1.0. Für di
 Öffne im Explorer den Projektordner, tippe `cmd` in die Adressleiste und drücke die Eingabetaste. Starte dort `Habitatkataster-importieren.cmd --region germany`. Der technische Download und die OSM-Auswertung nutzen dann den Deutschland-Extrakt. Die **amtlichen Bestätigungen bleiben auf die FVA-Quelle in Baden-Württemberg beschränkt**, bis geprüfte Quellen aus weiteren Ländern als eigene Layer aufgenommen werden. Der Deutschland-Lauf ist wegen Datenmenge, RAM-Bedarf und GitHub-Pages-Grenze zunächst für eine lokale Prüfung gedacht. Für den alltäglichen Einsatz sind kleinere, regional aufbereitete Pakete vorzuziehen.
 
 Der Importpfad wurde mit temporären OSM-, FVA- und Grenz-Testdaten unter Linux mit GDAL geprüft. In der Cloud waren beide echten Archivdownloads durch CONNECT 403 blockiert. Der letzte Schritt auf Windows mit Originaldaten steht daher noch aus.
+
+Der getrennte Brandenburg-Import und die Aktivierung neben Karlsruhe sind in der [Windows-Anleitung Brandenburg](WINDOWS-BRANDENBURG-IMPORT.md) beschrieben.

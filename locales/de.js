@@ -467,6 +467,7 @@ export default {
   "habitat.nameHint.poplar": "Pappelbestand aus der Biotopbezeichnung abgeleitet",
   "habitat.nameHint.cherry": "Kirschbestand aus der Biotopbezeichnung abgeleitet",
   "habitat.catalog.orchard": "Streuobstwiese",
+  "habitat.catalog.otherOrchard": "Sonstige Obstfläche",
   "habitat.catalog.floodplain": "Amtlich kartiertes Biotop mit Auwald-LRT",
   "habitat.catalog.potentialFloodplain": "Potenzieller Auwaldstandort",
   "habitat.catalog.coniferMeadow": "Suchhinweis · Übergang Nadelwald/Wiese",

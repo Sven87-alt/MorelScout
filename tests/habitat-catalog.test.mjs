@@ -57,3 +57,18 @@ test('coverage holes and an extract boundary prevent a catalog-only scan', async
   assert.deepEqual(await searchHabitatCatalog(url,[49.1,8],1,{base}),{records:[],version:'footprint'});
   assert.equal(fetchMock.mock.callCount(),1);
 });
+
+test('two installed regional catalogs route searches without changing existing geometry or coverage', async t => {
+  const coverage = {karlsruhe:[7.5,48.5,8.5,49.5],brandenburg:[12.5,51.5,13.5,52.5]};
+  const urls = Object.keys(coverage).map(region => ({url:region+'/manifest.json',bounds:coverage[region]}));
+  const calls = [];
+  t.mock.method(globalThis,'fetch',async address => {
+    calls.push(address);
+    const region = new URL(address).pathname.split('/')[2];
+    return Response.json({schema:1,version:region,coverage:coverage[region],tiles:[],sources:{}});
+  });
+  assert.equal((await searchHabitatCatalog(urls,[49,8],5,{base})).version,'karlsruhe');
+  assert.equal((await searchHabitatCatalog(urls,[52,13],5,{base})).version,'brandenburg');
+  assert.equal((await searchHabitatCatalog(urls,[49,8],5,{base})).version,'karlsruhe');
+  assert.equal(calls.length,2);
+});

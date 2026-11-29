@@ -80,3 +80,28 @@ with tempfile.TemporaryDirectory() as directory:
         pass
     else:
         raise AssertionError('Missing tile was not detected')
+
+bb = runpy.run_path(str(ROOT/'scripts'/'brandenburg-habitat.py'))
+assert [bb['habitat_code']('91E0', subtype) for subtype in (None,1,2,3)] == ['91E0','91E0B','91E0C','91E0D']
+assert bb['habitat_code']('*91E0c',None) == '91E0C'
+assert bb['habitat_code']('91F0',None) == '91F0'
+assert bb['habitat_code']('91D0',None) is None
+assert script['osm_classes']({'landuse':'orchard'},include_other_orchards=True) == ['otherOrchard']
+assert script['osm_classes']({'landuse':'orchard','orchard':'meadow_orchard'},include_other_orchards=True) == ['orchard']
+assert bb['orchard_kind']('07171') == 'orchard'
+assert bb['orchard_kind'](7173) == 'orchard'
+assert bb['orchard_kind']('071721') == 'otherOrchard'
+assert bb['orchard_kind']('091E0') is None
+
+with tempfile.TemporaryDirectory() as directory:
+    from collections import Counter
+    work = Path(directory)
+    official_fixture(work/'official.gpkg',work/'official.zip')
+    area = builder['rectangle']([7.9,48.9,8.2,49.2])
+    quality = Counter()
+    paths = bb['extract_biotopes'](work/'official.zip',work,area,builder,
+                                   script['output_layer'],script['add_feature'],quality)
+    assert quality == {'lrt:91E0':1,'lrt:91F0':1}
+    ds = ogr.Open(str(paths['floodplain']))
+    assert {feature.GetField('habitat_code') for feature in ds.GetLayer()} == {'91E0','91F0'}
+    ds = None

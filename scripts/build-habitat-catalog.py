@@ -13,9 +13,10 @@ from tempfile import TemporaryDirectory
 from osgeo import ogr, osr
 
 CELL_SIZE = 0.25
-KINDS = {'orchard', 'floodplain', 'potentialFloodplain', 'conifer', 'meadow'}
+KINDS = {'orchard', 'otherOrchard', 'floodplain', 'potentialFloodplain', 'conifer', 'meadow'}
 TAGS = ('name', 'name:de', 'name:en', 'leaf_type', 'orchard', 'species', 'species:de',
-        'genus', 'trees', 'flood_prone')
+        'genus', 'trees', 'flood_prone', 'habitat_code', 'protection', 'site',
+        'protect_class', 'protection_title', 'access')
 
 
 def crs(code):
@@ -132,18 +133,22 @@ def build(spec, output, base):
     index, counts, seen = defaultdict(list), defaultdict(int), set()
 
     def add(kind, identity, tags, geom, source):
+        if spec.get('clipToFootprint'):
+            geom = polygonal(geom.Intersection(area))
+            if geom.IsEmpty():
+                return
         identifier = f'catalog/{kind}/{source}/{identity}'
         if identifier in seen:
             raise ValueError('Duplicate source feature: '+identifier)
         seen.add(identifier)
-        attrs = {'landuse': 'orchard' if kind == 'orchard' else 'forest', **tags}
+        attrs = {'landuse': 'orchard' if kind in {'orchard','otherOrchard'} else 'forest', **tags}
         record = {'id': identifier, 'kind': kind, 'source': source, 'tags': attrs,
                   'geometry': json.loads(geom.ExportToJson())}
         counts[kind] += 1
         for tile in tiles(envelope(geom)):
             index[tile].append(record)
 
-    for kind in ('orchard','floodplain','potentialFloodplain'):
+    for kind in ('orchard','otherOrchard','floodplain','potentialFloodplain'):
         for source, path in inputs[kind]:
             for identity, tags, geom in layer_records(base / path, area):
                 add(kind, identity, tags, geom, source)
@@ -211,6 +216,8 @@ def build(spec, output, base):
                     'tiles': sorted(index), 'counts': dict(counts), 'meadowDistanceMetres': tolerance}
         if footprint:
             manifest['footprint'] = footprint
+        if spec.get('boundarySource'):
+            manifest['boundarySource'] = spec['boundarySource']
         write_json(staging / 'manifest.json', manifest)
         (staging / version).rename(output / version)
         (staging / 'manifest.json').replace(output / 'manifest.json')

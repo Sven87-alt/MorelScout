@@ -22,6 +22,7 @@ builder = runpy.run_path(str(HERE / 'build-habitat-catalog.py'))
 BASE = 'https://download.geofabrik.de/europe/'
 REGIONS = {
     'karlsruhe': ('germany/baden-wuerttemberg/karlsruhe-regbez', 8),
+    'brandenburg': ('germany/brandenburg', 12),
     'germany': ('germany', 60),
 }
 FVA_SOURCE = 'https://www.fva-bw.de/daten-tools/geodaten/open-data'
@@ -124,12 +125,21 @@ def output_layer(path):
     return dataset,layer
 
 
-def add_feature(layer, identity, tags, geom):
-    if not geom.IsValid():
-        geom = geom.MakeValid()
-    geom = builder['polygonal'](geom)
-    if geom.IsEmpty():
+def add_feature(layer, identity, tags, geom, quality=None):
+    invalid = not geom.IsValid()
+    if invalid:
+        try:
+            geom = geom.MakeValid()
+        except RuntimeError:
+            geom = None
+    geom = builder['polygonal'](geom) if geom else None
+    if geom is None or geom.IsEmpty() or not geom.IsValid():
+        if quality is not None:
+            quality['geometryRejected'] += 1
+            quality.setdefault('geometryIssues',[]).append({'id':identity,'reason':'invalid or non-polygon after repair'})
         return False
+    if invalid and quality is not None:
+        quality['geometryRepaired'] += 1
     feature = ogr.Feature(layer.GetLayerDefn())
     feature.SetField('source_id',identity)
     for key in TAGS:
@@ -140,7 +150,7 @@ def add_feature(layer, identity, tags, geom):
     return True
 
 
-def osm_classes(fields):
+def osm_classes(fields, include_other_orchards=False):
     if fields.get('area') == 'no':
         return []
     landuse = fields.get('landuse')
@@ -148,6 +158,8 @@ def osm_classes(fields):
     result = []
     if landuse == 'orchard' and fields.get('orchard') == 'meadow_orchard':
         result.append('orchard')
+    elif landuse == 'orchard' and include_other_orchards:
+        result.append('otherOrchard')
     if wood and fields.get('leaf_type') == 'needleleaved':
         result.append('conifer')
     if wood and fields.get('flood_prone') == 'yes':
@@ -157,8 +169,10 @@ def osm_classes(fields):
     return result
 
 
-def extract_osm(pbf, working):
+def extract_osm(pbf, working, *, include_other_orchards=False, quality=None):
     kinds = ('orchard','conifer','potentialFloodplain','meadow')
+    if include_other_orchards:
+        kinds += ('otherOrchard',)
     paths = {kind:working / (kind+'.gpkg') for kind in kinds}
     outputs = {kind:output_layer(path) for kind,path in paths.items()}
     cfg = working / 'osmconf.ini'
@@ -180,11 +194,13 @@ def extract_osm(pbf, working):
         fields = feature.items()
         geometry = feature.GetGeometryRef()
         if geometry is None or geometry.IsEmpty():
+            if quality is not None and osm_classes(fields,include_other_orchards):
+                quality['geometryMissing'] += 1
             continue
         way = fields.get('osm_way_id')
         identity = 'way/'+way if way else 'relation/'+str(fields['osm_id'])
-        for kind in osm_classes(fields):
-            if add_feature(outputs[kind][1],identity,fields,geometry.Clone()):
+        for kind in osm_classes(fields,include_other_orchards):
+            if add_feature(outputs[kind][1],identity,fields,geometry.Clone(),quality):
                 counts[kind] += 1
     for dataset,layer in outputs.values():
         layer.CommitTransaction()
@@ -192,7 +208,7 @@ def extract_osm(pbf, working):
     outputs.clear()
     for kind in kinds:
         print(f'OSM {kind}: {counts[kind]}',flush=True)
-    if any(not counts[kind] for kind in ('orchard','conifer','meadow')):
+    if any(not counts[kind] for kind in ('conifer','meadow')) or not counts['orchard'] + counts['otherOrchard']:
         raise ValueError('Eine OSM-Eingangskategorie war leer. Quelle und GDAL-Tags pruefen.')
     return paths
 
@@ -278,7 +294,7 @@ def validate_package(package):
         for record in rows:
             key = record['id']
             kind = record['kind']
-            if kind not in {'orchard','floodplain','potentialFloodplain','coniferMeadow'} or record['source'] not in manifest['sources']:
+            if kind not in {'orchard','otherOrchard','floodplain','potentialFloodplain','coniferMeadow'} or record['source'] not in manifest['sources']:
                 raise ValueError('Ungueltige Kategorie oder Quelle: '+key)
             signature = hashlib.sha256(json.dumps(record,sort_keys=True).encode()).digest()
             if key not in checked:
@@ -296,7 +312,7 @@ def validate_package(package):
             remaining.remove(path.stem)
     if any(remaining for _,remaining in checked.values()) or dict(counts) != manifest['counts']:
         raise ValueError('Unvollstaendiger Index oder falsche Flaechenzahlen')
-    if not all(counts[kind] for kind in ('orchard','floodplain','coniferMeadow')):
+    if not all(counts[kind] for kind in ('floodplain','coniferMeadow')) or not counts['orchard'] + counts['otherOrchard']:
         raise ValueError('Eine Kernkategorie ist im Ergebnis leer. Ursprungsdaten pruefen.')
     return manifest, {'packageBytes':total,'largestTileBytes':largest,'siteLimitBytes':1_000_000_000,
                       'tiles':len(listed),'counts':dict(counts)}
@@ -306,6 +322,20 @@ def report(release,region,inputs,validation):
     result = {'region':region,'sources':inputs,'validation':validation}
     builder['write_json'](release/'Pruefbericht.json',result)
     counts = validation['counts']
+    if region == 'brandenburg':
+        (release/'Pruefbericht.md').write_text(
+            '# MorelScout-Kataster Brandenburg\n\n'
+            + '\n'.join(f'- {name}: {value}' for name,value in counts.items())
+            + f'\n- Kacheln: {validation["tiles"]}\n- Paketgroesse: {validation["packageBytes"]} Byte\n'
+            + '\n## Datenqualitaet\n\n'
+            + '\n'.join(f'- {name}: {value}' for name,value in validation['quality'].items() if name != 'geometryIssues')
+            + '\n\nErfassungs- und Abdeckungsluecken sind moeglich. Kartierung ist keine Zugangs- oder Sammelfreigabe.\n'
+            + '\n## Quellen\n\n'
+            + '\n'.join(f'- {name}: {data["url"]} ({data["date"]})' for name,data in inputs.items())
+            + '\n\nOSM: © OpenStreetMap-Mitwirkende, Geofabrik (ODbL 1.0). '
+              'LfU Brandenburg und BKG (Grenze): DL-DE-BY 2.0. Auswahl und Zuschnitt durch MorelScout.\n',
+            encoding='utf-8')
+        return
     (release/'Pruefbericht.md').write_text(
         '# MorelScout-Kataster – Importbericht\n\n'
         f'Region: {region}\n\n'
@@ -352,10 +382,11 @@ def main():
     free = shutil.disk_usage(root).free
     if free < required_gb*1024**3:
         raise ValueError(f'Mindestens {required_gb} GiB freien Platz fuer den Import bereitstellen.')
-    print('FVA-Lizenz und Hinweise: '+FVA_SOURCE)
-    print('Die FVA uebernimmt keine Gewaehrleistung oder Haftung fuer die Daten.')
-    if input('FVA-Bedingungen und Namensnennung gemaess Downloadseite akzeptieren? [j/N] ').strip().lower() != 'j':
-        raise ValueError('FVA-Bedingungen wurden nicht akzeptiert. Es wurde nichts heruntergeladen.')
+    if args.region != 'brandenburg':
+        print('FVA-Lizenz und Hinweise: '+FVA_SOURCE)
+        print('Die FVA uebernimmt keine Gewaehrleistung oder Haftung fuer die Daten.')
+        if input('FVA-Bedingungen und Namensnennung gemaess Downloadseite akzeptieren? [j/N] ').strip().lower() != 'j':
+            raise ValueError('FVA-Bedingungen wurden nicht akzeptiert. Es wurde nichts heruntergeladen.')
     raw = root/'downloads'
     raw.mkdir(exist_ok=True)
     pbf = raw/(args.region+'.osm.pbf')
@@ -368,7 +399,6 @@ def main():
         raise ValueError('Keine gueltige Geofabrik-MD5 erhalten')
     osm_meta = download(pbf_url,pbf,expected=expected)
     boundary_meta = download(BASE+path+'.poly',poly,refresh=True)
-    fva_meta = download(FVA_DOWNLOAD,fva,refresh=args.refresh)
     footprint = parse_poly(poly)
     version = args.region+'-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
     final = root/version
@@ -377,23 +407,50 @@ def main():
     with tempfile.TemporaryDirectory(dir=root) as temporary:
         work = Path(temporary)
         gdal.SetConfigOption('CPL_TMPDIR',str(work))
-        paths = extract_osm(pbf,work)
-        fva_path = extract_fva(fva,work,footprint)
+        brandenburg = args.region == 'brandenburg'
+        quality = Counter()
+        inputs = {'geofabrik':osm_meta,'grenze':boundary_meta}
+        if brandenburg:
+            bb = runpy.run_path(str(HERE/'brandenburg-habitat.py'))
+            state_zip = raw/'vg250.zip'
+            lfu_zip = raw/'biotope_lrt.zip'
+            inputs['bkg'] = download(bb['BKG_URL'],state_zip,refresh=args.refresh)
+            inputs['lfu'] = download(bb['LFU_URL'],lfu_zip,refresh=args.refresh)
+            state = bb['state_boundary'](state_zip,work,builder)
+            footprint = builder['polygonal'](state.Intersection(footprint))
+            if footprint.IsEmpty() or not footprint.IsValid():
+                raise ValueError('Keine gueltige gemeinsame Brandenburg-Abdeckung')
+            official = bb['extract_biotopes'](lfu_zip,work,footprint,builder,output_layer,add_feature,quality)
+            source = {'source':'lfu-bb','attribution':'Landesamt für Umwelt Brandenburg (LfU)',
+                      'date':inputs['lfu']['date'],'url':bb['LFU_META']}
+        else:
+            inputs['fva'] = download(FVA_DOWNLOAD,fva,refresh=args.refresh)
+            official = {'floodplain':extract_fva(fva,work,footprint)}
+            source = {'source':'fva-wbk','attribution':'Datengrundlage: FVA, www.fva-bw.de',
+                      'date':inputs['fva']['date'],'url':FVA_SOURCE}
+        paths = extract_osm(pbf,work,include_other_orchards=brandenburg,quality=quality if brandenburg else None)
         layers = [{'source':'geofabrik-osm','kind':kind,'path':str(name),'attribution':'© OpenStreetMap-Mitwirkende, Geofabrik',
                    'license':'ODbL 1.0','date':osm_meta['date'],'url':'https://www.openstreetmap.org/copyright'}
                   for kind,name in paths.items()]
-        layers.append({'source':'fva-wbk','kind':'floodplain','path':str(fva_path),
-                       'attribution':'Datengrundlage: FVA, www.fva-bw.de','license':'DL-DE-BY 2.0',
-                       'date':fva_meta['date'],'url':FVA_SOURCE})
+        layers.extend({**source,'kind':kind,'path':str(file),'license':'DL-DE-BY 2.0'}
+                      for kind,file in official.items())
         spec = {'version':version,'coverage':builder['envelope'](footprint),
-                'footprint':json.loads(footprint.ExportToJson()),'layers':layers}
+                'footprint':json.loads(footprint.ExportToJson()),'layers':layers,'clipToFootprint':brandenburg}
+        if brandenburg:
+            spec['boundarySource'] = {
+                'attribution':'© BKG ('+inputs['bkg']['date'][:4]+')',
+                'url':'https://www.bkg.bund.de','license':'DL-DE-BY 2.0',
+                'licenseUrl':'https://www.govdata.de/dl-de/by-2-0',
+            }
         release = work/'release'
-        package = release/'habitat-data'
+        package = release/('habitat-data-brandenburg' if brandenburg else 'habitat-data')
         builder['build'](spec,package,work)
         _, stats = validate_package(package)
         # Leave room for the rest of the site even when importing a national extract.
         stats['pagesReviewRequired'] = stats['packageBytes'] >= 800_000_000
-        report(release,args.region,{'geofabrik':osm_meta,'grenze':boundary_meta,'fva':fva_meta},stats)
+        if brandenburg:
+            stats['quality'] = {**dict.fromkeys(('geometryRepaired','geometryRejected','geometryMissing'),0),**quality}
+        report(release,args.region,inputs,stats)
         release.rename(final)
     print('Geprueftes Datenpaket: '+str(final),flush=True)
     if stats['pagesReviewRequired']:
