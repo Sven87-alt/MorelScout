@@ -1322,20 +1322,20 @@ function renderChapter([id, count, sources, tableKind]) {
   const chapter = node('article', '', 'card');
   const illustrations = {
     floodplain:['ash','wildGarlic','yellowMorel'],
-    phenology:['wildCherry','birch','pear','apple','ash','dandelion'],
+    phenology:['wildCherry','birch','apple','ash','dandelion','pear'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
     halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'], cup:['veinedCup'],
     plants:['wildGarlic','autumnCrocus','lilyIllustration'],
   };
   const groups = illustrations[id] ?? [];
   chapter.append(node('h3',t(key + '.title')), ...paragraphs,
-    ...(id === 'phenology' && groups.some(group => imagesFor(group).length) ? [node('p',t('images.phenology'))] : []),
     ...groups.flatMap(group => {
       const illustrations = packageGallery(group);
       if ((id === 'floodplain' && group !== 'ash') || id === 'cup') {
         const originals = species.find(([,key]) => key === group)[3];
         illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name')));
       }
+      if (id === 'phenology') return [node('h4',t('species.'+group+'.name')),node('p',t('knowledge.phenology.'+group)),...illustrations];
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
     ...(tableKind ? [chapterTable(tableKind)] : []),
