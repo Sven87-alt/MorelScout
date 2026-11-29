@@ -310,6 +310,7 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   renderLocalRadar();
   if (activeMap === 'radar') updateTerrain(true);
   clearHabitats();
+  if (activeMap === 'radar') scheduleHabitatScan();
 }
 
 const habitatTargetsKey = 'morelscout.habitat-targets.v1';
@@ -636,7 +637,7 @@ function route() {
   });
   if (current === 'community') refreshExperiences();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
-  if (activeMap === 'radar') updateTerrain();
+  if (activeMap === 'radar') { updateTerrain(); if (!habitatResults && !scanController) scheduleHabitatScan(); }
   if (activeMap === 'journal') renderEntries();
   else refreshSeason();
   if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
@@ -703,9 +704,16 @@ $('radius').oninput = event => {
   showSearchPoint();
   clearHabitats();
   renderLocalRadar();
+  scheduleHabitatScan();
 };
 
-$('scan').onclick = async () => {
+let habitatScanTimer;
+function scheduleHabitatScan() {
+  clearTimeout(habitatScanTimer);
+  habitatScanTimer = setTimeout(()=>{if(activeMap==='radar') scanHabitats(false);},350);
+}
+$('scan').onclick = () => {clearTimeout(habitatScanTimer); scanHabitats(true);};
+async function scanHabitats(fit) {
   clearHabitats();
   const controller = new AbortController();
   scanController = controller;
@@ -713,7 +721,7 @@ $('scan').onclick = async () => {
   const progress = $('habitat-progress');
   $('scan').disabled = true;
   try {
-    if (activeMap === 'radar' && maps.radar?.circle) {
+    if (fit && activeMap === 'radar' && maps.radar?.circle) {
       maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
     }
     const result = await findHabitats(point,Number($('radius').value),{
