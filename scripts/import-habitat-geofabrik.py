@@ -336,9 +336,12 @@ def report(release,region,inputs,validation):
     result = {'region':region,'sources':inputs,'validation':validation}
     builder['write_json'](release/'Pruefbericht.json',result)
     counts = validation['counts']
-    if region == 'brandenburg':
+    if region in {'brandenburg','germany'}:
+        title = 'Brandenburg' if region == 'brandenburg' else 'Deutschland'
+        authority = ('LfU Brandenburg und BKG (Grenze)' if region == 'brandenburg'
+                     else 'Datengrundlage: FVA, www.fva-bw.de (amtliche Biotope in Baden-Württemberg)')
         (release/'Pruefbericht.md').write_text(
-            '# MorelScout-Kataster Brandenburg\n\n'
+            f'# MorelScout-Kataster {title}\n\n'
             + '\n'.join(f'- {name}: {value}' for name,value in counts.items())
             + f'\n- Kacheln: {validation["tiles"]}\n- Paketgroesse: {validation["packageBytes"]} Byte\n'
             + '\n## Datenqualitaet\n\n'
@@ -347,7 +350,7 @@ def report(release,region,inputs,validation):
             + '\n## Quellen\n\n'
             + '\n'.join(f'- {name}: {data["url"]} ({data["date"]})' for name,data in inputs.items())
             + '\n\nOSM: © OpenStreetMap-Mitwirkende, Geofabrik (ODbL 1.0). '
-              'LfU Brandenburg und BKG (Grenze): DL-DE-BY 2.0. Auswahl und Zuschnitt durch MorelScout.\n',
+              f'{authority}: DL-DE-BY 2.0. Auswahl und Zuschnitt durch MorelScout.\n',
             encoding='utf-8')
         return
     (release/'Pruefbericht.md').write_text(
@@ -422,6 +425,8 @@ def main():
         work = Path(temporary)
         gdal.SetConfigOption('CPL_TMPDIR',str(work))
         brandenburg = args.region == 'brandenburg'
+        germany = args.region == 'germany'
+        water_enabled = brandenburg or germany
         quality = Counter()
         inputs = {'geofabrik':osm_meta,'grenze':boundary_meta}
         if brandenburg:
@@ -443,10 +448,10 @@ def main():
             source = {'source':'fva-wbk','attribution':'Datengrundlage: FVA, www.fva-bw.de',
                       'date':inputs['fva']['date'],'url':FVA_SOURCE}
         water = None
-        if brandenburg:
+        if water_enabled:
             water_helpers = runpy.run_path(str(HERE/'catalog-water.py'))
             water = water_helpers['WaterIndex'](work/'osm-water.gpkg',builder['crs'])
-        paths = extract_osm(pbf,work,include_other_orchards=brandenburg,quality=quality if brandenburg else None,
+        paths = extract_osm(pbf,work,include_other_orchards=water_enabled,quality=quality if water_enabled else None,
                             water_index=water)
         candidates = None
         if water:
@@ -469,23 +474,25 @@ def main():
                       for kind,file in official.items())
         spec = {'version':version,'coverage':builder['envelope'](footprint),
                 'footprint':json.loads(footprint.ExportToJson()),'layers':layers,'clipToFootprint':brandenburg}
-        if brandenburg:
+        if water_enabled:
             spec['waterSource'] = 'geofabrik-osm'
+        if brandenburg:
             spec['boundarySource'] = {
                 'attribution':'© BKG ('+inputs['bkg']['date'][:4]+')',
                 'url':'https://www.bkg.bund.de','license':'DL-DE-BY 2.0',
                 'licenseUrl':'https://www.govdata.de/dl-de/by-2-0',
             }
         release = work/'release'
-        package = release/('habitat-data-brandenburg' if brandenburg else 'habitat-data')
+        package_name = {'brandenburg':'habitat-data-brandenburg','germany':'habitat-data-deutschland'}
+        package = release/package_name.get(args.region,'habitat-data')
         builder['build'](spec,package,work)
         _, stats = validate_package(package)
         # Leave room for the rest of the site even when importing a national extract.
         stats['pagesReviewRequired'] = stats['packageBytes'] >= 800_000_000
-        if brandenburg:
+        if water_enabled:
             stats['quality'] = {**dict.fromkeys(('geometryRepaired','geometryRejected','geometryMissing'),0),**quality}
         report(release,args.region,inputs,stats)
-        if brandenburg:
+        if water_enabled:
             (work/'osm-water.gpkg').rename(release/'osm-water.gpkg')
         release.rename(final)
     print('Geprueftes Datenpaket: '+str(final),flush=True)

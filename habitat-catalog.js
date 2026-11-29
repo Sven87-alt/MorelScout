@@ -67,20 +67,28 @@ export async function searchHabitatCatalog(url,point,radius,{signal,allowPartial
   if (!url) return null;
   if (Array.isArray(url)) {
     const bounds = getBounds(point,radius);
-    const regions = url.filter(region => !region.bounds || (bounds[0] <= region.bounds[2]
-      && bounds[1] <= region.bounds[3] && bounds[2] >= region.bounds[0] && bounds[3] >= region.bounds[1]));
+    const regions = url.filter(region => region.url && (!region.bounds || (bounds[0] <= region.bounds[2]
+      && bounds[1] <= region.bounds[3] && bounds[2] >= region.bounds[0] && bounds[3] >= region.bounds[1])));
     const results = [];
     for (const region of regions) {
       try {
         const result = await searchHabitatCatalog(region.url,point,radius,{signal,allowPartial,base});
-        if (result) results.push(result);
+        if (result) {
+          results.push(result);
+          if (!result.partial) break;
+        }
       } catch (error) {
         if (signal?.aborted) throw signal.reason;
         console.warn('Regional habitat catalog unavailable',error.message);
       }
     }
     if (!results.length) return null;
-    const records = new Map(results.flatMap(result => result.records.map(record => [record.id,record])));
+    const records = new Map();
+    for (const result of results) {
+      for (const record of result.records) {
+        if (!records.has(record.id)) records.set(record.id,record);
+      }
+    }
     return {records:[...records.values()],version:results.map(result => result.version).join(' · '),
       ...(results.every(result => result.partial) ? {partial:true} : {})};
   }

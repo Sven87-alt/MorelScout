@@ -2,10 +2,17 @@ import {searchHabitatCatalog} from './habitat-catalog.js';
 import {services} from './config.js';
 import {readHabitatCache, writeHabitatCache} from './habitat-cache.js';
 import {distanceKm, rainHistory} from './observations.js';
-import {lookupOutline, request, soilAt, terrainAt, weatherAt} from './radar.js';
+import {lookupOutline, request} from './radar.js';
 
 export const habitatSpecies = ['yellow','black','halfFree'];
-export const habitatColors = {high:'#145333', good:'#73aa47', conditional:'#d3a021', unknown:'#727b82'};
+export const habitatColors = {orchard:'#9b4c22',floodplain:'#186b63',transition:'#60438c',other:'#727b82'};
+
+export function habitatCategory(item) {
+  if (item.kind === 'orchard') return 'orchard';
+  if (item.catalogKind === 'floodplain' || item.catalogKind === 'potentialFloodplain'
+      || (item.kind === 'wood' && item.tags.flood_prone === 'yes')) return 'floodplain';
+  return item.catalogKind === 'coniferMeadow' ? 'transition' : 'other';
+}
 const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const scanLimit = 650;
 const contextLimit = 500;
@@ -339,7 +346,7 @@ export function rateCatalogArea(record,point,context = habitatContext([])) {
     catalog:true,memberIds:[]};
 }
 
-export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=[{url:services.habitatCatalogUrl},...services.habitatCatalogRegions]}={}) {
+export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=[{url:services.habitatCatalogUrl},...services.habitatCatalogRegions,{url:services.habitatCatalogGermanyUrl}]}={}) {
   checkAbort(signal);
   const items = new Map();
   const catalogOsmIds = new Set();
@@ -410,7 +417,7 @@ function validOutline(geometry) {
         && Number.isFinite(position[1]) && Math.abs(position[1]) <= 90) && closed(ring)));
 }
 
-export async function loadHabitatDetails(item, point, {signal,progress=()=>{},onOutline=()=>{}}={}) {
+export async function loadHabitatDetails(item, point, {signal,progress=()=>{},onOutline=()=>{},outlineOnly=false}={}) {
   const match = /^(way|relation)\/([1-9]\d*)$/.exec(item.id);
   if (!match) throw new Error('Invalid OSM area identifier');
   const [,type,id] = match;
@@ -460,7 +467,9 @@ export async function loadHabitatDetails(item, point, {signal,progress=()=>{},on
     checkAbort(signal);
   }
   const getArea = context => rateArea(item.id,tags,geometry,point,habitatContext(context));
-  onOutline({...getArea([]),memberIds,oldestCache});
+  const outline = {...getArea([]),memberIds,oldestCache};
+  if (outlineOnly) return outline;
+  onOutline(outline);
 
   const context = new Map();
   for (const category of Object.keys(contextFilters)) {
@@ -477,17 +486,6 @@ export async function loadHabitatDetails(item, point, {signal,progress=()=>{},on
     }
   }
   return {...getArea([...context.values()]),memberIds,contextComplete:!incomplete,oldestCache};
-}
-
-export async function areaEnvironment(point,signal) {
-  const key = point.map(value => value.toFixed(3)).join(',');
-  const providers = [
-    cached('weather:'+key,30*60*1000,() => weatherAt(point,{signal,timeout:10000}),signal),
-    cached('terrain:'+key,24*60*60*1000,() => terrainAt(point,{signal,timeout:10000}),signal),
-    cached('soil:'+key,24*60*60*1000,() => soilAt(point,{signal,timeout:10000}),signal),
-  ];
-  const results = await Promise.allSettled(providers);
-  return results.map(result => result.status === 'fulfilled' ? result.value : null);
 }
 
 export const floodplainSiteFields = ['ashOak','calcareous','moistDrained','openGround','denseGround'];

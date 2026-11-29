@@ -48,7 +48,11 @@ OSM-Daten © OpenStreetMap-Mitwirkende, über Geofabrik, unter ODbL 1.0. Für di
 
 ## Später deutschlandweit verarbeiten
 
-Öffne im Explorer den Projektordner, tippe `cmd` in die Adressleiste und drücke die Eingabetaste. Starte dort `Habitatkataster-importieren.cmd --region germany`. Der technische Download und die OSM-Auswertung nutzen dann den Deutschland-Extrakt. Die **amtlichen Bestätigungen bleiben auf die FVA-Quelle in Baden-Württemberg beschränkt**, bis geprüfte Quellen aus weiteren Ländern als eigene Layer aufgenommen werden. Der Deutschland-Lauf ist wegen Datenmenge, RAM-Bedarf und GitHub-Pages-Grenze zunächst für eine lokale Prüfung gedacht. Für den alltäglichen Einsatz sind kleinere, regional aufbereitete Pakete vorzuziehen.
+Für den Deutschland-Import doppelklicke auf **`Habitatkataster-Deutschland-importieren.cmd`**. Verwende dieselbe QGIS-LTR-Installation und plane mindestens 60 GiB freien Speicher ein. Die Verarbeitung lädt den Geofabrik-Deutschland-Auszug und die FVA-Waldbiotopkartierung. Sie erfasst Streuobst und weitere Obstflächen, kartierte Nadelwald-Wiesen-Übergänge sowie potenzielle Auwaldstandorte auf Grundlage kartierter Gewässer oder ausdrücklicher Überflutungshinweise. Der FVA-Datensatz steuert amtliche Bestätigungen aus Baden-Württemberg bei. Weitergehende amtliche Abdeckung aus dem bereits integrierten Brandenburger Paket bleibt separat verfügbar.
+
+Der Import legt ein neues Verzeichnis unter `habitat-import-output/germany-…` an. Kopiere daraus ausschließlich **`habitat-data-deutschland`** in den Projektordner und setze `habitatCatalogGermanyUrl` in `config.js` auf `'./habitat-data-deutschland/manifest.json'`. Die vorhandenen Katalogordner bleiben bestehen. Das Radar verwendet zuerst eine regionale Abdeckung und ergänzt Teilabdeckung mit dem Deutschland-Paket, wenn es installiert ist. Im Browser werden weiterhin nur die Kacheln des Suchgebiets geladen.
+
+Prüfe den lokalen Bericht und die Gesamtgröße der Website vor dem Veröffentlichen. Das 1-GB-Limit von GitHub Pages gilt für alle ausgelieferten Dateien zusammen. Die Rohdaten bleiben lokal. Die deutschlandweite Ausgabegröße und die Laufzeit wurden noch nicht mit Originaldaten gemessen. Stand heute wurden die bestehenden regionalen Pakete und der Importablauf mit Testdaten geprüft.
 
 Der Importpfad wurde mit temporären OSM-, FVA- und Grenz-Testdaten unter Linux mit GDAL geprüft. In der Cloud waren beide echten Archivdownloads durch CONNECT 403 blockiert. Der letzte Schritt auf Windows mit Originaldaten steht daher noch aus.
 

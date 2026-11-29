@@ -72,3 +72,19 @@ test('two installed regional catalogs route searches without changing existing g
   assert.equal((await searchHabitatCatalog(urls,[49,8],5,{base})).version,'karlsruhe');
   assert.equal(calls.length,2);
 });
+
+test('the nationwide fallback does not replace a regional catalog with full coverage', async t => {
+  const coverage = [7.5,48.5,8.5,49.5];
+  const calls = [];
+  t.mock.method(globalThis,'fetch',async address => {
+    const version = new URL(address).pathname.split('/')[2];
+    calls.push(version);
+    return Response.json({schema:1,version,coverage:version === 'regional' ? coverage : [5,47,15,55],
+      tiles:[],sources:{}});
+  });
+  const options = [{url:'regional/manifest.json'},{url:'deutschland/manifest.json'}];
+  assert.equal((await searchHabitatCatalog(options,[49,8],5,{base})).version,'regional');
+  assert.deepEqual(calls,['regional']);
+  assert.equal((await searchHabitatCatalog(options,[52,13],5,{base})).version,'deutschland');
+  assert.deepEqual(calls,['regional','deutschland']);
+});
