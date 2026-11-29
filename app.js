@@ -701,7 +701,11 @@ function lexiconCredits(id, latin, photos) {
     }
     const pexels = /^pexels-.+-(\d+)\.jpg$/i.exec(photo.file);
     const pixabay = /-(\d+)(?:_1920)?\.(?:jpg|png)$/i.exec(photo.file);
-    if (pexels) {
+    const unsplash = /-([a-zA-Z0-9_-]{11})-unsplash\.jpg$/.exec(photo.file);
+    if (unsplash) {
+      platforms.add('Unsplash');
+      links.push([photo.credit ?? photo.file,'https://unsplash.com/photos/'+unsplash[1]]);
+    } else if (pexels) {
       platforms.add('Pexels');
       links.push([photo.file,'https://www.pexels.com/photo/'+pexels[1]+'/']);
     } else if (pixabay) {
@@ -711,6 +715,7 @@ function lexiconCredits(id, latin, photos) {
   }
   if (platforms.has('Pexels')) links.push([t('lexicon.license',{platform:'Pexels'}),'https://www.pexels.com/license/']);
   if (platforms.has('Pixabay')) links.push([t('lexicon.license',{platform:'Pixabay'}),'https://pixabay.com/service/license-summary/']);
+  if (platforms.has('Unsplash')) links.push([t('lexicon.license',{platform:'Unsplash'}),'https://unsplash.com/license']);
   const details = node('details','','lexicon-credits');
   const list = node('ul');
   for (const [label,url] of links) {
@@ -754,7 +759,7 @@ function renderSpecies(filter = 'all') {
       const warningKey = 'lexicon.'+id+'.warning';
       const warning = t(warningKey);
       const photos = [
-        ...imagesFor(id).map(image => ({path:image.pfad,file:image.datei,
+        ...imagesFor(id).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
           caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
             : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
         ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),

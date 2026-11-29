@@ -278,5 +278,34 @@
     "gruppe": "pilze/kaeppchenmorchel",
     "status": "vorlaeufige Arbeitszuordnung",
     "hauptbild": true
+  },
+  {
+    "datei": "elsemargriet-coltsfoot-7090479_1920.jpg",
+    "pfad": "bilder/pflanzen/huflattich/elsemargriet-coltsfoot-7090479_1920.jpg",
+    "gruppe": "pflanzen/huflattich",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": true
+  },
+  {
+    "datei": "natalia-gusakova-iT587qRNhq8-unsplash.jpg",
+    "pfad": "bilder/pflanzen/huflattich/natalia-gusakova-iT587qRNhq8-unsplash.jpg",
+    "gruppe": "pflanzen/huflattich",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false,
+    "credit": "Natalia Gusakova"
+  },
+  {
+    "datei": "pexels-jana-259137194-14042694.jpg",
+    "pfad": "bilder/pflanzen/schlehe/pexels-jana-259137194-14042694.jpg",
+    "gruppe": "pflanzen/schlehe",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": true
+  },
+  {
+    "datei": "pexels-tetiana-hutsu-2151030711-32569114.jpg",
+    "pfad": "bilder/pflanzen/birne/pexels-tetiana-hutsu-2151030711-32569114.jpg",
+    "gruppe": "pflanzen/birne",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
   }
 ]

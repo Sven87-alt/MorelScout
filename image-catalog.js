@@ -4,6 +4,8 @@ const assignments = {
   'pflanzen/nadelbaeume':'conifers',
   'pflanzen/wildkirsche':'wildCherry',
   'pflanzen/birne':'pear',
+  'pflanzen/schlehe':'sloe',
+  'pflanzen/huflattich':'coltsfoot',
   'pflanzen/apfel':'apple',
   'pflanzen/loewenzahn':'dandelion',
   'pflanzen/pappel':'poplar',

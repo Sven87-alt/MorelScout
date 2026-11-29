@@ -23,8 +23,6 @@ def load_assignments():
         ):
             raise ValueError(f"Invalid or duplicate assignment: {path}")
         paths.add(path)
-    if len(paths) != 40:
-        raise ValueError("Expected exactly 40 image assignments")
     return rows
 
 

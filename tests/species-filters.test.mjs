@@ -18,7 +18,8 @@ test('indicator subcategories partition the existing plant profiles without dupl
 test('existing photos follow their plant profiles into the corresponding indicator tab', () => {
   for (const [group, expected] of [
     ['limeIndicators', ['horsetail']],
-    ['seasonIndicators', ['apple', 'dandelion', 'pear']],
+    ['blackIndicators', ['coltsfoot']],
+    ['seasonIndicators', ['apple', 'dandelion', 'pear', 'sloe']],
   ]) {
     for (const id of expected) {
       const profile = speciesForFilter(group).find(([, name]) => name === id);
