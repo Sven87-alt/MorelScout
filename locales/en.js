@@ -263,6 +263,7 @@ export default {
   "season.history": "Season at a glance",
   "season.historyHelp": "Four weekly bands each month. Top row: black morels. Bottom row: yellow morels. The outline marks today. An underline shows the weather outlook for the first available day in a band. February prospects are low, with a better chance late in the month.",
   "season.nationalBasis": "Historical baseline for Germany.",
+  "season.offSeasonSummary": "There are currently no regular search prospects for black or yellow morels. The seven-day outlook returns as the seasonal search window approaches.",
   "season.regionalBasis": "Regional search window based on historical find records.",
   "season.today": "Today",
   "season.weatherSegment": "Weather on {date}: {grade}",
