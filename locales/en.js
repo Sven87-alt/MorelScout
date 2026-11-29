@@ -1,4 +1,5 @@
 export default {
+  'public.operatorConfirmed': 'Operator-confirmed finding location',
   "compass.toggle": "Device compass",
   "compass.north": "North arrow. Tap to turn on the device compass.",
   "compass.waiting": "Starting the device compass.",
