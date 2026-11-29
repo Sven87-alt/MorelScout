@@ -2,10 +2,10 @@ import {readLocation, saveLocation, validCoordinates} from './location-state.js'
 import {initializeEnvironmentView} from './environment-view.js';
 import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
-import {services} from './config.js';
+import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
-import {request, scanHabitat, searchPlaces, soilAt} from './radar.js';
+import {scanHabitat, searchPlaces, soilAt} from './radar.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -18,6 +18,9 @@ let activeMap;
 let syncingMap = false;
 let habitatItems = [];
 let publicRows = [];
+let communitySession;
+let ownedReports = [];
+let communityBusy = false;
 let editing;
 let entries = [];
 let scanRun = 0;
@@ -139,7 +142,7 @@ function configureMap(key, map, click) {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
     }).addTo(map);
   }
-  if (services.supabaseUrl && services.supabasePublishableKey) maps[key].publicSites = L.layerGroup().addTo(map);
+  if (communityEnabled) maps[key].publicSites = L.layerGroup().addTo(map);
   syncSearchOverlay(maps[key]);
   renderHabitatMarkers();
   renderPublicMarkers();
@@ -147,48 +150,68 @@ function configureMap(key, map, click) {
 
 }
 
-function mapDot(layer, coords, color, label) {
-  const description = node('span', label);
-  return L.circleMarker(coords, {radius:8, color, fillOpacity:.82, weight:2}).addTo(layer).bindPopup(description);
+function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false) {
+  const dot = node('span','','find-marker-dot');
+  dot.style.setProperty('--marker-color',color);
+  const icon = L.divIcon({
+    className:'find-marker' + (isPublic ? ' public-find' : ''),
+    html:dot, iconSize:[36,36], iconAnchor:[18-offset[0],18-offset[1]], popupAnchor:[offset[0],offset[1]-12],
+  });
+  return L.marker(coords,{icon,title:label,alt:label,riseOnHover:true})
+    .addTo(layer).bindPopup(content,{autoPan:!isPublic});
 }
 
 function renderPublicMarkers() {
+  const groups = new Map();
+  for (const row of publicRows) {
+    if (!Object.hasOwn(communitySpecies,row.species_code)) continue;
+    const key = row.cell_lat + '/' + row.cell_lon;
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(row);
+  }
   Object.values(maps).forEach(({publicSites}) => {
     if (!publicSites) return;
     publicSites.clearLayers();
-    for (const row of publicRows) {
-      const state = {pending:t('public.pending'), confirmed:t('legend.confirmed'), operator_confirmed:t('public.operatorConfirmed')}[row.review_state];
-      const age = row.historical ? t('public.historical') : t('public.current');
-      mapDot(publicSites, [Number(row.latitude),Number(row.longitude)], row.review_state === 'pending' ? '#d16a1d' : '#388044',
-        [row.species, displayDate(row.observed_on), state, age].join(' · '));
-    }
+    for (const rows of groups.values()) rows.forEach((row,index) => {
+      const popup = node('div','','find-popup');
+      popup.append(node('strong',row.german_name),node('p',row.scientific_name),
+        node('p',t('community.grid',{region:row.region})));
+      const offset = [(index-(rows.length-1)/2)*38,-38];
+      mapDot(publicSites,cellCenter(row.cell_lat,row.cell_lon),communitySpecies[row.species_code].color,
+        row.german_name,popup,offset,true);
+    });
   });
+}
+
+function communityStatus(message) {
+  document.querySelectorAll('.community-status').forEach(status => { status.textContent = message; });
 }
 
 let publicRun = 0;
 async function refreshPublicFindings(map) {
   const run = ++publicRun;
-  const bounds = map.getBounds();
-  const status = $('public-status');
   if (map.getZoom() < 8) {
     publicRows = [];
     renderPublicMarkers();
-    status.textContent = t('public.zoom');
+    communityStatus(t('public.zoom'));
     return;
   }
   try {
-    const rows = await request(new URL('/rest/v1/rpc/public_findings', services.supabaseUrl), {
-      method:'POST',
-      headers:{apikey:services.supabasePublishableKey, 'Content-Type':'application/json'},
-      body:JSON.stringify({south:bounds.getSouth(), west:bounds.getWest(), north:bounds.getNorth(), east:bounds.getEast()}),
-    });
+    const rows = await getCommunity(map.getBounds());
     if (run !== publicRun) return;
-    publicRows = rows;
-    renderPublicMarkers();
-    status.textContent = rows.length === 200 ? t('public.limit', {count:format(rows.length, 0)}) : '';
+    if (JSON.stringify(rows) !== JSON.stringify(publicRows)) {
+      publicRows = rows;
+      renderPublicMarkers();
+    }
+    communityStatus(rows.length === 200 ? t('public.limit',{count:format(rows.length,0)}) : '');
   } catch {
-    if (run === publicRun) status.textContent = t('public.unavailable');
+    if (run === publicRun) communityStatus(t('public.unavailable'));
   }
+}
+
+function refreshVisibleCommunity() {
+  const map = maps[activeMap]?.map;
+  if (communityEnabled && map) refreshPublicFindings(map);
 }
 
 function syncSearchOverlay(target) {
@@ -412,20 +435,29 @@ function renderEntries() {
   for (const layer of Object.values(maps)) {
     layer.entries.clearLayers();
     layer.zero?.clearLayers();
+    const places = new Map();
+    for (const entry of entries) {
+      const key = entry.lat + '/' + entry.lon;
+      if (!places.has(key)) places.set(key,[]);
+      places.get(key).push(entry.id);
+    }
     entries.forEach(entry => {
       const outcome = visitOutcome(entry);
       if (outcome === 'none' && !layer.zero) return;
-      const color = outcome === 'none' ? '#626779' : '#2879c7';
+      const species = communitySpecies[speciesForName(entry.kind)];
+      const color = outcome === 'none' ? '#626779' : species?.color ?? '#2879c7';
+      const colocated = places.get(entry.lat + '/' + entry.lon);
+      const index = colocated.indexOf(entry.id);
+      const angle = index * Math.PI * 2 / colocated.length;
+      const spread = colocated.length === 1 ? 0 : Math.max(36,colocated.length*6);
       mapDot(outcome === 'none' ? layer.zero : layer.entries, [entry.lat, entry.lon], color,
-        [entry.kind, t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '));
+        [entry.kind, t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '),
+        undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread]);
     });
   }
   $('entries').replaceChildren(...entries.map(entry => {
     const actions = node('div', '', 'actions');
-    actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => {
-      if (!confirm(t('journal.confirmDelete'))) return;
-      if (commitEntries(entries.filter(item => item.id !== entry.id), t('journal.deleted')) && editing === entry.id) resetForm();
-    }));
+    actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => deleteEntry(entry)));
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - 30);
     const age = entry.date < cutoff.toLocaleDateString('sv-SE') ? t('journal.historical') : t('public.current');
@@ -444,7 +476,8 @@ function renderEntries() {
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
       ...[entry.habitat, entry.plants, entry.notes].filter(Boolean).map(value => node('p', value)),
       ...(details.length ? [observationList] : []),
-      ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions);
+      ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
+      ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
   }));
   renderLocalRadar();
 }
@@ -467,7 +500,7 @@ function startEditing(entry) {
   editing = entry.id;
   journalDirty = false;
   journal.reset();
-  for (const key of ['date','kind','count','habitat','plants','notes','visibility']) fields[key].value = entry[key];
+  for (const key of ['date','kind','count','habitat','plants','notes']) fields[key].value = entry[key];
   setJournalPoint([entry.lat,entry.lon]);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
@@ -526,7 +559,8 @@ journal.onsubmit = async event => {
       outcome:data.get('outcome'), observation:observationData(Object.fromEntries(data)),
       count:['none','unvisited'].includes(data.get('outcome')) ? 0 : Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
-      visibility:data.get('visibility'),
+      visibility:previous?.visibility ?? 'private',
+      ...(previous?.communityOwner ? {communityOwner:previous.communityOwner} : {}),
       photos:photos.length || data.has('removePhotos') ? photos : previous?.photos || [],
     };
     if (entry.outcome === 'found') {
@@ -572,6 +606,156 @@ function addOptions(select, variants, prefix, empty = false) {
   variants.forEach(value => select.add(new Option(t(prefix+value), value)));
 }
 
+function sharingControls(entry) {
+  const wrapper = node('div');
+  if (!communitySession) {
+    const link = node('a',t('community.signInHint'));
+    link.href = '#profil';
+    wrapper.append(link);
+    return wrapper;
+  }
+  if (entry.communityOwner && entry.communityOwner !== communitySession.userId) {
+    wrapper.append(node('p',t('community.deleteNeedsOwner')));
+    return wrapper;
+  }
+  const label = node('label',t('community.pickSpecies'));
+  const species = node('select');
+  for (const [code,variant] of Object.entries(communitySpecies)) species.add(new Option(t(variant.label),code));
+  species.value = speciesForName(entry.kind) ?? '';
+  label.append(species);
+  const share = button(t(entry.communityOwner ? 'community.update' : 'community.share'),() => shareEntry(entry.id,species.value));
+  share.disabled = !species.value;
+  species.onchange = () => { share.disabled = !species.value; };
+  wrapper.append(label,share);
+  return wrapper;
+}
+
+async function runCommunityAction(status, action) {
+  if (communityBusy || !communitySession) return false;
+  communityBusy = true;
+  $('community-logout').disabled = true;
+  try {
+    await action(communitySession);
+    return true;
+  } catch {
+    $(status).textContent = t('community.failed');
+    return false;
+  } finally {
+    communityBusy = false;
+    $('community-logout').disabled = false;
+  }
+}
+
+async function shareEntry(id, code) {
+  if (!Object.hasOwn(communitySpecies,code) || !confirm(t('community.confirmShare'))) return;
+  await runCommunityAction('journal-status',async session => {
+    const entry = entries.find(item => item.id === id);
+    if (!entry || visitOutcome(entry) !== 'found' || (entry.communityOwner && entry.communityOwner !== session.userId)) return;
+    const ref = await reportReference(id,session.userId);
+    // Preserve the account association before attempting the remote write. A
+    // timeout can follow a committed release, so a retry uses the same reference.
+    if (!commitEntries(entries.map(item => item.id === id ? {...item, communityOwner:session.userId} : item),'')) return;
+    await publishReport(session.token,ref,code,entry.lat,entry.lon);
+    refreshVisibleCommunity();
+    $('journal-status').textContent = t('community.saved');
+    await loadOwnedReports();
+  });
+}
+
+async function deleteEntry(entry) {
+  if (!confirm(t('journal.confirmDelete'))) return;
+  if (entry.communityOwner) {
+    if (!communitySession || entry.communityOwner !== communitySession.userId) {
+      $('journal-status').textContent = t('community.deleteNeedsOwner');
+      return;
+    }
+    const withdrawn = await runCommunityAction('journal-status',async session => {
+      await withdrawReport(session.token,await reportReference(entry.id,session.userId));
+      ownedReports = await getReports(session.token);
+      renderCommunityAccount();
+      refreshVisibleCommunity();
+    });
+    if (!withdrawn) return;
+  }
+  if (commitEntries(entries.filter(item => item.id !== entry.id),t('journal.deleted')) && editing === entry.id) resetForm();
+}
+
+function renderCommunityAccount() {
+  $('community-login').hidden = !communityEnabled || Boolean(communitySession);
+  $('community-logout').hidden = !communitySession;
+  const list = $('community-mine');
+  list.hidden = !communitySession;
+  list.replaceChildren(node('h3',t('community.manage')));
+  if (!ownedReports.length) list.append(node('p',t('community.none')));
+  for (const report of ownedReports) {
+    const title = [report.german_name,report.scientific_name,t('community.grid',{region:report.region})].join(' · ');
+    list.append(node('p',title),button(t('community.withdraw'),async () => {
+      if (!confirm(t('community.confirmWithdraw'))) return;
+      await runCommunityAction('community-account-status',async session => {
+        await withdrawReport(session.token,report.entry_ref);
+        ownedReports = ownedReports.filter(item => item.entry_ref !== report.entry_ref);
+        const ownerEntries = entries.filter(item => item.communityOwner === session.userId);
+        for (const entry of ownerEntries) {
+          if (await reportReference(entry.id,session.userId) !== report.entry_ref) continue;
+          const next = entries.map(item => item.id === entry.id ? {...item,communityOwner:undefined} : item);
+          commitEntries(next,'');
+          break;
+        }
+        renderCommunityAccount();
+        refreshVisibleCommunity();
+        $('community-account-status').textContent = t('community.withdrawn');
+      });
+    }));
+  }
+}
+
+async function loadOwnedReports() {
+  ownedReports = await getReports(communitySession.token);
+  renderCommunityAccount();
+}
+
+function initializeCommunity() {
+  for (const legend of document.querySelectorAll('.community-legend')) {
+    const entries = node('p','','legend');
+    for (const variant of Object.values(communitySpecies)) {
+      const entry = node('span',t(variant.label));
+      entry.style.setProperty('--dot',variant.color);
+      entries.append(entry);
+    }
+    legend.append(node('p',t('community.markerStyle')),entries);
+    if (communityEnabled) legend.append(node('p',t('community.unverified')),button(t('community.refresh'),refreshVisibleCommunity));
+  }
+  const status = $('community-account-status');
+  if (!communityEnabled) status.textContent = t('community.disabled');
+  renderCommunityAccount();
+  $('community-login').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button');
+    submit.disabled = true;
+    try {
+      const session = await signIn(form.elements.email.value,form.elements.password.value);
+      ownedReports = await getReports(session.token);
+      communitySession = session;
+      renderCommunityAccount();
+      renderEntries();
+      status.textContent = t('community.signedIn');
+    } catch {
+      status.textContent = t('community.loginFailed');
+    } finally {
+      form.elements.password.value = '';
+      submit.disabled = false;
+    }
+  };
+  $('community-logout').onclick = () => {
+    communitySession = undefined;
+    ownedReports = [];
+    status.textContent = '';
+    renderCommunityAccount();
+    renderEntries();
+  };
+}
+
 function initObservationForm() {
   addOptions(fields.outcome,outcomes,'outcome.');
   addOptions($('season-region'),['other','kraichgau'],'value.');
@@ -608,6 +792,7 @@ function renderLocalRadar() {
 }
 
 translateDocument(document);
+initializeCommunity();
 $('radius').value = searchLocation.radius;
 initObservationForm();
 initializeEnvironmentView(() => point,displayDate);

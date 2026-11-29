@@ -16,6 +16,7 @@ function normalize(entry) {
     date:typeof entry.date === 'string' ? entry.date : '',
     count:Number.isFinite(entry.count) ? Math.max(0, Math.floor(entry.count)) : 0,
     habitat:String(entry.habitat ?? ''), plants:String(entry.plants ?? ''), notes:String(entry.notes ?? ''),
+    ...(typeof entry.communityOwner === 'string' ? {communityOwner:entry.communityOwner} : {}),
     visibility:['exact','approximate'].includes(entry.visibility) ? entry.visibility : 'private',
     photos:Array.isArray(entry.photos) ? entry.photos.filter(photo => typeof photo === 'string' && allowedPhoto.test(photo)) : [],
   };
