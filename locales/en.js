@@ -154,7 +154,7 @@ export default {
   "species.giantFalseMorel.name": "Giant false morel",
   "species.giantFalseMorel.description": "The giant false morel has a folded, often pale cap. Its toxin content can vary.",
   "species.thimbleCap.name": "Wrinkled thimble-cap",
-  "species.thimbleCap.description": "The bell-shaped, often wrinkled cap attaches at the stem tip. This species can be confused with the half-free morel.",
+  "species.thimbleCap.description": "The bell-shaped, often wrinkled cap attaches at the stem tip.",
   "species.wildGarlic.name": "Wild garlic",
   "species.wildGarlic.description": "Typical of moist, nutrient-rich broadleaf woodland.",
   "species.primrose.name": "Primrose",
@@ -744,8 +744,6 @@ export default {
   "lexicon.ivy.warning": "Poisonous: All parts are poisonous, including the berries. The sap can irritate the skin.",
   "lexicon.falseMorel.warning": "Poisonous: Eating it can cause life-threatening poisoning.",
   "lexicon.giantFalseMorel.warning": "Poisoning risk: Giant false morels can contain toxins and be mistaken for true morels.",
-  "lexicon.thimbleCap.warning": "May be confused with the half-free morel.",
-  "lexicon.thimbleConica.warning": "May be confused with morels.",
   "lexicon.galleryText": "Mushrooms photographed in the field. This series documents the finds.",
   "lexicon.license": "{platform} · License",
 };
