@@ -1,9 +1,8 @@
 import {distanceKm} from './observations.js';
 
 const cellSize = .25;
-const kinds = new Set(['orchard','floodplain','potentialFloodplain','coniferMeadow']);
-let loadedManifest;
-let loadedUrl;
+const kinds = new Set(['orchard','otherOrchard','floodplain','potentialFloodplain','coniferMeadow']);
+const manifests = new Map();
 
 function validBounds(bounds) {
   return Array.isArray(bounds) && bounds.length === 4 && bounds.every(Number.isFinite)
@@ -66,17 +65,34 @@ async function readJson(url,signal,cache = 'no-cache') {
 
 export async function searchHabitatCatalog(url,point,radius,{signal,allowPartial = false,base = globalThis.location?.href} = {}) {
   if (!url) return null;
+  if (Array.isArray(url)) {
+    const bounds = getBounds(point,radius);
+    const regions = url.filter(region => !region.bounds || (bounds[0] <= region.bounds[2]
+      && bounds[1] <= region.bounds[3] && bounds[2] >= region.bounds[0] && bounds[3] >= region.bounds[1]));
+    const results = [];
+    for (const region of regions) {
+      try {
+        const result = await searchHabitatCatalog(region.url,point,radius,{signal,allowPartial,base});
+        if (result) results.push(result);
+      } catch (error) {
+        if (signal?.aborted) throw signal.reason;
+        console.warn('Regional habitat catalog unavailable',error.message);
+      }
+    }
+    if (!results.length) return null;
+    const records = new Map(results.flatMap(result => result.records.map(record => [record.id,record])));
+    return {records:[...records.values()],version:results.map(result => result.version).join(' · '),
+      ...(results.every(result => result.partial) ? {partial:true} : {})};
+  }
   const manifestUrl = new URL(url,base);
   if (base && manifestUrl.origin !== new URL(base).origin) throw new Error('Habitat catalog must share the app origin');
-  const metadata = loadedUrl === manifestUrl.href && loadedManifest
-    || await readJson(manifestUrl.href,signal);
+  const metadata = manifests.get(manifestUrl.href) || await readJson(manifestUrl.href,signal);
   if (metadata.schema !== 1 || !validBounds(metadata.coverage) || !Array.isArray(metadata.tiles)
       || typeof metadata.version !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(metadata.version)
       || !metadata.sources || !Object.values(metadata.sources).every(source =>
         typeof source.attribution === 'string' && typeof source.license === 'string'
         && typeof source.date === 'string' && /^https:\/\//.test(source.url))) throw new Error('Invalid habitat catalog manifest');
-  loadedUrl = manifestUrl.href;
-  loadedManifest = metadata;
+  manifests.set(manifestUrl.href,metadata);
   const bounds = getBounds(point,radius);
   const coverage = metadata.coverage;
   let complete = containsBounds(coverage,bounds);

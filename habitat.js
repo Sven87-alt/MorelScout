@@ -331,12 +331,12 @@ export function rateCatalogArea(record,point,context = habitatContext([])) {
   const catalogFloodplain = record.kind === 'floodplain';
   const area = rateArea(record.id,tags,record.geometry,point,context,{catalogFloodplain,nameHints});
   const yellowProfile = record.kind === 'potentialFloodplain' ? 'floodplain' : area.yellowProfile;
-  const catalogCode = catalogFloodplain ? /-(91E0|91F0)$/.exec(record.id)?.[1] : undefined;
+  const catalogCode = catalogFloodplain ? record.tags.habitat_code ?? /-(91E0|91F0)$/.exec(record.id)?.[1] : undefined;
   return {...area,yellowProfile,catalogKind:record.kind,catalogSource:record.source,catalogCode,nameHints,
     catalog:true,memberIds:[]};
 }
 
-export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=services.habitatCatalogUrl}={}) {
+export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=[{url:services.habitatCatalogUrl},...services.habitatCatalogRegions]}={}) {
   checkAbort(signal);
   const items = new Map();
   const catalogOsmIds = new Set();
@@ -352,7 +352,7 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
         catalogVersion = result.version;
         for (const item of catalogItems) {
           items.set(item.id,item);
-          const match = /^catalog\/orchard\/geofabrik-osm\/((?:way|relation)\/\d+)$/.exec(item.id);
+          const match = /^catalog\/(?:orchard|otherOrchard)\/geofabrik-osm\/((?:way|relation)\/\d+)$/.exec(item.id);
           if (match) catalogOsmIds.add(match[1]);
         }
         onResults({items:catalogItems,incomplete:true,catalogVersion,catalogPartial:true});

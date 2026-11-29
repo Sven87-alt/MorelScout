@@ -467,6 +467,7 @@ export default {
   "habitat.nameHint.poplar": "Poplar stand inferred from the biotope name",
   "habitat.nameHint.cherry": "Cherry stand inferred from the biotope name",
   "habitat.catalog.orchard": "Meadow orchard",
+  "habitat.catalog.otherOrchard": "Other orchard",
   "habitat.catalog.floodplain": "Officially mapped biotope with a floodplain forest habitat type",
   "habitat.catalog.potentialFloodplain": "Potential floodplain site",
   "habitat.catalog.coniferMeadow": "Search clue · coniferous forest/meadow edge",
