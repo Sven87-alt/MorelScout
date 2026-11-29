@@ -163,3 +163,9 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 .season-legend .season-segment{min-width:1.3rem}
 @media(max-width:1050px){.season-year{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:540px){.season-year{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.phenology-phase{border-block-start:1px solid var(--line);padding-block-start:1rem;margin-block:1rem}
+.phenology-phase h4{font-size:1.05rem;line-height:1.3;margin:0 0 .55rem}
+.phenology-phase ul{padding-inline-start:1.3rem;margin:.35rem 0 .8rem}
+.phenology-phase .lexicon-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));max-width:42rem}
+.phenology-phase figure:only-child{max-width:19rem}
