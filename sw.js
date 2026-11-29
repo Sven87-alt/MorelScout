@@ -1,4 +1,4 @@
-const cacheName = 'morelscout-shell-051-v28-phenology-phases-foxglove-wildgarlic-bloom-wide-radar-desktop-summary-dark-forest';
+const cacheName = 'morelscout-shell-051-v28-phenology-phases-foxglove-wildgarlic-bloom-wide-radar-desktop-summary-dark-forest-woodland';
 const scope = self.registration.scope;
 const shell = ['./', './index.html', './style.css', './app.js', './map-assets.js', './species.js', './image-catalog.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './icon.svg', './icon.png', './icon512.png',
