@@ -189,3 +189,13 @@ h1{font-family:inherit;font-weight:700;font-size:clamp(2rem,4vw,3.2rem);letter-s
 input,textarea,select{background:#fff;color:var(--ink);border-color:#9ba88f}
 button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3px}
 .top a:focus-visible{outline-color:#fff}
+
+/* Modern Woodland header: compact brand and consistent navigation. */
+.top{background:#faf9f3;background-image:none;border-bottom:1px solid #c5cdbb;box-shadow:0 2px 10px #35432f0b;gap:1.25rem;padding-block:.85rem}
+.brand{color:#35432f;font-size:1.3rem;letter-spacing:-.035em;gap:.65rem}
+.brand img{width:2.2rem;height:2.2rem;border-radius:.65rem}
+.top nav{gap:.2rem}
+.top nav a{color:#59634f;font-size:.88rem;font-weight:600;padding:.55rem .75rem;border-radius:.5rem;white-space:nowrap}
+.top nav a[aria-current]{background:#e1e7d8;color:#35432f;box-shadow:inset 0 -2px #687d50}
+.top a:focus-visible{outline-color:#687d50}
+@media(max-width:760px){.top{gap:.7rem;padding:.75rem 1rem .6rem;align-items:stretch}.top nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}.top nav a{text-align:center;padding:.5rem .15rem;font-size:clamp(.72rem,3.3vw,.9rem)}.brand{font-size:1.25rem}}
