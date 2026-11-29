@@ -32,3 +32,20 @@ export const species = [
   ["plants", "coltsfoot", "Tussilago farfara", []],
   ["plants", "butterbur", "Petasites hybridus", []],
 ];
+
+export const indicatorGroups = ['limeIndicators', 'blackIndicators', 'seasonIndicators'];
+
+const blackMorelIndicators = new Set(['coltsfoot', 'butterbur']);
+const seasonalIndicators = new Set(['apple', 'sloe', 'pear', 'stoneFruit', 'dandelion']);
+
+export function speciesForFilter(filter) {
+  if (filter === 'all') return species;
+  if (filter === 'plants') return [];
+  if (!indicatorGroups.includes(filter)) return species.filter(([category]) => category === filter);
+  return species.filter(([category, id]) => {
+    if (category !== 'plants') return false;
+    if (blackMorelIndicators.has(id)) return filter === 'blackIndicators';
+    if (seasonalIndicators.has(id)) return filter === 'seasonIndicators';
+    return filter === 'limeIndicators';
+  });
+}

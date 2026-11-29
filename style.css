@@ -101,3 +101,14 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 .lexicon-zoom img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
 .lexicon-credits{margin-top:.7rem;font-size:.85rem;overflow-wrap:anywhere}
 .lexicon-credits summary{cursor:pointer}
+
+#indicator-filters {
+  margin-block: .5rem 1rem;
+}
+#indicator-filters[hidden] {
+  display: none;
+}
+#indicator-filters button {
+  max-inline-size: 100%;
+  white-space: normal;
+}

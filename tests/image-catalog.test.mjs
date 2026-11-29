@@ -37,7 +37,7 @@ test('every gallery source has both responsive preview variants', () => {
 
 test('the lily illustration and bud drawing belong to plant profiles while all originals remain', () => {
   const lily = species.find(([,id]) => id === 'lilyOfValley');
-  assert.deepEqual(lily.slice(0,3),['habitat','lilyOfValley','Convallaria majalis']);
+  assert.deepEqual(lily.slice(0,3),['plants','lilyOfValley','Convallaria majalis']);
   assert.equal(imagesFor('lilyOfValley')[0].gruppe,'illustrationen/maigloeckchen');
   assert.ok(imagesFor('ash').some(image => image.gruppe === 'archiv/knospenzeichnung'));
   assert.deepEqual(species.filter(([category]) => category === 'gallery').map(([,id]) => id),['finds']);
