@@ -35,7 +35,7 @@ test('all chapters have both languages and valid source references', () => {
 });
 
 test('location keeps a selected search point distinct from the viewport and GPS origin', () => {
-  const area = {point:[51.86,13.96],center:[51.87,13.97],label:'Lübbenau',radius:18,zoom:14,source:'manual'};
+  const area = {point:[51.86,13.96],center:[51.87,13.97],label:'Lübbenau',radius:50,zoom:14,source:'manual'};
   assert.deepEqual(normalizeLocation(area),area);
   assert.equal(normalizeLocation({...area, source:'gps'}).source,'gps');
   assert.deepEqual(normalizeLocation({...area,center:[Infinity,0]}).center,area.point);

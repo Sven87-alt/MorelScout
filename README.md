@@ -108,3 +108,30 @@ Chromium prüfte mit echtem Leaflet und simulierten Orts- und GPS-Antworten den 
 Die 40 zusätzlichen Webkopien liegen unter `bilder/`. `bildzuordnung.json` enthält die redaktionellen Zuordnungen. Die Art- und Pflanzenkarten sowie ausgewählte Wissensartikel nutzen denselben Katalog. Die Zuordnungen sind vorläufig. Die Maiglöckchen-Darstellung ist als KI-Illustration markiert und die Knospenzeichnung liegt im Archiv. Alle 21 bisherigen Originalfotos unter `photos/` bleiben erhalten.
 
 Bei einem erneuten Import beide ZIP-Teile in dasselbe Verzeichnis entpacken. Mit Python und Pillow aus dem Repository `python3 scripts/import-images.py VERZEICHNIS` ausführen, wobei `VERZEICHNIS` den Ordner `bilder/` enthält. Der Import setzt alle 40 Dateien voraus und erstellt Webkopien mit maximal 1600 Pixeln an der längsten Seite ohne EXIF- und XMP-Daten. Bereits geladene Paketbilder bleiben im Offline-Cache verfügbar.
+
+## Automatische Habitatsuche
+
+Im Radar einen Ort oder GPS, einen Radius (5, 10, 25 oder 50 km), eine Art und die Mindesteignung wählen. Die Suche benötigt kein Konto. Overpass liefert OSM-Umrisse innerhalb der Radiusabfrage. Die App zeigt die kartierten Flächen als Polygone und Multipolygone einschließlich geschlossener Innenringe. Die Flächen werden nicht am Radius abgeschnitten. Ein Klick, Tippen oder Enter auf einer fokussierten Fläche öffnet Details. Suchziele werden auf dem Gerät gespeichert und sind in einem eigenen Abschnitt wieder aufrufbar.
+
+### Datenquellen und Grenzen
+
+- **OpenStreetMap / Overpass:** `overpass-api.de`, alternativ `overpass.kumi.systems`. Abgerufen werden Obstflächen (einschließlich ausdrücklich als Streuobst getaggter Flächen), Wald, Gehölz-Feuchtgebiete und kartierte Rodungsflächen. Gewässer, Gräben und Wege liefern Nähehinweise. Baumarten stammen aus vorhandenen Flächen-Tags. Waldgrenzen sind Geometrien; eine geeignete Waldrandstruktur, das Bestandsalter, Staunässe und Wegmaterial lassen sich daraus nicht ableiten. Abfragen sind auf 650 Flächen und 500 Kontextobjekte begrenzt; am Limit und bei nicht darstellbaren Geometrien weist die App auf Teilergebnisse hin. Erfolgreiche Antworten werden im Arbeitsspeicher 20 Minuten vorgehalten. [Overpass-Dokumentation](https://wiki.openstreetmap.org/wiki/Overpass_API)
+- **Open-Meteo / Copernicus:** Wetter- und Höhendaten für den Stichpunkt der ausgewählten Fläche, nicht flächendeckend. Aus 5 Höhensamples werden Neigung und Ausrichtung angenähert. Das Modell beschreibt keine gemessene Besonnung oder das örtliche Mikroklima. Wetter wird 30 Minuten, Höhen- und Bodendaten 24 Stunden im Arbeitsspeicher zwischengespeichert.
+- **SoilGrids:** Optionaler pH-Modellwert für 0–5 cm Tiefe am Flächenstichpunkt. Ein pH-Wert ist kein Kalknachweis und verändert den OSM-basierten Habitatindex nicht. Bei fehlender Antwort bleibt der pH unbekannt. [SoilGrids-Dokumentation](https://docs.isric.org/globaldata/soilgrids/)
+- **Deutschland:** BGR und Landesdienste wie LGRB wurden als Quellen für Boden- und Geologiekarten geprüft. Die Cloud blockierte die Diensthosts. Ein verlässlicher, länderübergreifender Abruf von Geologie, Kalkgehalt und kleinräumigen Bodenübergängen ist noch nicht angeschlossen. [BGR-Geoviewer](https://geoviewer.bgr.de/) · [LGRB](https://lgrb-bw.de/)
+
+Der **Habitatindex** addiert positive, kartierte Hinweise je Art. Die Stufen beginnen bei 1, 3 und 6 Punkten. Ohne positive Hinweise ist die Datenlage unzureichend. Im Modus „Alle“ bestimmt das am stärksten unterstützte Artenprofil die Flächenfarbe. Fehlende Merkmale ziehen keine Punkte ab. Die Profile nutzen unter anderem Obstflächen und Esche für die Speisemorchel, Birke und Wege für die Spitzmorchel sowie Pappel, Kirsche und Gräben für die Käppchenmorchel. Wetter und Jahreszeit ändern diese Standorteignung nicht.
+
+Der **Wachstumsindex** zählt erfüllte Bedingungen unter den verfügbaren Werten. Vorläufige Schwellen: 6–18 °C Bodentemperatur bei 6 cm Tiefe, 0,15–0,40 m³/m³ Bodenfeuchte bei 0–1 cm und mindestens 5 mm Niederschlag über sieben vollständig abgeschlossene Ortstage. Als vierte Bedingung kann eine zeitnahe lokale Phänologiebeobachtung eine aktive Saisonphase anzeigen. Unter zwei verfügbaren Werten bleibt der Index unbekannt. Diese Schwellen und Habitatpunkte sind nicht wissenschaftlich kalibriert und keine Fundwahrscheinlichkeiten.
+
+### Prüfung
+
+| Region | Live-Abfrage aus der Cloud |
+| --- | --- |
+| Kürnbach | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
+| Oberderdingen | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
+| Bretten | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
+| Kraichgau | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
+| Lübbenau (Spreewald) | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
+
+Die Open-Meteo-Höhen- und Wetterabfragen für einen Kraichgau-Stichpunkt lieferten HTTP 200. SoilGrids, BGR und LGRB waren in der Cloud gesperrt. Zum Wiederholen der regionalen Live-Prüfung aus einem Netz mit Overpass-Zugriff nacheinander nach den fünf Ortsnamen suchen, zunächst 5 km wählen und die Treffer mit den verlinkten OSM-Objekten vergleichen. Kontrollierte Testdaten dienen nur der automatisierten Prüfung der Verarbeitung und sind nicht in der App hinterlegt.

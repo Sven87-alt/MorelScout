@@ -6,7 +6,8 @@ import {availableLanguages, language, languages, locale, preference, quantity, s
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
-import {scanHabitat, searchPlaces, soilAt} from './radar.js';
+import {searchPlaces} from './radar.js';
+import {areaEnvironment, findHabitats, growthIndex, habitatColors, habitatSpecies} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -24,7 +25,9 @@ let ownedReports = [];
 let communityBusy = false;
 let editing;
 let entries = [];
-let scanRun = 0;
+let scanController;
+let detailRun = 0;
+let habitatResults;
 
 let journalReadable = true;
 let journalDirty = false;
@@ -250,7 +253,6 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   searchLocation.source = source;
   searchLocation.label = label;
   saveLocation(searchLocation);
-  scanRun++;
   showSearchPoint();
   syncViewport();
   for (const id of ['weather-result','terrain-result','archive-result']) $(id).replaceChildren();
@@ -258,18 +260,150 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   clearHabitats();
 }
 
+const habitatThresholds = {unknown:0,conditional:1,good:3,high:6};
+const habitatTargetsKey = 'morelscout.habitat-targets.v1';
+
+function habitatName(item) {
+  return item.tags['name:'+language] || item.tags.name || t('habitat.type.'+item.kind);
+}
+const speciesToShow = () => $('habitat-species').value === 'all' ? habitatSpecies : [$('habitat-species').value];
+
 function renderHabitatMarkers() {
-  Object.values(maps).forEach(({sites}) => {
+  Object.entries(maps).forEach(([key,{sites}]) => {
     sites.clearLayers();
-    habitatItems.forEach(item => mapDot(sites,item.point,'#b28205',item.name));
+    for (const item of habitatItems) {
+      const polygon = L.geoJSON(item.geometry,{
+        bubblingMouseEvents:false,
+        style:{color:habitatColors[item.grade],weight:2,fillOpacity:.36},
+      }).addTo(sites);
+      polygon.bindTooltip(node('span',habitatName(item)));
+      const open = () => {
+        if (key === 'journal') location.hash = '#radar';
+        showHabitat(item);
+      };
+      polygon.on('click',open);
+      polygon.eachLayer(layer => {
+        const path = layer.getElement();
+        if (!path) return;
+        path.setAttribute('tabindex','0');
+        path.setAttribute('role','button');
+        path.setAttribute('aria-label',habitatName(item));
+        path.addEventListener('keydown',event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+          }
+        });
+      });
+    }
   });
 }
 
 function clearHabitats() {
-  $('habitats').replaceChildren();
-  $('habitat-status').textContent = '';
+  scanController?.abort();
+  scanController = null;
+  detailRun++;
+  habitatResults = null;
+  $('scan').disabled = false;
+  for (const id of ['habitats','habitat-status','habitat-detail']) $(id).replaceChildren();
   habitatItems = [];
   renderHabitatMarkers();
+}
+
+function renderHabitatResults() {
+  if (!habitatResults) return;
+  detailRun++;
+  $('habitat-detail').replaceChildren();
+  const selected = speciesToShow();
+  const threshold = habitatThresholds[$('habitat-minimum').value];
+  const ranked = habitatResults.items.map(item => {
+    const best = selected.map(species => item.ratings[species]).sort((a,b) => b.index-a.index)[0];
+    return {...item,grade:best.grade,index:best.index};
+  }).filter(item => item.index >= threshold)
+    .sort((a,b) => b.index-a.index || a.km-b.km);
+  habitatItems = ranked;
+  renderHabitatMarkers();
+  const limited = habitatResults.incomplete;
+  $('habitat-status').textContent = habitatItems.length
+    ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
+    : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
+  $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
+    node('p',t('habitat.'+item.grade)),button(t('habitat.selectArea'),() => {
+      if (maps.radar) maps.radar.map.setView(item.point,Math.max(13,maps.radar.map.getZoom()));
+      showHabitat(item);
+    }))));
+}
+
+function readTargets() {
+  try {
+    const value = JSON.parse(localStorage.getItem(habitatTargetsKey));
+    return Array.isArray(value) ? value.filter(item => typeof item?.id === 'string' && validCoordinates(item.point)) : [];
+  } catch { return []; }
+}
+
+function writeTargets(targets) {
+  try {
+    localStorage.setItem(habitatTargetsKey,JSON.stringify(targets));
+    renderHabitatTargets();
+    return true;
+  } catch {
+    $('habitat-targets').prepend(node('p',t('habitat.targetError')));
+    return false;
+  }
+}
+
+function renderHabitatTargets() {
+  const targets = readTargets();
+  $('habitat-targets').replaceChildren(...targets.map(target => {
+    const row = node('div','','habitat-target-row');
+    row.append(button(target.label,() => setPoint(target.point,{label:target.label})),
+      button(t('habitat.targetDelete'),() => writeTargets(readTargets().filter(item => item.id !== target.id))));
+    return row;
+  }));
+  if (!targets.length) $('habitat-targets').append(node('p',t('habitat.targetsEmpty')));
+}
+
+async function showHabitat(item) {
+  const run = ++detailRun;
+  const detail = $('habitat-detail');
+  const conditions = node('div',t('habitat.enriching'));
+  const selected = speciesToShow();
+  const ratingRows = selected.map(species => {
+    const rating = item.ratings[species];
+    return node('p', [t(communitySpecies[species].label),t('habitat.'+rating.grade),
+      t('habitat.habitatScore',{index:format(rating.index,0)}),
+      rating.notes.map(reason => t('habitat.reason.'+reason)).join(', ') || t('habitat.cupUnknown')].join(' · '));
+  });
+  const osm = node('a',t('habitat.geometry'));
+  osm.href = 'https://www.openstreetmap.org/'+item.id;
+  const save = button(t('habitat.targetSave'),() => {
+    const targets = readTargets().filter(target => target.id !== item.id);
+    if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
+  });
+  detail.replaceChildren(card(habitatName(item),node('p',t('habitat.type.'+item.kind)),osm,
+    ...ratingRows,node('h3',t('habitat.quality')),node('p',t('habitat.missing')),save,conditions));
+  requestAnimationFrame(() => detail.scrollIntoView({block:'nearest'}));
+  const [weather,terrain,ph] = await areaEnvironment(item.point);
+  if (run !== detailRun) return;
+  const phenology = seasonPhase(entries,$('season-region').value,clock(),item.point,5).phase;
+  const growth = growthIndex(weather,phenology);
+  const aspect = terrain?.aspect;
+  const slopeClue = selected.includes('yellow') && Number.isFinite(aspect)
+    ? (phenology === 'early' && aspect >= 135 && aspect <= 225 ? 'earlySlope'
+      : phenology === 'late' && (aspect >= 315 || aspect <= 45) ? 'lateSlope' : null)
+    : null;
+  const unknown = t('habitat.unknownMeasurements');
+  conditions.replaceChildren(node('p',t('habitat.sample',{point:item.point.map(value => format(value,4)).join(' / ')})),
+    node('p',t('habitat.soilSample',{ph:ph === null ? unknown : format(ph)})),
+    node('p',terrain ? t('habitat.terrainSample',{
+      slope:format(terrain.slope),aspect:terrain.aspect === null ? unknown : format(terrain.aspect,0)+'°',
+    }) : t('habitat.terrainMissing')),
+    ...(slopeClue ? [node('p',t('habitat.'+slopeClue))] : []),
+    node('h3',t('habitat.growth')),
+    node('p',growth.index === null ? unknown : t('habitat.growthScore',{index:growth.index,total:growth.total})),
+    node('p',t('habitat.growthNote')),
+    node('p',t('habitat.growthFields',{temp:format(growth.temp),moisture:format(growth.moisture,3)})),
+    ...growth.checks.map(([key,result]) => node('p',t('habitat.growth.'+key)+' · '+t(result?'habitat.growthMet':'habitat.growthNotMet'))));
 }
 
 function renderDraftMarker() {
@@ -369,44 +503,36 @@ $('radius').oninput = event => {
   searchLocation.radius = radius;
   saveLocation(searchLocation);
   showSearchPoint();
-  scanRun++;
   clearHabitats();
   renderLocalRadar();
 };
 
 $('scan').onclick = async () => {
-  const run = ++scanRun;
-  const selected = point;
-  const radius = Number($('radius').value);
-  const status = $('habitat-status');
   clearHabitats();
-  status.textContent = t('habitat.loading');
+  const controller = new AbortController();
+  scanController = controller;
+  const status = $('habitat-status');
   $('scan').disabled = true;
-  const soil = soilAt(selected).catch(() => null);
+  status.textContent = t('habitat.loading');
   try {
-    const {items, truncated} = await scanHabitat(selected, radius);
-    if (run !== scanRun) return;
-    status.textContent = items.length
-      ? quantity(truncated ? 'habitat.resultsLimited' : 'habitat.results', items.length)
-      : t('habitat.empty');
-    habitatItems = items;
-    renderHabitatMarkers();
-    $('habitats').append(...items.map(item => {
-      const radar = maps.radar;
-      return card(item.name,
-        node('p', t('evidence.mapped')+' · '+t('habitat.distance', {distance:format(item.km)})),
-        node('h3',t('species.yellowMorel.name')), node('p', item.speise.join(' ') || t('habitat.noClues')),
-        node('h3',t('species.blackMorel.name')), node('p', item.spitz.join(' ') || t('habitat.noClues')),
-        ...(radar ? [button(t('habitat.showMap'), () => radar.map.setView(item.point, 14))] : []));
-    }));
-    const ph = await soil;
-    if (run === scanRun) $('habitats').prepend(card(t('habitat.soil'),
-      node('p', ph === null ? t('habitat.phMissing') : t('habitat.ph', {value:format(ph)})),
-      node('p', t('habitat.soilNote'))));
+    const result = await findHabitats(point,Number($('radius').value),{
+      signal:controller.signal,progress:index => {
+        if (index && scanController === controller) status.textContent = t('habitat.retry');
+      },
+    });
+    if (scanController !== controller) return;
+    habitatResults = result;
+    renderHabitatResults();
+    if (habitatItems.length && activeMap === 'radar' && maps.radar?.circle) {
+      maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
+    }
   } catch {
-    if (run === scanRun) status.textContent = t('habitat.failed');
+    if (scanController === controller) status.textContent = t('habitat.overpassError');
   } finally {
-    $('scan').disabled = false;
+    if (scanController === controller) {
+      scanController = null;
+      $('scan').disabled = false;
+    }
   }
 };
 
@@ -815,6 +941,17 @@ function renderLocalRadar() {
 }
 
 translateDocument(document);
+$('habitat-species').append(new Option(t('habitat.all'),'all'),
+  ...habitatSpecies.map(species => new Option(t(communitySpecies[species].label),species)));
+$('habitat-minimum').append(new Option(t('habitat.showAll'),'unknown'),
+  ...['conditional','good','high'].map(grade => new Option(t('habitat.'+grade),grade)));
+for (const id of ['habitat-species','habitat-minimum']) $(id).onchange = renderHabitatResults;
+for (const [grade,color] of Object.entries(habitatColors)) {
+  const item = node('span',t('habitat.'+grade));
+  item.style.setProperty('--dot',color);
+  $('habitat-legend').append(item);
+}
+renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;
 initObservationForm();

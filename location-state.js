@@ -12,7 +12,7 @@ export function normalizeLocation(value) {
     point:value.point,
     center:validCoordinates(value.center) ? value.center : value.point,
     zoom:Number.isInteger(value.zoom) && value.zoom >= 0 && value.zoom <= 19 ? value.zoom : defaults.zoom,
-    radius:Number.isInteger(value.radius) && value.radius >= 1 && value.radius <= 25 ? value.radius : defaults.radius,
+    radius:[5,10,25,50].includes(value.radius) ? value.radius : defaults.radius,
     source:value.source === 'gps' ? 'gps' : 'manual',
     label:typeof value.label === 'string' ? value.label.slice(0,400) : '',
   };

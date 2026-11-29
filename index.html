@@ -24,11 +24,14 @@
 <section id="radar">
   <header class="intro"><div><h1 data-i18n="radar.title">Habitatradar</h1><p data-i18n="radar.intro">Erkunde Landschaftsmerkmale rund um deinen Suchpunkt.</p></div></header>
   <div class="dashboard">
-    <article class="card map-card"><h2 data-i18n="radar.area">Suchgebiet</h2><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><p class="legend"><span class="yellow" data-i18n="legend.habitat">Potenzielle Habitate</span><span class="blue" data-i18n="legend.private">Private Funde</span></p>
-    <div class="community-legend"></div><div class="community-status" role="status"></div></article>
+    <article class="card map-card"><h2 data-i18n="radar.area">Suchgebiet</h2><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><p class="legend"><span class="blue" data-i18n="legend.private">Private Funde</span></p>
+    <div id="habitat-legend" class="legend"></div><div class="community-legend"></div><div class="community-status" role="status"></div></article>
     <aside class="card"><h2 data-i18n="radar.selectPoint">Suchpunkt wählen</h2><form id="search"><label><span data-i18n="search.label">Ort oder PLZ</span><input name="place" required minlength="2" placeholder="z. B. Bretten" data-i18n-placeholder="search.placeholder"></label><button data-i18n="search.button">Suchen</button></form><div id="search-results" aria-live="polite"></div><button type="button" data-gps="radar" class="secondary" data-i18n="gps.myLocation">Mein Standort</button>
-    <p id="coords"></p><label><span data-i18n="radar.radius">Suchradius</span> <output id="radius-value"></output><input id="radius" type="range" min="1" max="25" value="10"></label>
-    <button id="scan" data-i18n="radar.scan">Habitate analysieren</button><p id="habitat-status" role="status"></p></aside>
+    <p id="coords"></p><label><span data-i18n="radar.radius">Suchradius</span> <output id="radius-value"></output><select id="radius"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label>
+    <label><span data-i18n="habitat.species"></span><select id="habitat-species"></select></label>
+    <label><span data-i18n="habitat.minimum"></span><select id="habitat-minimum"></select></label>
+    <button id="scan" data-i18n="radar.scan">Potenzielle Habitate finden</button>
+    <p data-i18n="habitat.modelNote"></p><p id="habitat-status" role="status"></p></aside>
   </div>
   <div class="cards">
     <article class="card"><h2 data-i18n="season.title"></h2><p data-i18n="season.intro"></p>
@@ -40,7 +43,9 @@
     <article class="card"><h2 data-i18n="terrain.title"></h2><button id="terrain" data-i18n="terrain.load"></button><div id="terrain-result" aria-live="polite"></div></article>
   </div>
   <p><a href="#wissen-sites" data-i18n="knowledge.radarHabitats">Lebensräume und Standortmerkmale</a></p>
-  <div id="habitats" class="cards"></div>
+  <div id="habitat-detail" aria-live="polite"></div>
+  <details class="card habitat-results"><summary data-i18n="habitat.areaDetails"></summary><div id="habitats" class="cards"></div></details>
+  <details class="card habitat-results"><summary data-i18n="habitat.targets"></summary><div id="habitat-targets"></div></details>
   <article class="card weather"><h2 data-i18n="weather.title">Wetter und Boden</h2><p data-i18n="weather.intro">Open-Meteo-Modellwerte für den Suchpunkt.</p><button id="weather" data-i18n="weather.load">Wetter laden</button><div id="weather-result" aria-live="polite"></div><details><summary data-i18n="archive.title"></summary>
     <form id="archive-form"><label><span data-i18n="archive.year"></span><input name="year" type="number" min="1940" required></label><button data-i18n="archive.load"></button></form>
     <p data-i18n="archive.note"></p><div id="archive-result" aria-live="polite"></div></details></article>
