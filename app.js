@@ -728,10 +728,21 @@ function renderSpecies(filter = 'all') {
   const filters = ['all', ...new Set(species.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
     const control = button(t('filter.' + category), () => renderSpecies(category));
-    control.setAttribute('aria-pressed', String(category === filter));
+    control.setAttribute('aria-pressed', String(category === filter || (category === 'plants' && ['limeIndicators','blackIndicators'].includes(filter))));
     return control;
   }));
-  $('species').replaceChildren(...species.filter(([category]) => filter === 'all' || category === filter)
+  const subfilters = ['limeIndicators','blackIndicators'];
+  const blackIndicators = new Set(['coltsfoot','butterbur']);
+  if (filter === 'plants' || subfilters.includes(filter)) {
+    const choices = node('div','','actions');
+    for (const group of subfilters) {
+      const control = button(t('filter.' + group), () => renderSpecies(group));
+      control.setAttribute('aria-pressed',String(group === filter));
+      choices.append(control);
+    }
+    $('filters').append(choices);
+  }
+  $('species').replaceChildren(...species.filter(([category,id]) => filter === 'all' || (filter === 'plants' ? false : filter === 'limeIndicators' ? category === 'plants' && !blackIndicators.has(id) : filter === 'blackIndicators' ? category === 'plants' && blackIndicators.has(id) : category === filter))
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
       const plant = ['plants','trees','habitat'].includes(category);
