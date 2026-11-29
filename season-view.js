@@ -79,6 +79,14 @@ function render(output,model,{status}) {
   }
   const calendar = yearBar(months,status);
 
+  if ([today,...forecast].every(day => seasonSpecies.every(kind => day.grades[kind].grade === 'outside'))) {
+    const summary = element('div');
+    summary.append(rating('outside'),element('p',t('season.offSeasonSummary')));
+    output.replaceChildren(element('h3',t('season.history')),context,
+      element('p',t('season.historyHelp')),legend,calendar,
+      element('h3',t('season.current')),summary);
+    return;
+  }
   const current = element('div','','season-current');
   for (const kind of seasonSpecies) {
     const {grade,reasons,partial} = today.grades[kind];
