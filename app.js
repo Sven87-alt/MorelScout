@@ -728,11 +728,12 @@ function renderSpecies(filter = 'all') {
   const filters = ['all', ...new Set(species.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
     const control = button(t('filter.' + category), () => renderSpecies(category));
-    control.setAttribute('aria-pressed', String(category === filter || (category === 'plants' && ['limeIndicators','blackIndicators'].includes(filter))));
+    control.setAttribute('aria-pressed', String(category === filter || (category === 'plants' && ['limeIndicators','blackIndicators','seasonIndicators'].includes(filter))));
     return control;
   }));
-  const subfilters = ['limeIndicators','blackIndicators'];
+  const subfilters = ['limeIndicators','blackIndicators','seasonIndicators'];
   const blackIndicators = new Set(['coltsfoot','butterbur']);
+  const seasonIndicators = new Set(['apple','sloe','pear','stoneFruit','dandelion']);
   if (filter === 'plants' || subfilters.includes(filter)) {
     const choices = node('div','','actions');
     for (const group of subfilters) {
@@ -742,7 +743,7 @@ function renderSpecies(filter = 'all') {
     }
     $('filters').append(choices);
   }
-  $('species').replaceChildren(...species.filter(([category,id]) => filter === 'all' || (filter === 'plants' ? false : filter === 'limeIndicators' ? category === 'plants' && !blackIndicators.has(id) : filter === 'blackIndicators' ? category === 'plants' && blackIndicators.has(id) : category === filter))
+  $('species').replaceChildren(...species.filter(([category,id]) => filter === 'all' || (filter === 'plants' ? false : filter === 'limeIndicators' ? category === 'plants' && !blackIndicators.has(id) && !seasonIndicators.has(id) : filter === 'seasonIndicators' ? category === 'plants' && seasonIndicators.has(id) : filter === 'blackIndicators' ? category === 'plants' && blackIndicators.has(id) : category === filter))
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
       const plant = ['plants','trees','habitat'].includes(category);
