@@ -4,13 +4,15 @@ import {language} from './i18n.js';
 export async function request(url, options = {}) {
   const {signal,timeout = 30000,...fetchOptions} = options;
   const controller = new AbortController();
-  const cancel = () => controller.abort();
+  const cancel = () => controller.abort(signal.reason);
   if (signal?.aborted) cancel();
   else signal?.addEventListener('abort',cancel,{once:true});
-  const timer = setTimeout(cancel,timeout);
+  const timer = setTimeout(() => controller.abort(new DOMException('Request timed out','TimeoutError')),timeout);
   try {
     const response = await fetch(url,{...fetchOptions,signal:controller.signal});
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    if (!response.ok) throw Object.assign(new Error('HTTP ' + response.status),{
+      status:response.status,retryAfter:response.headers.get('Retry-After'),
+    });
     return await response.json();
   } finally {
     clearTimeout(timer);
@@ -23,23 +25,23 @@ export async function searchPlaces(query) {
   return request('https://nominatim.openstreetmap.org/search?' + params);
 }
 
-export async function weatherAt([lat, lon]) {
+export async function weatherAt([lat, lon], options) {
   const params = new URLSearchParams({
     latitude:lat, longitude:lon, timezone:'auto', past_days:'30', forecast_days:'7',
     daily:'temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,sunshine_duration,wind_speed_10m_max,wind_direction_10m_dominant,et0_fao_evapotranspiration',
     hourly:'temperature_2m,relative_humidity_2m,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm',
   });
-  return request('https://api.open-meteo.com/v1/forecast?' + params);
+  return request('https://api.open-meteo.com/v1/forecast?' + params, options);
 }
 
-export async function soilAt([lat, lon]) {
+export async function soilAt([lat, lon], options) {
   const params = new URLSearchParams({lat, lon, property:'phh2o', depth:'0-5cm', value:'mean'});
-  const data = await request('https://rest.isric.org/soilgrids/v2.0/properties/query?' + params);
+  const data = await request('https://rest.isric.org/soilgrids/v2.0/properties/query?' + params, options);
   const mean = data.properties?.layers?.[0]?.depths?.[0]?.values?.mean;
   return Number.isFinite(mean) && mean > 0 ? mean / 10 : null;
 }
 
-export async function terrainAt([lat, lon]) {
+export async function terrainAt([lat, lon], options) {
   const spacing = 180;
   const dLat = spacing / 111195;
   const dLon = dLat / Math.cos(lat * Math.PI / 180);
@@ -48,7 +50,7 @@ export async function terrainAt([lat, lon]) {
     latitude:[lat,lat+dLat,lat-dLat,lat,lat].map(value => value.toFixed(6)).join(','),
     longitude:[lon,lon,lon,lon+dLon,lon-dLon].map(value => value.toFixed(6)).join(','),
   });
-  const {elevation} = await request('https://api.open-meteo.com/v1/elevation?' + params);
+  const {elevation} = await request('https://api.open-meteo.com/v1/elevation?' + params, options);
   return terrainFromSamples(elevation,spacing);
 }
 

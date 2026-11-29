@@ -6,18 +6,34 @@ export const habitatColors = {high:'#145333', good:'#73aa47', conditional:'#d3a0
 const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const scanLimit = 650;
 const contextLimit = 500;
+const areaLimit = scanLimit / 2;
+const osmLifetime = 20*60*1000;
 const cache = new Map();
+const cooldowns = new Map();
+let overpassQueue = Promise.resolve();
 
-function cached(key, lifetime, load, signal) {
+function checkAbort(signal) {
+  if (signal?.aborted) throw signal.reason;
+}
+
+function cached(key, lifetime, load, signal, keep = () => true) {
   const hit = cache.get(key);
-  if (hit && !hit.signal?.aborted && hit.expiry > Date.now()) return hit.result;
+  if (hit && hit.expiry > Date.now() && (hit.complete || hit.signal === signal)) return hit.result;
   if (cache.size >= 80) cache.delete(cache.keys().next().value);
-  const result = load().catch(error => {
-    if (cache.get(key)?.result === result) cache.delete(key);
+  const entry = {expiry:Infinity,signal,complete:false};
+  entry.result = load().then(value => {
+    if (keep(value)) {
+      entry.expiry = Date.now()+lifetime;
+      entry.complete = true;
+      entry.signal = undefined;
+    } else if (cache.get(key) === entry) cache.delete(key);
+    return value;
+  }, error => {
+    if (cache.get(key) === entry) cache.delete(key);
     throw error;
   });
-  cache.set(key,{expiry:Date.now()+lifetime,result,signal});
-  return result;
+  cache.set(key,entry);
+  return entry.result;
 }
 
 function areaTags(tags = {}) {
@@ -27,16 +43,77 @@ function areaTags(tags = {}) {
     : tags.landuse === 'clearcut' || tags.man_made === 'clearcut' ? 'disturbed' : null;
 }
 
-export function overpassQuery(point, radius) {
+const areaFilters = {
+  orchards:['["landuse"="orchard"]'],
+  woods:['["landuse"="forest"]','["natural"="wood"]','["natural"="wetland"]["wetland"="swamp"]',
+    '["landuse"="clearcut"]','["man_made"="clearcut"]'],
+};
+const contextFilters = {
+  waters:['["natural"="water"]','["waterway"~"^(river|stream|ditch|drain)$"]'],
+  tracks:['["highway"~"^(track|path)$"]'],
+};
+
+export function overpassQuery(point, radius, category) {
   const around = `(around:${radius*1000},${point[0].toFixed(5)},${point[1].toFixed(5)})`;
-  const filters = [
-    '["landuse"="orchard"]','["landuse"="forest"]','["natural"="wood"]',
-    '["natural"="wetland"]["wetland"="swamp"]','["landuse"="clearcut"]','["man_made"="clearcut"]',
-  ];
-  const area = filters.map(filter => `way${filter}${around};relation["type"="multipolygon"]${filter}${around};`).join('');
-  const context = ['["natural"="water"]','["waterway"~"^(river|stream|ditch|drain)$"]',
-    '["highway"~"^(track|path)$"]'].map(filter => `way${filter}${around};`).join('');
-  return `[out:json][timeout:25];(${area});out geom ${scanLimit};(${context});out geom ${contextLimit};`;
+  const area = areaFilters[category].map(filter =>
+    `way${filter}["area"!="no"]${around}(if:is_closed());relation["type"="multipolygon"]${filter}["area"!="no"]${around};`).join('');
+  return `[out:json][timeout:12];(${area});out tags center ${areaLimit};`;
+}
+
+function contextQuery(type, id, category) {
+  const distance = category === 'waters' ? 250 : 80;
+  const selectors = contextFilters[category].map(filter => `way(around.site:${distance})${filter};`).join('');
+  return `[out:json][timeout:8];${type}(${id})->.site;(${selectors});out geom ${contextLimit};`;
+}
+
+function overpassRequest(url, query, signal, timeout) {
+  // A single request at a time, including when a detail is opened during a scan.
+  const result = overpassQueue.then(() => {
+    checkAbort(signal);
+    return request(url,{
+      method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({data:query}),
+      signal,timeout,
+    });
+  });
+  overpassQueue = result.catch(() => {});
+  return result;
+}
+
+async function loadOverpass(query, {signal,hosts,progress,timeout = 12000}, usable) {
+  checkAbort(signal);
+  const result = await cached('osm:'+query,osmLifetime,async () => {
+    let partial;
+    const failures = [];
+    for (const [index,url] of [...hosts].entries()) {
+      checkAbort(signal);
+      if ((cooldowns.get(url) ?? 0) > Date.now()) continue;
+      if (index) progress('retry');
+      try {
+        const data = await overpassRequest(url,query,signal,timeout);
+        checkAbort(signal);
+        if (!Array.isArray(data?.elements)) throw new Error('Invalid Overpass response');
+        const elements = data.elements.filter(usable);
+        if (!data.remark && elements.length === data.elements.length && (elements.length || !partial)) {
+          if (index) hosts.splice(0,hosts.length,url,...hosts.filter(host => host !== url));
+          return {elements,incomplete:false};
+        }
+        if (elements.length > (partial?.elements.length ?? 0)) partial = {elements,incomplete:true};
+        throw new Error('Incomplete Overpass response');
+      } catch (error) {
+        checkAbort(signal);
+        failures.push(new URL(url).hostname+': '+error.message);
+        if ([403,406,429].includes(error.status) || (error.status === 503 && error.retryAfter)) {
+          const delay = error.retryAfter?.trim();
+          const retryAt = delay && Number.isFinite(Number(delay)) ? Date.now()+Number(delay)*1000 : Date.parse(delay);
+          cooldowns.set(url,Math.max(Date.now()+60000,retryAt || 0));
+        }
+      }
+    }
+    if (partial) return partial;
+    throw new Error(failures.join(' / ') || 'Overpass servers are temporarily unavailable');
+  },signal,value => !value.incomplete);
+  checkAbort(signal);
+  return result;
 }
 
 const same = (a,b) => a[0] === b[0] && a[1] === b[1];
@@ -195,46 +272,87 @@ export function processHabitats(elements, point) {
   };
 }
 
-export async function findHabitats(point,radius,{signal,progress=()=>{}}={}) {
-  const query = overpassQuery(point,radius);
-  const key = 'osm:'+query;
-  return cached(key,20*60*1000,async () => {
-    let partial;
-    let failure;
-    for (const [index,url] of endpoints.entries()) {
-      if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
-      progress(index);
-      try {
-        const data = await request(url,{
-          method:'POST',body:new URLSearchParams({data:query}),signal,timeout:28000,
-        });
-        if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
-        if (!Array.isArray(data.elements)) throw new Error('Invalid Overpass response');
-        const result = processHabitats(data.elements,point);
-        if (!data.remark) {
-          if (result.items.length || !partial) return result;
-          continue;
-        }
-        if (result.items.length && (!partial || result.items.length > partial.items.length)) {
-          partial = {...result,incomplete:true};
-        }
-        failure = new Error('Incomplete Overpass response');
-      } catch (error) {
-        if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
-        failure = error;
-      }
-    }
-    if (partial) return partial;
-    throw failure;
-  },signal);
+function validCenter(item) {
+  const {lat,lon} = item?.center ?? {};
+  return ['way','relation'].includes(item?.type) && Number.isSafeInteger(item.id) && item.id > 0
+    && areaTags(item.tags) && item.tags.area !== 'no'
+    && Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180;
 }
 
-export async function areaEnvironment(point) {
+export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{}}={}) {
+  checkAbort(signal);
+  const options = {signal,progress,hosts:[...endpoints],timeout:16000};
+  const items = new Map();
+  let incomplete = false;
+  let success = false;
+  const failures = [];
+  const snapshot = () => ({items:[...items.values()],incomplete});
+  for (const category of Object.keys(areaFilters)) {
+    progress(category);
+    try {
+      const result = await loadOverpass(overpassQuery(point,radius,category),options,validCenter);
+      success = true;
+      incomplete ||= result.incomplete || result.elements.length >= areaLimit;
+      for (const {type,id,tags,center} of result.elements) {
+        const kind = areaTags(tags);
+        const sample = [center.lat,center.lon];
+        const evidence = evidenceFor(tags,kind,false,false,false);
+        const ratings = Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]));
+        const key = type+'/'+id;
+        items.set(key,{id:key,kind,tags,point:sample,km:distanceKm(point,sample),
+          yellowProfile:evidence.yellowProfile,ratings});
+      }
+    } catch (error) {
+      checkAbort(signal);
+      incomplete = true;
+      failures.push(category+': '+error.message);
+    }
+    if (success) onResults(snapshot());
+  }
+  if (!success) throw new Error(failures.join(' / '));
+  return snapshot();
+}
+
+export async function loadHabitatDetails(item, point, {signal,progress=()=>{},onOutline=()=>{}}={}) {
+  const match = /^(way|relation)\/([1-9]\d*)$/.exec(item.id);
+  if (!match) throw new Error('Invalid OSM area identifier');
+  const [,type,id] = match;
+  const options = {signal,progress,hosts:[...endpoints]};
+  progress('outline');
+  const {elements:[area],incomplete:partialOutline} = await loadOverpass(
+    `[out:json][timeout:8];${type}(${id});out geom;`, options,
+    element => element?.type === type && element.id === Number(id) && areaTags(element.tags)
+      && element.tags.area !== 'no' && geometryFor(element));
+  if (!area) throw new Error('OSM area has no usable outline');
+  const getArea = context => processHabitats([area,...context],point).items.find(result => result.id === item.id);
+  const memberIds = (area.members ?? []).filter(member => member.type === 'way' && member.role !== 'inner')
+    .map(member => 'way/'+member.ref);
+  const outline = {...getArea([]),memberIds};
+  onOutline(outline);
+
+  let incomplete = partialOutline;
+  const context = new Map();
+  for (const category of Object.keys(contextFilters)) {
+    progress(category);
+    try {
+      const result = await loadOverpass(contextQuery(type,id,category),options,
+        element => element?.type === 'way' && coordinates(element.geometry).length >= 2);
+      incomplete ||= result.incomplete || result.elements.length >= contextLimit;
+      for (const element of result.elements) context.set(element.id,element);
+    } catch {
+      checkAbort(signal);
+      incomplete = true;
+    }
+  }
+  return {...getArea([...context.values()]),geometry:outline.geometry,memberIds,contextComplete:!incomplete};
+}
+
+export async function areaEnvironment(point,signal) {
   const key = point.map(value => value.toFixed(3)).join(',');
   const providers = [
-    cached('weather:'+key,30*60*1000,() => weatherAt(point)),
-    cached('terrain:'+key,24*60*60*1000,() => terrainAt(point)),
-    cached('soil:'+key,24*60*60*1000,() => soilAt(point)),
+    cached('weather:'+key,30*60*1000,() => weatherAt(point,{signal,timeout:10000}),signal),
+    cached('terrain:'+key,24*60*60*1000,() => terrainAt(point,{signal,timeout:10000}),signal),
+    cached('soil:'+key,24*60*60*1000,() => soilAt(point,{signal,timeout:10000}),signal),
   ];
   const results = await Promise.allSettled(providers);
   return results.map(result => result.status === 'fulfilled' ? result.value : null);

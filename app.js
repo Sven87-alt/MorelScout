@@ -9,7 +9,7 @@ import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports
 import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
 import {searchPlaces} from './radar.js';
-import {areaEnvironment, findHabitats, floodplainSeason, floodplainSeasonFields, floodplainSite, floodplainSiteFields, growthIndex, habitatColors, habitatSpecies} from './habitat.js';
+import {areaEnvironment, findHabitats, floodplainSeason, floodplainSeasonFields, floodplainSite, floodplainSiteFields, growthIndex, habitatColors, habitatSpecies, loadHabitatDetails} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -30,7 +30,8 @@ let communityBusy = false;
 let editing;
 let entries = [];
 let scanController;
-let detailRun = 0;
+let detailController;
+const habitatDetails = new Map();
 let habitatResults;
 
 let journalReadable = true;
@@ -174,7 +175,7 @@ function configureMap(key, map, click) {
     saveLocation(searchLocation);
     if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
-  maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map)};
+  maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
   maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'journal') {
     L.control.layers({}, {
@@ -305,67 +306,89 @@ function habitatName(item) {
 const speciesToShow = () => $('habitat-species').value === 'all' ? habitatSpecies : [$('habitat-species').value];
 
 function renderHabitatMarkers() {
-  Object.entries(maps).forEach(([key,{sites}]) => {
-    sites.clearLayers();
+  const visible = new Set(habitatItems.map(item => item.id));
+  for (const [key,{sites,habitatLayers}] of Object.entries(maps)) {
+    for (const [id,{layer}] of habitatLayers) {
+      if (visible.has(id)) continue;
+      sites.removeLayer(layer);
+      habitatLayers.delete(id);
+    }
     for (const item of habitatItems) {
-      const polygon = L.geoJSON(item.geometry,{
-        bubblingMouseEvents:false,
-        style:{color:habitatColors[item.grade],weight:2,fillOpacity:.36},
-      }).addTo(sites);
-      polygon.bindTooltip(node('span',habitatName(item)));
+      const previous = habitatLayers.get(item.id);
+      if (previous?.geometry === item.geometry && previous?.grade === item.grade) continue;
+      if (previous) sites.removeLayer(previous.layer);
+      const style = {color:habitatColors[item.grade],weight:2,fillOpacity:.36};
+      const layer = (item.geometry ? L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})
+        : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:6,dashArray:'2 2'})).addTo(sites);
+      const label = habitatName(item);
+      layer.bindTooltip(node('span',label));
       const open = () => {
         if (key === 'journal') location.hash = '#radar';
         showHabitat(item);
       };
-      polygon.on('click',open);
-      polygon.eachLayer(layer => {
-        const path = layer.getElement();
+      layer.on('click',open);
+      const makeAccessible = pathLayer => {
+        const path = pathLayer.getElement();
         if (!path) return;
         path.setAttribute('tabindex','0');
         path.setAttribute('role','button');
-        path.setAttribute('aria-label',habitatName(item));
+        path.setAttribute('aria-label',label);
         path.addEventListener('keydown',event => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
             open();
           }
         });
-      });
+      };
+      if (item.geometry) layer.eachLayer(makeAccessible);
+      else makeAccessible(layer);
+      habitatLayers.set(item.id,{layer,geometry:item.geometry,grade:item.grade});
     }
-  });
+  }
+}
+
+function clearHabitatDetail() {
+  detailController?.abort();
+  detailController = null;
+  $('habitat-detail').replaceChildren();
 }
 
 function clearHabitats() {
   scanController?.abort();
   scanController = null;
-  detailRun++;
+  clearHabitatDetail();
+  habitatDetails.clear();
   habitatResults = null;
   $('scan').disabled = false;
-  for (const id of ['habitats','habitat-status','habitat-detail']) $(id).replaceChildren();
+  $('habitat-preview').hidden = true;
+  for (const id of ['habitats','habitat-status','habitat-progress']) $(id).replaceChildren();
   habitatItems = [];
   renderHabitatMarkers();
 }
 
 function renderHabitatResults() {
   if (!habitatResults) return;
-  detailRun++;
-  $('habitat-detail').replaceChildren();
   const selected = speciesToShow();
   const threshold = habitatThresholds[$('habitat-minimum').value];
-  const ranked = habitatResults.items.map(item => {
-    const best = selected.map(species => item.ratings[species]).sort((a,b) => b.index-a.index)[0];
-    return {...item,grade:best.grade,index:best.index};
-  }).filter(item => item.index >= threshold)
+  const covered = new Set([...habitatDetails.values()].flatMap(item =>
+    item.memberIds.map(id => item.kind+'/'+id)));
+  habitatItems = habitatResults.items.map(item => habitatDetails.get(item.id) ?? item)
+    .filter(item => !covered.has(item.kind+'/'+item.id))
+    .map(item => {
+      const best = selected.map(species => item.ratings[species]).sort((a,b) => b.index-a.index)[0];
+      return {...item,grade:best.grade,index:best.index};
+    }).filter(item => item.index >= threshold)
     .sort((a,b) => b.index-a.index || a.km-b.km);
-  habitatItems = ranked;
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
+  $('habitat-preview').hidden = !habitatResults.items.some(item => !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
-    : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
+    : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
   if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
-    node('p',t('habitat.'+item.grade)),button(t('habitat.selectArea'),() => {
+    node('p',t('habitat.'+item.grade)+(item.contextComplete ? '' : ' · '+t('habitat.provisional'))),
+    button(t('habitat.selectArea'),() => {
       if (maps.radar) maps.radar.map.setView(item.point,Math.max(13,maps.radar.map.getZoom()));
       showHabitat(item);
     }))));
@@ -430,29 +453,67 @@ function floodplainAssessment() {
 }
 
 async function showHabitat(item) {
-  const run = ++detailRun;
+  detailController?.abort();
+  const controller = new AbortController();
+  detailController = controller;
+  const {signal} = controller;
+  item = habitatDetails.get(item.id) ?? item;
   const detail = $('habitat-detail');
-  const conditions = node('div',t('habitat.enriching'));
+  const status = node('p');
+  const ratingRows = node('div');
+  const fieldAssessment = node('div');
+  const conditions = node('div');
   const selected = speciesToShow();
-  const ratingRows = selected.map(species => {
-    const rating = item.ratings[species];
-    const profile = species === 'yellow' && item.yellowProfile;
-    return node('p', [t(communitySpecies[species].label),...(profile ? [t('floodplain.profile.'+profile)] : []),t('habitat.'+rating.grade),
-      t('habitat.habitatScore',{index:format(rating.index,0)}),
-      rating.notes.map(reason => t('habitat.reason.'+reason)).join(', ') || t('habitat.cupUnknown')].join(' · '));
-  });
+  const renderRatings = () => {
+    ratingRows.replaceChildren(...selected.map(species => {
+      const rating = item.ratings[species];
+      const profile = species === 'yellow' && item.yellowProfile;
+      return node('p', [t(communitySpecies[species].label),...(profile ? [t('floodplain.profile.'+profile)] : []),t('habitat.'+rating.grade),
+        t('habitat.habitatScore',{index:format(rating.index,0)}),
+        rating.notes.map(reason => t('habitat.reason.'+reason)).join(', ') || t('habitat.cupUnknown')].join(' · '));
+    }));
+    if (selected.includes('yellow') && item.yellowProfile === 'floodplain' && !fieldAssessment.hasChildNodes()) {
+      fieldAssessment.append(floodplainAssessment());
+    }
+  };
+  const showUpdate = latest => {
+    if (signal.aborted) return;
+    item = latest;
+    habitatDetails.set(item.id,item);
+    renderRatings();
+    renderHabitatResults();
+  };
   const osm = node('a',t('habitat.geometry'));
   osm.href = 'https://www.openstreetmap.org/'+item.id;
   const save = button(t('habitat.targetSave'),() => {
     const targets = readTargets().filter(target => target.id !== item.id);
     if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
   });
-  detail.replaceChildren(card(habitatName(item),node('p',t('habitat.type.'+item.kind)),osm,
-    ...ratingRows,node('h3',t('habitat.quality')),node('p',t('habitat.missing')),save,
-    ...(selected.includes('yellow') && item.yellowProfile === 'floodplain' ? [floodplainAssessment()] : []),conditions));
-  requestAnimationFrame(() => detail.scrollIntoView({block:'nearest'}));
-  const [weather,terrain,ph] = await areaEnvironment(item.point);
-  if (run !== detailRun) return;
+  renderRatings();
+  detail.replaceChildren(card(habitatName(item),node('p',t('habitat.type.'+item.kind)),osm,status,ratingRows,
+    node('h3',t('habitat.quality')),node('p',t('habitat.missing')),save,fieldAssessment,conditions));
+  requestAnimationFrame(() => {
+    if (!signal.aborted) detail.scrollIntoView({block:'nearest'});
+  });
+  if (!item.contextComplete) {
+    try {
+      const latest = await loadHabitatDetails(item,point,{
+        signal,progress:stage => { status.textContent = t('habitat.progress.'+stage); },
+        onOutline: outline => { if (!item.geometry) showUpdate(outline); },
+      });
+      if (signal.aborted) return;
+      showUpdate(latest);
+      status.textContent = item.contextComplete ? '' : t('habitat.contextPartial');
+    } catch {
+      if (signal.aborted) return;
+      status.textContent = t('habitat.outlineError');
+    }
+  }
+  // Model values require a usable sample from the actual outline.
+  if (!item.geometry) return;
+  conditions.textContent = t('habitat.enriching');
+  const [weather,terrain,ph] = await areaEnvironment(item.point,signal);
+  if (signal.aborted) return;
   const phenology = seasonPhase(entries,$('season-region').value,clock(),item.point,5).phase;
   const floodplainGrowth = item.yellowProfile === 'floodplain' && selected.includes('yellow');
   const growth = growthIndex(weather,floodplainGrowth ? undefined : phenology);
@@ -581,28 +642,33 @@ $('scan').onclick = async () => {
   const controller = new AbortController();
   scanController = controller;
   const status = $('habitat-status');
+  const progress = $('habitat-progress');
   $('scan').disabled = true;
-  status.textContent = t('habitat.loading');
   try {
+    if (activeMap === 'radar' && maps.radar?.circle) {
+      maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
+    }
     const result = await findHabitats(point,Number($('radius').value),{
-      signal:controller.signal,progress:index => {
-        if (index && scanController === controller) status.textContent = t('habitat.retry');
+      signal:controller.signal,
+      progress:stage => { if (scanController === controller) progress.textContent = t('habitat.progress.'+stage); },
+      onResults: result => {
+        if (scanController !== controller) return;
+        habitatResults = result;
+        renderHabitatResults();
       },
     });
     if (scanController !== controller) return;
+    scanController = null;
     habitatResults = result;
     renderHabitatResults();
-    if (habitatItems.length && activeMap === 'radar' && maps.radar?.circle) {
-      maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
-    }
   } catch (error) {
-    if (scanController === controller) {
-      console.warn('Habitat search failed',error.message);
-      status.textContent = t('habitat.overpassError');
-    }
+    if (scanController !== controller) return;
+    scanController = null;
+    console.warn('Habitat search failed',error.message);
+    status.textContent = t('habitat.overpassError');
   } finally {
-    if (scanController === controller) {
-      scanController = null;
+    if (!scanController) {
+      progress.textContent = '';
       $('scan').disabled = false;
     }
   }
@@ -1023,7 +1089,10 @@ $('habitat-species').replaceChildren(new Option(t('habitat.all'),'all'),
   ...habitatSpecies.map(species => new Option(t(communitySpecies[species].label),species)));
 $('habitat-minimum').replaceChildren(new Option(t('habitat.showAll'),'unknown'),
   ...['conditional','good','high'].map(grade => new Option(t('habitat.'+grade),grade)));
-for (const id of ['habitat-species','habitat-minimum']) $(id).onchange = renderHabitatResults;
+for (const id of ['habitat-species','habitat-minimum']) $(id).onchange = () => {
+  clearHabitatDetail();
+  renderHabitatResults();
+};
 renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;

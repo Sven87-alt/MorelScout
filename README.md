@@ -119,11 +119,11 @@ Bei einem erneuten Import beide ZIP-Teile in dasselbe Verzeichnis entpacken. Mit
 
 ## Automatische Habitatsuche
 
-Im Radar einen Ort oder GPS, einen Radius (5, 10, 25 oder 50 km), eine Art und die Mindesteignung wählen. Die Suche benötigt kein Konto. Overpass liefert OSM-Umrisse innerhalb der Radiusabfrage. Die App zeigt die kartierten Flächen als Polygone und Multipolygone einschließlich geschlossener Innenringe. Die Flächen werden nicht am Radius abgeschnitten. Ein Klick, Tippen oder Enter auf einer fokussierten Fläche öffnet Details. Suchziele werden auf dem Gerät gespeichert und sind in einem eigenen Abschnitt wieder aufrufbar.
+Im Radar einen Ort oder GPS, einen Radius (5, 10, 25 oder 50 km), eine Art und die Mindesteignung wählen. Die Suche benötigt kein Konto. Obstflächen und Wälder werden nacheinander gesucht. Jeder geladene Stapel erscheint sofort als gestrichelte Punkte an den von Overpass gelieferten Mittelpunkten der OSM-Umgrenzungsrechtecke. Ein Klick, Tippen oder Enter lädt den kartierten Umriss mit seinen Innenringen. Die Umrisse bleiben vollständig und werden nicht am Suchradius abgeschnitten. Danach werden Gewässer und Gräben sowie Waldwege und Pfade in der Nähe der ausgewählten Fläche separat abgefragt. Bis dahin verwendet der Filter die verfügbaren Hinweise. Suchziele lassen sich auf dem Gerät speichern und wieder aufrufen.
 
 ### Datenquellen und Grenzen
 
-- **OpenStreetMap / Overpass:** `overpass-api.de`, alternativ `overpass.kumi.systems`. Abgerufen werden Obstflächen (einschließlich ausdrücklich als Streuobst getaggter Flächen), Wald, Gehölz-Feuchtgebiete und kartierte Rodungsflächen. Gewässer, Gräben und Wege liefern Nähehinweise. Baumarten stammen aus vorhandenen Flächen-Tags. Waldgrenzen sind Geometrien; eine geeignete Waldrandstruktur, das Bestandsalter, Staunässe und Wegmaterial lassen sich daraus nicht ableiten. Abfragen sind auf 650 Flächen und 500 Kontextobjekte begrenzt; am Limit und bei nicht darstellbaren Geometrien weist die App auf Teilergebnisse hin. Erfolgreiche Antworten werden im Arbeitsspeicher 20 Minuten vorgehalten. [Overpass-Dokumentation](https://wiki.openstreetmap.org/wiki/Overpass_API)
+- **OpenStreetMap / Overpass.** Die App sendet formularcodierte POST-Anfragen mit `Accept: application/json` an `overpass-api.de` und bei Bedarf an `overpass.private.coffee`. Die Vorschau lädt Tags und Mittelpunkte von bis zu 325 Objekten je Kategorie. Wald, Gehölz-Feuchtgebiete und kartierte Rodungsflächen bilden die zweite Kategorie. Erst bei Auswahl wird die Geometrie des einzelnen OSM-Objekts abgerufen. Die Gewässerabfrage sucht bis 250 m und die Wegeabfrage bis 80 m rund um das OSM-Objekt, jeweils mit bis zu 500 Wegen. Die Bewertung verwendet weiterhin die bestehenden Abstände von 250 m zu Gewässern, 120 m zu Gräben und 80 m zu Wegen. Die App kennzeichnet gekürzte oder fehlgeschlagene Teilergebnisse. Vollständige Antworten werden im Arbeitsspeicher 20 Minuten vorgehalten. Pro Tab läuft höchstens eine Overpass-Anfrage gleichzeitig. Pro Teilabfrage wird jeder Host höchstens einmal versucht. Nach HTTP 403, 406 oder 429 pausiert die App Anfragen an den betreffenden Host mindestens eine Minute und berücksichtigt, soweit im Browser verfügbar, `Retry-After`. [Overpass-Dokumentation](https://wiki.openstreetmap.org/wiki/Overpass_API)
 - **Open-Meteo / Copernicus:** Wetter- und Höhendaten für den Stichpunkt der ausgewählten Fläche, nicht flächendeckend. Aus 5 Höhensamples werden Neigung und Ausrichtung angenähert. Das Modell beschreibt keine gemessene Besonnung oder das örtliche Mikroklima. Wetter wird 30 Minuten, Höhen- und Bodendaten 24 Stunden im Arbeitsspeicher zwischengespeichert.
 - **SoilGrids:** Optionaler pH-Modellwert für 0–5 cm Tiefe am Flächenstichpunkt. Ein pH-Wert ist kein Kalknachweis und verändert den OSM-basierten Habitatindex nicht. Bei fehlender Antwort bleibt der pH unbekannt. [SoilGrids-Dokumentation](https://docs.isric.org/globaldata/soilgrids/)
 - **Deutschland:** BGR und Landesdienste wie LGRB wurden als Quellen für Boden- und Geologiekarten geprüft. Die Cloud blockierte die Diensthosts. Ein verlässlicher, länderübergreifender Abruf von Geologie, Kalkgehalt und kleinräumigen Bodenübergängen ist noch nicht angeschlossen. [BGR-Geoviewer](https://geoviewer.bgr.de/) · [LGRB](https://lgrb-bw.de/)
@@ -132,18 +132,32 @@ Der **Habitatindex** addiert positive, kartierte Hinweise je Art. Die Stufen beg
 
 Der **Wachstumsindex** zählt erfüllte Bedingungen unter den verfügbaren Werten. Vorläufige Schwellen: 6–18 °C Bodentemperatur bei 6 cm Tiefe, 0,15–0,40 m³/m³ Bodenfeuchte bei 0–1 cm und mindestens 5 mm Niederschlag über sieben vollständig abgeschlossene Ortstage. Als vierte Bedingung kann eine zeitnahe lokale Phänologiebeobachtung eine aktive Saisonphase anzeigen. Unter zwei verfügbaren Werten bleibt der Index unbekannt. Diese Schwellen und Habitatpunkte sind nicht wissenschaftlich kalibriert und keine Fundwahrscheinlichkeiten.
 
-### Prüfung
+### Live-Versuche aus Codex Cloud am 29. November 2026
 
-| Region | Live-Abfrage aus der Cloud |
-| --- | --- |
-| Kürnbach | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
-| Oberderdingen | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
-| Bretten | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
-| Kraichgau | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
-| Lübbenau (Spreewald) | Beide Overpass-Hosts vom Cloud-Proxy gesperrt (403) |
+Nominatim lieferte beide Suchpunkte. Der Test sendete die tatsächlichen Vorschauabfragen des Radars mit Formular-POST, `Accept: application/json` und dem GitHub-Pages-Origin. Das Zeitlimit pro Anfrage betrug 16 Sekunden.
 
-Die Open-Meteo-Höhen- und Wetterabfragen für einen Kraichgau-Stichpunkt lieferten HTTP 200. SoilGrids, BGR und LGRB waren in der Cloud gesperrt. Zum Wiederholen der regionalen Live-Prüfung aus einem Netz mit Overpass-Zugriff nacheinander nach den fünf Ortsnamen suchen, zunächst 5 km wählen und die Treffer mit den verlinkten OSM-Objekten vergleichen. Kontrollierte Testdaten dienen nur der automatisierten Prüfung der Verarbeitung und sind nicht in der App hinterlegt.
+| Ort und Suchpunkt | Radius | `overpass-api.de` Obst / Wald | `overpass.private.coffee` Obst / Wald |
+| --- | --- | --- | --- |
+| Oberderdingen (49.0626654, 8.8021324) | 5 km | HTTP 406 / HTTP 406 | CONNECT 403 / CONNECT 403 |
+| Oberderdingen | 10 km | HTTP 406 / HTTP 406 | CONNECT 403 / CONNECT 403 |
+| Oberderdingen | 25 km | HTTP 406 / Zeitlimit | CONNECT 403 / CONNECT 403 |
+| Kürnbach (49.0775127, 8.8456259) | 5 km | Zeitlimit / Zeitlimit | CONNECT 403 / CONNECT 403 |
+| Kürnbach | 10 km | HTTP 406 / Zeitlimit | CONNECT 403 / CONNECT 403 |
+| Kürnbach | 25 km | HTTP 406 / HTTP 503 | CONNECT 403 / CONNECT 403 |
 
+Die Cloud-Allowlist enthielt `overpass-api.de` und den früheren Ersatzhost `overpass.kumi.systems`. Der frühere Host lieferte für die kleine Zählabfrage innerhalb von 15 Sekunden keine Antwort. Der aktuelle Ersatzhost `overpass.private.coffee` war außerhalb der Allowlist. Beim Hauptserver kam der CONNECT-Tunnel zustande. Eine kleine Zählabfrage im Radius von 1 km lieferte sowohl mit URL-kodiertem GET als auch mit Formular-POST `HTTP 406`, `Content-Type: text/html` und eine generische nginx-Fehlerseite. Der GET auf `/api/status` und ein GET auf `/api/interpreter` ohne Abfrage lieferten dieselbe Seite. Das spricht gegen einen Fehler des Abfrageformats oder der Abfragegröße. Welche Regel auf dem Netzwerkpfad oder am Server den 406 ausgelöst hat, ließ sich aus der Antwort nicht bestimmen.
+
+In keiner der sechs Kombinationen kam verwertbares Live-JSON von Overpass zurück. Entsprechend konnten Umrisse und Kontextdaten für diese Orte nicht live geprüft werden.
+
+### Simulation und Funktionstest auf GitHub Pages
+
+`node --test tests/*.test.mjs` verwendet simulierte Overpass-Antworten für die gestaffelte Anzeige, Serverwechsel, Teilantworten, Abbruch, Cache und HTTP 429. Ein zusätzlicher Chromium-Test mit simulierten Antworten prüfte die Karte bei 412 Pixeln Breite, Zwischenstände bei verzögerten Antworten und die Anzeige bei Ausfall der Gewässerabfrage und SoilGrids.
+
+1. Nach der Bereitstellung die [MorelScout-Pages-Version](https://sven87-alt.github.io/MorelScout/#radar) in einem frischen Browserprofil aus dem regulären Netz öffnen. In den Entwicklertools **Netzwerk** öffnen, das Protokoll behalten und nach `interpreter` filtern.
+2. **Oberderdingen** suchen und den Ort auswählen. Nacheinander je einen Scan mit **5, 10 und 25 km** vollständig durchlaufen lassen. Für **Kürnbach** wiederholen. Pro Scan Status, Anzahl der sichtbaren Treffer, Fortschritt und HTTP-Antwort je Teilabfrage festhalten. Ein Live-Erfolg erfordert parsebares Overpass-JSON mit einem `elements`-Array. Ein leeres Array ohne `remark` ist eine gültige Antwort für eine leere Kategorie.
+3. Vor der ersten Flächenauswahl prüfen, dass die reguläre Suche zwei nacheinander ausgeführte Vorschauabfragen mit `out tags center` sendet. Sobald eine Kategorie Treffer zurückgibt, erscheinen ihre Punkte. Zum Sichtprüfen des Zwischenstands kann die Browser-Netzwerkdrosselung verwendet werden.
+4. Einen Punkt auswählen. Der verlinkte Eintrag bei OpenStreetMap muss dieselbe OSM-ID haben wie die Detailanfrage. Der Umriss muss vor den ergänzenden Standortdaten erscheinen. Im Netzwerkprotokoll prüfen, dass nur der ausgewählte Umriss sowie die lokalen Gewässer- und Wegeabfragen folgen. Bei Teilfehlern bleiben geladene Flächen und belegte Hinweise sichtbar.
+5. Dieselbe Suche im selben Tab erneut ausführen und prüfen, dass vollständige Vorschauantworten aus dem Arbeitsspeicher kommen. Bei einem Ausfall HTTP-Status, Antworttyp, Host und sichtbaren Status festhalten. Eine fehlende Antwort oder abgelaufene Anfrage als blockiert erfassen.
 
 ### Auwaldprofil für Speisemorcheln
 
