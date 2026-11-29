@@ -221,3 +221,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3p
 .top nav .nav-secondary{padding:.4rem .2rem .15rem}
 @media(min-width:761px){.top nav{grid-template-columns:repeat(4,minmax(0,1fr)) auto auto;align-items:center;gap:.6rem}.top nav .nav-primary{flex-direction:row;font-size:1rem;padding:.65rem .5rem;gap:.55rem}.top nav .nav-secondary{grid-column:auto;border-top:0;border-left:1px solid var(--line);padding:.6rem .75rem}.top nav svg{width:22px;height:22px}.intro{margin-top:1.5rem}}
 @media(max-width:760px){.top nav{width:calc(100% - 1rem)}.top .brand{padding:.7rem 1rem}.top nav .nav-primary{font-size:clamp(.65rem,2.8vw,.9rem)}}
+
+.top .brand{gap:.65rem;align-items:center}
+.top .brand img.brand-emblem{width:56px;height:56px;object-fit:contain;flex-shrink:0;border-radius:50%}
+@media(max-width:760px){.top .brand img.brand-emblem{width:48px;height:48px}.top .brand{gap:.5rem}}
