@@ -707,7 +707,7 @@ function lexiconCredits(id, latin, photos) {
       links.push([photo.credit ?? photo.file,'https://unsplash.com/photos/'+unsplash[1]]);
     } else if (pexels) {
       platforms.add('Pexels');
-      links.push([photo.file,'https://www.pexels.com/photo/'+pexels[1]+'/']);
+      links.push([photo.credit ?? photo.file,'https://www.pexels.com/photo/'+pexels[1]+'/']);
     } else if (pixabay) {
       platforms.add('Pixabay');
       links.push([photo.file,'https://pixabay.com/photos/id-'+pixabay[1]+'/']);

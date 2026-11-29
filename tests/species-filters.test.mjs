@@ -27,3 +27,17 @@ test('existing photos follow their plant profiles into the corresponding indicat
     }
   }
 });
+
+test('all supplied photos are assigned to their confirmed plant profiles', () => {
+  for (const [id, photoIds] of [
+    ['coltsfoot', ['7090479', 'iT587qRNhq8']],
+    ['apple', ['38856996', '37042424']],
+    ['pear', ['32569114', '39486642']],
+    ['sloe', ['9896754', '14042694']],
+  ]) {
+    const photos = imagesFor(id);
+    for (const photoId of photoIds) {
+      assert.equal(photos.filter(photo => photo.datei.includes(photoId)).length, 1, id + ': ' + photoId);
+    }
+  }
+});

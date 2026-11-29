@@ -307,5 +307,34 @@ export const packageImages = [
     "gruppe": "pflanzen/birne",
     "status": "Bildpaket Zeigerpflanzen",
     "hauptbild": false
+  },
+  {
+    "datei": "pexels-94104251-9896754.jpg",
+    "pfad": "bilder/pflanzen/schlehe/pexels-94104251-9896754.jpg",
+    "gruppe": "pflanzen/schlehe",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-afroditi-terzidou-terzidou-2163330252-38856996.jpg",
+    "pfad": "bilder/pflanzen/apfel/pexels-afroditi-terzidou-terzidou-2163330252-38856996.jpg",
+    "gruppe": "pflanzen/apfel",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-peter-dyllong-2158803154-37042424.jpg",
+    "pfad": "bilder/pflanzen/apfel/pexels-peter-dyllong-2158803154-37042424.jpg",
+    "gruppe": "pflanzen/apfel",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false
+  },
+  {
+    "datei": "pexels-strannik-sk-39486642.jpg",
+    "pfad": "bilder/pflanzen/birne/pexels-strannik-sk-39486642.jpg",
+    "gruppe": "pflanzen/birne",
+    "status": "Bildpaket Zeigerpflanzen",
+    "hauptbild": false,
+    "credit": "SK-STRANNIK (Sergej Karpow)"
   }
 ];
