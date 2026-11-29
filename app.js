@@ -9,7 +9,7 @@ import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports
 import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
 import {searchPlaces} from './radar.js';
-import {areaEnvironment, findHabitats, floodplainSeason, floodplainSeasonFields, floodplainSite, floodplainSiteFields, growthIndex, habitatColors, habitatSpecies, loadHabitatDetails, recentHabitatWeather} from './habitat.js';
+import {findHabitats, habitatCategory, habitatColors, loadHabitatDetails} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -297,13 +297,26 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   clearHabitats();
 }
 
-const habitatThresholds = {unknown:0,conditional:1,good:3,high:6};
 const habitatTargetsKey = 'morelscout.habitat-targets.v1';
 
 function habitatName(item) {
-  return item.tags['name:'+language] || item.tags.name || t('habitat.type.'+item.kind);
+  return habitatLabel(item) || habitatType(item);
 }
-const speciesToShow = () => $('habitat-species').value === 'all' ? habitatSpecies : [$('habitat-species').value];
+
+function habitatLabel(item) {
+  return item.tags['name:'+language] || item.tags.name;
+}
+function habitatType(item) {
+  if (item.catalogKind) return t('habitat.catalog.'+item.catalogKind);
+  if (item.kind === 'orchard' && item.tags.orchard === 'meadow_orchard') return t('habitat.catalog.orchard');
+  if (habitatCategory(item) === 'floodplain') return t('habitat.catalog.potentialFloodplain');
+  return t('habitat.type.'+item.kind);
+}
+
+const habitatSpeciesByCategory = {
+  orchard:['yellow','halfFree'],floodplain:['yellow','halfFree'],transition:['black'],
+};
+
 
 function renderHabitatMarkers() {
   const visible = new Set(habitatItems.map(item => item.id));
@@ -315,9 +328,10 @@ function renderHabitatMarkers() {
     }
     for (const item of habitatItems) {
       const previous = habitatLayers.get(item.id);
-      if (previous?.geometry === item.geometry && previous?.grade === item.grade) continue;
+      const category = habitatCategory(item);
+      if (previous?.geometry === item.geometry && previous?.category === category) continue;
       if (previous) sites.removeLayer(previous.layer);
-      const style = {color:habitatColors[item.grade],weight:2,fillOpacity:.36};
+      const style = {color:habitatColors[category],weight:2,fillOpacity:.36};
       const layer = (item.geometry ? L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})
         : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:6,dashArray:'2 2'})).addTo(sites);
       const label = habitatName(item);
@@ -342,7 +356,7 @@ function renderHabitatMarkers() {
       };
       if (item.geometry) layer.eachLayer(makeAccessible);
       else makeAccessible(layer);
-      habitatLayers.set(item.id,{layer,geometry:item.geometry,grade:item.grade});
+      habitatLayers.set(item.id,{layer,geometry:item.geometry,category});
     }
   }
 }
@@ -361,6 +375,7 @@ function clearHabitats() {
   habitatResults = null;
   $('scan').disabled = false;
   $('habitat-preview').hidden = true;
+  $('habitat-other-legend').hidden = true;
   for (const id of ['habitats','habitat-status','habitat-progress']) $(id).replaceChildren();
   habitatItems = [];
   renderHabitatMarkers();
@@ -368,17 +383,12 @@ function clearHabitats() {
 
 function renderHabitatResults() {
   if (!habitatResults) return;
-  const selected = speciesToShow();
-  const threshold = habitatThresholds[$('habitat-minimum').value];
   const covered = new Set([...habitatDetails.values()].flatMap(item =>
     item.memberIds.map(id => item.kind+'/'+id)));
   habitatItems = habitatResults.items.map(item => habitatDetails.get(item.id) ?? item)
     .filter(item => !covered.has(item.kind+'/'+item.id))
-    .map(item => {
-      const best = selected.map(species => item.ratings[species]).sort((a,b) => b.index-a.index)[0];
-      return {...item,grade:best.grade,index:best.index};
-    }).filter(item => item.index >= threshold)
-    .sort((a,b) => b.index-a.index || a.km-b.km);
+    .sort((a,b) => a.km-b.km);
+  $('habitat-other-legend').hidden = !habitatItems.some(item => habitatCategory(item) === 'other');
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatResults.items.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
@@ -386,17 +396,12 @@ function renderHabitatResults() {
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
     : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
   if (habitatResults.catalogVersion) $('habitat-status').append(' '+t(habitatResults.catalogPartial ? 'habitat.catalogPartial' : 'habitat.catalogVersion',{version:habitatResults.catalogVersion}));
-  if (habitatResults.catalogVersion?.includes('brandenburg-')) {
-    const isFloodplain = item => item.catalogKind === 'floodplain';
-    const hidden = habitatResults.items.filter(isFloodplain).length - habitatItems.filter(isFloodplain).length;
-    if (hidden > 0) $('habitat-status').append(' '+quantity('habitat.filteredFloodplain',hidden));
-  }
   if (habitatResults.oldestCache) {
     $('habitat-status').append(' '+t('habitat.cachedDate',{date:displayDate(new Date(habitatResults.oldestCache).toISOString())}));
   }
   if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
-    node('p',t('habitat.'+item.grade)+(item.contextComplete ? '' : ' · '+t('habitat.provisional'))),
+    node('p',[habitatLabel(item) && habitatType(item),t('unit.distance',{value:format(item.km)})].filter(Boolean).join(' · ')),
     button(t('habitat.selectArea'),() => {
       if (maps.radar) maps.radar.map.setView(item.point,Math.max(13,maps.radar.map.getZoom()));
       showHabitat(item);
@@ -432,52 +437,6 @@ function renderHabitatTargets() {
   if (!targets.length) $('habitat-targets').append(node('p',t('habitat.targetsEmpty')));
 }
 
-function floodplainAssessment() {
-  const fieldset = node('fieldset');
-  const summary = node('div');
-  const observations = {};
-  fieldset.append(node('legend',t('floodplain.observations')),node('p',t('floodplain.note')));
-  const render = () => {
-    const clues = Object.entries(floodplainSite(observations));
-    summary.replaceChildren(node('h4',t('floodplain.site')),
-      ...(clues.length ? clues.map(([key,yes]) => node('p',t('floodplain.'+key)+' · '+t(yes?'floodplain.yes':'floodplain.no')))
-        : [node('p',t('floodplain.unknown'))]),
-      ...(observations.denseGround === true ? [node('p',t('floodplain.denseGroundNote'))] : []),
-      node('h4',t('habitat.growth')),node('p',t('floodplain.'+floodplainSeason(observations))));
-  };
-  for (const key of [...floodplainSiteFields,...floodplainSeasonFields]) {
-    const label = node('label',t('floodplain.'+key));
-    const input = node('select');
-    for (const option of ['unknown','yes','no']) input.add(new Option(t('floodplain.'+option),option));
-    input.onchange = () => {
-      observations[key] = input.value === 'unknown' ? undefined : input.value === 'yes';
-      render();
-    };
-    label.append(input);
-    fieldset.append(label);
-  }
-  fieldset.append(summary);
-  render();
-  return fieldset;
-}
-
-function officialSoilMaps() {
-  const sources = [
-    ['habitat.bw.geology','https://maps.lgrb-bw.de/?app=lgrb&view=lgrb_geola_geo'],
-    ['habitat.bw.soil','https://maps.lgrb-bw.de/?app=lgrb&view=lgrb_geola_bod'],
-  ];
-  const links = sources.map(([label,url]) => {
-    const link = node('a',t(label));
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    const row = node('p');
-    row.append(link);
-    return row;
-  });
-  return card(t('habitat.bw.title'),node('p',t('habitat.bw.note')),...links);
-}
-
 async function showHabitat(item) {
   detailController?.abort();
   const controller = new AbortController();
@@ -486,45 +445,22 @@ async function showHabitat(item) {
   item = habitatDetails.get(item.id) ?? item;
   const detail = $('habitat-detail');
   const status = node('p');
-  const ratingRows = node('div');
-  const fieldAssessment = node('div');
-  const evidenceCoverage = node('div');
-  const conditions = node('div');
-  const selected = speciesToShow();
-  const renderRatings = () => {
-    const treeTags = [...new Set([item.tags.species,item.tags['species:de'],item.tags.genus,item.tags.trees].filter(Boolean))];
-    const leafType = ['broadleaved','mixed','needleleaved'].includes(item.tags.leaf_type) ? item.tags.leaf_type : 'unknown';
-    evidenceCoverage.replaceChildren(
-      node('p',t(item.catalog ? 'habitat.catalogVegetation' : 'habitat.osmVegetation',{leaf:t('habitat.leaf.'+leafType),trees:treeTags.join(' · ') || t('habitat.unknownMeasurements')})),
-      node('p',t(item.catalog ? 'habitat.catalogCoverage' : item.contextComplete ? 'habitat.checkedContext' : 'habitat.provisional')),
-      ...(item.catalogCode ? [node('p',t('habitat.catalogLrt',{code:item.catalogCode}))] : []),
-      ...(item.catalog && (item.tags.water_nearby === 'yes' || item.tags.ditch_nearby === 'yes')
-        ? [node('p',t('habitat.catalogWaterSource'))] : []),
-      ...(item.catalogKind === 'coniferMeadow' ? [node('p',t('habitat.catalogTransitionNote'))] : []),
-      ...(item.yellowProfile === 'floodplain' && item.catalogKind !== 'floodplain' ? [node('p',t('habitat.floodplainUnconfirmed'))] : []),
-      ...(item.oldestCache ? [node('p',t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}))] : []));
-
-    ratingRows.replaceChildren(...selected.map(species => {
-      const rating = item.ratings[species];
-      const profile = species === 'yellow' && item.yellowProfile;
-      const labels = [t(communitySpecies[species].label),...(profile ? [t('floodplain.profile.'+profile)] : [])];
-      if (item.catalog && !rating.notes.length) {
-        return node('p',[...labels,t('habitat.catalogRatingOpen')].join(' · '));
-      }
-      const notes = rating.notes.map(reason => t((item.nameHints?.includes(reason) ? 'habitat.nameHint.' : 'habitat.reason.')+reason));
-      return node('p',[...labels,t('habitat.'+rating.grade),t('habitat.habitatScore',{index:format(rating.index,0)}),
-        notes.join(', ') || t('habitat.cupUnknown')].join(' · '));
-    }));
-    if (selected.includes('yellow') && item.yellowProfile === 'floodplain' && !fieldAssessment.hasChildNodes()) {
-      fieldAssessment.append(floodplainAssessment());
-    }
-  };
-  const showUpdate = latest => {
-    if (signal.aborted) return;
-    item = latest;
-    habitatDetails.set(item.id,item);
-    renderRatings();
-    renderHabitatResults();
+  const type = node('p');
+  const explanation = node('p');
+  const interested = node('p');
+  const distance = node('p');
+  const updateDetails = () => {
+    const category = habitatCategory(item);
+    type.textContent = (habitatLabel(item) ? habitatType(item) : '') + (item.catalogCode ? (habitatLabel(item) ? ' · ' : '')+item.catalogCode : '');
+    type.hidden = !type.textContent;
+    const reason = category === 'floodplain' && item.catalogKind !== 'floodplain' ? 'potentialFloodplain' : category;
+    explanation.textContent = t('habitat.guide.'+reason);
+    const species = habitatSpeciesByCategory[category];
+    interested.hidden = !species;
+    interested.textContent = species ? t('habitat.interestingSpecies',{
+      species:species.map(code => t(communitySpecies[code].label)).join(' · '),
+    }) : '';
+    distance.textContent = t('habitat.searchDistance',{distance:format(item.km)});
   };
   const source = item.catalogSource;
   const sourceLabel = source
@@ -537,72 +473,33 @@ async function showHabitat(item) {
       link.href = url;
       sourceLabel.append(' · ',link);
     }
+  } else {
+    sourceLabel.href = 'https://www.openstreetmap.org/'+item.id;
   }
-  if (!source) sourceLabel.href = 'https://www.openstreetmap.org/'+item.id;
   const save = button(t('habitat.targetSave'),() => {
     const targets = readTargets().filter(target => target.id !== item.id);
     if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
   });
-  renderRatings();
-  detail.replaceChildren(card(habitatName(item),node('p',t(item.catalogKind ? 'habitat.catalog.'+item.catalogKind : 'habitat.type.'+item.kind)),sourceLabel,status,ratingRows,
-    node('h3',t('habitat.quality')),evidenceCoverage,node('p',t('habitat.missing')),save,fieldAssessment,conditions,officialSoilMaps()));
+  updateDetails();
+  detail.replaceChildren(card(habitatName(item),type,interested,explanation,distance,sourceLabel,status,save));
   requestAnimationFrame(() => {
     if (!signal.aborted) detail.scrollIntoView({block:'nearest'});
   });
-  let environment;
-  const loadEnvironment = sample => {
-    conditions.textContent = t('habitat.enriching');
-    environment = areaEnvironment(sample,signal);
-  };
-  if (item.geometry && (item.contextComplete || item.catalog)) loadEnvironment(item.point);
-  if (!item.contextComplete && !item.catalog) {
-    try {
-      const latest = await loadHabitatDetails(item,point,{
-        signal,progress:stage => { status.textContent = t('habitat.progress.'+stage); },
-        onOutline: outline => {
-          if (!item.geometry) showUpdate(outline);
-          loadEnvironment(outline.point);
-        },
-      });
-      if (signal.aborted) return;
-      showUpdate(latest);
-      status.textContent = item.contextComplete ? '' : t('habitat.contextPartial');
-    } catch {
-      if (signal.aborted) return;
-      status.textContent = t('habitat.outlineError');
-    }
+  if (item.geometry || item.catalog) return;
+  try {
+    const latest = await loadHabitatDetails(item,point,{
+      signal,outlineOnly:true,progress:stage => { status.textContent = t('habitat.progress.'+stage); },
+    });
+    if (signal.aborted) return;
+    item = latest;
+    habitatDetails.set(item.id,item);
+    updateDetails();
+    renderHabitatResults();
+    status.textContent = item.oldestCache
+      ? t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}) : '';
+  } catch {
+    if (!signal.aborted) status.textContent = t('habitat.outlineError');
   }
-  // Model values require a usable sample from the actual outline.
-  if (!item.geometry) return;
-  const [weather,terrain,ph] = await (environment ?? areaEnvironment(item.point,signal));
-  if (signal.aborted) return;
-  const phenology = seasonPhase(entries,$('season-region').value,clock(),item.point,5).phase;
-  const floodplainGrowth = item.yellowProfile === 'floodplain' && selected.includes('yellow');
-  const growth = growthIndex(weather,floodplainGrowth ? undefined : phenology);
-  const recent = recentHabitatWeather(weather);
-  const aspect = terrain?.aspect;
-  const slopeClue = selected.includes('yellow') && Number.isFinite(aspect)
-    ? (phenology === 'early' && aspect >= 135 && aspect <= 225 ? 'earlySlope'
-      : phenology === 'late' && (aspect >= 315 || aspect <= 45) ? 'lateSlope' : null)
-    : null;
-  const unknown = t('habitat.unknownMeasurements');
-  conditions.replaceChildren(node('p',t('habitat.sample',{point:item.point.map(value => format(value,4)).join(' / ')})),
-    node('p',t('habitat.soilSample',{ph:ph === null ? unknown : format(ph)})),
-    ...(terrain ? [node('p',t('habitat.terrainSource',{elevation:format(terrain.elevation,0)}))] : []),
-    node('p',terrain ? t('habitat.terrainSample',{
-      slope:format(terrain.slope),aspect:terrain.aspect === null ? unknown : format(terrain.aspect,0)+'°',
-    }) : t('habitat.terrainMissing')),
-    ...(slopeClue && !floodplainGrowth ? [node('p',t('habitat.'+slopeClue))] : []),
-    node('h3',t('habitat.growth')),
-    node('p',growth.index === null ? unknown : t('habitat.growthScore',{index:growth.index,total:growth.total})),
-    node('p',t(floodplainGrowth ? 'floodplain.weatherNote' : 'habitat.growthNote')),
-    node('p',t('habitat.growthFields',{temp:format(growth.temp),moisture:format(growth.moisture,3)})),
-    node('p',t('habitat.weatherSource')),
-    ...(recent ? [
-      node('p',t('habitat.weatherPeriod',{from:displayDate(recent.from),to:displayDate(recent.to)})),
-      node('p',t('habitat.weatherHistory',{rain:format(recent.rain),air:format(recent.mean),frost:format(recent.frostDays,0)})),
-    ] : []),
-    ...growth.checks.map(([key,result]) => node('p',t('habitat.growth.'+key)+' · '+t(result?'habitat.growthMet':'habitat.growthNotMet'))));
 }
 
 function renderDraftMarker() {
@@ -1154,14 +1051,6 @@ function renderLocalRadar() {
 }
 
 translateDocument(document);
-$('habitat-species').replaceChildren(new Option(t('habitat.all'),'all'),
-  ...habitatSpecies.map(species => new Option(t(communitySpecies[species].label),species)));
-$('habitat-minimum').replaceChildren(new Option(t('habitat.showAll'),'unknown'),
-  ...['conditional','good','high'].map(grade => new Option(t('habitat.'+grade),grade)));
-for (const id of ['habitat-species','habitat-minimum']) $(id).onchange = () => {
-  clearHabitatDetail();
-  renderHabitatResults();
-};
 renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;

@@ -3,6 +3,7 @@
 export const services = Object.freeze({
   habitatCatalogUrl: './habitat-data/manifest.json',
   habitatCatalogRegions: [{url:'./habitat-data-brandenburg/manifest.json',bounds:[11.2,51.3,14.9,53.7]}],
+  habitatCatalogGermanyUrl: '',
   nominatimUrl: 'https://nominatim.openstreetmap.org/',
   supabaseUrl: '',
   supabasePublishableKey: '',

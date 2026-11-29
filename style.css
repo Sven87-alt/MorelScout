@@ -70,7 +70,6 @@ footer{padding:2rem 0;color:var(--muted)}
 .species-toxicity{display:table;margin:.5rem 0;padding:.2rem .55rem;border-radius:.35rem;background:#fae7e5;color:#821e17;font-weight:750}
 
 .habitat-results{margin:.75rem 0}
-.habitat-rating{font-weight:700}
 .habitat-results summary{cursor:pointer}
 .habitat-target-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
 #habitat-legend{margin:.75rem 0}
@@ -82,9 +81,9 @@ footer{padding:2rem 0;color:var(--muted)}
 .experience-thread { margin-top: .75rem; }
 
 /* Match the initialized control and legend geometry on the first paint. */
-#habitat-legend .habitat-high{--dot:#145333}
-#habitat-legend .habitat-good{--dot:#73aa47}
-#habitat-legend .habitat-conditional{--dot:#d3a021}
-#habitat-legend .habitat-unknown{--dot:#727b82}
+#habitat-legend .habitat-orchard{--dot:#9b4c22}
+#habitat-legend .habitat-floodplain{--dot:#186b63}
+#habitat-legend .habitat-transition{--dot:#60438c}
+#habitat-legend .habitat-other{--dot:#727b82}
 #coords,#journal-search-point{min-block-size:1.55em}
 .gallery img{flex-shrink:0}
