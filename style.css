@@ -225,3 +225,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3p
 .top .brand{gap:.65rem;align-items:center}
 .top .brand img.brand-emblem{width:56px;height:56px;object-fit:contain;flex-shrink:0;border-radius:50%}
 @media(max-width:760px){.top .brand img.brand-emblem{width:48px;height:48px}.top .brand{gap:.5rem}}
+
+/* Adventure Scout header */
+.top{background:#354b35;border-bottom:1px solid #263d30;gap:.65rem;padding-bottom:.7rem}
+.top .brand{background:transparent;padding:.85rem 1rem .25rem;gap:.75rem}
+.brand-compass{width:56px;height:56px;flex-shrink:0}
+.top nav .nav-primary{background:#435a42;color:#fff;border-radius:.65rem;box-shadow:none;padding:.65rem .2rem}
+.top nav .nav-primary svg{color:#fff}
+.top nav .nav-primary[aria-current]{background:#e4b45d;color:#263d30;box-shadow:none}
+.top nav .nav-primary[aria-current] svg{color:#263d30}
+.top nav .nav-secondary{color:#e4ecdf;border-color:#63765d;box-shadow:none}
+.top nav .nav-secondary svg{color:#e4ecdf}
+.top nav .nav-secondary[aria-current]{background:#e4b45d;color:#263d30}
+.top nav .nav-secondary[aria-current] svg{color:#263d30}
+.top a:focus-visible{outline-color:#e4b45d}
+@media(max-width:760px){.brand-compass{width:48px;height:48px}.top .brand{padding:.75rem .5rem .25rem}.top nav{gap:.4rem}.top nav .nav-secondary{border-top:0}}
