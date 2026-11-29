@@ -759,7 +759,7 @@ function renderSpecies(filter = 'all') {
       const warningKey = 'lexicon.'+id+'.warning';
       const warning = t(warningKey);
       const photos = [
-        ...imagesFor(id).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
+        ...(id === 'apple' || id === 'pear' ? imagesFor(id).slice(0,1) : imagesFor(id)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
           caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
             : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
         ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
