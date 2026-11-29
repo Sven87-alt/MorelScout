@@ -308,6 +308,7 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   syncViewport();
   for (const id of ['weather-result','terrain-result','archive-result']) $(id).replaceChildren();
   renderLocalRadar();
+  if (activeMap === 'radar') updateTerrain(true);
   clearHabitats();
 }
 
@@ -635,6 +636,7 @@ function route() {
   });
   if (current === 'community') refreshExperiences();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
+  if (activeMap === 'radar') updateTerrain();
   if (activeMap === 'journal') renderEntries();
   else refreshSeason();
   if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
@@ -1242,7 +1244,7 @@ renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;
 initObservationForm();
-initializeEnvironmentView(() => point,displayDate);
+const updateTerrain = initializeEnvironmentView(() => point,displayDate);
 $('radius-value').textContent = t('unit.distance', {value:format(Number($('radius').value), 0)});
 
 const languagePicker = $('language');
