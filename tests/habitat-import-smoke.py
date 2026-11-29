@@ -105,3 +105,23 @@ with tempfile.TemporaryDirectory() as directory:
     ds = ogr.Open(str(paths['floodplain']))
     assert {feature.GetField('habitat_code') for feature in ds.GetLayer()} == {'91E0','91F0'}
     ds = None
+
+water_helpers = runpy.run_path(str(ROOT/'scripts'/'catalog-water.py'))
+with tempfile.TemporaryDirectory() as directory:
+    work = Path(directory)
+    fixture = work/'fixture.osm'
+    osm_fixture(fixture)
+    xml = fixture.read_text(encoding='utf-8')
+    nodes = '<node id="100" lon="8.0499" lat="49.01005"/><node id="101" lon="8.055" lat="49.01005"/>'
+    ditch = '<way id="100"><nd ref="100"/><nd ref="101"/><tag k="waterway" v="ditch"/></way>'
+    fixture.write_text(xml.replace('<way id="1">',nodes+'<way id="1">').replace('</osm>',ditch+'</osm>'),encoding='utf-8')
+    water = water_helpers['WaterIndex'](work/'water.gpkg',builder['crs'])
+    paths = script['extract_osm'](fixture,work,include_other_orchards=True,water_index=water)
+    water.finish()
+    assert water.counts['osmDitchObjects'] == 1
+    assert water.annotate(paths['woodlandCandidates'],only_nearby=True) == 1
+    ds = ogr.Open(str(paths['woodlandCandidates']))
+    record = ds.GetLayer().GetNextFeature()
+    assert record.GetField('water_nearby') == record.GetField('ditch_nearby') == 'yes'
+    ds = None
+    water.close()

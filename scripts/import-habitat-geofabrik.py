@@ -169,37 +169,51 @@ def osm_classes(fields, include_other_orchards=False):
     return result
 
 
-def extract_osm(pbf, working, *, include_other_orchards=False, quality=None):
+def extract_osm(pbf, working, *, include_other_orchards=False, quality=None, water_index=None):
     kinds = ('orchard','conifer','potentialFloodplain','meadow')
     if include_other_orchards:
         kinds += ('otherOrchard',)
+    if water_index:
+        kinds += ('woodlandCandidates',)
     paths = {kind:working / (kind+'.gpkg') for kind in kinds}
     outputs = {kind:output_layer(path) for kind,path in paths.items()}
     cfg = working / 'osmconf.ini'
-    cfg.write_text('closed_ways_are_polygons=landuse,natural\n'
+    water_config = ',waterway' if water_index else ''
+    lines = ''.join(f'[{layer}]\nosm_id=yes\nother_tags=no\nattributes=waterway,name\n'
+                    for layer in ('lines','multilinestrings')) if water_index else ''
+    cfg.write_text('closed_ways_are_polygons=landuse,natural'+water_config+'\n'
                    '[multipolygons]\nosm_id=yes\nother_tags=no\nattributes='+
-                   ','.join(('area','landuse','natural',*TAGS))+'\n',encoding='utf-8')
+                   ','.join(('area','landuse','natural','water','waterway',*TAGS))+'\n'+lines,encoding='utf-8')
     options = ['CONFIG_FILE='+str(cfg), 'INTERLEAVED_READING=YES']
     osm = gdal.OpenEx(str(pbf),gdal.OF_VECTOR | gdal.OF_READONLY,allowed_drivers=['OSM'],open_options=options)
     if osm is None:
         raise ValueError('OSM-Datei konnte nicht gelesen werden')
-    osm.ExecuteSQL('SET interest_layers = multipolygons')
+    osm.ExecuteSQL('SET interest_layers = multipolygons'+(',lines,multilinestrings' if water_index else ''))
     counts = Counter()
+    water_kind = water_index.classify if water_index else None
     while True:
         feature, layer = osm.GetNextFeature()
         if feature is None:
             break
-        if layer.GetName() != 'multipolygons':
-            continue
+        polygon = layer.GetName() == 'multipolygons'
         fields = feature.items()
         geometry = feature.GetGeometryRef()
         if geometry is None or geometry.IsEmpty():
             if quality is not None and osm_classes(fields,include_other_orchards):
                 quality['geometryMissing'] += 1
             continue
-        way = fields.get('osm_way_id')
+        way = fields.get('osm_way_id') or (fields['osm_id'] if layer.GetName() == 'lines' else None)
         identity = 'way/'+way if way else 'relation/'+str(fields['osm_id'])
-        for kind in osm_classes(fields,include_other_orchards):
+        if water_kind and (kind := water_kind(fields,polygon)):
+            water_index.add(kind,identity,geometry,fields)
+        if not polygon:
+            continue
+        classes = osm_classes(fields,include_other_orchards)
+        wood = fields.get('landuse') == 'forest' or fields.get('natural') == 'wood'
+        if (water_index and wood and fields.get('area') != 'no' and 'potentialFloodplain' not in classes
+                and fields.get('leaf_type') in {'broadleaved','mixed'}):
+            classes.append('woodlandCandidates')
+        for kind in classes:
             if add_feature(outputs[kind][1],identity,fields,geometry.Clone(),quality):
                 counts[kind] += 1
     for dataset,layer in outputs.values():
@@ -428,15 +442,35 @@ def main():
             official = {'floodplain':extract_fva(fva,work,footprint)}
             source = {'source':'fva-wbk','attribution':'Datengrundlage: FVA, www.fva-bw.de',
                       'date':inputs['fva']['date'],'url':FVA_SOURCE}
-        paths = extract_osm(pbf,work,include_other_orchards=brandenburg,quality=quality if brandenburg else None)
+        water = None
+        if brandenburg:
+            water_helpers = runpy.run_path(str(HERE/'catalog-water.py'))
+            water = water_helpers['WaterIndex'](work/'osm-water.gpkg',builder['crs'])
+        paths = extract_osm(pbf,work,include_other_orchards=brandenburg,quality=quality if brandenburg else None,
+                            water_index=water)
+        candidates = None
+        if water:
+            water.finish()
+            candidates = paths.pop('woodlandCandidates')
+            if not water.counts['osmWaterObjects'] + water.counts['osmDitchObjects']:
+                raise ValueError('Keine OSM-Gewaesser gefunden. Geometrielayer der Quelle pruefen.')
+            for kind,file in {**paths,**official}.items():
+                if kind in {'floodplain','potentialFloodplain'}:
+                    water.annotate(file)
+            water.annotate(candidates,only_nearby=True)
+            quality.update(water.counts)
+            water.close()
         layers = [{'source':'geofabrik-osm','kind':kind,'path':str(name),'attribution':'© OpenStreetMap-Mitwirkende, Geofabrik',
                    'license':'ODbL 1.0','date':osm_meta['date'],'url':'https://www.openstreetmap.org/copyright'}
                   for kind,name in paths.items()]
+        if candidates:
+            layers.append({**layers[0],'kind':'potentialFloodplain','path':str(candidates)})
         layers.extend({**source,'kind':kind,'path':str(file),'license':'DL-DE-BY 2.0'}
                       for kind,file in official.items())
         spec = {'version':version,'coverage':builder['envelope'](footprint),
                 'footprint':json.loads(footprint.ExportToJson()),'layers':layers,'clipToFootprint':brandenburg}
         if brandenburg:
+            spec['waterSource'] = 'geofabrik-osm'
             spec['boundarySource'] = {
                 'attribution':'© BKG ('+inputs['bkg']['date'][:4]+')',
                 'url':'https://www.bkg.bund.de','license':'DL-DE-BY 2.0',
@@ -451,6 +485,8 @@ def main():
         if brandenburg:
             stats['quality'] = {**dict.fromkeys(('geometryRepaired','geometryRejected','geometryMissing'),0),**quality}
         report(release,args.region,inputs,stats)
+        if brandenburg:
+            (work/'osm-water.gpkg').rename(release/'osm-water.gpkg')
         release.rename(final)
     print('Geprueftes Datenpaket: '+str(final),flush=True)
     if stats['pagesReviewRequired']:

@@ -386,6 +386,11 @@ function renderHabitatResults() {
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
     : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
   if (habitatResults.catalogVersion) $('habitat-status').append(' '+t(habitatResults.catalogPartial ? 'habitat.catalogPartial' : 'habitat.catalogVersion',{version:habitatResults.catalogVersion}));
+  if (habitatResults.catalogVersion?.includes('brandenburg-')) {
+    const isFloodplain = item => item.catalogKind === 'floodplain';
+    const hidden = habitatResults.items.filter(isFloodplain).length - habitatItems.filter(isFloodplain).length;
+    if (hidden > 0) $('habitat-status').append(' '+quantity('habitat.filteredFloodplain',hidden));
+  }
   if (habitatResults.oldestCache) {
     $('habitat-status').append(' '+t('habitat.cachedDate',{date:displayDate(new Date(habitatResults.oldestCache).toISOString())}));
   }
@@ -493,6 +498,8 @@ async function showHabitat(item) {
       node('p',t(item.catalog ? 'habitat.catalogVegetation' : 'habitat.osmVegetation',{leaf:t('habitat.leaf.'+leafType),trees:treeTags.join(' · ') || t('habitat.unknownMeasurements')})),
       node('p',t(item.catalog ? 'habitat.catalogCoverage' : item.contextComplete ? 'habitat.checkedContext' : 'habitat.provisional')),
       ...(item.catalogCode ? [node('p',t('habitat.catalogLrt',{code:item.catalogCode}))] : []),
+      ...(item.catalog && (item.tags.water_nearby === 'yes' || item.tags.ditch_nearby === 'yes')
+        ? [node('p',t('habitat.catalogWaterSource'))] : []),
       ...(item.catalogKind === 'coniferMeadow' ? [node('p',t('habitat.catalogTransitionNote'))] : []),
       ...(item.yellowProfile === 'floodplain' && item.catalogKind !== 'floodplain' ? [node('p',t('habitat.floodplainUnconfirmed'))] : []),
       ...(item.oldestCache ? [node('p',t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}))] : []));
