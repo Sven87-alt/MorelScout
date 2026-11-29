@@ -224,21 +224,22 @@ function nearBoundary(bounds,polygonPoints,contexts,threshold) {
 
 const match = (text,pattern) => pattern.test(text);
 
-export function evidenceFor(tags, kind, nearWater, nearTrack, nearDitch) {
+export function evidenceFor(tags, kind, nearWater, nearTrack, nearDitch, {catalogFloodplain = false, nameHints = []} = {}) {
   const trees = [tags.species,tags.genus,tags.trees,tags['species:de']].filter(Boolean).join(' ');
-  const broad = ['broadleaved','mixed'].includes(tags.leaf_type);
+  const broad = ['broadleaved','mixed'].includes(tags.leaf_type) || nameHints.includes('broad');
   const orchard = kind === 'orchard';
-  const ash = match(trees,/fraxinus|esche|\bash\b/i);
-  const oak = match(trees,/quercus|eiche|\boak\b/i);
-  const birch = match(trees,/betula|birke|birch/i);
-  const poplar = match(trees,/populus|pappel|poplar/i);
-  const cherry = match(trees,/prunus avium|kirsch|cherry/i);
+  const ash = match(trees,/fraxinus|esche|\bash\b/i) || nameHints.includes('ash');
+  const oak = match(trees,/quercus|eiche|\boak\b/i) || nameHints.includes('oak');
+  const birch = match(trees,/betula|birke|birch/i) || nameHints.includes('birch');
+  const poplar = match(trees,/populus|pappel|poplar/i) || nameHints.includes('poplar');
+  const cherry = match(trees,/prunus avium|kirsch|cherry/i) || nameHints.includes('cherry');
   const flood = kind === 'swamp' || tags.flood_prone === 'yes';
-  const floodplain = (kind === 'wood' && (nearWater || flood)) || kind === 'swamp';
+  const floodplain = catalogFloodplain || (kind === 'wood' && (nearWater || flood)) || kind === 'swamp';
   const existingEvidence = [orchard && (tags.orchard === 'meadow_orchard' ? ['orchardMeadow',4] : ['orchard',3]),
     broad && ['broad',2], ash && ['ash',3], nearWater && ['water',1], flood && ['flood',1]];
   const floodplainEvidence = floodplain ? [
-    broad && ['broad',2], ash && ['ash',3], oak && ['oak',3], nearWater && ['water',1], flood && ['flood',1],
+    broad && ['broad',2], ash && ['ash',3], oak && ['oak',3], nearWater && ['water',1],
+    catalogFloodplain ? ['floodplainMapped',1] : flood && ['flood',1],
   ] : null;
   return {
     yellow:floodplainEvidence ?? existingEvidence,
@@ -269,14 +270,14 @@ function habitatContext(elements) {
   return {waters,tracks,ditches,count:context.length};
 }
 
-function rateArea(id,tags,geometry,point,{waters,tracks,ditches}) {
+function rateArea(id,tags,geometry,point,{waters,tracks,ditches},catalogEvidence) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
   const points = polygons.flatMap(([outer]) => outer);
   const bounds = boundsOf(points);
   const sample = samplePoint(polygons,bounds);
   const kind = areaTags(tags);
   const evidence = evidenceFor(tags,kind,nearBoundary(bounds,points,waters,.25),
-    nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12));
+    nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12),catalogEvidence);
   return {id,kind,yellowProfile:evidence.yellowProfile,tags,geometry,point:sample,
     km:distanceKm(point,sample), ratings:Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]))};
 }
@@ -303,6 +304,38 @@ function validCenter(item) {
     && Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180;
 }
 
+// Only explicit stand names count as hints. A locality name or a name of a
+// protected area elsewhere in the designation does not establish tree species.
+const namedStand = /(?:^|[\s-])(erlen|eschen|eichen|birken|pappel|kirschen|buchen|laub)(?:wald|forst|bestand|hain)\b/gu;
+const namedTree = {eschen:'ash',eichen:'oak',birken:'birch',pappel:'poplar',kirschen:'cherry'};
+
+function catalogNameHints(tags) {
+  const name = (tags['name:de'] ?? tags.name ?? '').toLowerCase().split(/\s+(?:im|am|an|bei|in|unter|oberhalb)\s+/)[0];
+  const stands = [...name.matchAll(namedStand)];
+  if (!stands.length || tags.leaf_type === 'needleleaved') return [];
+  const hints = ['broadleaved','mixed'].includes(tags.leaf_type) ? [] : ['broad'];
+  if (![tags.species,tags.genus,tags.trees,tags['species:de']].some(Boolean)) {
+    hints.push(...new Set(stands.map(([,tree]) => namedTree[tree]).filter(Boolean)));
+  }
+  return hints;
+}
+
+export function rateCatalogArea(record,point,context = habitatContext([])) {
+  const tags = {...record.tags};
+  if (record.kind === 'orchard') {
+    tags.landuse = 'orchard';
+    tags.orchard = 'meadow_orchard';
+  }
+  if (record.kind === 'coniferMeadow' && !tags.leaf_type) tags.leaf_type = 'needleleaved';
+  const nameHints = ['floodplain','potentialFloodplain'].includes(record.kind) ? catalogNameHints(tags) : [];
+  const catalogFloodplain = record.kind === 'floodplain';
+  const area = rateArea(record.id,tags,record.geometry,point,context,{catalogFloodplain,nameHints});
+  const yellowProfile = record.kind === 'potentialFloodplain' ? 'floodplain' : area.yellowProfile;
+  const catalogCode = catalogFloodplain ? /-(91E0|91F0)$/.exec(record.id)?.[1] : undefined;
+  return {...area,yellowProfile,catalogKind:record.kind,catalogSource:record.source,catalogCode,nameHints,
+    catalog:true,memberIds:[]};
+}
+
 export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=services.habitatCatalogUrl}={}) {
   checkAbort(signal);
   const items = new Map();
@@ -314,12 +347,7 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
       const result = await searchHabitatCatalog(catalogUrl,point,radius,{signal,allowPartial:true});
       if (result) {
         const context = habitatContext([]);
-        const catalogItems = result.records.map(record => {
-          const item = rateArea(record.id,record.tags,record.geometry,point,context);
-          const profile = ['floodplain','potentialFloodplain'].includes(record.kind) ? 'floodplain' : item.yellowProfile;
-          return {...item,yellowProfile:profile,catalogKind:record.kind,catalogSource:record.source,
-            catalog:true,memberIds:[]};
-        });
+        const catalogItems = result.records.map(record => rateCatalogArea(record,point,context));
         if (!result.partial) return {items:catalogItems,incomplete:false,catalogVersion:result.version};
         catalogVersion = result.version;
         for (const item of catalogItems) {
