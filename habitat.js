@@ -1,7 +1,8 @@
-import {searchHabitatCatalog} from './habitat-catalog.js';
+import {nearHabitatBoundary, searchHabitatCatalog} from './habitat-catalog.js';
 import {services} from './config.js';
 import {readHabitatCache, writeHabitatCache} from './habitat-cache.js';
 import {distanceKm, rainHistory} from './observations.js';
+import {validCoordinates} from './location-state.js';
 import {lookupOutline, request} from './radar.js';
 
 export const habitatSpecies = ['yellow','black','halfFree'];
@@ -415,6 +416,38 @@ function validOutline(geometry) {
       Array.isArray(ring) && ring.every(position => Array.isArray(position) && position.length === 2
         && Number.isFinite(position[0]) && Math.abs(position[0]) <= 180
         && Number.isFinite(position[1]) && Math.abs(position[1]) <= 90) && closed(ring)));
+}
+
+const publicFootAccess = new Set(['yes','designated']);
+const pedestrianWays = new Set(['footway','path','track','pedestrian']);
+
+export function habitatNavigationTarget(item, ways = []) {
+  const fallback = {point:item.point, publicWay:false};
+  if (!item.geometry) return fallback;
+  const candidates = [];
+  for (const way of ways) {
+    const tags = way?.tags;
+    if (way?.type !== 'way' || !pedestrianWays.has(tags?.highway)
+        || !publicFootAccess.has(tags.foot ?? tags.access)
+        || (tags.access && !publicFootAccess.has(tags.access))
+        || tags['access:conditional'] || tags['foot:conditional'] || tags.barrier) continue;
+    for (const [lon,lat] of coordinates(way.geometry)) {
+      const position = [lat,lon];
+      if (!validCoordinates(position)) continue;
+      const distance = distanceKm(position,item.point);
+      candidates.push({position,distance});
+    }
+  }
+  candidates.sort((a,b) => a.distance-b.distance);
+  const candidate = candidates.find(({position}) => nearHabitatBoundary(item.geometry,position,.08));
+  return candidate ? {point:candidate.position, publicWay:true} : fallback;
+}
+
+export async function cachedHabitatNavigationWays(item) {
+  const match = /^(?:catalog\/[^/]+\/geofabrik-osm\/)?(way|relation)\/([1-9]\d*)$/.exec(item.id);
+  if (!match) return [];
+  const saved = await readHabitatCache('osm:'+contextQuery(match[1],match[2],'tracks'));
+  return Array.isArray(saved?.value) ? saved.value : [];
 }
 
 export async function loadHabitatDetails(item, point, {signal,progress=()=>{},onOutline=()=>{},outlineOnly=false}={}) {

@@ -185,6 +185,15 @@ Die Cloud verweigerte bei den amtlichen WMS-Endpunkten und bei beiden Karlsruher
 
 Das Radar zeigt bei kartierten Gehölzen mit Gewässernähe oder Überflutungshinweis sowie bei kartiertem Sumpfwald ein mögliches Auwaldprofil. Kartierte Eschen und Eichen sind positive Hinweise. Das Streuobstwiesenprofil bleibt separat. Kalkgehalt, Staunässe, Bodenbewuchs, Blätterdach und Bärlauchblüte werden ohne Vor-Ort-Prüfung als unbekannt behandelt. Im Flächendetail lassen sich diese Feldmerkmale für die aktuelle Ansicht ergänzen. Die grundsätzliche Habitateignung und die Feldzeichen zum Ende der Hauptsaison erscheinen getrennt von den Wetterwerten. Boden-pH aus SoilGrids bestätigt keinen Kalkgehalt.
 
+
+### Habitatdetails und Navigation
+
+Die Auswahl einer Habitatfläche öffnet ein separates, nicht modales Fenster und hebt die Fläche auf der Karte hervor. Bei einem Live-Treffer ohne Umriss kann der einzelne Umriss nachgeladen werden und erscheint in der Hervorhebung. Kartenposition, Zoom, Suchradius und vorhandene Ergebnisse bleiben beim Auswählen und Schließen erhalten.
+
+„Mein Standort“ im Detailfenster ermittelt auf Wunsch die Luftlinie zum Habitat. Die Standortabfrage verschiebt den Suchpunkt nicht. „Zum Habitat navigieren“ öffnet das Ziel in Google Maps und übergibt nur die Zielkoordinaten. Liegt ein bereits gespeicherter, ausdrücklich für Fußverkehr freigegebener Weg nahe am Rand, verwendet die App einen kartierten Punkt auf diesem Weg. Die derzeit veröffentlichten Habitatkataloge liefern selbst keine Zugangspunkte. Ohne geeignete Wegdaten wird der ungefähre Habitatstandort angezeigt. Die örtlichen Zugangs- und Schutzregeln gelten weiterhin.
+
+Der Browser-Regressionstest läuft mit Node.js und Chromium über CDP. Für eine lokale Testinstanz `python3 -m http.server 3023 --bind 127.0.0.1` und Chromium mit einem separaten Profil und `--remote-debugging-port=9231` starten, dann `node scripts/verify-habitat-navigation.mjs` ausführen. `MORELSCOUT_URL` und `CHROMIUM_CDP` können die beiden Standardadressen überschreiben. Der Test verwendet reale Katalogdaten für Lübbenau und simulierte Overpass- und GPS-Antworten.
+
 ## Mobile Ladezeitprüfung vom 29.11.2026
 
 Der Vergleich verwendet die Radar-Startseite aus Commit `4ec8b70` und den Stand von `feature/pagespeed`. Die lokalen Werte sind Mediane aus je drei Kaltstarts mit Lighthouse 13.6.0, Chromium 156, dem mobilen Standardprofil (simuliert, 150 ms RTT, 1,6 Mbit/s, CPU-Faktor 4) und derselben lokalen gzip-fähigen HTTP-Konfiguration. Die OpenStreetMap-Kacheln wurden live abgerufen. Im Labor wurde die Zertifikatsprüfung für den Cloud-Proxy ausgesetzt. GitHub Pages antwortete aus der Messumgebung mit HTTP 403. Der Vergleich misst daher weder die produktive Bereitstellung noch die reale Cache-Header-Konfiguration von GitHub Pages.
