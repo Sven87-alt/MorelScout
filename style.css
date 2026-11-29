@@ -221,3 +221,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3p
 .top nav .nav-secondary{padding:.4rem .2rem .15rem}
 @media(min-width:761px){.top nav{grid-template-columns:repeat(4,minmax(0,1fr)) auto auto;align-items:center;gap:.6rem}.top nav .nav-primary{flex-direction:row;font-size:1rem;padding:.65rem .5rem;gap:.55rem}.top nav .nav-secondary{grid-column:auto;border-top:0;border-left:1px solid var(--line);padding:.6rem .75rem}.top nav svg{width:22px;height:22px}.intro{margin-top:1.5rem}}
 @media(max-width:760px){.top nav{width:calc(100% - 1rem)}.top .brand{padding:.7rem 1rem}.top nav .nav-primary{font-size:clamp(.65rem,2.8vw,.9rem)}}
+
+.radar-compass button{
+  display:grid;justify-items:center;align-content:start;width:2.55rem;height:2.55rem;padding:.15rem 0 0;
+  border:1px solid var(--line);background:var(--white);color:var(--ink);box-shadow:0 1px 5px #0003;
+  touch-action:manipulation;font-size:.65rem;line-height:1
+}
+.radar-compass button[aria-pressed="true"]{background:var(--soft);border-color:var(--green)}
+.radar-compass-needle{
+  display:block;width:1rem;height:1.45rem;margin-top:.1rem;
+  background:linear-gradient(#a04830 50%,var(--green) 50%);
+  clip-path:polygon(50% 0,100% 78%,50% 64%,0 78%)
+}
+.radar-compass-status{
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
