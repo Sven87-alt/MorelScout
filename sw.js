@@ -1,6 +1,6 @@
-const cacheName = 'morelscout-shell-051-v29-logo-compact-brand-emblem-adventure';
+const cacheName = 'morelscout-shell-051-v30-adventure-radar-compass';
 const scope = self.registration.scope;
-const shell = ['./', './index.html', './style.css', './app.js', './map-assets.js', './species.js', './image-catalog.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
+const shell = ['./', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
   './morelscout-logo-144.webp', './morelscout-logo-288.webp',
   ...['leaflet.css','leaflet.js','images/layers.png','images/layers-2x.png','images/marker-icon.png',
