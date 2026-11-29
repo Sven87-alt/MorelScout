@@ -517,6 +517,7 @@ export default {
   "floodplain.moistDrained": "Feuchter Boden ohne dauerhafte Staunässe",
   "floodplain.openGround": "Lichter Bewuchs, offene Bodenstellen oder lockere Laubauflage",
   "floodplain.denseGround": "Übermäßig dichter Bodenbewuchs",
+  "floodplain.denseGroundNote": "Erfahrung des Betreibers: Sehr dicht bewachsene Stellen sind weniger günstig.",
   "floodplain.weatherNote": "Die Wetterwerte zeigen Bodentemperatur, oberflächennahe Bodenfeuchte und Sieben-Tage-Niederschlag, soweit verfügbar. Die Auwald-Feldhinweise oben geben eine eigenständige Einschätzung zur Saison.",
   "experience.personal": "Persönlicher Erfahrungsbericht",
   "floodplain.closedCanopy": "Blätterdach von Eschen und Eichen weitgehend geschlossen",

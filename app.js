@@ -375,6 +375,7 @@ function floodplainAssessment() {
     summary.replaceChildren(node('h4',t('floodplain.site')),
       ...(clues.length ? clues.map(([key,yes]) => node('p',t('floodplain.'+key)+' · '+t(yes?'floodplain.yes':'floodplain.no')))
         : [node('p',t('floodplain.unknown'))]),
+      ...(observations.denseGround === true ? [node('p',t('floodplain.denseGroundNote'))] : []),
       node('h4',t('habitat.growth')),node('p',t('floodplain.'+floodplainSeason(observations))));
   };
   for (const key of [...floodplainSiteFields,...floodplainSeasonFields]) {

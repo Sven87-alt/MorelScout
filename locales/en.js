@@ -517,6 +517,7 @@ export default {
   "floodplain.moistDrained": "Moist soil without persistent waterlogging",
   "floodplain.openGround": "Sparse vegetation, bare soil or loose leaf litter",
   "floodplain.denseGround": "Heavily overgrown ground",
+  "floodplain.denseGroundNote": "In the operator’s experience, heavily overgrown ground is less promising.",
   "floodplain.weatherNote": "Weather data show soil temperature, near-surface soil moisture and seven-day rainfall where available. The floodplain observations above give a separate reading of the season.",
   "experience.personal": "Personal experience",
   "floodplain.closedCanopy": "Ash and oak canopy mostly closed",
