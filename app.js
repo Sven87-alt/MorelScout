@@ -9,7 +9,7 @@ import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports
 import {groups, references, tables} from './knowledge.js';
 import {species} from './species.js';
 import {searchPlaces} from './radar.js';
-import {areaEnvironment, findHabitats, floodplainSeason, floodplainSeasonFields, floodplainSite, floodplainSiteFields, growthIndex, habitatColors, habitatSpecies, loadHabitatDetails} from './habitat.js';
+import {areaEnvironment, findHabitats, floodplainSeason, floodplainSeasonFields, floodplainSite, floodplainSiteFields, growthIndex, habitatColors, habitatSpecies, loadHabitatDetails, recentHabitatWeather} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -385,6 +385,9 @@ function renderHabitatResults() {
   $('habitat-status').textContent = habitatItems.length
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
     : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
+  if (habitatResults.oldestCache) {
+    $('habitat-status').append(' '+t('habitat.cachedDate',{date:displayDate(new Date(habitatResults.oldestCache).toISOString())}));
+  }
   if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
     node('p',t('habitat.'+item.grade)+(item.contextComplete ? '' : ' · '+t('habitat.provisional'))),
@@ -452,6 +455,23 @@ function floodplainAssessment() {
   return fieldset;
 }
 
+function officialSoilMaps() {
+  const sources = [
+    ['habitat.bw.geology','https://maps.lgrb-bw.de/?app=lgrb&view=lgrb_geola_geo'],
+    ['habitat.bw.soil','https://maps.lgrb-bw.de/?app=lgrb&view=lgrb_geola_bod'],
+  ];
+  const links = sources.map(([label,url]) => {
+    const link = node('a',t(label));
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const row = node('p');
+    row.append(link);
+    return row;
+  });
+  return card(t('habitat.bw.title'),node('p',t('habitat.bw.note')),...links);
+}
+
 async function showHabitat(item) {
   detailController?.abort();
   const controller = new AbortController();
@@ -462,9 +482,18 @@ async function showHabitat(item) {
   const status = node('p');
   const ratingRows = node('div');
   const fieldAssessment = node('div');
+  const evidenceCoverage = node('div');
   const conditions = node('div');
   const selected = speciesToShow();
   const renderRatings = () => {
+    const treeTags = [...new Set([item.tags.species,item.tags['species:de'],item.tags.genus,item.tags.trees].filter(Boolean))];
+    const leafType = ['broadleaved','mixed','needleleaved'].includes(item.tags.leaf_type) ? item.tags.leaf_type : 'unknown';
+    evidenceCoverage.replaceChildren(
+      node('p',t('habitat.osmVegetation',{leaf:t('habitat.leaf.'+leafType),trees:treeTags.join(' · ') || t('habitat.unknownMeasurements')})),
+      node('p',t(item.contextComplete ? 'habitat.checkedContext' : 'habitat.provisional')),
+      ...(item.yellowProfile === 'floodplain' ? [node('p',t('habitat.floodplainUnconfirmed'))] : []),
+      ...(item.oldestCache ? [node('p',t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}))] : []));
+
     ratingRows.replaceChildren(...selected.map(species => {
       const rating = item.ratings[species];
       const profile = species === 'yellow' && item.yellowProfile;
@@ -491,15 +520,24 @@ async function showHabitat(item) {
   });
   renderRatings();
   detail.replaceChildren(card(habitatName(item),node('p',t('habitat.type.'+item.kind)),osm,status,ratingRows,
-    node('h3',t('habitat.quality')),node('p',t('habitat.missing')),save,fieldAssessment,conditions));
+    node('h3',t('habitat.quality')),evidenceCoverage,node('p',t('habitat.missing')),save,fieldAssessment,conditions,officialSoilMaps()));
   requestAnimationFrame(() => {
     if (!signal.aborted) detail.scrollIntoView({block:'nearest'});
   });
+  let environment;
+  const loadEnvironment = sample => {
+    conditions.textContent = t('habitat.enriching');
+    environment = areaEnvironment(sample,signal);
+  };
+  if (item.geometry && item.contextComplete) loadEnvironment(item.point);
   if (!item.contextComplete) {
     try {
       const latest = await loadHabitatDetails(item,point,{
         signal,progress:stage => { status.textContent = t('habitat.progress.'+stage); },
-        onOutline: outline => { if (!item.geometry) showUpdate(outline); },
+        onOutline: outline => {
+          if (!item.geometry) showUpdate(outline);
+          loadEnvironment(outline.point);
+        },
       });
       if (signal.aborted) return;
       showUpdate(latest);
@@ -511,12 +549,12 @@ async function showHabitat(item) {
   }
   // Model values require a usable sample from the actual outline.
   if (!item.geometry) return;
-  conditions.textContent = t('habitat.enriching');
-  const [weather,terrain,ph] = await areaEnvironment(item.point,signal);
+  const [weather,terrain,ph] = await (environment ?? areaEnvironment(item.point,signal));
   if (signal.aborted) return;
   const phenology = seasonPhase(entries,$('season-region').value,clock(),item.point,5).phase;
   const floodplainGrowth = item.yellowProfile === 'floodplain' && selected.includes('yellow');
   const growth = growthIndex(weather,floodplainGrowth ? undefined : phenology);
+  const recent = recentHabitatWeather(weather);
   const aspect = terrain?.aspect;
   const slopeClue = selected.includes('yellow') && Number.isFinite(aspect)
     ? (phenology === 'early' && aspect >= 135 && aspect <= 225 ? 'earlySlope'
@@ -525,6 +563,7 @@ async function showHabitat(item) {
   const unknown = t('habitat.unknownMeasurements');
   conditions.replaceChildren(node('p',t('habitat.sample',{point:item.point.map(value => format(value,4)).join(' / ')})),
     node('p',t('habitat.soilSample',{ph:ph === null ? unknown : format(ph)})),
+    ...(terrain ? [node('p',t('habitat.terrainSource',{elevation:format(terrain.elevation,0)}))] : []),
     node('p',terrain ? t('habitat.terrainSample',{
       slope:format(terrain.slope),aspect:terrain.aspect === null ? unknown : format(terrain.aspect,0)+'°',
     }) : t('habitat.terrainMissing')),
@@ -533,6 +572,11 @@ async function showHabitat(item) {
     node('p',growth.index === null ? unknown : t('habitat.growthScore',{index:growth.index,total:growth.total})),
     node('p',t(floodplainGrowth ? 'floodplain.weatherNote' : 'habitat.growthNote')),
     node('p',t('habitat.growthFields',{temp:format(growth.temp),moisture:format(growth.moisture,3)})),
+    node('p',t('habitat.weatherSource')),
+    ...(recent ? [
+      node('p',t('habitat.weatherPeriod',{from:displayDate(recent.from),to:displayDate(recent.to)})),
+      node('p',t('habitat.weatherHistory',{rain:format(recent.rain),air:format(recent.mean),frost:format(recent.frostDays,0)})),
+    ] : []),
     ...growth.checks.map(([key,result]) => node('p',t('habitat.growth.'+key)+' · '+t(result?'habitat.growthMet':'habitat.growthNotMet'))));
 }
 

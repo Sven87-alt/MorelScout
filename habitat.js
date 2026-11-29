@@ -1,5 +1,6 @@
-import {distanceKm} from './observations.js';
-import {request, soilAt, terrainAt, weatherAt} from './radar.js';
+import {readHabitatCache, writeHabitatCache} from './habitat-cache.js';
+import {distanceKm, rainHistory} from './observations.js';
+import {lookupOutline, request, soilAt, terrainAt, weatherAt} from './radar.js';
 
 export const habitatSpecies = ['yellow','black','halfFree'];
 export const habitatColors = {high:'#145333', good:'#73aa47', conditional:'#d3a021', unknown:'#727b82'};
@@ -81,7 +82,14 @@ function overpassRequest(url, query, signal, timeout) {
 
 async function loadOverpass(query, {signal,hosts,progress,timeout = 12000}, usable) {
   checkAbort(signal);
-  const result = await cached('osm:'+query,osmLifetime,async () => {
+  const key = 'osm:'+query;
+  const result = await cached(key,osmLifetime,async () => {
+    const saved = await readHabitatCache(key);
+    checkAbort(signal);
+    const validSaved = Array.isArray(saved?.value) && saved.value.every(usable);
+    if (validSaved && Date.now()-saved.savedAt < osmLifetime) {
+      return {elements:saved.value,incomplete:false,savedAt:saved.savedAt};
+    }
     let partial;
     const failures = [];
     for (const [index,url] of [...hosts].entries()) {
@@ -95,7 +103,9 @@ async function loadOverpass(query, {signal,hosts,progress,timeout = 12000}, usab
         const elements = data.elements.filter(usable);
         if (!data.remark && elements.length === data.elements.length && (elements.length || !partial)) {
           if (index) hosts.splice(0,hosts.length,url,...hosts.filter(host => host !== url));
-          return {elements,incomplete:false};
+          const savedAt = Date.now();
+          await writeHabitatCache(key,elements,savedAt);
+          return {elements,incomplete:false,savedAt};
         }
         if (elements.length > (partial?.elements.length ?? 0)) partial = {elements,incomplete:true};
         throw new Error('Incomplete Overpass response');
@@ -108,6 +118,10 @@ async function loadOverpass(query, {signal,hosts,progress,timeout = 12000}, usab
           cooldowns.set(url,Math.max(Date.now()+60000,retryAt || 0));
         }
       }
+    }
+    if (validSaved && (!partial || saved.value.length > partial.elements.length)) {
+      progress('cached');
+      return {elements:saved.value,incomplete:true,savedAt:saved.savedAt,stale:true};
     }
     if (partial) return partial;
     throw new Error(failures.join(' / ') || 'Overpass servers are temporarily unavailable');
@@ -240,11 +254,7 @@ export function habitatIndex(evidence) {
   return {notes:notes.map(([reason]) => reason), index, grade:index>=6?'high':index>=3?'good':index?'conditional':'unknown'};
 }
 
-export function processHabitats(elements, point) {
-  const areas = elements.filter(item => areaTags(item.tags) && item.tags?.area !== 'no');
-  const relations = areas.filter(item => item.type === 'relation').map(item => [item,geometryFor(item)]).filter(([,geo]) => geo);
-  const represented = new Set(relations.flatMap(([item]) => (item.members ?? [])
-    .filter(member => member.type === 'way' && member.role !== 'inner').map(member => areaTags(item.tags)+'/'+member.ref)));
+function habitatContext(elements) {
   const context = elements.filter(item => item.type === 'way' &&
     (item.tags?.waterway || item.tags?.natural === 'water' || item.tags?.highway))
     .map(({tags,geometry}) => {
@@ -254,21 +264,33 @@ export function processHabitats(elements, point) {
   const waters = context.filter(item => item.tags.waterway || item.tags.natural === 'water');
   const tracks = context.filter(item => ['track','path'].includes(item.tags.highway));
   const ditches = waters.filter(item => ['ditch','drain'].includes(item.tags.waterway));
+  return {waters,tracks,ditches,count:context.length};
+}
+
+function rateArea(id,tags,geometry,point,{waters,tracks,ditches}) {
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  const points = polygons.flatMap(([outer]) => outer);
+  const bounds = boundsOf(points);
+  const sample = samplePoint(polygons,bounds);
+  const kind = areaTags(tags);
+  const evidence = evidenceFor(tags,kind,nearBoundary(bounds,points,waters,.25),
+    nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12));
+  return {id,kind,yellowProfile:evidence.yellowProfile,tags,geometry,point:sample,
+    km:distanceKm(point,sample), ratings:Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]))};
+}
+
+export function processHabitats(elements, point) {
+  const areas = elements.filter(item => areaTags(item.tags) && item.tags?.area !== 'no');
+  const relations = areas.filter(item => item.type === 'relation').map(item => [item,geometryFor(item)]).filter(([,geo]) => geo);
+  const represented = new Set(relations.flatMap(([item]) => (item.members ?? [])
+    .filter(member => member.type === 'way' && member.role !== 'inner').map(member => areaTags(item.tags)+'/'+member.ref)));
+  const evidenceContext = habitatContext(elements);
   const possible = [...relations,...areas.filter(item => item.type === 'way' && !represented.has(areaTags(item.tags)+'/'+item.id))
     .map(item => [item,geometryFor(item)]).filter(([,geo]) => geo)];
   return {
-    items:possible.map(([item,geometry]) => {
-      const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-      const points = polygons.flatMap(([outer]) => outer);
-      const bounds = boundsOf(points);
-      const sample = samplePoint(polygons,bounds);
-      const kind = areaTags(item.tags);
-      const evidence = evidenceFor(item.tags,kind,nearBoundary(bounds,points,waters,.25),
-        nearBoundary(bounds,points,tracks,.08),nearBoundary(bounds,points,ditches,.12));
-      return {id:item.type+'/'+item.id,kind,yellowProfile:evidence.yellowProfile,tags:item.tags,geometry,point:sample,
-        km:distanceKm(point,sample), ratings:Object.fromEntries(habitatSpecies.map(species => [species,habitatIndex(evidence[species])]))};
-    }).sort((a,b) => a.km-b.km),
-    incomplete:areas.length >= scanLimit || context.length >= contextLimit || possible.length < areas.length-represented.size,
+    items:possible.map(([item,geometry]) => rateArea(item.type+'/'+item.id,item.tags,geometry,point,evidenceContext))
+      .sort((a,b) => a.km-b.km),
+    incomplete:areas.length >= scanLimit || evidenceContext.count >= contextLimit || possible.length < areas.length-represented.size,
   };
 }
 
@@ -285,13 +307,15 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
   const items = new Map();
   let incomplete = false;
   let success = false;
+  let oldestCache;
   const failures = [];
-  const snapshot = () => ({items:[...items.values()],incomplete});
+  const snapshot = () => ({items:[...items.values()],incomplete,...(oldestCache ? {oldestCache} : {})});
   for (const category of Object.keys(areaFilters)) {
     progress(category);
     try {
       const result = await loadOverpass(overpassQuery(point,radius,category),options,validCenter);
       success = true;
+      if (result.stale) oldestCache = Math.min(oldestCache ?? Infinity,result.savedAt);
       incomplete ||= result.incomplete || result.elements.length >= areaLimit;
       for (const {type,id,tags,center} of result.elements) {
         const kind = areaTags(tags);
@@ -313,24 +337,68 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
   return snapshot();
 }
 
+function validOutline(geometry) {
+  const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates]
+    : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+  return Array.isArray(polygons) && polygons.length > 0 && polygons.every(polygon =>
+    Array.isArray(polygon) && polygon.length && polygon.every(ring =>
+      Array.isArray(ring) && ring.every(position => Array.isArray(position) && position.length === 2
+        && Number.isFinite(position[0]) && Math.abs(position[0]) <= 180
+        && Number.isFinite(position[1]) && Math.abs(position[1]) <= 90) && closed(ring)));
+}
+
 export async function loadHabitatDetails(item, point, {signal,progress=()=>{},onOutline=()=>{}}={}) {
   const match = /^(way|relation)\/([1-9]\d*)$/.exec(item.id);
   if (!match) throw new Error('Invalid OSM area identifier');
   const [,type,id] = match;
   const options = {signal,progress,hosts:[...endpoints]};
   progress('outline');
-  const {elements:[area],incomplete:partialOutline} = await loadOverpass(
-    `[out:json][timeout:8];${type}(${id});out geom;`, options,
-    element => element?.type === type && element.id === Number(id) && areaTags(element.tags)
-      && element.tags.area !== 'no' && geometryFor(element));
-  if (!area) throw new Error('OSM area has no usable outline');
-  const getArea = context => processHabitats([area,...context],point).items.find(result => result.id === item.id);
-  const memberIds = (area.members ?? []).filter(member => member.type === 'way' && member.role !== 'inner')
-    .map(member => 'way/'+member.ref);
-  const outline = {...getArea([]),memberIds};
-  onOutline(outline);
+  let geometry;
+  let tags = item.tags;
+  let memberIds = [];
+  let incomplete = false;
+  let oldestCache;
+  try {
+    const {elements:[area],incomplete:partialOutline,stale,savedAt} = await loadOverpass(
+      `[out:json][timeout:8];${type}(${id});out geom;`, options,
+      element => element?.type === type && element.id === Number(id) && areaTags(element.tags)
+        && element.tags.area !== 'no' && geometryFor(element));
+    if (!area) throw new Error('OSM area has no usable outline');
+    geometry = geometryFor(area);
+    tags = area.tags;
+    memberIds = (area.members ?? []).filter(member => member.type === 'way' && member.role !== 'inner')
+      .map(member => 'way/'+member.ref);
+    incomplete = partialOutline;
+    if (stale) oldestCache = savedAt;
+  } catch {
+    checkAbort(signal);
+    progress('outlineFallback');
+    const key = 'nominatim:'+item.id;
+    const outline = await cached(key,24*60*60*1000,async () => {
+      const saved = await readHabitatCache(key);
+      if (validOutline(saved?.value) && Date.now()-saved.savedAt < 24*60*60*1000) return {geometry:saved.value};
+      checkAbort(signal);
+      try {
+        const geometry = await lookupOutline(type,id,signal);
+        if (!validOutline(geometry)) throw new Error('Nominatim returned no usable polygon for this OSM object');
+        await writeHabitatCache(key,geometry);
+        return {geometry};
+      } catch (error) {
+        checkAbort(signal);
+        if (validOutline(saved?.value)) return {geometry:saved.value,staleAt:saved.savedAt};
+        throw error;
+      }
+    },signal,value => !value.staleAt);
+    geometry = outline.geometry;
+    if (outline.staleAt) {
+      oldestCache = outline.staleAt;
+      incomplete = true;
+    }
+    checkAbort(signal);
+  }
+  const getArea = context => rateArea(item.id,tags,geometry,point,habitatContext(context));
+  onOutline({...getArea([]),memberIds,oldestCache});
 
-  let incomplete = partialOutline;
   const context = new Map();
   for (const category of Object.keys(contextFilters)) {
     progress(category);
@@ -338,13 +406,14 @@ export async function loadHabitatDetails(item, point, {signal,progress=()=>{},on
       const result = await loadOverpass(contextQuery(type,id,category),options,
         element => element?.type === 'way' && coordinates(element.geometry).length >= 2);
       incomplete ||= result.incomplete || result.elements.length >= contextLimit;
+      if (result.stale) oldestCache = Math.min(oldestCache ?? Infinity,result.savedAt);
       for (const element of result.elements) context.set(element.id,element);
     } catch {
       checkAbort(signal);
       incomplete = true;
     }
   }
-  return {...getArea([...context.values()]),geometry:outline.geometry,memberIds,contextComplete:!incomplete};
+  return {...getArea([...context.values()]),memberIds,contextComplete:!incomplete,oldestCache};
 }
 
 export async function areaEnvironment(point,signal) {
@@ -370,6 +439,22 @@ export function floodplainSeason(observations) {
   if (floodplainSeasonFields.some(key => observations[key] === true)) return 'ending';
   if (floodplainSeasonFields.every(key => observations[key] === false)) return 'noEndSigns';
   return 'seasonUnknown';
+}
+
+export function recentHabitatWeather(weather) {
+  const {daily} = weather ?? {};
+  const days = daily?.time?.slice(-14,-7) ?? [];
+  if (days.length !== 7) return null;
+  const recent = key => daily[key]?.slice(-14,-7) ?? [];
+  const complete = values => values.length === 7 && values.every(Number.isFinite);
+  const mean = recent('temperature_2m_mean');
+  const min = recent('temperature_2m_min');
+  const [rain] = rainHistory(recent('precipitation_sum'),[7]);
+  return {
+    from:days[0], to:days.at(-1), rain:rain.total,
+    mean:complete(mean) ? mean.reduce((sum,value) => sum+value,0)/7 : null,
+    frostDays:complete(min) ? min.filter(value => value < 0).length : null,
+  };
 }
 
 export function growthIndex(weather, phenology) {
