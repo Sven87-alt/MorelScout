@@ -1,4 +1,5 @@
 export default {
+  'public.operatorConfirmed': 'Vom Betreiber bestätigter Fundstandort',
   "compass.toggle": "Gerätekompass",
   "compass.north": "Nordpfeil. Tippe, um den Gerätekompass einzuschalten.",
   "compass.waiting": "Gerätekompass wird gestartet.",
