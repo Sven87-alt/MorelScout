@@ -154,7 +154,7 @@ export default {
   "species.giantFalseMorel.name": "Riesenlorchel",
   "species.giantFalseMorel.description": "Die Riesenlorchel hat einen gefalteten, oft hellen Hut. Ihr Giftstoffgehalt kann schwanken.",
   "species.thimbleCap.name": "Böhmische Verpel",
-  "species.thimbleCap.description": "Der glockige, oft runzelige Hut sitzt an der Stielspitze. Die Böhmische Verpel kann mit der Käppchenmorchel verwechselt werden.",
+  "species.thimbleCap.description": "Der glockige, oft runzelige Hut sitzt an der Stielspitze.",
   "species.wildGarlic.name": "Bärlauch",
   "species.wildGarlic.description": "Typisch für frische, nährstoffreiche Laubwälder.",
   "species.primrose.name": "Schlüsselblume",
@@ -744,8 +744,6 @@ export default {
   "lexicon.ivy.warning": "Giftig: Alle Pflanzenteile sind giftig, auch die Beeren. Pflanzensaft kann die Haut reizen.",
   "lexicon.falseMorel.warning": "Giftig: Der Verzehr kann lebensgefährliche Vergiftungen auslösen.",
   "lexicon.giantFalseMorel.warning": "Vergiftungsgefahr: Riesenlorcheln können Giftstoffe enthalten und mit Morcheln verwechselt werden.",
-  "lexicon.thimbleCap.warning": "Verwechslungsgefahr mit der Käppchenmorchel.",
-  "lexicon.thimbleConica.warning": "Verwechslungsgefahr mit Morcheln.",
   "lexicon.galleryText": "Pilzfunde aus dem Feld. Die Bildserie dient der Dokumentation.",
   "lexicon.license": "{platform} · Lizenz",
 };
