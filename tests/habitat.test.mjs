@@ -57,7 +57,7 @@ test('Overpass adapter falls back and caches a successful polygon response', asy
     const result = await findHabitats([49,8],50);
     assert.equal(result.items.length,1);
     assert.equal(await findHabitats([49,8],50),result);
-    assert.deepEqual(hosts,['overpass-api.de','overpass.kumi.systems']);
+    assert.deepEqual(hosts,['overpass-api.de','overpass.private.coffee']);
   } finally { globalThis.fetch = original; }
 });
 
@@ -79,4 +79,34 @@ test('floodplain season and site checks are independent and missing observations
   assert.equal(floodplainSeason({closedCanopy:true}),'ending');
   assert.equal(floodplainSeason({garlicBloom:true}),'ending');
   assert.equal(floodplainSeason({closedCanopy:false,garlicBloom:false}),'noEndSigns');
+});
+
+test('usable Overpass partial data survives an unsuccessful fallback', async () => {
+  const original = fetch;
+  let attempts = 0;
+  globalThis.fetch = async () => ++attempts === 1
+    ? Response.json({elements:[orchard],remark:'runtime error: Query timed out'})
+    : new Response(null,{status:503});
+  try {
+    const {items,incomplete} = await findHabitats([49,8],25);
+    assert.equal(attempts,2);
+    assert.equal(items[0].id,'way/1');
+    assert.equal(incomplete,true);
+  } finally { globalThis.fetch = original; }
+});
+
+test('cancelled Overpass search does not query the fallback', async () => {
+  const original = fetch;
+  const controller = new AbortController();
+  let attempts = 0;
+  globalThis.fetch = async (url,{signal}) => {
+    attempts++;
+    controller.abort();
+    assert.equal(signal.aborted,true);
+    return new Response(null,{status:503});
+  };
+  try {
+    await assert.rejects(findHabitats([49,8],10,{signal:controller.signal}), {name:'AbortError'});
+    assert.equal(attempts,1);
+  } finally { globalThis.fetch = original; }
 });

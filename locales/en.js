@@ -450,7 +450,7 @@ export default {
   "habitat.unknown": "Insufficient data",
   "habitat.showAll": "All areas, including insufficient data",
   "habitat.modelNote": "Preliminary habitat profiles based on field experience. Points count mapped clues; they do not estimate the probability of a find.",
-  "habitat.retry": "The first geodata source was unavailable. Trying an alternative Overpass server…",
+  "habitat.retry": "The first map data source did not return a complete response. Trying the second Overpass server…",
   "habitat.overpassError": "Overpass could not return a complete response. Try a smaller radius or retry later.",
   "habitat.geometry": "Mapped area · OpenStreetMap / Overpass",
   "habitat.selectArea": "Open area details",

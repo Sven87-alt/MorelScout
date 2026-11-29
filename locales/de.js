@@ -450,7 +450,7 @@ export default {
   "habitat.unknown": "Unzureichende Datengrundlage",
   "habitat.showAll": "Alle Flächen, auch bei unzureichenden Daten",
   "habitat.modelNote": "Vorläufige, erfahrungsbasierte Habitatprofile. Punkte zählen kartierte Hinweise; sie schätzen keine Fundwahrscheinlichkeit.",
-  "habitat.retry": "Erste Geodatenquelle nicht erreichbar. Alternativen Overpass-Server abfragen …",
+  "habitat.retry": "Die erste Geodatenquelle lieferte keine vollständige Antwort. Der zweite Overpass-Server wird abgefragt …",
   "habitat.overpassError": "Overpass konnte keine vollständige Antwort liefern. Versuche einen kleineren Radius oder später erneut.",
   "habitat.geometry": "Kartierte Fläche · OpenStreetMap / Overpass",
   "habitat.selectArea": "Flächendetails öffnen",

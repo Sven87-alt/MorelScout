@@ -363,6 +363,7 @@ function renderHabitatResults() {
   $('habitat-status').textContent = habitatItems.length
     ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
     : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
+  if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
     node('p',t('habitat.'+item.grade)),button(t('habitat.selectArea'),() => {
       if (maps.radar) maps.radar.map.setView(item.point,Math.max(13,maps.radar.map.getZoom()));
@@ -594,8 +595,11 @@ $('scan').onclick = async () => {
     if (habitatItems.length && activeMap === 'radar' && maps.radar?.circle) {
       maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
     }
-  } catch {
-    if (scanController === controller) status.textContent = t('habitat.overpassError');
+  } catch (error) {
+    if (scanController === controller) {
+      console.warn('Habitat search failed',error.message);
+      status.textContent = t('habitat.overpassError');
+    }
   } finally {
     if (scanController === controller) {
       scanController = null;

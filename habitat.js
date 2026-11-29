@@ -3,7 +3,7 @@ import {request, soilAt, terrainAt, weatherAt} from './radar.js';
 
 export const habitatSpecies = ['yellow','black','halfFree'];
 export const habitatColors = {high:'#145333', good:'#73aa47', conditional:'#d3a021', unknown:'#727b82'};
-const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const scanLimit = 650;
 const contextLimit = 500;
 const cache = new Map();
@@ -99,9 +99,10 @@ function boundsOf(points) {
 function samplePoint(polygons,bounds) {
   const middle = [(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2];
   if (polygons.some(([outer,...holes]) => contains(outer,middle) && !holes.some(hole => contains(hole,middle)))) {
-    return middle.toReversed();
+    return [middle[1],middle[0]];
   }
-  return polygons[0][0][0].toReversed();
+  const [lon,lat] = polygons[0][0][0];
+  return [lat,lon];
 }
 
 function nearBoundary(bounds,polygonPoints,contexts,threshold) {
@@ -198,20 +199,33 @@ export async function findHabitats(point,radius,{signal,progress=()=>{}}={}) {
   const query = overpassQuery(point,radius);
   const key = 'osm:'+query;
   return cached(key,20*60*1000,async () => {
+    let partial;
+    let failure;
     for (const [index,url] of endpoints.entries()) {
-      signal?.throwIfAborted();
+      if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
       progress(index);
       try {
         const data = await request(url,{
-          method:'POST', body:new URLSearchParams({data:query}),
-          signal:signal ? AbortSignal.any([signal,AbortSignal.timeout(32000)]) : AbortSignal.timeout(32000),
+          method:'POST',body:new URLSearchParams({data:query}),signal,timeout:28000,
         });
-        if (!Array.isArray(data.elements) || data.remark) throw new Error('Incomplete Overpass response');
-        return processHabitats(data.elements,point);
+        if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
+        if (!Array.isArray(data.elements)) throw new Error('Invalid Overpass response');
+        const result = processHabitats(data.elements,point);
+        if (!data.remark) {
+          if (result.items.length || !partial) return result;
+          continue;
+        }
+        if (result.items.length && (!partial || result.items.length > partial.items.length)) {
+          partial = {...result,incomplete:true};
+        }
+        failure = new Error('Incomplete Overpass response');
       } catch (error) {
-        if (signal?.aborted || index === endpoints.length-1) throw error;
+        if (signal?.aborted) throw new DOMException('Search cancelled','AbortError');
+        failure = error;
       }
     }
+    if (partial) return partial;
+    throw failure;
   },signal);
 }
 
