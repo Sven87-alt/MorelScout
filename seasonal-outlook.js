@@ -4,6 +4,8 @@ import {distanceKm, visitOutcome} from './observations.js';
 const seasonMonths = Array.from({length:12},(_,i) => i+1);
 export const seasonSpecies = ['black','yellow'];
 const baseline = {2:1,3:2,4:3,5:2};
+// GBIF occurrence download 2026-11-29, https://doi.org/10.15468/dl.qhjd53; CC0/CC BY records only, aggregated, no find coordinates. 572 classified records, Feb–7 Jun. Broad coordinate bins, heuristic not probability.
+const historicalCounts = {"central-east":{"black":[0,1,0,0,0,0,1,1,0,1,1,3,0,3,1,0,0],"yellow":[0,1,0,0,0,0,0,1,7,3,6,14,6,11,3,0,1]},"central-west":{"black":[0,0,0,0,0,0,0,0,1,2,0,3,0,1,0,0,1],"yellow":[0,0,0,0,0,0,0,2,5,8,19,25,24,12,4,2,0]},"north-east":{"black":[0,0,0,0,0,0,0,0,1,1,2,2,2,0,0,0,0],"yellow":[0,0,0,0,0,0,0,2,3,2,12,27,11,6,2,2,0]},"north-west":{"black":[0,0,0,0,0,0,0,0,0,2,1,1,0,0,1,0,0],"yellow":[0,0,0,0,0,0,0,0,1,4,11,15,4,2,0,0,0]},"south-east":{"black":[0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,0],"yellow":[0,0,0,0,0,0,0,1,3,2,9,6,4,3,1,0,0]},"south-west":{"black":[1,0,0,0,0,1,0,4,8,5,4,6,2,1,0,1,0],"yellow":[0,0,0,0,0,0,1,5,26,27,33,50,28,36,6,3,1]}};
 const gradeNames = ['outside','low','moderate','good'];
 const clamp = value => Math.max(1,Math.min(3,value));
 
@@ -70,13 +72,17 @@ function regionalContext(point,finds,elevation,date,radius) {
     if (!years.has(key)) years.set(key,new Set());
     years.get(key).add(entry.date.slice(0,4));
   }
-  return {climate,regional,years,elevation:Number.isFinite(elevation) ? elevation : null};
+  const band = point[0] >= 52 ? 'north' : point[0] >= 50 ? 'central' : 'south';
+  const history = historicalCounts[band+'-'+(point[1] >= 11 ? 'east' : 'west')];
+  return {climate,regional,history,years,elevation:Number.isFinite(elevation) ? elevation : null};
 }
 
 function regionalGrade(date,species,region) {
   const month = dayIndex(date);
   if (month === 2 && Number(date.slice(8)) < 15) return 'outside';
   if (inEarlyTail(date)) return 'veryLow';
+  if (month === 5 && Number(date.slice(8)) >= 22) return 'veryLow';
+  if (month === 5 && Number(date.slice(8)) >= 15) return 'low';
   let value = baseline[month];
   if (!value) return inLateTail(date) ? 'veryLow' : 'outside';
   const monthDay = date.slice(5);
@@ -89,6 +95,13 @@ function regionalGrade(date,species,region) {
   }
   if (region.regional && region.elevation >= 650 && monthDay >= '03-15' && monthDay <= '04-14') {
     adjustment = Math.min(adjustment,-1);
+  }
+  const counts = region.history?.[species];
+  if (counts && counts.reduce((a,b)=>a+b,0) >= 20 && month >= 3 && month <= 5) {
+    const index = (month-2)*4+Math.min(3,Math.floor((Number(date.slice(8))-1)/7));
+    const peak = Math.max(...counts.slice(4,14));
+    const smoothed = (counts[index]+(counts[index-1]??0)*0.5+(counts[index+1]??0)*0.5)/2;
+    if (peak > 0) { const relative = smoothed/peak; adjustment = relative >= 0.55 ? 3-value : relative >= 0.2 ? 2-value : 1-value; }
   }
   value += adjustment;
   const slot = Math.min(3,Math.floor((Number(date.slice(8))-1)/7));
@@ -135,7 +148,7 @@ function weatherGrade(base,kind,metrics,forecast,region) {
   if (base === 'outside') return {grade:base,reasons:['outside'],partial:false};
   const {soil,trend,air,rain,frost,dry,forecastRain} = metrics;
   const [week,fortnight,month] = rain;
-  if (base === 'veryLow' && inEarlyTail(metrics.date ?? '')) return {grade:base,reasons:['baseline'],partial:false};
+  if (base === 'veryLow' && (inEarlyTail(metrics.date ?? '') || (metrics.date ?? '').slice(5,8) === '05-')) return {grade:base,reasons:['baseline'],partial:false};
   if (base === 'veryLow') {
     const complete = [soil,trend,air,week,frost,dry].every(Number.isFinite);
     const coolLocation = region.elevation >= 650
