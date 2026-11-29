@@ -22,6 +22,8 @@ export default {
   "unit.distance": "{value} km",
   "radar.scan": "Find potential habitats",
   "weather.title": "Weather and soil",
+  "weather.details": "Detailed weather history",
+  "weather.currentModel": "Current model values · precipitation as daily total",
   "weather.intro": "Open-Meteo model data for the search point.",
   "weather.load": "Load weather",
   "species.intro": "Morels, lookalikes and companion plants.",
