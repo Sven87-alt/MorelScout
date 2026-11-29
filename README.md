@@ -148,3 +148,28 @@ Die Open-Meteo-Höhen- und Wetterabfragen für einen Kraichgau-Stichpunkt liefer
 ### Auwaldprofil für Speisemorcheln
 
 Das Radar zeigt bei kartierten Gehölzen mit Gewässernähe oder Überflutungshinweis sowie bei kartiertem Sumpfwald ein mögliches Auwaldprofil. Kartierte Eschen und Eichen sind positive Hinweise. Das Streuobstwiesenprofil bleibt separat. Kalkgehalt, Staunässe, Bodenbewuchs, Blätterdach und Bärlauchblüte werden ohne Vor-Ort-Prüfung als unbekannt behandelt. Im Flächendetail lassen sich diese Feldmerkmale für die aktuelle Ansicht ergänzen. Die grundsätzliche Habitateignung und die Feldzeichen zum Ende der Hauptsaison erscheinen getrennt von den Wetterwerten. Boden-pH aus SoilGrids bestätigt keinen Kalkgehalt.
+
+## Mobile Ladezeitprüfung vom 29.11.2026
+
+Der Vergleich verwendet die Radar-Startseite aus Commit `4ec8b70` und den Stand von `feature/pagespeed`. Die lokalen Werte sind Mediane aus je drei Kaltstarts mit Lighthouse 13.6.0, Chromium 156, dem mobilen Standardprofil (simuliert, 150 ms RTT, 1,6 Mbit/s, CPU-Faktor 4) und derselben lokalen gzip-fähigen HTTP-Konfiguration. Die OpenStreetMap-Kacheln wurden live abgerufen. Im Labor wurde die Zertifikatsprüfung für den Cloud-Proxy ausgesetzt. GitHub Pages antwortete aus der Messumgebung mit HTTP 403. Der Vergleich misst daher weder die produktive Bereitstellung noch die reale Cache-Header-Konfiguration von GitHub Pages.
+
+| Kennzahl | Mobiler PageSpeed-Ausgangsbericht | Lokal vorher | Lokal nachher |
+| --- | ---: | ---: | ---: |
+| Performance | 84 | 84 | 97 |
+| Barrierefreiheit | 100 | 100 | 100 |
+| Best Practices | 96 | 92 | 96 |
+| SEO | 91 | 91 | 100 |
+| First Contentful Paint | 1,5 s | 1,47 s | 0,76 s |
+| Largest Contentful Paint | 3,6 s | 4,09 s | 2,35 s |
+| Total Blocking Time | 0 ms | 126 ms | 107 ms |
+| Cumulative Layout Shift | 0,135 | 0,030 | 0,020 |
+| Speed Index | 2,6 s | 1,67 s | 0,88 s |
+| Geschätzte Einsparung bei Render-Blockern | 740 ms | 836 ms | 88 ms |
+
+Leaflet bleibt bei Version 1.9.4 und wird lokal mit Lizenz ausgeliefert. Das Karten-Stylesheet wird erst bei Kartenbedarf geladen. Die anfänglich sichtbare zentrale Radar-Kachel erhält Ladepriorität. Lexikon und Wissensartikel werden beim ersten Aufruf ihrer Ansicht aufgebaut. Der Lighthouse-Hinweis zu ungenutztem JavaScript betrifft nach der Änderung vor allem Leaflet. Die Startseitenmessung deckt spätere Karteninteraktionen und Fundbuchfunktionen nur teilweise ab.
+
+Die 61 Galeriequellen liegen in beiden Bildrichtungen bei mindestens 900 Pixeln. Die 210-Pixel-Vorschauserie hat zusammen 1,20 MB, die 420-Pixel-Serie 3,87 MB und die Originale 24,00 MB. Das sind Paketgrößen. Pro sichtbarem Foto lädt der Browser eine passende Vorschau. Die Vergrößerung öffnet weiterhin die unveränderte Quelldatei. Vorschauen lassen sich mit `python scripts/make-previews.py` und Pillow reproduzieren. Bei Änderung einer Quelldatei die Vorschauen neu erstellen und ihre Cache-Version aktualisieren. Lighthouse beanstandete auf der Radar-Seite die OpenStreetMap-Kacheln und den Leaflet-Markerschatten auf dem simulierten hochauflösenden Display. Für höhere Auflösung müssten mehr Kartendaten übertragen oder ein anderer Dienst eingesetzt werden. Die Kartenbilder bleiben im bisherigen Format.
+
+Der Service Worker prüft Anwendungsdateien bei einer Navigation für die Online-Nutzung, aktualisiert den versionsgebundenen Cache und verwendet ihn offline. Gleichbleibende Vorschaubilder werden aus dem Browsercache bedient. Die 21 ursprünglichen Lexikonfotos werden ab 15 Sekunden nach Abschluss des Seitenladens im Hintergrund für die spätere Offline-Vergrößerung zwischengespeichert. GitHub Pages bietet für dieses Repository keine Konfiguration eigener Sicherheits- oder Cache-Header. Die HTML-CSP beschränkt Skripte und Formularziele auf die eigene Herkunft und sperrt Objekt-Einbettung sowie die Änderung der Basis-URL. Karten, Bilddaten und konfigurierbare API-Verbindungen funktionieren weiterhin. Lighthouse weist weiterhin auf eine HTTP-Header-CSP und Trusted Types hin.
+
+Geprüft wurden JavaScript-Tests, Radar und Fundbuch im Browser, die bestehende Rasterfreigabe, Community mit lokalem Supabase-Backend, Galerie-Vorschau und Originalvergrößerung, direkte Wissenslinks sowie Offline-Zugriff und der Wechsel vom vorherigen Service Worker.

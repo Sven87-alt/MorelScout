@@ -1,3 +1,4 @@
+import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
@@ -15,6 +16,7 @@ const $ = id => document.getElementById(id);
 const journal = $('entry-form');
 const fields = journal.elements;
 const maps = {};
+const pendingMaps = new Map();
 const searchLocation = readLocation();
 let point = searchLocation.point;
 let activeMap;
@@ -66,13 +68,29 @@ function gallery(photos, title) {
   const element = node('div', '', 'gallery');
   photos.forEach(src => {
     const image = node('img');
-    image.src = src;
-    image.alt = title;
+    image.width = 210;
+    image.height = 180;
+    image.decoding = 'async';
     image.loading = 'lazy';
+    const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
+      ? src.replace(/\.(jpg|png)$/,'.webp') : null;
+    if (preview) {
+      image.sizes = '(max-width: 300px) calc(90vw - 62px), 210px';
+      image.srcset = [210,420].map(width => `previews/v1/${width}/${preview} ${width}w`).join(', ');
+      image.onerror = () => {
+        image.onerror = null;
+        image.removeAttribute('srcset');
+        image.src = src;
+      };
+      image.src = 'previews/v1/210/'+preview;
+    } else {
+      image.src = src;
+    }
+    image.alt = title;
     const open = () => {
       const dialog = $('photo-dialog');
       const large = dialog.querySelector('img');
-      large.src = image.src;
+      large.src = src;
       large.alt = image.alt;
       dialog.showModal();
     };
@@ -84,12 +102,27 @@ function gallery(photos, title) {
   return element;
 }
 
+function ensureMap(key, click) {
+  if (maps[key] || pendingMaps.has(key)) return;
+  const container = $(key === 'radar' ? 'map' : 'journal-map');
+  container.textContent = '';
+  const pending = prepareLeaflet(key === 'radar').then(() => {
+    initMap(key,click);
+    if (!maps[key]) return;
+    renderEntryMarkers([maps[key]]);
+    if (activeMap === key) syncViewport();
+  }).catch(() => {
+    container.textContent = t('map.unavailable');
+  }).finally(() => pendingMaps.delete(key));
+  pendingMaps.set(key,pending);
+}
+
 function initMap(key, click) {
   const container = $(key === 'radar' ? 'map' : 'journal-map');
   let map;
   try {
     if (window.L) {
-      map = L.map(container, {zoomControl:false});
+      map = L.map(container, {zoomControl:false, fadeAnimation:key !== 'radar'});
       map.setView(searchLocation.center, searchLocation.zoom);
       configureMap(key, map, click);
       return;
@@ -111,7 +144,7 @@ function configureMap(key, map, click) {
     popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', t('map.closePopup'));
   });
   L.control.zoom({zoomInTitle:t('map.zoomIn'), zoomOutTitle:t('map.zoomOut')}).addTo(map);
-  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const tiles = L.tileLayer(tileUrl, {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
   if (key === 'radar') tiles.addTo(map);
@@ -139,7 +172,7 @@ function configureMap(key, map, click) {
     searchLocation.center = [center.lat,center.lng];
     searchLocation.zoom = map.getZoom();
     saveLocation(searchLocation);
-    if (maps.radar?.publicSites) refreshPublicFindings(map);
+    if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map)};
   maps[key].zero = L.layerGroup().addTo(map);
@@ -230,14 +263,15 @@ function syncSearchOverlay(target) {
 }
 
 function syncViewport() {
-  const map = maps[activeMap]?.map;
-  if (!map) return;
+  const target = maps[activeMap];
+  if (!target) return;
+  const {map,publicSites} = target;
   syncingMap = true;
   try {
     map.invalidateSize({pan:false});
     map.setView(searchLocation.center, searchLocation.zoom, {animate:false});
   } finally { syncingMap = false; }
-  if (maps.radar?.publicSites) refreshPublicFindings(map);
+  if (publicSites) refreshPublicFindings(map);
 }
 
 function showSearchPoint() {
@@ -465,7 +499,8 @@ function route() {
   const id = location.hash.slice(1);
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const current = knowledgeGroup ? 'wissen' : ['radar','arten','wissen','fundbuch','community','profil'].includes(id) ? id : 'radar';
-  // Group anchors are rendered at startup, after the browser first reads the URL.
+  if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
+  if (current === 'wissen') renderKnowledge();
   if (knowledgeGroup) document.getElementById(id)?.scrollIntoView();
   if (!CSS.supports('selector(main:has(> section:target))')) {
     document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
@@ -474,12 +509,10 @@ function route() {
     if (link.hash === '#' + current) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
-  if (current === 'fundbuch' && !maps.journal) {
-    initMap('journal', setJournalPoint);
-    renderEntries();
-  }
   if (current === 'community') refreshExperiences();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
+  if (activeMap === 'journal') renderEntries();
+  if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
   syncViewport();
 }
 
@@ -615,8 +648,8 @@ function renderSpecies(filter = 'all') {
     }));
 }
 
-function renderEntries() {
-  for (const layer of Object.values(maps)) {
+function renderEntryMarkers(layers) {
+  for (const layer of layers) {
     layer.entries.clearLayers();
     layer.zero?.clearLayers();
     const places = new Map();
@@ -639,6 +672,12 @@ function renderEntries() {
         undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread]);
     });
   }
+}
+
+function renderEntries() {
+  renderEntryMarkers(Object.values(maps));
+  renderLocalRadar();
+  if (activeMap !== 'journal') return;
   $('entries').replaceChildren(...entries.map(entry => {
     const actions = node('div', '', 'actions');
     actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => deleteEntry(entry)));
@@ -663,7 +702,6 @@ function renderEntries() {
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
   }));
-  renderLocalRadar();
 }
 
 function commitEntries(next, message) {
@@ -977,16 +1015,11 @@ function renderLocalRadar() {
 }
 
 translateDocument(document);
-$('habitat-species').append(new Option(t('habitat.all'),'all'),
+$('habitat-species').replaceChildren(new Option(t('habitat.all'),'all'),
   ...habitatSpecies.map(species => new Option(t(communitySpecies[species].label),species)));
-$('habitat-minimum').append(new Option(t('habitat.showAll'),'unknown'),
+$('habitat-minimum').replaceChildren(new Option(t('habitat.showAll'),'unknown'),
   ...['conditional','good','high'].map(grade => new Option(t('habitat.'+grade),grade)));
 for (const id of ['habitat-species','habitat-minimum']) $(id).onchange = renderHabitatResults;
-for (const [grade,color] of Object.entries(habitatColors)) {
-  const item = node('span',t('habitat.'+grade));
-  item.style.setProperty('--dot',color);
-  $('habitat-legend').append(item);
-}
 renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;
@@ -1027,10 +1060,8 @@ catch {
   $('journal-status').textContent = t('journal.readFailed');
 }
 resetForm();
-initMap('radar', setPoint);
 showSearchPoint();
 renderEntries();
-renderSpecies();
 function chapterTable(kind) {
   const wrapper = node('div', '', 'table-scroll');
   const table = node('table');
@@ -1084,20 +1115,31 @@ function renderChapter([id, count, sources, tableKind]) {
   return chapter;
 }
 
-for (const [group, items] of groups) {
-  const title = t('knowledge.group.'+group);
-  const section = node('section','','knowledge-group');
-  section.id = 'wissen-' + group;
-  const heading = node('h2',title);
-  heading.id = section.id + '-title';
-  section.setAttribute('aria-labelledby',heading.id);
-  section.append(heading,...items.map(renderChapter));
-  const link = node('a',title);
-  link.href = '#' + section.id;
-  $('knowledge-contents').append(link);
-  $('knowledge').append(section);
+function renderKnowledge() {
+  const contents = $('knowledge-contents');
+  if (contents.childElementCount) return;
+  for (const [group,items] of groups) {
+    const title = t('knowledge.group.'+group);
+    const section = $('wissen-'+group);
+    const heading = node('h2',title);
+    heading.id = section.id + '-title';
+    section.setAttribute('aria-labelledby',heading.id);
+    section.append(heading,...items.map(renderChapter));
+    const link = node('a',title);
+    link.href = '#' + section.id;
+    contents.append(link);
+  }
 }
 refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:() => communitySession});
 window.addEventListener('hashchange', route);
 route();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline mode unavailable', error));
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(() => {
+    const warmPhotos = () => setTimeout(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      registration.active?.postMessage('cache-original-photos');
+    },15000);
+    if (document.readyState === 'complete') warmPhotos();
+    else window.addEventListener('load',warmPhotos,{once:true});
+  }).catch(error => console.warn('Offline mode unavailable',error));
+}

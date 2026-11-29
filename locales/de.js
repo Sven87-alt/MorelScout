@@ -564,4 +564,5 @@ export default {
   "experience.loading": "Erfahrungsberichte werden geladen …",
   "experience.saved": "Veröffentlicht.",
   "experience.error": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und gegebenenfalls deine Anmeldung.",
+  "seo.description": "MorelScout hilft bei der Morchelsuche mit Habitatradar, Artenlexikon, Wissen zu Standort und Saison sowie einem privaten Fundbuch.",
 };

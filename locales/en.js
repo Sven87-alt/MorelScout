@@ -564,4 +564,5 @@ export default {
   "experience.loading": "Loading experiences…",
   "experience.saved": "Published.",
   "experience.error": "The action failed. Check your connection and, if applicable, your sign-in.",
+  "seo.description": "Explore habitats and seasons for morel hunting with MorelScout’s habitat radar, species guide and private find journal.",
 };
