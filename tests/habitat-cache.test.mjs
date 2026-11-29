@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {writeHabitatCache} from '../habitat-cache.js';
-import {findHabitats as scanHabitats, overpassQuery, recentHabitatWeather} from '../habitat.js';
+import {cachedHabitatNavigationWays, findHabitats as scanHabitats, overpassQuery, recentHabitatWeather} from '../habitat.js';
 
 const findHabitats = (point,radius,options) => scanHabitats(point,radius,{...options,catalogUrl:''});
 
@@ -30,6 +30,13 @@ test('durable OSM data avoids repeated calls while fresh and is marked stale on 
   const fresh = await findHabitats(point,5);
   assert.equal(fresh.items[0].id,'way/2');
   assert.equal(fresh.incomplete,false);
+  assert.equal(remote.mock.callCount(),0);
+
+  const route = {type:'way',tags:{highway:'path',foot:'yes'},geometry:[{lat:49,lon:8},{lat:49,lon:8.001}]};
+  await writeHabitatCache('osm:[out:json][timeout:8];way(2)->.site;(way(around.site:80)["highway"~"^(track|path)$"];);out geom 500;',[route]);
+  assert.deepEqual(await cachedHabitatNavigationWays(fresh.items[0]),[route]);
+  assert.deepEqual(await cachedHabitatNavigationWays({id:'catalog/orchard/geofabrik-osm/way/2'}),[route]);
+  assert.deepEqual(await cachedHabitatNavigationWays({id:'catalog/floodplain/official/way/2'}),[]);
   assert.equal(remote.mock.callCount(),0);
 
   const now = Date.now();

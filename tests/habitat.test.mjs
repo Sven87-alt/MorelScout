@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {evidenceFor, findHabitats as scanHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, loadHabitatDetails, overpassQuery, processHabitats} from '../habitat.js';
+import {evidenceFor, findHabitats as scanHabitats, floodplainSeason, floodplainSite, geometryFor, growthIndex, habitatIndex, habitatNavigationTarget, loadHabitatDetails, overpassQuery, processHabitats} from '../habitat.js';
 
 const findHabitats = (point,radius,options) => scanHabitats(point,radius,{...options,catalogUrl:''});
 
@@ -228,4 +228,23 @@ test('a failed Overpass outline can be recovered by exact OSM ID with its interi
   assert.ok(stages.includes('outlineFallback'));
   await loadHabitatDetails(item,[49,8]);
   assert.equal(lookupCount,1);
+});
+
+test('habitat navigation prioritizes nearby mapped public ways and rejects uncertain access', () => {
+  const item = {point:[49.001,8.001],geometry:geometryFor(orchard)};
+  const path = (tags,points) => ({type:'way',tags:{highway:'path',...tags},geometry:geo(points)});
+  const edge = [[8,49.001],[7.999,49.001]];
+  const restricted = [
+    path({},edge),
+    path({access:'private',foot:'yes'},edge),
+    path({access:'yes',foot:'no'},edge),
+    path({foot:'yes','foot:conditional':'no @ (Dec-Feb)'},edge),
+    path({foot:'yes',barrier:'gate'},edge),
+    path({foot:'yes'},[[8.05,49],[8.06,49]]),
+  ];
+  assert.deepEqual(habitatNavigationTarget(item,restricted),{point:item.point,publicWay:false});
+  assert.deepEqual(habitatNavigationTarget(item,[...restricted,path({foot:'designated'},edge)]),
+    {point:[49.001,8],publicWay:true});
+  assert.deepEqual(habitatNavigationTarget({...item,geometry:null},[path({access:'yes'},edge)]),
+    {point:item.point,publicWay:false});
 });

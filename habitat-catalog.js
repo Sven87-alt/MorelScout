@@ -57,6 +57,10 @@ function withinRadius(geometry,[lat,lon],radius, boundaryOnly = false) {
   return false;
 }
 
+export function nearHabitatBoundary(geometry, point, radius) {
+  return withinRadius(geometry,point,radius,true);
+}
+
 async function readJson(url,signal,cache = 'no-cache') {
   const response = await fetch(url,{signal,cache});
   if (!response.ok) throw new Error('Habitat catalog HTTP '+response.status);

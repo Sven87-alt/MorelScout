@@ -3,13 +3,13 @@ import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
-import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
+import {distanceKm, observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, references, tables} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
-import {findHabitats, habitatCategory, habitatColors, loadHabitatDetails} from './habitat.js';
+import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
 
 const $ = id => document.getElementById(id);
@@ -31,6 +31,8 @@ let editing;
 let entries = [];
 let scanController;
 let detailController;
+let detailTrigger;
+let currentGps;
 const habitatDetails = new Map();
 let habitatResults;
 
@@ -346,11 +348,11 @@ function renderHabitatMarkers() {
         : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:6,dashArray:'2 2'})).addTo(sites);
       const label = habitatName(item);
       layer.bindTooltip(node('span',label));
-      const open = () => {
+      const open = trigger => {
         if (key === 'journal') location.hash = '#radar';
-        showHabitat(item);
+        showHabitat(item,trigger);
       };
-      layer.on('click',open);
+      layer.on('click',event => open(event.originalEvent?.target));
       const makeAccessible = pathLayer => {
         const path = pathLayer.getElement();
         if (!path) return;
@@ -360,7 +362,7 @@ function renderHabitatMarkers() {
         path.addEventListener('keydown',event => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            open();
+            open(path);
           }
         });
       };
@@ -371,10 +373,26 @@ function renderHabitatMarkers() {
   }
 }
 
-function clearHabitatDetail() {
+function highlightHabitat(item) {
+  const radar = maps.radar;
+  if (!radar) return;
+  radar.selection?.remove();
+  radar.selection = null;
+  if (!item) return;
+  const options = {color:'#152f25',weight:4,fill:false,interactive:false};
+  radar.selection = (item.geometry ? L.geoJSON(item.geometry,{...options,style:options})
+    : L.circleMarker(item.point,{...options,radius:10})).addTo(radar.map);
+}
+
+function clearHabitatDetail(restoreFocus = false) {
   detailController?.abort();
   detailController = null;
-  $('habitat-detail').replaceChildren();
+  highlightHabitat();
+  const detail = $('habitat-detail');
+  detail.hidden = true;
+  detail.replaceChildren();
+  if (restoreFocus) detailTrigger?.focus({preventScroll:true});
+  detailTrigger = null;
 }
 
 function clearHabitats() {
@@ -393,11 +411,7 @@ function clearHabitats() {
 
 function renderHabitatResults() {
   if (!habitatResults) return;
-  const covered = new Set([...habitatDetails.values()].flatMap(item =>
-    item.memberIds.map(id => item.kind+'/'+id)));
-  habitatItems = habitatResults.items.map(item => habitatDetails.get(item.id) ?? item)
-    .filter(item => !covered.has(item.kind+'/'+item.id))
-    .sort((a,b) => a.km-b.km);
+  habitatItems = [...habitatResults.items].sort((a,b) => a.km-b.km);
   $('habitat-other-legend').hidden = !habitatItems.some(item => habitatCategory(item) === 'other');
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
@@ -412,10 +426,7 @@ function renderHabitatResults() {
   if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
     node('p',[habitatLabel(item) && habitatType(item),t('unit.distance',{value:format(item.km)})].filter(Boolean).join(' · ')),
-    button(t('habitat.selectArea'),() => {
-      if (maps.radar) maps.radar.map.setView(item.point,Math.max(13,maps.radar.map.getZoom()));
-      showHabitat(item);
-    }))));
+    button(t('habitat.selectArea'),event => showHabitat(item,event.currentTarget)))));
 }
 
 function readTargets() {
@@ -447,18 +458,56 @@ function renderHabitatTargets() {
   if (!targets.length) $('habitat-targets').append(node('p',t('habitat.targetsEmpty')));
 }
 
-async function showHabitat(item) {
+async function showHabitat(item,trigger) {
   detailController?.abort();
   const controller = new AbortController();
   detailController = controller;
+  detailTrigger = trigger;
   const {signal} = controller;
   item = habitatDetails.get(item.id) ?? item;
   const detail = $('habitat-detail');
   const status = node('p');
+  status.setAttribute('role','status');
   const type = node('p');
   const explanation = node('p');
   const interested = node('p');
   const distance = node('p');
+  const gpsDistance = node('p');
+  gpsDistance.setAttribute('role','status');
+  const targetNotice = node('p');
+  const navigate = node('a',t('habitat.navigate'),'habitat-navigation-link');
+  navigate.target = '_blank';
+  navigate.rel = 'noopener noreferrer';
+  let gpsStatus = '';
+  const locate = button(t('gps.myLocation'),() => {
+    locate.disabled = true;
+    gpsStatus = t('gps.loading');
+    updateGpsDistance();
+    requestHabitatGps().then(position => {
+      if (signal.aborted) return;
+      currentGps = position;
+      gpsStatus = '';
+      updateGpsDistance();
+    }).catch(error => {
+      if (signal.aborted) return;
+      gpsStatus = t('habitat.navigationGps')+' '+t(error.message);
+      updateGpsDistance();
+    }).finally(() => { locate.disabled = false; });
+  });
+  let ways = [];
+  const updateNavigation = () => {
+    const target = habitatNavigationTarget(item,ways);
+    targetNotice.textContent = t(target.publicWay ? 'habitat.navigationPublicWay' : 'habitat.navigationApproximate');
+    const url = new URL('https://www.google.com/maps/dir/');
+    url.search = new URLSearchParams({api:'1',destination:target.point.join(','),travelmode:'walking'});
+    navigate.href = url.href;
+    updateGpsDistance();
+  };
+  const updateGpsDistance = () => {
+    gpsDistance.textContent = gpsStatus || (currentGps
+      ? t('habitat.navigationDistance',{distance:format(distanceKm(currentGps,item.point))})
+      : t('habitat.navigationGps'));
+  };
   const updateDetails = () => {
     const category = habitatCategory(item);
     type.textContent = (habitatLabel(item) ? habitatType(item) : '') + (item.catalogCode ? (habitatLabel(item) ? ' · ' : '')+item.catalogCode : '');
@@ -490,26 +539,61 @@ async function showHabitat(item) {
     const targets = readTargets().filter(target => target.id !== item.id);
     if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
   });
+  const close = button(t('habitat.closeDetail'),() => clearHabitatDetail(true));
+  const actions = node('div','','actions');
+  actions.append(navigate,locate,save);
+  close.classList.add('habitat-detail-close');
+  const title = node('h2',habitatName(item));
+  title.id = 'habitat-detail-title';
+  title.tabIndex = -1;
+  const header = node('header','','habitat-detail-header');
+  header.append(title,close);
+  const panel = node('article','','card');
+  panel.append(header,type,interested,explanation,distance,gpsDistance,targetNotice,sourceLabel,status,actions);
   updateDetails();
-  detail.replaceChildren(card(habitatName(item),type,interested,explanation,distance,sourceLabel,status,save));
-  requestAnimationFrame(() => {
-    if (!signal.aborted) detail.scrollIntoView({block:'nearest'});
+  updateNavigation();
+  detail.replaceChildren(panel);
+  detail.hidden = false;
+  detail.onkeydown = event => {
+    if (event.key === 'Escape') clearHabitatDetail(true);
+  };
+  detail.scrollTop = 0;
+  title.focus({preventScroll:true});
+  highlightHabitat(item);
+  cachedHabitatNavigationWays(item).then(cached => {
+    ways = cached;
+    if (!signal.aborted) updateNavigation();
   });
   if (item.geometry || item.catalog) return;
   try {
     const latest = await loadHabitatDetails(item,point,{
-      signal,outlineOnly:true,progress:stage => { status.textContent = t('habitat.progress.'+stage); },
+      signal,outlineOnly:true,progress:stage => { if (!signal.aborted) status.textContent = t('habitat.progress.'+stage); },
     });
     if (signal.aborted) return;
     item = latest;
     habitatDetails.set(item.id,item);
-    updateDetails();
-    renderHabitatResults();
+    highlightHabitat(item);
+    updateNavigation();
     status.textContent = item.oldestCache
       ? t('habitat.cachedDate',{date:displayDate(new Date(item.oldestCache).toISOString())}) : '';
   } catch {
     if (!signal.aborted) status.textContent = t('habitat.outlineError');
   }
+}
+
+function requestHabitatGps() {
+  return new Promise((resolve,reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('gps.unavailable'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      const position = [coords.latitude,coords.longitude];
+      if (validCoordinates(position)) resolve(position);
+      else reject(new Error('gps.failed'));
+    }, error => reject(new Error(error.code === 1 ? 'gps.denied' : 'gps.failed')),
+    {timeout:12000,maximumAge:30000});
+  });
 }
 
 function renderDraftMarker() {
@@ -566,7 +650,10 @@ document.querySelectorAll('[data-gps]').forEach(control => {
     status.textContent = t('gps.loading');
     navigator.geolocation.getCurrentPosition(({coords}) => {
       const position = [coords.latitude, coords.longitude];
-      if (search) setPoint(position, {source:'gps'});
+      if (search) {
+        currentGps = position;
+        setPoint(position, {source:'gps'});
+      }
       else {
         setJournalPoint(position);
         const captures = {gpsAccuracy:coords.accuracy,elevation:coords.altitude};
