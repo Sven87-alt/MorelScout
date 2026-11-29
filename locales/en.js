@@ -156,8 +156,6 @@ export default {
   "species.giantFalseMorel.description": "A folded, often pale cap. Toxicity and toxin levels can vary. Treat as potentially poisonous and do not eat it.",
   "species.thimbleCap.name": "Wrinkled thimble-cap",
   "species.thimbleCap.description": "The bell-shaped, often wrinkled cap attaches at the tip of the stem. It can be mistaken for a half-free morel. Treat it as potentially unsafe and do not eat it.",
-  "species.cupFungi.name": "Morel-associated cup fungi",
-  "species.cupFungi.description": "Cup-shaped fruiting bodies. Identified by the operator as morel-associated cup fungi. The identification has not been independently verified and the relationship to morels is unclear.",
   "species.wildGarlic.name": "Wild garlic",
   "species.wildGarlic.description": "Identified by the operator. Typical of moist, nutrient-rich broadleaf woodland. Wild garlic is an unreliable indicator of morels.",
   "species.primrose.name": "Primrose",
@@ -428,5 +426,17 @@ export default {
   "community.deleteNeedsOwner": "Sign in with the account that shared this find so its public report can be withdrawn before deletion.",
   "community.grid": "Approximate find area: {region}",
   "community.refresh": "Refresh public reports",
-  "community.markerStyle": "Species colours apply to private and public finds. Public markers have a dashed border."
+  "community.markerStyle": "Species colours apply to private and public finds. Public markers have a dashed border.",
+  "images.provisional": "Provisionally assigned imagery. It does not establish an identification or whether a specimen is safe to eat.",
+  "images.illustration": "AI-generated illustration. Not a photograph or an identification aid.",
+  "images.archive": "Drawing from the archive. Not an identification aid.",
+  "images.phenology": "Wild cherry, birch and apple blossom, ash buds and dandelions accompany personal phenological observations. The images show vegetation features and do not change the pear blossom season rule.",
+  "species.conifers.name": "Conifers",
+  "species.conifers.description": "The photographs show conifers without a confirmed genus identification.",
+  "species.autumnCrocus.name": "Autumn crocus",
+  "species.autumnCrocus.description": "A poisonous geophyte. The assigned images are insufficient to distinguish it from other species.",
+  "species.lilyIllustration.name": "Lily of the valley (illustration)",
+  "species.lilyIllustration.description": "Included as an illustration.",
+  "species.budArchive.name": "Bud drawing",
+  "species.budArchive.description": "Drawing kept in the archive."
 };

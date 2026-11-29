@@ -156,8 +156,6 @@ export default {
   "species.giantFalseMorel.description": "Gefalteter, oft heller Hut. Giftigkeit und Gehalte können variieren. Als potenziell giftig behandeln und keinesfalls essen.",
   "species.thimbleCap.name": "Böhmische Verpel",
   "species.thimbleCap.description": "Der glockige, oft runzelige Hut ist an der Stielspitze befestigt. Kann mit der Käppchenmorchel verwechselt werden. Als potenziell unverträglich behandeln und keinesfalls essen.",
-  "species.cupFungi.name": "Morchelbecherlinge",
-  "species.cupFungi.description": "Schalenförmige Fruchtkörper. Vom Betreiber als Morchelbecherlinge identifiziert. Unabhängige Bestätigung und genauer Zusammenhang mit Morcheln offen.",
   "species.wildGarlic.name": "Bärlauch",
   "species.wildGarlic.description": "Vom Betreiber identifiziert. Typisch für frische, nährstoffreiche Laubwaldstandorte. Kein sicherer Morchelzeiger.",
   "species.primrose.name": "Schlüsselblume",
@@ -428,5 +426,17 @@ export default {
   "community.deleteNeedsOwner": "Melde dich zuerst mit dem Konto an, das diesen Fund freigegeben hat, um die öffentliche Meldung vor dem Löschen zurückzuziehen.",
   "community.grid": "Ungefähre Fundregion: {region}",
   "community.refresh": "Öffentliche Meldungen aktualisieren",
-  "community.markerStyle": "Artfarben für private und öffentliche Funde. Öffentliche Marker haben einen gestrichelten Rand."
+  "community.markerStyle": "Artfarben für private und öffentliche Funde. Öffentliche Marker haben einen gestrichelten Rand.",
+  "images.provisional": "Vorläufig zugeordnetes Bildmaterial. Keine bestätigte Artbestimmung und keine Verzehrfreigabe.",
+  "images.illustration": "KI-generierte Illustration. Kein Foto und keine Bestimmungshilfe.",
+  "images.archive": "Zeichnung aus dem Archiv. Keine Bestimmungshilfe.",
+  "images.phenology": "Wildkirsch-, Birken- und Apfelblüte, Eschenknospen und Löwenzahn ergänzen persönliche phänologische Beobachtungen. Die Abbildungen zeigen Vegetationsmerkmale und ändern die Saisonregel zur Birnenblüte nicht.",
+  "species.conifers.name": "Nadelbäume",
+  "species.conifers.description": "Die Aufnahmen zeigen Nadelbäume ohne gesicherte Zuordnung zu einer Gattung.",
+  "species.autumnCrocus.name": "Herbstzeitlose",
+  "species.autumnCrocus.description": "Giftiger Geophyt. Eine Bildzuordnung reicht zur Abgrenzung gegenüber anderen Arten nicht aus.",
+  "species.lilyIllustration.name": "Maiglöckchen (Illustration)",
+  "species.lilyIllustration.description": "Als Illustration hinterlegt.",
+  "species.budArchive.name": "Knospenzeichnung",
+  "species.budArchive.description": "Im Archiv abgelegte Zeichnung."
 };

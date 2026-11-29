@@ -1,3 +1,4 @@
+import {imagesFor} from './image-catalog.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
 import {observationData, observationFields, outcomes, phenologyMaxAge, regions, seasonPhase, summarizeVisits, visitOutcome} from './observations.js';
@@ -409,24 +410,38 @@ $('scan').onclick = async () => {
   }
 };
 
+const packagePortraits = [
+  ['trees','conifers','',[]], ['plants','autumnCrocus','Colchicum autumnale',[]],
+  ['gallery','lilyIllustration','',[]], ['gallery','budArchive','',[]],
+];
+const portraits = [...species, ...packagePortraits.filter(([,id]) => imagesFor(id).length)];
+
+function packageGallery(id) {
+  const photos = imagesFor(id);
+  if (!photos.length) return [];
+  const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : 'provisional';
+  return [node('p',t('images.'+type)),gallery(photos.map(image => image.pfad),t('species.'+id+'.name'))];
+}
+
 function renderSpecies(filter = 'all') {
-  const filters = ['all', ...new Set(species.map(([category]) => category))];
+  const filters = ['all', ...new Set(portraits.map(([category]) => category))];
   $('filters').replaceChildren(...filters.map(category => {
     const control = button(t('filter.' + category), () => renderSpecies(category));
     control.setAttribute('aria-pressed', String(category === filter));
     return control;
   }));
-  $('species').replaceChildren(...species.filter(([category]) => filter === 'all' || category === filter)
+  $('species').replaceChildren(...portraits.filter(([category]) => filter === 'all' || category === filter)
     .map(([category,id,latin,photos]) => {
       const key = 'species.' + id;
       const name = t(key + '.name');
-      const plant = category === 'plants' || category === 'trees' || (category === 'habitat' && id !== 'cupFungi');
+      const plant = category === 'plants' || category === 'trees' || (category === 'habitat');
       const source = node('a', t(plant ? 'species.plantReference' : 'species.reference'));
       const query = encodeURIComponent(latin.split(' ').slice(0,2).join(' '));
       source.href = 'https://www.gbif.org/species/search?q=' + query;
       const description = category === 'lookalikes' ? t('editor.profilePending') : t(key + '.description');
       return card(name, node('em', latin), node('p', description),
         ...(latin ? [source] : []),
+        ...packageGallery(id),
         ...(photos.length ? [node('p',t('editor.ownerPhoto')), gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
     }));
 }
@@ -865,7 +880,19 @@ function renderChapter([id, count, sources, tableKind]) {
     sourceList.append(item);
   }
   const chapter = node('article', '', 'card');
+  const illustrations = {
+    phenology:['wildCherry','birch','pear','apple','ash','dandelion'],
+    identification:['falseMorel','giantFalseMorel','thimbleCap'],
+    halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'],
+    plants:['wildGarlic','autumnCrocus','lilyIllustration'],
+  };
+  const groups = illustrations[id] ?? [];
   chapter.append(node('h3',t(key + '.title')), ...paragraphs,
+    ...(id === 'phenology' && groups.some(group => imagesFor(group).length) ? [node('p',t('images.phenology'))] : []),
+    ...groups.flatMap(group => {
+      const illustrations = packageGallery(group);
+      return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
+    }),
     ...(tableKind ? [chapterTable(tableKind)] : []),
     ...(sources.length ? [node('h4',t('bio.label')), sourceList] : []));
   return chapter;
