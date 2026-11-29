@@ -1,5 +1,5 @@
 const key = 'morelscout.search-location.v1';
-const defaults = {point:[49.12,8.85], center:[49.12,8.85], zoom:11, radius:10, source:'manual', label:''};
+const defaults = {point:[49.12,8.85], center:[49.12,8.85], zoom:11, radius:5, source:'manual', label:''};
 
 export function validCoordinates(value) {
   return Array.isArray(value) && value.length === 2 && value.every(Number.isFinite)
