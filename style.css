@@ -65,3 +65,6 @@ footer{padding:2rem 0;color:var(--muted)}
 .find-marker:focus-visible{outline:3px solid #172d20;border-radius:50%;outline-offset:-4px}
 .public-find .find-marker-dot{border-style:dashed}
 .find-popup p{margin:.15rem 0}
+
+.toxic-species{border-color:#b84a43;border-inline-start:4px solid #a7332c}
+.species-toxicity{display:table;margin:.5rem 0;padding:.2rem .55rem;border-radius:.35rem;background:#fae7e5;color:#821e17;font-weight:750}

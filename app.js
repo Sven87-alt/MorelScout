@@ -419,11 +419,13 @@ const portraits = [...species, ...packagePortraits.filter(([,id]) => imagesFor(i
 function packageGallery(id) {
   const photos = imagesFor(id);
   if (!photos.length) return [];
-  const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : 'provisional';
+  const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : null;
   const label = id === 'giantFalseMorel' ? t('images.yellowGiant') : t('species.'+id+'.name');
   return [...(id === 'giantFalseMorel' ? [node('p',label)] : []),
-    node('p',t('images.'+type)),gallery(photos.map(image => image.pfad),label)];
+    ...(type ? [node('p',t('images.'+type))] : []),gallery(photos.map(image => image.pfad),label)];
 }
+
+const toxicSpecies = new Set(['falseMorel','giantFalseMorel','autumnCrocus']);
 
 function renderSpecies(filter = 'all') {
   const filters = ['all', ...new Set(portraits.map(([category]) => category))];
@@ -440,11 +442,15 @@ function renderSpecies(filter = 'all') {
       const source = node('a', t(plant ? 'species.plantReference' : 'species.reference'));
       const query = encodeURIComponent(latin.split(' ').slice(0,2).join(' '));
       source.href = 'https://www.gbif.org/species/search?q=' + query;
-      const description = category === 'lookalikes' ? t('editor.profilePending') : t(key + '.description');
-      return card(name, node('em', latin), node('p', description),
+      const toxic = toxicSpecies.has(id);
+      const portrait = card(name, node('em', latin),
+        ...(toxic ? [node('p',t('species.toxic'),'species-toxicity')] : []),
+        node('p',t(key + '.description')),
         ...(latin ? [source] : []),
         ...packageGallery(id),
         ...(photos.length ? [node('p',t('editor.ownerPhoto')), gallery(photos.map(photo => 'photos/' + photo + '.jpg'), name)] : []));
+      if (toxic) portrait.classList.add('toxic-species');
+      return portrait;
     }));
 }
 
