@@ -393,7 +393,8 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   for (const id of ['weather-result','terrain-result','archive-result']) $(id)?.replaceChildren();
   renderLocalRadar();
   if (activeMap === 'radar') updateTerrain(true);
-  clearHabitats();
+  if (habitatsVisible) scanHabitats(false,true);
+  else clearHabitats();
 
 }
 
@@ -790,10 +791,9 @@ document.querySelectorAll('[data-gps]').forEach(control => {
           const radar = maps.radar;
           if (!radar.gpsMarker) radar.gpsMarker = L.circleMarker(position,{radius:8,color:'#ffffff',weight:3,fillColor:'#268cff',fillOpacity:1,interactive:false}).addTo(radar.map);
           radar.gpsMarker.setLatLng(position).bringToFront();
-          const wasVisible=habitatsVisible;
           searchLocation.zoom=$('radar-map-modal').open?16:radar.map.getZoom();
           setPoint(position,{source:'gps'});
-          if(wasVisible)scanHabitats(false);
+
         } else setPoint(position, {source:'gps'});
       }
       else {
@@ -860,8 +860,8 @@ $('scan').onclick = () => {
   scanHabitats(false);
 };
 syncHabitatToggle();
-async function scanHabitats(fit) {
-  clearHabitats();
+async function scanHabitats(fit,retain=false) {
+  if(retain){scanController?.abort();clearHabitatDetail();habitatDetails.clear();habitatResults=null;$('habitats').replaceChildren();$('habitat-status').textContent='';}else clearHabitats();
   habitatsVisible = true;
   syncHabitatToggle();
   const controller = new AbortController();
@@ -892,7 +892,7 @@ async function scanHabitats(fit) {
   } catch (error) {
     if (scanController !== controller) return;
     scanController = null;
-    habitatsVisible = false;
+    if(!retain) habitatsVisible = false;
     syncHabitatToggle();
     console.warn('Habitat search failed',error.message);
     status.textContent = language === 'de' ? 'Habitatkataster konnte nicht ausgewertet werden.' : 'Habitat catalog analysis failed.';
