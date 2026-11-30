@@ -851,3 +851,5 @@ main:has(> .founder-card:target) + footer { display: none; }
 
 /* Compact, readable map attribution overlay; preserve provider credits. */
 #radar .leaflet-control-attribution{background:rgba(12,30,22,.78)!important;color:#f0f3ed!important;font-size:10px!important;line-height:1.35!important;padding:2px 5px!important;max-width:100%;box-sizing:border-box;white-space:normal;text-align:right;border-radius:5px 0 0 0;text-shadow:0 1px 2px #000}#radar .leaflet-control-attribution a{color:#e8d18c!important;text-decoration:underline}#radar .leaflet-control-attribution svg{vertical-align:middle}
+
+#radar .history-cluster{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:3px;padding:2px!important;font-size:11px!important;min-width:0!important;min-height:0!important;width:42px!important;height:30px!important;border-radius:16px!important}#radar .history-cluster svg{width:13px;height:13px;flex-shrink:0}#radar .compact-habitat-cluster{display:grid;place-items:center;background:#173c29ee;border:2px solid #e9c35d;border-radius:50%;color:#fff;font-size:12px;font-weight:700;box-sizing:border-box}

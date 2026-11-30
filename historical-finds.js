@@ -68,12 +68,12 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         marker.on('popupopen',()=>{if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});
         marker.on('popupclose',()=>{if(circle){layer.removeLayer(circle);circle=null;}});
       }
-      const cells=new Map();
-      for(const record of records){const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/56)+'/'+Math.floor(p.y/56);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
+      const cells=new Map(), spacing=map.getZoom()<10?120:map.getZoom()<13?85:56;
+      for(const record of records){const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
       for(const items of cells.values()){
         if(items.length===1||map.getZoom()>=17){items.forEach(draw);continue;}
         const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
-        const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[56,34],iconAnchor:[28,17]});
+        const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+label('Fundnachweise','records')}).addTo(layer).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
       }
       status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view')+(failed?label(' · Daten teilweise nicht geladen',' · some data unavailable'):'');
