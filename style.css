@@ -145,9 +145,11 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 .season-current p{margin:.2rem 0}
 .season-rating{display:inline-block;padding:.13rem .42rem;border-radius:.35rem;font-size:.88rem;font-weight:650}
 .season-missing{background:#e9ebea;color:#3f4943}
-.season-low,.season-veryLow,.season-outside{background:#f8dfdb;color:#751b19}
+.season-outside{background:#e9ebea;color:#3f4943}
+.season-veryLow{background:#ef7777;color:#551414}
+.season-low{background:#ffb35c;color:#603500}
 .season-moderate{background:#f9ecb7;color:#574002}
-.season-good{background:#dcedd8;color:#204d2f}
+.season-good{background:#36df40;color:#103d13}
 
 .season-year,.season-legend{list-style:none;padding:0;display:grid;gap:.4rem}
 .season-year{grid-template-columns:repeat(12,minmax(0,1fr));margin:.65rem 0 1rem}
