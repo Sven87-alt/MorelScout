@@ -219,7 +219,9 @@ const confirmedLocations = Object.freeze([
   {point:[51.85786,13.91543],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
   {point:[49.0639,8.77221],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
   {point:[48.9863,8.77298],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
-  {point:[48.99536,8.78439],species:'cup',latin:'Disciotis venosa',color:'#875c38'}
+  {point:[48.99536,8.78439],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
+  {point:[49.06428,8.77274],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
+  {point:[49.06429,8.77267],species:'yellow',latin:'Morchella esculenta agg.',color:'#a05b00'}
 ]);
 function renderConfirmedLocations(layer) {
   for (const site of confirmedLocations) {
