@@ -585,3 +585,8 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 #habitat-legend .habitat-orchard::before {background:#ff9b43!important;}
 #habitat-legend .habitat-floodplain::before {background:#25d9ca!important;}
 #habitat-legend .habitat-transition::before {background:#c19aff!important;}
+
+.radar-map-actions #scan {display:grid;place-items:center;padding:0;}
+.radar-map-actions #scan[aria-pressed=true] {color:#e9bd57;border-color:#e9bd57;}
+.radar-map-actions #scan[aria-busy=true] svg {display:none;}
+.radar-map-actions #scan[aria-busy=true]::before {margin:0;}
