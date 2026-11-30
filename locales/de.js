@@ -1,6 +1,6 @@
 export default {
   "journal.hero.title": "Dein persönliches Pilzfundbuch",
-  "journal.hero.tagline": "Spezialist für Morcheln. Begleiter für das gesamte Pilzjahr.",
+  "journal.hero.tagline": "Begleiter für das gesamte Pilzjahr.",
   "journal.hero.gps": "GPS-gestützte Funddokumentation",
   "journal.hero.year": "Ganzjährig für sämtliche Pilzarten",
   "journal.hero.photos": "Fotos und persönliche Beobachtungen",
