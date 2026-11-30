@@ -28,6 +28,7 @@
 <main>
 <section id="radar">
   <header class="intro"><div><h1 data-i18n="radar.title">Habitatradar</h1><p data-i18n="radar.intro">Erkunde Landschaftsmerkmale rund um deinen Suchpunkt.</p></div></header>
+  <article class="card"><h2 data-i18n="learning.title">Gemeinsam machen wir MorelScout besser.</h2><p data-i18n="learning.intro">Unser Ziel ist ein lernendes Prognosesystem, das historische Funddaten, Wetterbedingungen und freiwillig bereitgestellte Beobachtungen verbindet. Verlässliche Fundberichte können künftig helfen, regionale Suchfenster und Wachstumsbedingungen besser einzuschätzen.</p><p data-i18n="learning.status">Die lernende Auswertung ist in Entwicklung. Testmeldungen fließen nicht in die Prognose ein. Private Fundbuchdaten werden dafür nicht automatisch übertragen.</p></article>
   <div class="dashboard">
     <article class="card map-card"><h2 data-i18n="radar.area">Suchgebiet</h2><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><p class="legend"><span class="blue" data-i18n="legend.private">Private Funde ohne Artfarbe</span></p>
     <div id="habitat-legend" class="legend"><span class="habitat-orchard" data-i18n="habitat.legend.orchard">Streuobstwiesen und Obstflächen</span><span class="habitat-floodplain" data-i18n="habitat.legend.floodplain">Auwälder und potenzielle Auwaldstandorte</span><span class="habitat-transition" data-i18n="habitat.legend.transition">Nadelwald-Wiesen-Übergänge</span><span class="habitat-other" id="habitat-other-legend" data-i18n="habitat.legend.other" hidden>Weitere kartierte Flächen</span></div><div class="community-legend"></div><div class="community-status" role="status"></div></article>
@@ -59,6 +60,7 @@
 <section id="wissen"><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Boden, Saison und Merkmale im Gelände.</p></div></header><div id="knowledge-contents" class="knowledge-contents" role="navigation" data-i18n-label="knowledge.contents"></div><div id="knowledge" class="knowledge-chapters"><section class="knowledge-group" id="wissen-sites"></section><section class="knowledge-group" id="wissen-conditions"></section><section class="knowledge-group" id="wissen-season"></section><section class="knowledge-group" id="wissen-field"></section></div></section>
 <section id="fundbuch">
   <header class="intro"><div><h1 data-i18n="nav.journal">Fundbuch</h1><p data-i18n="journal.intro">Verwalte deine Funde und sichere sie als Datei.</p></div></header>
+  <p class="card" data-i18n="learning.journal">Dokumentiere deine Funde möglichst genau. Freiwillig freigegebene Beobachtungen sollen künftig die regionalen Prognosen verbessern.</p>
   <div class="dashboard">
     <article class="card map-card"><h2 data-i18n="journal.map">Fundkarte</h2><p id="journal-search-point"></p><button type="button" data-gps="search" class="secondary" data-i18n="gps.myLocation">Mein Standort</button><div id="journal-map" class="map" aria-label="Karte der Fundorte" data-i18n-label="journal.mapLabel"></div><p data-i18n="journal.localMap">Die Fundkarte zeigt deine Punkte ohne externe Kartendaten. Eine Basiskarte kannst du für diese Ansicht ausdrücklich laden.</p><button type="button" id="journal-tiles" class="secondary" data-i18n="journal.loadTiles">Externe Basiskarte laden</button><div id="journal-layers"></div><div class="community-legend"></div><div class="community-status" role="status"></div><p data-i18n="journal.mapHint">Klicke auf die Karte, um den Fundort zu setzen.</p></article>
     <form id="entry-form" class="card"><h2 id="entry-title" data-i18n="journal.new">Fund eintragen</h2><div class="fields"><label><span data-i18n="journal.latitude">Breitengrad</span><input name="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-i18n="journal.longitude">Längengrad</span><input name="lon" type="number" min="-180" max="180" step="any" required></label></div>
@@ -76,6 +78,7 @@
 </section>
 <section id="community">
   <header class="intro"><div><h1 data-i18n="nav.community">Community</h1><p data-i18n="experience.intro">Persönliche Erfahrungsberichte von Mitgliedern rund um die Morchelsuche.</p></div></header>
+  <p class="card" data-i18n="learning.forum">Deine regionalen Fundberichte können künftig zur Verbesserung der Morchelprognosen beitragen.</p>
   <button id="experience-refresh" type="button" class="secondary" data-i18n="experience.refresh">Erfahrungsberichte aktualisieren</button>
   <div id="experience-actions"></div>
   <p id="experience-status" role="status"></p>
