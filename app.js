@@ -1,3 +1,4 @@
+import {morelPin} from './morel-pin.js';
 import {installHistoricalFinds} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
@@ -232,10 +233,10 @@ function configureMap(key, map, click) {
 
 }
 
-function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false) {
+function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false, confirmed = false, usePin = true) {
   const dot = node('span','','find-marker-dot');
   dot.style.setProperty('--marker-color',color);
-  const icon = L.divIcon({
+  const icon = usePin ? morelPin(L,color,{dashed:isPublic&&!confirmed,offset}) : L.divIcon({
     className:'find-marker' + (isPublic ? ' public-find' : ''),
     html:dot, iconSize:[36,36], iconAnchor:[18-offset[0],18-offset[1]], popupAnchor:[offset[0],offset[1]-12],
   });
@@ -260,7 +261,7 @@ function renderConfirmedLocations(layer) {
     const popup = node('div','','find-popup');
     popup.append(node('strong',name),node('p',site.latin),node('p',t('public.confirmedExact')));
     const offset = site.point[0] === 49.06428 ? [-12,0] : site.point[0] === 49.06429 ? [12,0] : [0,0];
-    mapDot(layer,site.point,communitySpecies[site.species]?.color ?? site.color,name,popup,offset,true);
+    mapDot(layer,site.point,communitySpecies[site.species]?.color ?? site.color,name,popup,offset,true,true);
   }
 }
 
@@ -1057,7 +1058,7 @@ function renderEntryMarkers(layers) {
       const spread = colocated.length === 1 ? 0 : Math.max(36,colocated.length*6);
       mapDot(outcome === 'none' ? layer.zero : layer.entries, [entry.lat, entry.lon], color,
         [entry.kind, t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '),
-        undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread]);
+        undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread],false,false,outcome==='found' && !!species && species !== communitySpecies.other);
     });
   }
 }
