@@ -233,10 +233,10 @@ function configureMap(key, map, click) {
 
 }
 
-function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false, confirmed = false, usePin = true) {
+function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false, confirmed = false, pinKind = 'morel') {
   const dot = node('span','','find-marker-dot');
   dot.style.setProperty('--marker-color',color);
-  const icon = usePin ? morelPin(L,color,{dashed:isPublic&&!confirmed,offset}) : L.divIcon({
+  const icon = pinKind ? morelPin(L,color,{dashed:isPublic&&!confirmed,offset,kind:pinKind}) : L.divIcon({
     className:'find-marker' + (isPublic ? ' public-find' : ''),
     html:dot, iconSize:[36,36], iconAnchor:[18-offset[0],18-offset[1]], popupAnchor:[offset[0],offset[1]-12],
   });
@@ -1051,14 +1051,14 @@ function renderEntryMarkers(layers) {
       const outcome = visitOutcome(entry);
       if (outcome === 'none' && !layer.zero) return;
       const species = communitySpecies[speciesForName(entry.kind)];
-      const color = outcome === 'none' ? '#626779' : species?.color ?? '#777b76';
+      const color = outcome === 'none' ? '#626779' : species?.color ?? '#858d89';
       const colocated = places.get(entry.lat + '/' + entry.lon);
       const index = colocated.indexOf(entry.id);
       const angle = index * Math.PI * 2 / colocated.length;
       const spread = colocated.length === 1 ? 0 : Math.max(36,colocated.length*6);
       mapDot(outcome === 'none' ? layer.zero : layer.entries, [entry.lat, entry.lon], color,
         [entry.kind, t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '),
-        undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread],false,false,outcome==='found' && !!species && species !== communitySpecies.other);
+        undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread],false,false,outcome==='none' ? 'none' : outcome==='found' ? (species && species !== communitySpecies.other ? 'morel' : 'other') : false);
     });
   }
 }
