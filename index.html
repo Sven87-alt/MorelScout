@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#eef1eb">
+<meta name="theme-color" content="#102319">
 <meta name="description" content="MorelScout hilft bei der Morchelsuche mit Habitatradar, Artenlexikon, Wissen zu Standort und Saison sowie einem privaten Fundbuch.">
 <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="morelscout-icon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="morelscout-icon-192.png">
-<title>MorelScout 0.5.1 Beta</title>
+<title>MorelScout 0.6 – Woodland Edition</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -59,7 +59,7 @@
 <section id="wissen"><header class="intro"><div><h1 data-i18n="nav.knowledge">Wissen</h1><p data-i18n="knowledge.intro">Lebensräume, Boden, Saison und Merkmale im Gelände.</p></div></header><div id="knowledge-contents" class="knowledge-contents" role="navigation" data-i18n-label="knowledge.contents"></div><div id="knowledge" class="knowledge-chapters"><section class="knowledge-group" id="wissen-sites"></section><section class="knowledge-group" id="wissen-conditions"></section><section class="knowledge-group" id="wissen-season"></section><section class="knowledge-group" id="wissen-field"></section></div></section>
 <section id="fundbuch">
   <header class="intro"><div><h1 data-i18n="nav.journal">Fundbuch</h1><p data-i18n="journal.intro">Verwalte deine Funde und sichere sie als Datei.</p></div></header>
-  <p class="card" data-i18n="learning.journal">Dokumentiere deine Funde möglichst genau. Freiwillig freigegebene Beobachtungen sollen künftig die regionalen Prognosen verbessern.</p>
+  <div id="woodland-journal-stats" aria-live="polite"></div><p class="card" data-i18n="learning.journal">Dokumentiere deine Funde möglichst genau. Freiwillig freigegebene Beobachtungen sollen künftig die regionalen Prognosen verbessern.</p>
   <div class="dashboard">
     <article class="card map-card"><h2 data-i18n="journal.map">Fundkarte</h2><p id="journal-search-point"></p><button type="button" data-gps="search" class="secondary" data-i18n="gps.myLocation">Mein Standort</button><div id="journal-map" class="map" aria-label="Karte der Fundorte" data-i18n-label="journal.mapLabel"></div><div id="journal-layers"></div><div class="community-legend"></div><div class="community-status" role="status"></div><p data-i18n="journal.mapHint">Klicke auf die Karte, um den Fundort zu setzen.</p></article>
     <form id="entry-form" class="card"><h2 id="entry-title" data-i18n="journal.new">Fund eintragen</h2><div class="fields"><label><span data-i18n="journal.latitude">Breitengrad</span><input name="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-i18n="journal.longitude">Längengrad</span><input name="lon" type="number" min="-180" max="180" step="any" required></label></div>
