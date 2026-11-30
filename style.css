@@ -621,17 +621,20 @@ main:has(> .founder-card:target) + footer { display: none; }
   color: var(--about-ink);
 }
 
-.founder-card .page-back {
-  width: 38px;
-  height: 29px;
-  font-size: 19px;
+.about-photo { position: relative; }
+
+.about-photo .page-back {
+  position: absolute;
+  top: 0;
+  left: 2%;
+  width: max(44px, 8%);
+  height: max(28px, 20%);
 }
 
 .about-panorama {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 10px;
 }
 
 .founder-copy {
