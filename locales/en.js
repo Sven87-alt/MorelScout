@@ -1,4 +1,10 @@
 export default {
+  "journal.hero.title": "Your personal mushroom journal",
+  "journal.hero.tagline": "Specialist in morels. Your companion throughout the mushroom year.",
+  "journal.hero.gps": "GPS-assisted find documentation",
+  "journal.hero.year": "All mushroom species, all year round",
+  "journal.hero.photos": "Photos and personal observations",
+  "journal.hero.rediscover": "Rediscover your own finding spots",
   'habitat.catalog.birchWoodland':'Birch woodland',
   'habitat.guide.birch':'Potential black morel habitat where soil and site conditions are suitable.',
   "environment.title": "Current site conditions",
