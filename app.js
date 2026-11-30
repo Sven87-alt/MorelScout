@@ -216,7 +216,10 @@ function mapDot(layer, coords, color, label, content = node('span',label), offse
 const confirmedLocations = Object.freeze([
   {point:[49.00067,8.74115],species:'yellow',latin:'Morchella esculenta agg.',color:'#a05b00'},
   {point:[49.08719,8.79713],species:'yellow',latin:'Morchella esculenta agg.',color:'#a05b00'},
-  {point:[51.85786,13.91543],species:'cup',latin:'Disciotis venosa',color:'#875c38'}
+  {point:[51.85786,13.91543],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
+  {point:[49.0639,8.77221],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
+  {point:[48.9863,8.77298],species:'cup',latin:'Disciotis venosa',color:'#875c38'},
+  {point:[48.99536,8.78439],species:'cup',latin:'Disciotis venosa',color:'#875c38'}
 ]);
 function renderConfirmedLocations(layer) {
   for (const site of confirmedLocations) {
