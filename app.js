@@ -359,7 +359,7 @@ function isOtherOrchard(item) {
 
 function renderHabitatMarkers() {
   for (const [key,{map,sites,habitatLayers}] of Object.entries(maps)) {
-    const displayed = habitatItems.filter(item => !isOtherOrchard(item) || map.getZoom() >= 14);
+    const displayed = habitatItems.filter(item => !isOtherOrchard(item) || map.getZoom() >= 12);
     const visible = new Set(displayed.map(item => item.id));
     for (const [id,{layer}] of habitatLayers) {
       if (visible.has(id)) continue;
