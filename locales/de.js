@@ -1,11 +1,4 @@
 export default {
-  'public.operatorConfirmed': 'Vom Betreiber bestätigter Fundstandort',
-  "compass.toggle": "Gerätekompass",
-  "compass.north": "Nordpfeil. Tippe, um den Gerätekompass einzuschalten.",
-  "compass.waiting": "Gerätekompass wird gestartet.",
-  "compass.active": "Der Pfeil zeigt die Ausrichtung des Geräts. Die Karte bleibt nach Norden ausgerichtet.",
-  "compass.unavailable": "Kein Kompasssignal verfügbar. Der Pfeil zeigt Kartennorden.",
-  "compass.denied": "Kompassfreigabe verweigert. Der Pfeil zeigt Kartennorden.",
   "nav.label": "Hauptnavigation",
   "nav.radar": "Radar",
   "nav.species": "Artenlexikon",
