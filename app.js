@@ -389,12 +389,16 @@ function renderHabitatMarkers() {
     for (const item of displayed) {
       const previous = habitatLayers.get(item.id);
       const category = habitatCategory(item);
-      if (previous?.geometry === item.geometry && previous?.category === category) continue;
-      if (previous) sites.removeLayer(previous.layer);
       const secondary = isOtherOrchard(item);
-      const style = {color:habitatColors[category],weight:secondary ? 1 : 2,fillOpacity:secondary ? .50 : .55,opacity:secondary ? 1 : 1};
-      const layer = (item.geometry ? L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})
-        : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:secondary ? 7 : 6,dashArray:'2 2'})).addTo(sites);
+      const overview = key === 'radar' && map.getZoom() < 14;
+      const markerMode = overview || !item.geometry;
+      if (previous?.geometry === item.geometry && previous?.category === category && previous?.markerMode === markerMode) continue;
+      if (previous) sites.removeLayer(previous.layer);
+      const color = ({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff'})[category] || habitatColors[category];
+      const style = {color,weight:secondary ? 2 : 3,fillColor:color,fillOpacity:secondary ? .48 : .65,opacity:1};
+      const layer = (markerMode
+        ? L.circleMarker(item.point,{...style,color:'#fff8e7',weight:2,fillOpacity:.95,bubblingMouseEvents:false,radius:secondary ? 5 : 7})
+        : L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})).addTo(sites);
       const label = habitatName(item);
       layer.bindTooltip(node('span',label));
       const open = trigger => {
@@ -415,9 +419,9 @@ function renderHabitatMarkers() {
           }
         });
       };
-      if (item.geometry) layer.eachLayer(makeAccessible);
+      if (!markerMode) layer.eachLayer(makeAccessible);
       else makeAccessible(layer);
-      habitatLayers.set(item.id,{layer,geometry:item.geometry,category});
+      habitatLayers.set(item.id,{layer,geometry:item.geometry,category,markerMode});
     }
   }
 }
