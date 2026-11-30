@@ -425,7 +425,6 @@ function clearHabitats() {
   habitatResults = null;
   $('scan').disabled = false;
   $('habitat-preview').hidden = true;
-  $('habitat-other-legend').hidden = true;
   for (const id of ['habitats','habitat-status','habitat-progress']) $(id).replaceChildren();
   habitatItems = [];
   renderHabitatMarkers();
@@ -433,11 +432,10 @@ function clearHabitats() {
 
 function renderHabitatResults() {
   if (!habitatResults) return;
-  habitatItems = [...habitatResults.items].sort((a,b) => a.km-b.km);
-  $('habitat-other-legend').hidden = !habitatItems.some(item => habitatCategory(item) === 'other');
+  habitatItems = habitatResults.items.filter(item => ['orchard','floodplain','transition'].includes(habitatCategory(item))).sort((a,b) => a.km-b.km);
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
-  $('habitat-preview').hidden = !habitatResults.items.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
+  $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
   if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
