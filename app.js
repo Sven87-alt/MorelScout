@@ -52,7 +52,7 @@ function syncHabitatToggle() {
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
   control.setAttribute('aria-label',label);
   control.title = label;
-  control.querySelector('.habitat-eye-slash').style.display = habitatsVisible ? 'none' : '';
+
 }
 
 let journalReadable = true;
