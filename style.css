@@ -651,3 +651,5 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 #ueber-morelscout .about-feature p{font-size:inherit;margin:0}
 #ueber-morelscout .founder-closing{padding:8px 0;margin:9px 0}
 #ueber-morelscout .about-sources{padding:7px 10px}
+
+#ueber-morelscout .about-title-art{float:right;width:clamp(54px,15vw,120px);margin:0 0 4px 8px;line-height:0}#ueber-morelscout .about-title-art svg{width:100%;height:auto}#ueber-morelscout .about-tagline{clear:none}#ueber-morelscout .about-tagline+ .about-heading{clear:both}
