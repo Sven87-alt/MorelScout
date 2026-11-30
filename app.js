@@ -47,7 +47,6 @@ const habitatGlyphs={orchard:'<path d="M12 7c-5-5-10 0-8 6s5 8 8 5c3 3 6 1 8-5s-
 function habitatSymbol(category,color){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="'+color+'" stroke="white"/><g fill="none" stroke="#172a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(habitatGlyphs[category]||'')+'</g></svg>';}
 function syncHabitatToggle() {
   const control = $('scan');
-  for(const [cls,category,color] of [['habitat-orchard','orchard','#ff9b43'],['habitat-floodplain','floodplain','#25d9ca'],['habitat-transition','transition','#c19aff'],['habitat-birch','birch','#b9e65b']]){const el=document.querySelector('#habitat-legend .'+cls);if(el){if(!el.querySelector('svg')){const holder=document.createElement('i');holder.className='habitat-legend-icon';holder.innerHTML=habitatSymbol(category,color);el.prepend(holder);}}}
   for (const id of ['habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
   control.setAttribute('aria-pressed',String(habitatsVisible));
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
@@ -412,7 +411,7 @@ function renderHabitatMarkers() {
       const color = ({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category] || habitatColors[category];
       const style = {color,weight:secondary ? 2 : 3,fillColor:color,fillOpacity:secondary ? .48 : .65,opacity:1};
       const layer = (markerMode
-        ? L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[16,16],iconAnchor:[8,8]}),bubblingMouseEvents:false,keyboard:true})
+        ? L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false,keyboard:true})
         : L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})).addTo(sites);
       const label = habitatName(item);
       layer.bindTooltip(node('span',label));
