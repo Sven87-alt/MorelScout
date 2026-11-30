@@ -47,7 +47,7 @@ const habitatGlyphs={orchard:'<path d="M12 7c-5-5-10 0-8 6s5 8 8 5c3 3 6 1 8-5s-
 function habitatSymbol(category,color){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="'+color+'" stroke="white"/><g fill="none" stroke="#172a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(habitatGlyphs[category]||'')+'</g></svg>';}
 function syncHabitatToggle() {
   const control = $('scan');
-  for (const id of ['habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
+  for (const id of ['habitat-panel','habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
   control.setAttribute('aria-pressed',String(habitatsVisible));
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
   control.setAttribute('aria-label',label);
