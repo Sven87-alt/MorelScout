@@ -309,3 +309,5 @@ body{background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemF
 
 /* Rotate the selected morel photograph in the gallery and full-size view. */
 .lexicon-gallery img[src$='/1778.webp'],.lexicon-gallery img[src$='/1778.jpg'],#photo-dialog img[src$='/1778.jpg']{transform:rotate(180deg)}
+
+.lexicon-gallery img[src$='/1777.webp'],.lexicon-gallery img[src$='/1777.jpg'],#photo-dialog img[src$='/1777.jpg']{transform:rotate(180deg)}
