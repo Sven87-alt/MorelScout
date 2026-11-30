@@ -66,6 +66,35 @@ function yearBar(months,status,todayDate) {
   return calendar;
 }
 
+function compactSeason(months,status,today,forecast,output) {
+  const details = element('details','','season-expand');
+  details.open = output.querySelector('.season-expand')?.open ?? false;
+  const summary = element('summary','','season-compact');
+  summary.append(element('span',t('season.history'),'season-compact-title'));
+  const grid = element('div','','season-compact-grid');
+  const grades = ['outside','veryLow','low','moderate','good'];
+  for (const {month,weeks} of months) {
+    const rank = Math.max(0,...weeks.flatMap(week => seasonSpecies.map(kind => {
+      const {history,weather} = week.grades[kind];
+      return grades.indexOf(status === 'ready' && weather && !['outside','missing'].includes(weather) ? weather : history);
+    })));
+    const grade = grades[rank];
+    const label = monthFormat.format(new Date(Date.UTC(2000,month-1,1)));
+    const cell = element('span','','season-compact-month');
+    const swatch = element('span','','season-compact-swatch season-'+grade);
+    swatch.setAttribute('aria-label',label+' · '+gradeLabel(grade));
+    swatch.setAttribute('role','img');
+    if (weeks.some(w=>w.current)) swatch.classList.add('season-today-segment');
+    cell.append(swatch,element('span',label.slice(0,1).toUpperCase()));
+    grid.append(cell);
+  }
+  summary.append(grid);
+  const currentGrades = seasonSpecies.map(kind=>today.grades[kind].grade);
+  summary.append(element('span',currentGrades.every(g=>g==='outside') ? gradeLabel('outside') : seasonSpecies.map(kind=>speciesName(kind)+': '+gradeLabel(today.grades[kind].grade)).join(' · '),'season-compact-status'));
+  details.append(summary);
+  return details;
+}
+
 function render(output,model,{status}) {
   const {region,months,today,forecast} = model;
   const hasLocalFinds = [...region.years.values()].some(years => years.size >= 3);
@@ -78,13 +107,15 @@ function render(output,model,{status}) {
     legend.append(item);
   }
   const calendar = yearBar(months,status,today.date);
+  const details = compactSeason(months,status,today,forecast,output);
 
   if ([today,...forecast].every(day => seasonSpecies.every(kind => day.grades[kind].grade === 'outside'))) {
     const summary = element('div');
     summary.append(rating('outside'),element('p',t('season.offSeasonSummary')));
-    output.replaceChildren(element('h3',t('season.history')),context,
+    details.append(element('h3',t('season.history')),context,
       legend,calendar,
       element('h3',t('season.current')),summary);
+    output.replaceChildren(details);
     return;
   }
   const current = element('div','','season-current');
@@ -118,10 +149,11 @@ function render(output,model,{status}) {
   const progress = element('p',status === 'loading' || status === 'failed' ? t('season.'+status) : '');
   progress.setAttribute('role','status');
   progress.hidden = !progress.textContent;
-  output.replaceChildren(element('h3',t('season.history')),context,
+  details.append(element('h3',t('season.history')),context,
     legend,calendar,
     element('h3',t('season.current')),progress,current,metrics,
     element('h3',t('season.forecast')),week);
+  output.replaceChildren(details);
 }
 
 export function initializeSeasonView(output) {
