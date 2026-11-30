@@ -2,6 +2,10 @@ import {plantImages} from './plant-images.js';
 import {packageImages} from './package-images.js';
 
 const assignments = {
+  'commons-zeigerpflanzen/butterbur':'butterbur',
+  'commons-zeigerpflanzen/autumnCrocus':'autumnCrocus',
+  'commons-zeigerpflanzen/arum':'arum',
+
   'begleitpflanzen/oak':'oak',
   'begleitpflanzen/alder':'alder',
   'begleitpflanzen/elm':'elm',

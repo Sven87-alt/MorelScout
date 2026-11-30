@@ -83,7 +83,7 @@ function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px),
   if (customPreview) {
     image.src = customPreview;
   } else if (preview) {
-    const cropped = editorial && (editorialPreviews.has(src) || src.startsWith('bilder/begleitpflanzen/'));
+    const cropped = editorial && (editorialPreviews.has(src) || src.startsWith('bilder/begleitpflanzen/') || src.startsWith('bilder/commons-zeigerpflanzen/'));
     const [version, widths] = cropped ? ['v2', [240,480]] : ['v1', [210,420]];
     const url = width => `previews/${version}/${width}/${preview}`;
     image.sizes = sizes;
@@ -828,6 +828,7 @@ function lexiconGallery(photos, name) {
       const [variant,version] = license.replace(/^CC /,'').toLowerCase().split(' ');
       licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
         : 'https://creativecommons.org/licenses/'+variant+'/'+version+'/';
+      if (caption) credit.append(caption,' · ');
       credit.append(source,' · ',licenseLink,' · '+t('lexicon.fungusPreviewEdited'));
       figure.append(credit);
     } else if (caption) figure.append(node('figcaption',caption));
@@ -844,6 +845,7 @@ function lexiconCredits(id, latin, photos) {
   }
   const platforms = new Set();
   for (const photo of photos) {
+    if (photo.author) continue;
     if (!photo.file) {
       links.push([t('lexicon.photo',{id:photo.id}),photo.path]);
       continue;
@@ -880,8 +882,8 @@ function lexiconCredits(id, latin, photos) {
 
 function lexiconPhotos(id, originals = []) {
   const existing = [
-    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,reviewRequired:image.reviewRequired,
-      caption:image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
+    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,reviewRequired:image.reviewRequired,
+      caption:image.captionKey ? t(image.captionKey) : image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
         : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
     ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
   ];
