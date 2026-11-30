@@ -538,6 +538,7 @@ export default {
   "gps.recordLocation": "Use GPS for the find location",
   "knowledge.group.sites": "Habitats by species group",
   "knowledge.group.conditions": "Soils and terrain",
+  "radar.habitatPanel": "Potential habitats",
   "knowledge.group.season": "Season and vegetation",
   "knowledge.group.field": "Foraging and identification",
   "knowledge.contents": "In this guide",
