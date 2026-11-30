@@ -308,8 +308,8 @@ body{background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemF
 @media(max-width:760px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.top{padding:.75rem 1rem}.top nav{position:fixed;bottom:0;left:0;right:0;width:100%;z-index:1100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #233f3518;border-radius:18px 18px 0 0}.top nav a.nav-primary,.top nav a.nav-secondary{grid-column:auto;flex-direction:column;font-size:clamp(.58rem,2.4vw,.78rem);padding:.45rem .1rem;min-width:0;overflow-wrap:anywhere}.top nav a[href="#profil"]{position:fixed;top:.7rem;right:.7rem;background:var(--paper);padding:.4rem}.top nav a[href="#profil"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top nav a[href="#profil"] svg{width:26px;height:26px}.top .brand{max-width:85%}#radar>.dashboard{padding:.8rem}#radar #map{height:clamp(250px,40vh,420px)}#habitat-detail{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
 /* Rotate the selected morel photograph in the gallery and full-size view. */
-.lexicon-gallery img[src$='/1778.webp'],.lexicon-gallery img[src$='/1778.jpg']{transform:rotate(270deg) scale(1.333333);object-fit:cover;aspect-ratio:4/3;width:100%;height:100%}
+.lexicon-gallery img[src$='/1778.webp'],.lexicon-gallery img[src$='/1778.jpg']{transform:rotate(360deg);object-fit:cover;aspect-ratio:4/3;width:100%;height:100%}
 .lexicon-zoom:has(img[src$='/1778.webp']),.lexicon-zoom:has(img[src$='/1778.jpg']){overflow:hidden;aspect-ratio:4/3}
-#photo-dialog img[src$='/1778.jpg']{transform:rotate(270deg)}
+#photo-dialog img[src$='/1778.jpg']{transform:rotate(360deg)}
 
 .lexicon-gallery img[src$='/1777.webp'],.lexicon-gallery img[src$='/1777.jpg'],#photo-dialog img[src$='/1777.jpg']{transform:rotate(180deg)}
