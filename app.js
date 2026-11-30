@@ -168,18 +168,6 @@ function configureMap(key, map, click) {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
   tiles.addTo(map);
-  if (key !== 'radar') {
-    $('journal-tiles').textContent = t('journal.hideTiles');
-    $('journal-tiles').onclick = () => {
-      if (map.hasLayer(tiles)) {
-        map.removeLayer(tiles);
-        $('journal-tiles').textContent = t('journal.loadTiles');
-      } else {
-        tiles.addTo(map);
-        $('journal-tiles').textContent = t('journal.hideTiles');
-      }
-    };
-  }
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
   });
