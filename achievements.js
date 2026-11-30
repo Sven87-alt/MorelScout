@@ -1,3 +1,5 @@
+import {services} from './config.js';
+import {forumAccount} from './member-account.js';
 // Private, derived achievements. No coordinates or journal data leave the device.
 import {speciesForName} from './community.js';
 import {visitOutcome} from './observations.js';
@@ -33,4 +35,19 @@ export function renderAchievements(host,entries,language=document.documentElemen
  const grid=make('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px';
  for(const b of badges){const tile=make('div');tile.style.cssText='border:1px solid '+(b.earned?'#b99b52':'#a0a49b')+';border-radius:12px;padding:12px;display:grid;gap:6px;'+(b.earned?'':'filter:grayscale(1);opacity:.75');const icon=make('span',b.icon);icon.style.fontSize='28px';const progress=make('progress');progress.max=b.target;progress.value=Math.min(b.target,b.value);progress.style.width='100%';tile.append(icon,make('strong',t(b.names)+(b.year?' '+b.year:'')),make('small',t(b.descs)),progress,make('small',b.pending?t(['Bestätigung noch nicht verfügbar','Verification not yet available','Validation pas encore disponible']):b.earned?t(['Freigeschaltet','Unlocked','Débloqué']):Math.min(b.target,b.value)+' / '+b.target));grid.append(tile);}
  host.append(grid);
+ renderShowcase(host,entries,language).catch(()=>{});
+}
+
+export async function renderShowcase(host,entries,language){
+ const l=language.startsWith('fr')?2:language.startsWith('en')?1:0;
+ const t=a=>a[l];const account=await forumAccount();if(!account||!host.isConnected)return;
+ const endpoint=services.memberUrl+'/rest/v1/member_achievement_showcase';
+ const headers={apikey:services.memberKey,Authorization:'Bearer '+account.token,'Content-Type':'application/json'};
+ const response=await fetch(endpoint+'?select=badges&user_id=eq.'+encodeURIComponent(account.id),{headers});if(!response.ok)throw Error('HTTP '+response.status);
+ const selected=new Set((await response.json())[0]?.badges||[]);
+ const allowed=achievements(entries).filter(b=>!b.year&&(b.earned||selected.has(b.id)));
+ const section=document.createElement('section');const title=document.createElement('h3');title.textContent=t(['Meine öffentlichen Abzeichen','My public badges','Mes badges publics']);section.append(title);
+ const note=document.createElement('p');note.textContent=t(['Bis zu drei selbst dokumentierte Abzeichen freiwillig im Forum anzeigen. Keine Fundorte werden übertragen.','Choose up to three self-recorded badges for the forum. No locations are shared.','Choisissez trois badges autodéclarés au maximum. Aucun lieu partagé.']);section.append(note);
+ for(const b of allowed){const label=document.createElement('label');label.style.display='block';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(b.id);input.onchange=()=>{if(input.checked&&selected.size>=3){input.checked=false;return;}if(input.checked)selected.add(b.id);else selected.delete(b.id);};label.append(input,document.createTextNode(' '+b.icon+' '+b.names[l]));section.append(label);}
+ const save=document.createElement('button');save.type='button';save.textContent=t(['Auswahl veröffentlichen','Publish selection','Publier la sélection']);const status=document.createElement('p');status.setAttribute('role','status');save.onclick=async()=>{save.disabled=true;try{const res=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:account.id,badges:[...selected]})});if(!res.ok)throw Error('HTTP '+res.status);status.textContent=t(['Gespeichert','Saved','Enregistré']);window.dispatchEvent(new Event('morelscout-achievements-changed'));}catch(e){status.textContent=e.message;}finally{save.disabled=false;}};section.append(save,status);host.append(section);
 }
