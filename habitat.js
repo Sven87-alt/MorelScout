@@ -358,7 +358,21 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
   if (catalogUrl) {
     try {
       progress('catalog');
-      const result = await searchHabitatCatalog(catalogUrl,point,radius,{signal,allowPartial:true});
+      let result = await searchHabitatCatalog(catalogUrl,point,radius,{signal,allowPartial:true});
+      if (result && services.habitatCatalogBirchUrl && Array.isArray(catalogUrl)) {
+        try {
+          const birch = await searchHabitatCatalog(services.habitatCatalogBirchUrl,point,radius,{signal,allowPartial:true});
+          if (birch) {
+            const merged = new Map(result.records.map(record => [record.id,record]));
+            for (const record of birch.records) merged.set(record.id,record);
+            result = {...result,records:[...merged.values()],version:result.version+' · '+birch.version};
+          }
+        } catch (error) {
+          checkAbort(signal);
+          console.warn('Birch catalog unavailable',error.message);
+          result = {...result,partial:true};
+        }
+      }
       if (result) {
         const context = habitatContext([]);
         const catalogItems = result.records.map(record => rateCatalogArea(record,point,context));
