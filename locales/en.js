@@ -1,4 +1,6 @@
 export default {
+  'habitat.catalog.birchWoodland':'Birch woodland',
+  'habitat.guide.birch':'Potential black morel habitat where soil and site conditions are suitable.',
   "environment.title": "Current site conditions",
   "environment.source": "Model data: Open-Meteo / Copernicus",
   "environment.air": "Air temperature",
