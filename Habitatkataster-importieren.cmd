@@ -8,8 +8,9 @@ pushd "%~dp0"
 call "%QGIS_PYTHON%" "%~dp0scripts\import-habitat-geofabrik.py" %*
 set "IMPORT_CODE=%ERRORLEVEL%"
 popd
-if "%IMPORT_CODE%"=="0" echo Import abgeschlossen. Ausgabe im Ordner habitat-import-output.
-if not "%IMPORT_CODE%"=="0" echo Der Import wurde nicht abgeschlossen. Hinweise stehen oben.
+if "%IMPORT_CODE%"=="0" if /i "%~1"=="--repair" echo Reparatur und Validierung abgeschlossen. Ausgabe steht oben.
+if "%IMPORT_CODE%"=="0" if /i not "%~1"=="--repair" echo Import abgeschlossen. Ausgabe im Ordner habitat-import-output.
+if not "%IMPORT_CODE%"=="0" echo Der Vorgang wurde nicht abgeschlossen. Hinweise stehen oben.
 pause
 exit /b %IMPORT_CODE%
 

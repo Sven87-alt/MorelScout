@@ -19,9 +19,19 @@ def water_kind(fields, polygon):
 class WaterIndex:
     classify = staticmethod(water_kind)
 
-    def __init__(self, path, crs):
+    def __init__(self, path, crs, *, existing=False):
         self.metric = crs(3035)
         self.to_metric = osr.CoordinateTransformation(crs(4326),self.metric)
+        self.counts = Counter()
+        self.issues = []
+        if existing:
+            self.dataset = ogr.Open(str(path))
+            if self.dataset is None:
+                raise ValueError('Gespeicherter Gewaesserindex ist nicht lesbar')
+            self.layer = self.dataset.GetLayerByName('osm_water')
+            if self.layer is None:
+                raise ValueError('Gespeicherter Gewaesserlayer fehlt')
+            return
         self.dataset = ogr.GetDriverByName('GPKG').CreateDataSource(str(path))
         self.layer = self.dataset.CreateLayer('osm_water',self.metric,ogr.wkbUnknown)
         self.layer.CreateField(ogr.FieldDefn('kind',ogr.OFTString))
@@ -29,7 +39,6 @@ class WaterIndex:
         for tag in ('waterway','natural','water','name'):
             self.layer.CreateField(ogr.FieldDefn(tag,ogr.OFTString))
         self.layer.StartTransaction()
-        self.counts = Counter()
 
     def add(self, kind, identity, geometry, fields):
         try:
@@ -40,8 +49,9 @@ class WaterIndex:
                 geom = geom.MakeValid()
             if geom is None or geom.IsEmpty() or not geom.IsValid():
                 raise ValueError('invalid water geometry')
-        except (RuntimeError,ValueError):
+        except (RuntimeError,ValueError) as exc:
             self.counts['waterGeometryRejected'] += 1
+            self.issues.append({'id':identity,'kind':kind,'source':'geofabrik-osm','reason':str(exc)})
             return
         feature = ogr.Feature(self.layer.GetLayerDefn())
         feature.SetField('kind',kind)
@@ -74,12 +84,15 @@ class WaterIndex:
                     break
         return tags
 
-    def annotate(self, path, *, only_nearby=False):
+    def annotate(self, path, *, only_nearby=False, progress=None):
         dataset = ogr.Open(str(path),1)
         layer = dataset.GetLayer()
         layer.StartTransaction()
         removed = []
-        for feature in layer:
+        total = layer.GetFeatureCount()
+        for index, feature in enumerate(layer, 1):
+            if progress and index % 5000 == 0:
+                progress(f'{path.stem}: {index}/{total} Objekte ({100*index/total:.0f} %)')
             geometry = feature.GetGeometryRef()
             tags = self.nearby(geometry) if geometry is not None else {}
             if only_nearby and not tags:
@@ -93,6 +106,8 @@ class WaterIndex:
         for fid in removed:
             layer.DeleteFeature(fid)
         layer.CommitTransaction()
+        if progress:
+            progress(f'{path.stem}: {total}/{total} Objekte (100 %)')
         return layer.GetFeatureCount()
 
     def close(self):
