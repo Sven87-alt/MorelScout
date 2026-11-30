@@ -779,18 +779,24 @@ function route() {
   }
 }
 
+function gpsNotice(control,message,error=true){const parent=control.closest('dialog[open]')||document.querySelector('dialog[open]')||document.body;document.querySelectorAll('.gps-notice').forEach(n=>n.remove());if(!message)return;const n=node('div',message,'gps-notice');n.setAttribute('role',error?'alert':'status');if(error){const close=node('button','×');close.type='button';close.setAttribute('aria-label',language==='de'?'Schließen':'Close');close.onclick=()=>n.remove();n.append(close);}parent.append(n);}
+function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const de=language==='de';const title=node('h2',de?'Standort freigeben':'Allow location');const copy=node('p',de?'MorelScout benötigt deinen Standort, um dich auf der Karte zu positionieren.':'MorelScout needs your location to position you on the map.');const yes=node('button',de?'Standort freigeben':'Allow location');const no=node('button',de?'Nicht jetzt':'Not now');yes.type=no.type='button';no.className='secondary';d.append(title,copy,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
 document.querySelectorAll('[data-gps]').forEach(control => {
-  control.onclick = () => {
+  const request = () => {
     const search = control.dataset.gps !== 'journal';
     const status = $(activeMap !== 'journal' ? 'habitat-status' : 'journal-status');
     if (!navigator.geolocation) {
-      status.textContent = t('gps.unavailable');
+      gpsNotice(control,t('gps.unavailable'));
       return;
     }
     control.disabled = true;
+    control.setAttribute('aria-busy','true');
+    gpsNotice(control,language==='de'?'Standort wird ermittelt …':'Locating …',false);
     if(control.dataset.gps !== 'radar') status.textContent = t('gps.loading');
     navigator.geolocation.getCurrentPosition(({coords}) => {
       const position = [coords.latitude, coords.longitude];
+      try{localStorage.setItem('morelscout-gps-consent','1');}catch{}
+      gpsNotice(control,'');
       if (search) {
         currentGps = position;
         if (control.dataset.gps === 'radar' && maps.radar) {
@@ -808,11 +814,16 @@ document.querySelectorAll('[data-gps]').forEach(control => {
       }
       if(control.dataset.gps !== 'radar') status.textContent = t('gps.success');
       control.disabled = false;
+      control.removeAttribute('aria-busy');
     }, error => {
-      status.textContent = error.code === 1 ? t('gps.denied') : t('gps.failed');
+      if(error.code===1){try{localStorage.removeItem('morelscout-gps-consent');}catch{}}
+      const message=error.code===1?(language==='de'?'Standort blockiert. Bitte Standortzugriff in den Browser- und Geräteeinstellungen erlauben.':'Location blocked. Allow location in browser and device settings.') : t('gps.failed');
+      gpsNotice(control,message);
+      status.textContent=message;
       control.disabled = false;
-    }, {timeout:12000, maximumAge:30000});
+    }, {timeout:25000, maximumAge:30000,enableHighAccuracy:false});
   };
+  control.onclick=()=>{let accepted=false;try{accepted=localStorage.getItem('morelscout-gps-consent')==='1';}catch{}if(accepted)request();else gpsConsent(request);};
 });
 
 $('search').onsubmit = async event => {
