@@ -347,7 +347,7 @@ export function rateCatalogArea(record,point,context = habitatContext([])) {
     catalog:true,memberIds:[]};
 }
 
-export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogUrl=[{url:services.habitatCatalogUrl},...services.habitatCatalogRegions,{url:services.habitatCatalogGermanyUrl}]}={}) {
+export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogOnly=false,catalogUrl=[{url:services.habitatCatalogUrl},...services.habitatCatalogRegions,{url:services.habitatCatalogGermanyUrl}]}={}) {
   checkAbort(signal);
   const items = new Map();
   const catalogOsmIds = new Set();
@@ -359,7 +359,7 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
       if (result) {
         const context = habitatContext([]);
         const catalogItems = result.records.map(record => rateCatalogArea(record,point,context));
-        if (!result.partial) return {items:catalogItems,incomplete:false,catalogVersion:result.version};
+        if (catalogOnly || !result.partial) return {items:catalogItems,incomplete:Boolean(result.partial),catalogVersion:result.version};
         catalogVersion = result.version;
         for (const item of catalogItems) {
           items.set(item.id,item);
@@ -373,6 +373,7 @@ export async function findHabitats(point,radius,{signal,progress=()=>{},onResult
       console.warn('Habitat catalog unavailable',error.message);
     }
   }
+  if (catalogOnly) return {items:[],incomplete:true,catalogUnavailable:true};
   const options = {signal,progress,hosts:[...endpoints],timeout:16000};
   let incomplete = Boolean(catalogVersion);
   let success = false;
