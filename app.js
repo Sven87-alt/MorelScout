@@ -27,6 +27,7 @@ const maps = {};
 const pendingMaps = new Map();
 const searchLocation = readLocation();
 let point = searchLocation.point;
+let radarCursor = null;
 let activeMap;
 let syncingMap = false;
 let habitatItems = [];
@@ -210,7 +211,8 @@ function configureMap(key, map, click) {
       toggle.setAttribute('aria-pressed',String(useSatellite));
     }
     toggle.onclick = () => switchBase(!satellite);
-    $('radar-center').onclick = () => map.panTo(point);
+    $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords);}else map.panTo(point);};
+    updateRadarCursorControl();
     $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
     $('radar-overview').title = language==='de'?'Suchgebietsübersicht':'Search area overview';
     $('radar-overview').setAttribute('aria-label',$('radar-overview').title);
@@ -357,7 +359,7 @@ function syncSearchOverlay(target) {
     target.center = L.marker(point, {title:t('map.marker'), alt:t('map.marker'), interactive:false}).addTo(target.map);
     target.circle = L.circle(point, {color:target.map === maps.radar?.map ? '#ffffff' : '#517e52', weight:2, fillOpacity:.04, interactive:false}).addTo(target.map);
   }
-  target.center.setLatLng(point);
+  target.center.setLatLng(target.map === maps.radar?.map && radarCursor ? radarCursor : point);
   target.circle.setLatLng(point).setRadius(searchLocation.radius * 1000);
 }
 
@@ -381,8 +383,11 @@ function showSearchPoint() {
   Object.values(maps).forEach(syncSearchOverlay);
 }
 
+function updateRadarCursorControl(){const control=$('radar-center');const label=language==='de'?(radarCursor?'Cursor als Suchmittelpunkt bestätigen':'Suchpunkt zentrieren'):(radarCursor?'Confirm cursor as search center':'Center search point');control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-pressed',String(!!radarCursor));}
+function selectRadarCursor(coords){if(!validCoordinates(coords))return;radarCursor=coords;maps.radar?.center?.setLatLng(coords);updateRadarCursorControl();}
 function setPoint(coords, {source = 'manual', label = ''} = {}) {
   if (!validCoordinates(coords)) return;
+  radarCursor=null;updateRadarCursorControl();
   point = searchLocation.point = coords;
   searchLocation.center = coords;
   searchLocation.source = source;
@@ -764,7 +769,7 @@ function route() {
   if (activeMap === 'radar') updateTerrain();
   if (activeMap === 'journal') renderEntries();
   else refreshSeason();
-  if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
+  if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? selectRadarCursor : setJournalPoint);
   syncViewport();
   if (radarSeason) requestAnimationFrame(() => $('radar-season').scrollIntoView());
   else {
