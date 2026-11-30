@@ -268,6 +268,7 @@ function mapDot(layer, coords, color, label, content = node('span',label), offse
     link.target='_blank';link.rel='noopener noreferrer';
     const wrapper=node('div');wrapper.append(content,link);
     if(isPublic&&!confirmed)wrapper.append(node('p',language==='de'?'Navigation zur veröffentlichten Rastermitte, nicht zum exakten Fundort.':'Navigation to the published grid center, not the exact find location.'));
+    wrapper.append(node('p',language==='de'?'Fundnachweise sind keine Fundgarantie. Örtliche Betretungs- und Sammelregelungen beachten.':'Find records do not guarantee future finds. Observe local access and collecting rules.'));
     content=wrapper;
   }
   return L.marker(coords,{icon,title:label,alt:label,riseOnHover:true})
