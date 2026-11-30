@@ -10,6 +10,9 @@ export const species = [
   ["plants", "primrose", "Primula sp.", [2321]],
   ["plants", "orchid", "Orchis sp.", [1823, 1824]],
   ["trees", "ash", "Fraxinus excelsior", []],
+  ["trees", "alder", "Alnus spp.", []],
+  ["trees", "elm", "Ulmus spp.", []],
+  ["trees", "oak", "Quercus spp.", []],
   ["trees", "poplar", "Populus spp.", []],
   ["trees", "wildCherry", "Prunus avium", [2148]],
   ["trees", "birch", "Betula spp.", []],
@@ -44,6 +47,7 @@ export function speciesForFilter(filter) {
   if (filter === 'trees') return species.filter(([category,id]) => category === 'trees' || id === 'apple');
   if (!indicatorGroups.includes(filter)) return species.filter(([category]) => category === filter);
   return species.filter(([category, id]) => {
+    if (['ash','alder','elm','oak'].includes(id)) return filter === 'limeIndicators';
     if (category !== 'plants') return false;
     if (blackMorelIndicators.has(id)) return filter === 'blackIndicators';
     if (seasonalIndicators.has(id)) return filter === 'seasonIndicators';
