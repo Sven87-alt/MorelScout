@@ -255,3 +255,5 @@ button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3p
 .top nav .nav-secondary[aria-current] svg{color:#263d30}
 .top a:focus-visible{outline-color:#e4b45d}
 @media(max-width:760px){.brand-compass{width:48px;height:48px}.top .brand{padding:.75rem .5rem .25rem}.top nav{gap:.4rem}.top nav .nav-secondary{border-top:0}}
+
+#forum-beta{display:grid;gap:1rem;margin-block:1rem}#forum-beta form{display:grid;gap:.7rem}#forum-beta label{display:grid;gap:.3rem}#forum-beta textarea{min-height:100px}#forum-beta .forum-categories{display:flex;flex-wrap:wrap;gap:.5rem}#forum-beta .forum-categories button{background:#435a42;color:white}#forum-beta .forum-categories button[aria-pressed="true"]{background:#e4b45d;color:#263d30}#forum-beta .forum-topic{text-align:left;width:100%}#forum-beta .forum-post p{white-space:pre-wrap;overflow-wrap:anywhere}#forum-beta .forum-post small{display:block;color:var(--muted)}
