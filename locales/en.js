@@ -830,6 +830,7 @@ export default {
   "lexicon.dandelion.habitat": "Meadows, pastures and verges.",
   "lexicon.dandelion.search": "Flowering shows local spring development. Seed heads mark a later stage.",
   "lexicon.dandelion.bloom": "Main flowering April to June",
+  'lexicon.safetyTitle': 'Important safety information',
   "lexicon.safety": "Photos and profiles are for orientation. Never eat raw morels; cook thoroughly and consume moderate portions. Even cooked morels can cause symptoms. Poisoning symptoms have also been reported with Verpa species; their edibility and tolerability should not be equated with true morels. Have uncertain mushrooms checked by a qualified adviser before eating.",
   "lexicon.where": "Typical habitat",
   "lexicon.recognize": "Identification clues",
