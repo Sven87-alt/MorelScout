@@ -1474,6 +1474,7 @@ function renderChapter([id, count, sources]) {
     const originals = species.find(([,key]) => key === group)?.[3] ?? [];
     let photos = lexiconPhotos(group, ['yellowHabitats','cup'].includes(id) ? originals : []);
     if (id === 'yellowHabitats') photos = photos.slice(0,4);
+    if (id === 'halfFreeHabitats') photos = group === 'thimbleCap' ? photos.filter(photo => photo.path.endsWith('/birom-gooseberry-1290256.jpg')).slice(0,1) : photos.slice(0,1);
     if (id === 'floodplain' && group === 'ash') photos = photos.filter(photo => !photo.path.includes('/archiv/knospenzeichnung/'));
     return photos.map(photo => ({...photo,speciesName:t('species.'+group+'.name')}));
   }) : [];
