@@ -1,4 +1,10 @@
 export default {
+  "journal.hero.title": "Dein persönliches Pilzfundbuch",
+  "journal.hero.tagline": "Spezialist für Morcheln. Begleiter für das gesamte Pilzjahr.",
+  "journal.hero.gps": "GPS-gestützte Funddokumentation",
+  "journal.hero.year": "Ganzjährig für sämtliche Pilzarten",
+  "journal.hero.photos": "Fotos und persönliche Beobachtungen",
+  "journal.hero.rediscover": "Eigene Fundstellen wiederentdecken",
   'habitat.catalog.birchWoodland':'Birkenwald / birkenreicher Bestand',
   'habitat.guide.birch':'Potenzieller Spitzmorchelstandort bei geeigneten Boden- und Standortbedingungen.',
   "environment.title": "Aktuelle Standortbedingungen",
