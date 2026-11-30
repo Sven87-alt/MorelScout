@@ -209,7 +209,7 @@ export default {
   "outcome.noneHint": "Nullfunde dokumentieren den Suchgang, nicht die Abwesenheit von Morcheln.",
   "outcome.needCount": "Gib für einen Fund mindestens ein Exemplar an.",
   "journal.observation": "Weitere Beobachtungen",
-  "journal.localMap": "Die Fundkarte zeigt deine Punkte ohne externe Kartendaten. Eine Basiskarte kannst du für diese Ansicht ausdrücklich laden.",
+  "journal.localMap": "Die externe Basiskarte wird automatisch geladen und kann ausgeblendet werden. Beim Laden werden Kartenausschnitte an OpenStreetMap angefragt.",
   "journal.loadTiles": "Externe Basiskarte laden",
   "journal.tilesNotice": "Der Kacheldienst erhält den angezeigten Kartenausschnitt, aus dem sich Rückschlüsse auf Fundstellen ziehen lassen. Basiskarte laden?",
   "journal.hideTiles": "Basiskarte ausblenden",
