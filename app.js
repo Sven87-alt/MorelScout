@@ -626,7 +626,7 @@ function renderDraftMarker() {
 }
 
 function setJournalPoint(coords) {
-  clearGpsMetadata();
+  
   fields.lat.value = coords[0].toFixed(5);
   fields.lon.value = coords[1].toFixed(5);
   journalDirty = true;
@@ -675,10 +675,7 @@ document.querySelectorAll('[data-gps]').forEach(control => {
       }
       else {
         setJournalPoint(position);
-        const captures = {gpsAccuracy:coords.accuracy,elevation:coords.altitude};
-        for (const [key,value] of Object.entries(captures)) {
-          if (Number.isFinite(value)) fields[key].value = value;
-        }
+
       }
       status.textContent = t('gps.success');
       control.disabled = false;
@@ -934,20 +931,13 @@ function renderEntries() {
     cutoff.setDate(cutoff.getDate() - 30);
     const age = entry.date < cutoff.toLocaleDateString('sv-SE') ? t('journal.historical') : t('public.current');
     const outcome = t('outcome.'+visitOutcome(entry));
-    const details = Object.entries(entry.observation ?? {}).map(([key,value]) => {
-      const type = observationFields[key];
-      const rendered = Array.isArray(type) ? t((key === 'event' ? 'event.' : 'value.')+value)
-        : typeof value === 'number' ? format(value,2) : value;
-      return node('li',t('obs.'+key)+' · '+rendered);
-    });
-    const observationList = node('ul');
-    observationList.append(...details);
-    return card(entry.kind || outcome,
+
+    return card(communitySpecies[speciesForName(entry.kind)] ? t(communitySpecies[speciesForName(entry.kind)].label) : entry.kind || outcome,
       node('p',outcome),
       node('p', [displayDate(entry.date), age, quantity('journal.specimens', entry.count), entry.visibility === 'private' ? t('journal.private') : t('journal.localDraft')].join(' · ')),
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
       ...[entry.habitat, entry.plants, entry.notes].filter(Boolean).map(value => node('p', value)),
-      ...(details.length ? [observationList] : []),
+
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
   }));
@@ -971,14 +961,15 @@ function startEditing(entry) {
   editing = entry.id;
   journalDirty = false;
   journal.reset();
-  for (const key of ['date','kind','count','habitat','plants','notes']) fields[key].value = entry[key];
+  for (const key of ['date','count','habitat','plants','notes']) fields[key].value = entry[key];
+  fields.kind.value = speciesForName(entry.kind) ?? 'Unbekannt';
+  if(!speciesForName(entry.kind)&&entry.kind&&entry.kind!=='Unbekannt'){fields.kind.add(new Option(entry.kind,entry.kind));fields.kind.value=entry.kind;}
   setJournalPoint([entry.lat,entry.lon]);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
   renderDraftMarker();
   fields.outcome.value = visitOutcome(entry);
-  for (const [key,value] of Object.entries(entry.observation ?? {})) fields[key].value = value;
-  $('observation-details').open = Object.keys(entry.observation ?? {}).length > 0;
+
   journalDirty = false;
   $('entry-title').textContent = t('journal.editTitle');
   $('cancel-edit').hidden = false;
@@ -990,22 +981,17 @@ function resetForm() {
   journalDirty = false;
   journal.reset();
   fields.date.value = clock();
-  const now = new Date();
-  fields.time.value = [now.getHours(),now.getMinutes()].map(value => String(value).padStart(2,'0')).join(':');
-  $('observation-details').open = false;
+
   renderDraftMarker();
   $('entry-title').textContent = t('journal.new');
   $('cancel-edit').hidden = true;
 }
 
-function clearGpsMetadata() {
-  fields.gpsAccuracy.value = '';
-  fields.elevation.value = '';
-}
+
 journal.addEventListener('input', event => {
   journalDirty = true;
   if (['lat','lon'].includes(event.target.name)) {
-    clearGpsMetadata();
+    
     renderDraftMarker();
   }
 });
@@ -1026,8 +1012,8 @@ journal.onsubmit = async event => {
     if (entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
     const entry = {
       id:entryId || crypto.randomUUID(),
-      date:data.get('date'), kind:data.get('kind').trim(),
-      outcome:data.get('outcome'), observation:observationData(Object.fromEntries(data)),
+      date:data.get('date'), kind:({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling'}[data.get('kind')] ?? data.get('kind')).trim(),
+      outcome:data.get('outcome'), observation:previous?.observation ?? {},
       count:['none','unvisited'].includes(data.get('outcome')) ? 0 : Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
       visibility:previous?.visibility ?? 'private',
@@ -1230,20 +1216,8 @@ function initializeCommunity() {
 
 function initObservationForm() {
   addOptions(fields.outcome,outcomes,'outcome.');
-  for (const [name,type] of Object.entries(observationFields)) {
-    const label = node('label',t('obs.'+name));
-    const input = node(Array.isArray(type) ? 'select' : 'input');
-    input.name = name;
-    if (Array.isArray(type)) addOptions(input,type,name === 'event' ? 'event.' : 'value.',true);
-    else {
-      input.type = type === 'elevation' ? 'number' : type;
-      if (input.type === 'number') input.step = 'any';
-      if (type === 'number') input.min = '0';
-      if (name === 'disturbedPercent') input.max = '100';
-    }
-    label.append(input);
-    $('observation-fields').append(label);
-  }
+  fields.kind.add(new Option(t('kind.unknown'),'Unbekannt'));
+  for(const [code,variant] of Object.entries(communitySpecies)) fields.kind.add(new Option(t(variant.label),code));
 }
 
 function refreshSeason() {
