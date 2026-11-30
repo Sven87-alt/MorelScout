@@ -4,6 +4,8 @@ export const communitySpecies = Object.freeze({
   cup:{label:'public.confirmedCup',color:'#875c38',names:['cup','morchelbecherling','morchelbecherlinge','aderiger morchelbecherling','disciotis venosa','veined cup fungus']},
   yellow:{label:'species.yellowMorel.name', color:'#ef2020', names:['yellow','seisemorchel','speisemorchel','speisemorchel-gruppe','yellow morel','yellow morel group','morchella esculenta agg.']},
   black:{label:'species.blackMorel.name', color:'#245ce5', names:['black','spitzmorchel','spitzmorchel-gruppe','black morel','black morel group','morchella sect. distantes']},
+  thimbleCap:{label:'species.thimbleCap.name',color:'#f4b52e',names:['thimblecap','böhmische verpel','böhmische verpel (verpa bohemica)','verpa bohemica','wrinkled thimble-cap']},
+  thimbleConica:{label:'species.thimbleConica.name',color:'#e05ac7',names:['thimbleconica','fingerhutverpel','fingerhut-verpel','fingerhut verpel','verpa conica','thimble morel']},
   halfFree:{label:'kind.halfFree', color:'#20c83a', names:['halffree','käppchenmorchel','half-free morel','morchella semilibera']},
 });
 
