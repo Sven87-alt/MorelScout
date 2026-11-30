@@ -1,4 +1,6 @@
 export default {
+  'public.confirmedCup': 'Aderiger Morchelbecherling',
+  'public.confirmedExact': 'Bestätigter Fundstandort',
   "nav.label": "Hauptnavigation",
   "nav.radar": "Radar",
   "nav.species": "Artenlexikon",
