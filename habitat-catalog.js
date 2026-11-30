@@ -1,7 +1,7 @@
 import {distanceKm} from './observations.js';
 
 const cellSize = .25;
-const kinds = new Set(['orchard','otherOrchard','floodplain','potentialFloodplain','coniferMeadow']);
+const kinds = new Set(['orchard','otherOrchard','floodplain','potentialFloodplain','coniferMeadow','birchWoodland']);
 const manifests = new Map();
 
 function validBounds(bounds) {
