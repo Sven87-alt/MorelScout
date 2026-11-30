@@ -1,0 +1,25 @@
+name: Build habitat overview
+on:
+  push:
+    paths:
+      - 'scripts/build-habitat-overview.mjs'
+      - 'habitat-data-deutschland/**'
+      - 'habitat-data-birken-deutschland/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-default-type=module scripts/build-habitat-overview.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add habitat-overview.json
+          git diff --cached --quiet || git commit -m "Generate nationwide habitat overview"
+          git push
