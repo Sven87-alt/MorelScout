@@ -437,13 +437,7 @@ function renderHabitatResults() {
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatResults.items.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
-  $('habitat-status').textContent = habitatItems.length
-    ? quantity(limited ? 'habitat.resultsLimited' : 'habitat.results',habitatItems.length)
-    : scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
-  if (habitatResults.catalogVersion) $('habitat-status').append(' '+t(habitatResults.catalogPartial ? 'habitat.catalogPartial' : 'habitat.catalogVersion',{version:habitatResults.catalogVersion}));
-  if (habitatResults.oldestCache) {
-    $('habitat-status').append(' '+t('habitat.cachedDate',{date:displayDate(new Date(habitatResults.oldestCache).toISOString())}));
-  }
+  $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
   if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
     node('p',[habitatLabel(item) && habitatType(item),t('unit.distance',{value:format(item.km)})].filter(Boolean).join(' · ')),
