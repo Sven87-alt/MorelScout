@@ -50,7 +50,7 @@ function preloadCenterTile() {
 }
 
 const initialRoute = location.hash;
-if (!initialRoute || initialRoute === '#radar') preloadCenterTile();
-if (!initialRoute || initialRoute === '#radar' || initialRoute === '#fundbuch') {
+if (initialRoute === '#radar') preloadCenterTile();
+if (['#radar','#fundbuch'].includes(initialRoute)) {
   prepareLeaflet(initialRoute !== '#fundbuch').catch(() => {});
 }

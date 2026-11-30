@@ -354,3 +354,180 @@ input::placeholder,textarea::placeholder{color:#a7b6a7}
 .leaflet-popup-content p,.leaflet-control-layers label{color:#172b1e}
 dialog{background:#172b1e;color:var(--ink)}
 @media(max-width:760px){.top nav{background:#102319;border-top:1px solid #526b50;border-radius:18px 18px 0 0}.top nav a[href="#profil"]{background:#102319}.top nav a.nav-primary,.top nav a.nav-secondary{color:#d8e2d4}.top nav a[aria-current].nav-primary,.top nav a[aria-current].nav-secondary{color:#ffcf69;background:#3a4226}.top nav svg{width:23px;height:23px}#radar #map{height:clamp(340px,53vh,560px)}#knowledge-contents a{flex-basis:100%}}
+
+/* MorelScout 0.6.1 */
+body {
+  background: radial-gradient(ellipse at 80% 0%, #203e29 0, transparent 48rem), #0e1e15;
+}
+
+.top {
+  background: #102319f5;
+  padding-inline: max(1rem, calc((100vw - 1160px) / 2));
+}
+
+main, footer {
+  width: min(1160px, calc(100% - 2rem));
+}
+
+#start {
+  padding-top: clamp(.8rem, 4vw, 2.6rem);
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(21rem, 44vw, 34rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.45rem;
+  background: #142a1c;
+}
+
+.home-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 51%;
+  z-index: -2;
+}
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #102218 4%, #102218f5 26%, #102218aa 49%, #10221818 74%);
+}
+
+.home-hero-copy {
+  max-width: 37rem;
+  padding: clamp(1.35rem, 5vw, 4.4rem);
+}
+
+.home-hero h1 {
+  font-size: clamp(2.5rem, 6.8vw, 5.4rem);
+  line-height: .99;
+  max-width: 12ch;
+  margin-bottom: 1rem;
+}
+
+.home-hero p {
+  color: #efe9d8;
+  max-width: 32ch;
+  font-size: clamp(.99rem, 1.8vw, 1.3rem);
+  margin: 0;
+}
+
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .65rem;
+  margin-top: .75rem;
+}
+
+.home-shortcuts a {
+  display: grid;
+  min-height: 5.4rem;
+  justify-items: center;
+  align-content: center;
+  gap: .35rem;
+  padding: .5rem .25rem;
+  color: var(--ink);
+  background: linear-gradient(145deg, #213b27, #13291d);
+  text-align: center;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.home-shortcuts a:hover, .home-shortcuts a:focus-visible {
+  border-color: #e6b958;
+  color: #f6cd76;
+}
+
+.home-shortcuts svg {
+  color: #edbd58;
+  width: 1.55rem;
+  height: 1.55rem;
+}
+
+#knowledge-contents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  max-width: none;
+}
+
+#knowledge-contents a, #knowledge-contents a[aria-current="page"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: end;
+  min-height: 7.4rem;
+  padding: .85rem 2rem .85rem 1rem;
+  color: #fffaf0;
+  background: linear-gradient(0deg, #0b1c12f7, #0b1c1233 95%), var(--chapter-photo) center 52% / cover no-repeat #203b27;
+  overflow-wrap: anywhere;
+}
+
+#knowledge-contents a[aria-current="page"] {
+  border-color: #e6b958;
+  box-shadow: inset 0 0 0 1px #e6b958;
+}
+
+#knowledge-contents a::after {
+  content: "›";
+  position: absolute;
+  right: .8rem;
+  bottom: .75rem;
+  color: #f5cd7c;
+  font-size: 1.6rem;
+}
+
+#knowledge-contents strong { font-size: 1rem; }
+#knowledge-contents small { color: #eee6d1; }
+#knowledge-contents [href="#wissen-sites"] { --chapter-photo: url("assets/woodland-habitats.webp"); }
+#knowledge-contents [href="#wissen-conditions"] { --chapter-photo: url("assets/woodland-terrain.webp"); }
+#knowledge-contents [href="#wissen-season"] { --chapter-photo: url("assets/woodland-season.webp"); }
+#knowledge-contents [href="#wissen-field"] { --chapter-photo: url("assets/woodland-field.webp"); }
+
+.journal-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+  margin: 0 0 1rem;
+}
+
+.journal-overview > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  background: linear-gradient(145deg, #213b27, #152a1c);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: .55rem .15rem;
+}
+
+.journal-overview dt { color: var(--muted); font-size: .88rem; }
+.journal-overview dd { color: #f3ca74; font-size: 1.5rem; font-weight: 700; margin: 0; }
+#radar-season { scroll-margin-top: 1rem; }
+#arten #filters button, #arten #indicator-filters button { border-radius: 2rem; }
+#entries > .card, #forum-beta .forum-topic-card { box-shadow: 0 6px 20px #0003; }
+
+@media(max-width: 760px) {
+  .top { padding-inline: 1rem; }
+  .home-hero { min-height: 21rem; align-items: start; }
+  .home-hero img { inset: auto 0 0; height: 76%; object-position: 56% center; }
+  .home-hero::before { background: linear-gradient(180deg, #142a1c 22%, #142a1cd9 35%, #10221812 73%, #10221855); }
+  .home-hero-copy { padding: 1.45rem; }
+  .home-hero h1 { max-width: 13ch; }
+  .home-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+  .home-shortcuts a { font-size: clamp(.67rem, 2.5vw, .88rem); min-height: 4.35rem; }
+  #knowledge-contents { grid-template-columns: minmax(0, 1fr); }
+  #knowledge-contents a, #knowledge-contents a[aria-current="page"] { min-height: 5.8rem; }
+}

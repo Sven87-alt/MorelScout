@@ -641,7 +641,9 @@ function setJournalPoint(coords) {
 function route() {
   const id = location.hash.slice(1);
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
-  const current = knowledgeGroup ? 'wissen' : ['radar','arten','wissen','fundbuch','community','profil'].includes(id) ? id : 'radar';
+  const radarSeason = id === 'radar-season';
+  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar'
+    : ['radar','arten','wissen','fundbuch','community','profil'].includes(id) ? id : 'start';
   if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
   if (current === 'wissen') {
     renderKnowledge();
@@ -656,10 +658,8 @@ function route() {
     }
   }
 
-  if (!CSS.supports('selector(main:has(> section:target))')) {
-    document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
-  }
-  document.querySelectorAll('nav a').forEach(link => {
+  document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
+  document.querySelectorAll('.top nav a').forEach(link => {
     if (link.hash === '#' + current) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
@@ -671,6 +671,8 @@ function route() {
   else refreshSeason();
   if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
   syncViewport();
+  if (radarSeason) requestAnimationFrame(() => $('radar-season').scrollIntoView());
+  else window.scrollTo(0,0);
 }
 
 document.querySelectorAll('[data-gps]').forEach(control => {
@@ -940,6 +942,10 @@ function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
   if (activeMap !== 'journal') return;
+  const finds = entries.filter(entry => visitOutcome(entry) === 'found');
+  $('journal-count-finds').textContent = format(finds.length,0);
+  $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
+  $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
   $('entries').replaceChildren(...entries.map(entry => {
     const actions = node('div', '', 'actions');
     actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => deleteEntry(entry)));
@@ -1358,7 +1364,8 @@ function renderKnowledge() {
   for (const [group,items] of groups) {
     const title = t('knowledge.group.'+group);
     const section = $('wissen-'+group);
-    const link = node('a',title);
+    const link = node('a');
+    link.append(node('strong',title),node('small',t('home.knowledge.'+group)));
     link.id = section.id+'-tab';
     link.href = '#' + section.id;
     section.setAttribute('aria-labelledby',link.id);
