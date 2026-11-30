@@ -10,9 +10,10 @@ function textElement(tag, text) {
   return element;
 }
 
+const metricGlyphs={air:'<path d="M10 14V5a2 2 0 0 1 4 0v9a5 5 0 1 1-4 0Z"/><path d="M12 9v9"/>',soil6:'<path d="M3 16h18M3 20h18M12 14V5m-5 5 5 4 5-4"/>',rain:'<path d="M5 13a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6ZM8 16l-2 4m7-4-2 4m7-4-2 4"/>',soilMoisture:'<path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/>'};
 function metric(label,value,symbol) {
   const tile=document.createElement('div');tile.className='environment-metric';
-  const heading=textElement('span',symbol+'  '+label);heading.className='metric-label';
+  const heading=textElement('span',metricGlyphs[symbol]?label:symbol+'  '+label);heading.className='metric-label';if(metricGlyphs[symbol]){const icon=document.createElement('span');icon.className='radar-metric-icon';icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+metricGlyphs[symbol]+'</svg>';heading.prepend(icon);}
   tile.append(heading,textElement('strong',value));return tile;
 }
 function table(headers, rows) {
@@ -134,7 +135,7 @@ export function initializeEnvironmentView(getPoint, displayDate) {
         const history = document.createElement('div');
         details.append(history);
         details.addEventListener('toggle',()=>{if(details.open && !history.childElementCount) weatherView(history,data,displayDate);});
-        $('radar-quick-metrics').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit],index)=>metric(t('environment.'+name),name==='soilMoisture'?numeric(Number.isFinite(value)?value*100:null)+' % Vol.':numeric(value)+' '+unit,['♨','♨','☂','◉'][index])));
+        $('radar-quick-metrics').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit],index)=>metric(t('environment.'+name),name==='soilMoisture'?numeric(Number.isFinite(value)?value*100:null)+' % Vol.':numeric(value)+' '+unit,name)));
         $('home-weather').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit])=>metric(t('home.metric.'+name),name==='soilMoisture' ? numeric(Number.isFinite(value)?value*100:null)+' %' : numeric(value)+' '+unit,'')));
         $('weather-history').replaceChildren(textElement('p',t('weather.currentModel')),details);
       } catch {

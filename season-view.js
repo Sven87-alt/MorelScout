@@ -97,6 +97,8 @@ function compactSeason(months,status,today,forecast,output) {
 
 function render(output,model,{status}) {
   const {region,months,today,forecast} = model;
+  const dashboard=document.getElementById('radar-season-summary');
+  if(dashboard){const heading=element('h3',t('season.title'));const grid=element('div','','radar-season-rings');for(const kind of seasonSpecies){const grade=today.grades[kind].grade;const rank=['outside','veryLow','low','moderate','good'].indexOf(grade);const tile=element('div','','radar-season-tile');const ring=element('div','','radar-grade-ring');ring.style.setProperty('--grade-angle',Math.max(0,rank)*90+'deg');ring.append(element('span',rank>0?String(rank)+'/4':'–'));ring.setAttribute('aria-hidden','true');const copy=element('div');copy.append(element('strong',speciesName(kind)),rating(grade));tile.append(ring,copy);grid.append(tile);}dashboard.replaceChildren(heading,grid);}
   const hasLocalFinds = [...region.years.values()].some(years => years.size >= 3);
   const context = element('p',t(region.regional || hasLocalFinds || Object.values(region.history ?? {}).some(counts => counts.reduce((a,b)=>a+b,0) >= 20) ? 'season.regionalBasis' : 'season.nationalBasis'));
   if (hasLocalFinds) context.append(' · '+t('season.localFinds'));
