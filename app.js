@@ -45,6 +45,18 @@ let habitatResults;
 let habitatsVisible = false;
 const habitatGlyphs={orchard:'<path d="M12 7c-5-5-10 0-8 6s5 8 8 5c3 3 6 1 8-5s-3-11-8-6Z"/><path d="M12 7V3m0 3 5-3"/>',floodplain:'<path d="M3 8q3-4 6 0t6 0t6 0M3 13q3-4 6 0t6 0t6 0M3 18q3-4 6 0t6 0t6 0"/>',transition:'<path d="m12 2-6 7h3l-5 6h6v6h4v-6h6l-5-6h3Z"/>',birch:'<path d="M12 2c-5 0-8 5-8 9s3 5 8 5 8-1 8-5-3-9-8-9ZM12 10v12m-4-9 4 3 4-3"/>'};
 function habitatSymbol(category,color){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="'+color+'" stroke="white"/><g fill="none" stroke="#172a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(habitatGlyphs[category]||'')+'</g></svg>';}
+function syncHabitatAreaNotice() {
+  const radar=maps.radar;
+  if(!radar)return;
+  let notice=$('habitat-area-notice');
+  if(!notice){
+    notice=document.createElement('p');notice.id='habitat-area-notice';notice.setAttribute('role','status');notice.hidden=true;
+    $('habitat-panel').prepend(notice);
+  }
+  const outside=habitatsVisible && radar.circle && radar.map.distance(radar.map.getCenter(),radar.circle.getLatLng())>radar.circle.getRadius();
+  notice.hidden=!outside;
+  notice.textContent=outside?(language==='de'?'Der Kartenausschnitt liegt mit seinem Mittelpunkt außerhalb des analysierten Suchgebiets. Tippe auf das Fadenkreuz, um dorthin zurückzukehren.':'The map center is outside the analyzed search area. Tap the crosshair to return to it.'):'';
+}
 function syncHabitatToggle() {
   const control = $('scan');
   for (const id of ['habitat-panel','habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
@@ -52,6 +64,7 @@ function syncHabitatToggle() {
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
   control.setAttribute('aria-label',label);
   control.title = label;
+  syncHabitatAreaNotice();
 
 }
 
@@ -218,6 +231,7 @@ function configureMap(key, map, click) {
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
   map.on('zoomend moveend',renderHabitatMarkers);
+  if(key==='radar')map.on('moveend',syncHabitatAreaNotice);
   maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled)); }
   if (key === 'journal') {
