@@ -1,3 +1,4 @@
+import {installHistoricalFinds} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -214,7 +215,7 @@ function configureMap(key, map, click) {
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
   map.on('zoomend',renderHabitatMarkers);
   maps[key].zero = L.layerGroup().addTo(map);
-  if (key === 'radar') maps.radar.compass = installRadarCompass(L,map);
+  if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language); }
   if (key === 'journal') {
     L.control.layers({}, {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
