@@ -737,7 +737,12 @@ document.querySelectorAll('[data-gps]').forEach(control => {
       const position = [coords.latitude, coords.longitude];
       if (search) {
         currentGps = position;
-        setPoint(position, {source:'gps'});
+        if (control.dataset.gps === 'radar' && maps.radar) {
+          const radar = maps.radar;
+          if (!radar.gpsMarker) radar.gpsMarker = L.circleMarker(position,{radius:8,color:'#ffffff',weight:3,fillColor:'#268cff',fillOpacity:1,interactive:false}).addTo(radar.map);
+          radar.gpsMarker.setLatLng(position).bringToFront();
+          radar.map.panTo(position);
+        } else setPoint(position, {source:'gps'});
       }
       else {
         setJournalPoint(position);
