@@ -43,8 +43,11 @@ let currentGps;
 const habitatDetails = new Map();
 let habitatResults;
 let habitatsVisible = false;
+const habitatGlyphs={orchard:'<path d="M12 7c-5-5-10 0-8 6s5 8 8 5c3 3 6 1 8-5s-3-11-8-6Z"/><path d="M12 7V3m0 3 5-3"/>',floodplain:'<path d="M3 8q3-4 6 0t6 0t6 0M3 13q3-4 6 0t6 0t6 0M3 18q3-4 6 0t6 0t6 0"/>',transition:'<path d="m12 2-6 7h3l-5 6h6v6h4v-6h6l-5-6h3Z"/>',birch:'<path d="M12 2c-5 0-8 5-8 9s3 5 8 5 8-1 8-5-3-9-8-9ZM12 10v12m-4-9 4 3 4-3"/>'};
+function habitatSymbol(category,color){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="'+color+'" stroke="white"/><g fill="none" stroke="#172a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(habitatGlyphs[category]||'')+'</g></svg>';}
 function syncHabitatToggle() {
   const control = $('scan');
+  for(const [cls,category,color] of [['habitat-orchard','orchard','#ff9b43'],['habitat-floodplain','floodplain','#25d9ca'],['habitat-transition','transition','#c19aff'],['habitat-birch','birch','#b9e65b']]){const el=document.querySelector('#habitat-legend .'+cls);if(el){el.style.setProperty('--habitat-symbol','url("data:image/svg+xml,'+encodeURIComponent(habitatSymbol(category,color))+'")');}}
   for (const id of ['habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
   control.setAttribute('aria-pressed',String(habitatsVisible));
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
@@ -409,7 +412,7 @@ function renderHabitatMarkers() {
       const color = ({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category] || habitatColors[category];
       const style = {color,weight:secondary ? 2 : 3,fillColor:color,fillOpacity:secondary ? .48 : .65,opacity:1};
       const layer = (markerMode
-        ? L.circleMarker(item.point,{...style,color:'#fff8e7',weight:2,fillOpacity:.95,bubblingMouseEvents:false,radius:secondary ? 5 : 7})
+        ? L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false,keyboard:true})
         : L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})).addTo(sites);
       const label = habitatName(item);
       layer.bindTooltip(node('span',label));
