@@ -908,7 +908,7 @@ function renderEntryMarkers(layers) {
       const outcome = visitOutcome(entry);
       if (outcome === 'none' && !layer.zero) return;
       const species = communitySpecies[speciesForName(entry.kind)];
-      const color = outcome === 'none' ? '#626779' : species?.color ?? '#2879c7';
+      const color = outcome === 'none' ? '#626779' : species?.color ?? '#777b76';
       const colocated = places.get(entry.lat + '/' + entry.lon);
       const index = colocated.indexOf(entry.id);
       const angle = index * Math.PI * 2 / colocated.length;
@@ -962,8 +962,9 @@ function startEditing(entry) {
   journalDirty = false;
   journal.reset();
   for (const key of ['date','count','habitat','plants','notes']) fields[key].value = entry[key];
-  fields.kind.value = speciesForName(entry.kind) ?? 'Unbekannt';
-  if(!speciesForName(entry.kind)&&entry.kind&&entry.kind!=='Unbekannt'){fields.kind.add(new Option(entry.kind,entry.kind));fields.kind.value=entry.kind;}
+  fields.kind.value = speciesForName(entry.kind) ?? 'other';
+  fields.otherKind.value = speciesForName(entry.kind) ? '' : entry.kind;
+  syncOtherKind();
   setJournalPoint([entry.lat,entry.lon]);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
@@ -981,7 +982,7 @@ function resetForm() {
   journalDirty = false;
   journal.reset();
   fields.date.value = clock();
-
+  syncOtherKind();
   renderDraftMarker();
   $('entry-title').textContent = t('journal.new');
   $('cancel-edit').hidden = true;
@@ -1012,7 +1013,7 @@ journal.onsubmit = async event => {
     if (entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
     const entry = {
       id:entryId || crypto.randomUUID(),
-      date:data.get('date'), kind:({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling'}[data.get('kind')] ?? data.get('kind')).trim(),
+      date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling'}[data.get('kind')] ?? data.get('kind')).trim()),
       outcome:data.get('outcome'), observation:previous?.observation ?? {},
       count:['none','unvisited'].includes(data.get('outcome')) ? 0 : Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
@@ -1179,6 +1180,7 @@ function initializeCommunity() {
       entry.style.setProperty('--dot',variant.color);
       entries.append(entry);
     }
+    const other=node('span',t('kind.other'));other.style.setProperty('--dot','#777b76');entries.append(other);
     legend.append(node('p',t('community.markerStyle')),entries);
     if (communityEnabled) legend.append(node('p',t('community.unverified')),button(t('community.refresh'),refreshVisibleCommunity));
   }
@@ -1214,10 +1216,14 @@ function initializeCommunity() {
   };
 }
 
+function syncOtherKind(){const show=fields.kind.value==='other';$('other-kind-label').hidden=!show;fields.otherKind.disabled=!show;}
 function initObservationForm() {
   addOptions(fields.outcome,outcomes,'outcome.');
-  fields.kind.add(new Option(t('kind.unknown'),'Unbekannt'));
+  
   for(const [code,variant] of Object.entries(communitySpecies)) fields.kind.add(new Option(t(variant.label),code));
+  fields.kind.add(new Option(t('kind.other'),'other'));
+  fields.kind.addEventListener('change',syncOtherKind);
+  syncOtherKind();
 }
 
 function refreshSeason() {
