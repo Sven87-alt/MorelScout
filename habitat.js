@@ -6,9 +6,12 @@ import {validCoordinates} from './location-state.js';
 import {lookupOutline, request} from './radar.js';
 
 export const habitatSpecies = ['yellow','black','halfFree'];
-export const habitatColors = {orchard:'#9b4c22',floodplain:'#186b63',transition:'#60438c',other:'#727b82'};
+export const habitatColors = {orchard:'#9b4c22',floodplain:'#186b63',transition:'#60438c',birch:'#b9e65b',other:'#727b82'};
 
 export function habitatCategory(item) {
+  if (item.catalogKind === 'birchWoodland') return 'birch';
+  const tags = item.tags || {};
+  if (item.kind === 'wood' && tags.leaf_type !== 'needleleaved' && [tags.genus,tags.species,tags['species:de'],tags.trees].some(value => /\b(?:betula|birke|birken|birch)\b/i.test(value || ''))) return 'birch';
   if (item.kind === 'orchard') return 'orchard';
   if (item.catalogKind === 'floodplain' || item.catalogKind === 'potentialFloodplain'
       || (item.kind === 'wood' && item.tags.flood_prone === 'yes')) return 'floodplain';
