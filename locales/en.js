@@ -1,4 +1,6 @@
 export default {
+  'public.confirmedCup': 'Veined cup fungus',
+  'public.confirmedExact': 'Confirmed finding location',
   "nav.label": "Main navigation",
   "nav.radar": "Radar",
   "nav.species": "Species guide",
