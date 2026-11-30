@@ -1,4 +1,4 @@
-const cacheName = 'morelscout-shell-051-v32-forum-identity-diagonal-preview-journal-map-clean-map-eight-sites-clean-habitat-status-radar-markers-v2-journal-species';
+const cacheName = 'morelscout-shell-051-v32-forum-identity-diagonal-preview-journal-map-clean-map-eight-sites-clean-habitat-status-radar-markers-v2-journal-species-other-fungi';
 const scope = self.registration.scope;
 const shell = ['./forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
