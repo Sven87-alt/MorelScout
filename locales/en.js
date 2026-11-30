@@ -2,7 +2,7 @@ export default {
   "about.vision3": "MorelScout is continually evolving and should remain a practical companion that I enjoy using on my own trips into nature.",
   "about.vision2": "In the long term, MorelScout aims to bring together mushroom enthusiasts who share knowledge and experience and respect nature.",
   "about.vision1": "With MorelScout I want to share my experience and enthusiasm for morel hunting. It is not just about discovering new sites, but also understanding nature and recording observations over the years.",
-  "about.photoCredit": "Founder photo: MorelScout’s existing original, cropped for this page. Morel illustration: MorelScout.",
+  "about.photoCredit": "Founder photo: MorelScout’s original portrait was cut out and placed over an AI-extended orchard background. Morel illustration: MorelScout.",
   "about.back": "Back to home",
   "about.statRecords": "1,500+",
   "about.statHabitats": "274,000+",
