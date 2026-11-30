@@ -262,6 +262,14 @@ function mapDot(layer, coords, color, label, content = node('span',label), offse
     className:'find-marker' + (isPublic ? ' public-find' : ''),
     html:dot, iconSize:[36,36], iconAnchor:[18-offset[0],18-offset[1]], popupAnchor:[offset[0],offset[1]-12],
   });
+  if(pinKind && pinKind!=='none'){
+    const target=L.latLng(coords), link=node('a',language==='de'?'Hierhin navigieren':'Navigate here','find-navigation');
+    link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:target.lat+','+target.lng,travelmode:'walking'});
+    link.target='_blank';link.rel='noopener noreferrer';
+    const wrapper=node('div');wrapper.append(content,link);
+    if(isPublic&&!confirmed)wrapper.append(node('p',language==='de'?'Navigation zur veröffentlichten Rastermitte, nicht zum exakten Fundort.':'Navigation to the published grid center, not the exact find location.'));
+    content=wrapper;
+  }
   return L.marker(coords,{icon,title:label,alt:label,riseOnHover:true})
     .addTo(layer).bindPopup(content,{autoPan:!isPublic});
 }
