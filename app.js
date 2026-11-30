@@ -1,3 +1,4 @@
+import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
 import {installHistoricalFinds} from './historical-finds.js';
@@ -1179,6 +1180,7 @@ function renderEntries() {
   renderJournalPreview();
   const finds = entries.filter(entry => visitOutcome(entry) === 'found');
   renderJournalSeason(finds);
+  let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-content').closest('article').after(achievementHost);}renderAchievements(achievementHost,entries,language);
   $('journal-count-finds').textContent = format(finds.length,0);
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
