@@ -1002,7 +1002,16 @@ function lexiconPhotos(id, originals = []) {
   return images.action === 'replace' ? images.photos : [...existing,...images.photos];
 }
 
-function renderSpecies(filter = 'morels') {
+let lexiconFilter='morels';
+function renderSpecies(filter = lexiconFilter) {
+  lexiconFilter=filter;
+  const detailView=$('lexicon-detail-view');
+  const search=$('lexicon-search');
+  const listParts=[$('arten').querySelector('.lexicon-hero'),$('arten').querySelector('.lexicon-safety'),$('arten').querySelector('.lexicon-search-row'),$('filters'),$('indicator-filters'),$('lexicon-count'),$('species')];
+  detailView.hidden=true;detailView.replaceChildren();
+  for(const el of listParts)el.hidden=false;
+  search.placeholder=language==='de'?'Art suchen …':'Search species …';
+  search.oninput=()=>renderSpecies(lexiconFilter);
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
@@ -1030,7 +1039,10 @@ function renderSpecies(filter = 'morels') {
     control.setAttribute('aria-pressed', String(control.dataset.speciesFilter === filter));
   }
 
-  $('species').replaceChildren(...speciesForFilter(filter)
+  const query=search.value.trim().toLocaleLowerCase();
+  const choices=query?[...new Map(['morels','lookalikes','plants','trees','companionFungi'].flatMap(c=>speciesForFilter(c)).map(x=>[x[1],x])).values()].filter(([,id,latin])=>(t('species.'+id+'.name')+' '+latin).toLocaleLowerCase().includes(query)):speciesForFilter(filter);
+  $('lexicon-count').textContent=choices.length+' '+(language==='de'?'Arten':'species');
+  $('species').replaceChildren(...choices
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
       const plant = ['plants','trees','habitat'].includes(category);
@@ -1062,15 +1074,27 @@ function renderSpecies(filter = 'morels') {
       caption.append(node('strong',name),node('em',latin));
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
-      toggle.append(caption);
+      toggle.append(caption,node('span','›','lexicon-arrow'));
       const detail = node('div','','woodland-species-detail');
       detail.hidden = true;
       detail.append(...content);
       toggle.onclick = () => {
-        const opening = detail.hidden;
-        detail.hidden = !opening;
-        toggle.setAttribute('aria-expanded',String(opening));
-        tile.classList.toggle('is-open',opening);
+        const back=button('‹ '+(language==='de'?'Artenlexikon':'Species guide'),()=>{renderSpecies(lexiconFilter);$('arten').scrollIntoView({block:'start'});},'lexicon-back');
+        const heading=node('header','','lexicon-detail-heading');heading.append(back,node('h1',name),node('em',latin));
+        const galleryEl=detail.querySelector('.lexicon-gallery');
+        if(galleryEl){
+          const figures=[...galleryEl.children];let current=0;
+          const controls=node('div','','lexicon-photo-controls');
+          const count=node('span');
+          const show=()=>{figures.forEach((f,i)=>f.hidden=i!==current);count.textContent=(current+1)+' / '+figures.length;};
+          controls.append(button('‹',()=>{current=(current+figures.length-1)%figures.length;show();}),count,button('›',()=>{current=(current+1)%figures.length;show();}));
+          galleryEl.classList.add('lexicon-slider');galleryEl.append(controls);show();
+        }
+        detail.hidden=false;
+        if(galleryEl)detail.prepend(galleryEl);
+        detailView.replaceChildren(heading,detail);
+        for(const el of listParts)el.hidden=true;
+        detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
       if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
       tile.append(toggle,detail);
