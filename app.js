@@ -638,10 +638,17 @@ function route() {
   if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
   if (current === 'wissen') {
     renderKnowledge();
-    if (knowledgeGroup) $(id)?.querySelector('details.knowledge-fold')?.setAttribute('open','');
-    else if (id === 'wissen') document.querySelectorAll('#knowledge .knowledge-fold').forEach(fold => { fold.open = fold.closest('.knowledge-group').id === 'wissen-sites'; });
+    const selected = knowledgeGroup ? id : 'wissen-sites';
+    for (const [group] of groups) {
+      const section = $('wissen-'+group);
+      section.hidden = section.id !== selected;
+    }
+    for (const link of $('knowledge-contents').querySelectorAll('a')) {
+      if (link.hash === '#'+selected) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
   }
-  if (knowledgeGroup) document.getElementById(id)?.scrollIntoView();
+
   if (!CSS.supports('selector(main:has(> section:target))')) {
     document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
   }
@@ -1344,18 +1351,11 @@ function renderKnowledge() {
   for (const [group,items] of groups) {
     const title = t('knowledge.group.'+group);
     const section = $('wissen-'+group);
-    const heading = node('h2',title);
-    heading.id = section.id + '-title';
-    section.setAttribute('aria-labelledby',heading.id);
-    const fold = node('details','','knowledge-fold');
-    fold.open = group === 'sites';
-    const summary = node('summary');
-    summary.append(heading);
-    fold.append(summary,...items.map(renderChapter));
-    section.append(fold);
     const link = node('a',title);
+    link.id = section.id+'-tab';
     link.href = '#' + section.id;
-    link.addEventListener('click',()=>{fold.open=true;});
+    section.setAttribute('aria-labelledby',link.id);
+    section.append(...items.map(renderChapter));
     contents.append(link);
   }
 }
