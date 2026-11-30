@@ -1,4 +1,6 @@
 export default {
+  'kind.other': 'Weitere Pilzarten',
+  'kind.otherName': 'Pilzart eingeben',
   "compass.toggle": "Gerätekompass",
   "compass.north": "Nordpfeil. Tippe, um den Gerätekompass einzuschalten.",
   "compass.waiting": "Gerätekompass wird gestartet.",
