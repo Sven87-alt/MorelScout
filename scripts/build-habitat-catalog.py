@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build same-origin catalog tiles from attributed, preselected polygon layers."""
 import argparse
+from contextlib import nullcontext
 import json
 import math
 import re
@@ -100,7 +101,7 @@ def export_outline(geom):
         raise ValueError(str(exc) or 'Umriss kann nicht exportiert werden') from exc
 
 
-def layer_records(path, coverage):
+def layer_records(path, coverage, *, source, kind, issues):
     dataset = ogr.Open(str(path))
     if dataset is None or dataset.GetLayerCount() != 1:
         raise ValueError(f'Expected one readable layer in {path}')
@@ -114,22 +115,29 @@ def layer_records(path, coverage):
     filter_polygon.Transform(osr.CoordinateTransformation(crs(4326), source_crs))
     layer.SetSpatialFilter(filter_polygon)
     for feature in layer:
-        geom = feature.GetGeometryRef()
-        if geom is None or geom.IsEmpty():
-            continue
-        geom = geom.Clone()
-        geom.Transform(to_wgs84)
-        geom.FlattenTo2D()
-        if not geom.IsValid():
-            geom = geom.MakeValid()
-        geom = polygonal(geom)
-        if geom.IsEmpty() or not geom.Intersects(coverage):
-            continue
         fields = feature.items()
-        tags = {key: fields[key] for key in TAGS if isinstance(fields.get(key), str) and fields[key]}
         original_id = fields.get('source_id')
         if original_id is None or str(original_id) == '':
             raise ValueError(f'Missing stable source_id in {path}, feature {feature.GetFID()}')
+        geom = feature.GetGeometryRef()
+        if geom is None or geom.IsEmpty():
+            continue
+        try:
+            geom = geom.Clone()
+            geom.Transform(to_wgs84)
+            geom.FlattenTo2D()
+            if not geom.IsValid():
+                geom = geom.MakeValid()
+            geom = polygonal(geom)
+            if geom.IsEmpty() or not geom.IsValid():
+                raise ValueError('Kein gueltiger Eingabeumriss nach Koordinatentransformation')
+            if not geom.Intersects(coverage):
+                continue
+        except (RuntimeError, ValueError) as exc:
+            issues.append({'id':str(original_id), 'source':source, 'kind':kind,
+                           'action':'excluded', 'reason':str(exc)})
+            continue
+        tags = {key: fields[key] for key in TAGS if isinstance(fields.get(key), str) and fields[key]}
         yield str(original_id), tags, geom
 
 
@@ -137,7 +145,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8')
 
 
-def build(spec, output, base):
+def build(spec, output, base, *, progress=None, staging_directory=None):
     coverage = spec['coverage']
     west, south, east, north = coverage
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
@@ -172,8 +180,20 @@ def build(spec, output, base):
 
     index, counts, seen = defaultdict(list), defaultdict(int), set()
     geometry_events = []
+    outlines_processed = 0
+
+    def input_records(source, path, kind, coverage):
+        return layer_records(base / path, coverage,source=source,kind=kind,issues=geometry_events)
+
+    def exclude(identity,kind,source,exc):
+        geometry_events.append({'id':identity, 'kind':kind, 'source':source,
+                                'action':'excluded', 'reason':str(exc)})
 
     def add(kind, identity, tags, geom, source):
+        nonlocal outlines_processed
+        outlines_processed += 1
+        if progress and outlines_processed % 5000 == 0:
+            progress(f'Katalog: {outlines_processed} Umrisse verarbeitet, {sum(counts.values())} gueltige Objekte')
         if spec.get('clipToFootprint'):
             geom = polygonal(geom.Intersection(area))
             if geom.IsEmpty():
@@ -197,7 +217,7 @@ def build(spec, output, base):
 
     for kind in ('orchard','otherOrchard','floodplain','potentialFloodplain'):
         for source, path in inputs[kind]:
-            for identity, tags, geom in layer_records(base / path, area):
+            for identity, tags, geom in input_records(source,path,kind,area):
                 add(kind, identity, tags, geom, source)
 
     to_metres = osr.CoordinateTransformation(crs(4326), crs(3035))
@@ -207,42 +227,53 @@ def build(spec, output, base):
     meadow_area = meadow_area.Buffer(tolerance)
     meadow_area.Transform(from_metres)
     meadow_index = defaultdict(list)
+    meadows_scanned = 0
     for source, path in inputs['meadow']:
-        for _, _, geom in layer_records(base / path, meadow_area):
-            geom.Transform(to_metres)
-            buffered = geom.Boundary().Buffer(tolerance)
-            geo_buffer = buffered.Clone()
-            geo_buffer.Transform(from_metres)
+        for identity, _, geom in input_records(source,path,'meadow',meadow_area):
+            meadows_scanned += 1
+            if progress and meadows_scanned % 5000 == 0:
+                progress(f'Wiesenindex: {meadows_scanned} Flaechen verarbeitet')
+            try:
+                geom.Transform(to_metres)
+                buffered = geom.Boundary().Buffer(tolerance)
+                geo_buffer = buffered.Clone()
+                geo_buffer.Transform(from_metres)
+            except RuntimeError as exc:
+                exclude(identity,'meadow',source,exc)
+                continue
             for key in tiles(envelope(geo_buffer)):
                 meadow_index[key].append((source, buffered))
 
+    forests_scanned = 0
     for conifer_source, path in inputs['conifer']:
-        for identity, tags, forest in layer_records(base / path, area):
+        for identity, tags, forest in input_records(conifer_source,path,'conifer',area):
+            forests_scanned += 1
+            if progress and forests_scanned % 1000 == 0:
+                progress(f'Nadelwald-Wiesen: {forests_scanned} Waldflaechen untersucht, {counts.get("coniferMeadow",0)} Uebergaenge')
             keys = list(tiles(envelope(forest)))
-            forest.Transform(to_metres)
-            overlaps, meadow_sources, processed = [], set(), set()
-            for key in keys:
-                for source, buffered in meadow_index[key]:
-                    if id(buffered) in processed:
-                        continue
-                    processed.add(id(buffered))
-                    if not forest.Intersects(buffered):
-                        continue
-                    overlap = polygonal(forest.Intersection(buffered))
-                    if not overlap.IsEmpty() and overlap.GetArea() > 0:
-                        meadow_sources.add(source)
-                        overlaps.extend(polygon_parts(overlap))
-            if not overlaps:
-                continue
-            collection = ogr.Geometry(ogr.wkbMultiPolygon)
-            for overlap in overlaps:
-                collection.AddGeometry(overlap)
             try:
+                forest.Transform(to_metres)
+                overlaps, meadow_sources, processed = [], set(), set()
+                for key in keys:
+                    for source, buffered in meadow_index[key]:
+                        if id(buffered) in processed:
+                            continue
+                        processed.add(id(buffered))
+                        if not forest.Intersects(buffered):
+                            continue
+                        overlap = polygonal(forest.Intersection(buffered))
+                        if not overlap.IsEmpty() and overlap.GetArea() > 0:
+                            meadow_sources.add(source)
+                            overlaps.extend(polygon_parts(overlap))
+                if not overlaps:
+                    continue
+                collection = ogr.Geometry(ogr.wkbMultiPolygon)
+                for overlap in overlaps:
+                    collection.AddGeometry(overlap)
                 combined = polygonal(collection.UnionCascaded())
                 combined.Transform(from_metres)
             except (RuntimeError, ValueError) as exc:
-                geometry_events.append({'id':identity, 'kind':'coniferMeadow', 'source':conifer_source,
-                                        'action':'excluded', 'reason':str(exc)})
+                exclude(identity,'coniferMeadow',conifer_source,exc)
                 continue
             source_names = sorted({conifer_source,*meadow_sources})
             merged = 'derived_'+sha256(json.dumps(source_names).encode()).hexdigest()[:16]
@@ -258,11 +289,14 @@ def build(spec, output, base):
     if not index:
         raise ValueError('No habitat polygons were found inside the requested coverage')
     output.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output) as directory:
+    staging_context = nullcontext(staging_directory) if staging_directory else TemporaryDirectory(dir=output)
+    with staging_context as directory:
         staging = Path(directory)
-        (staging / version).mkdir()
-        for key, records in sorted(index.items()):
+        (staging / version).mkdir(parents=True)
+        for number,(key, records) in enumerate(sorted(index.items()),1):
             write_json(staging / version / (key+'.json'), records)
+            if progress and (number == len(index) or number % 25 == 0):
+                progress(f'Export: {number}/{len(index)} Kacheln ({100*number/len(index):.0f} %), {sum(counts.values())} Objekte')
         sizes = [p.stat().st_size for p in (staging / version).glob('*.json')]
         manifest = {'schema': 1, 'version': version, 'coverage': coverage, 'sources': sources,
                     'tiles': sorted(index), 'counts': dict(counts), 'meadowDistanceMetres': tolerance}

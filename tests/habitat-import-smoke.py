@@ -125,3 +125,59 @@ with tempfile.TemporaryDirectory() as directory:
     assert record.GetField('water_nearby') == record.GetField('ditch_nearby') == 'yes'
     ds = None
     water.close()
+
+# Start from local inputs, interrupt before validation, then resume without
+# re-running any of the finished extraction, annotation or export stages.
+from unittest.mock import patch
+
+offline = runpy.run_path(str(ROOT/'scripts'/'resume-germany-import.py'))
+with tempfile.TemporaryDirectory() as directory:
+    output = Path(directory)
+    raw = output/'downloads'
+    raw.mkdir()
+    fixture = raw/'germany.osm'
+    osm_fixture(fixture)
+    xml = fixture.read_text(encoding='utf-8')
+    ditch = ('<node id="100" lon="8.0499" lat="49.01005"/>'
+             '<node id="101" lon="8.055" lat="49.01005"/>'
+             '<way id="100"><nd ref="100"/><nd ref="101"/><tag k="waterway" v="ditch"/></way>')
+    fixture.write_text(xml.replace('<way id="1">',ditch.split('<way')[0]+'<way id="1">')
+                       .replace('</osm>','<way'+ditch.split('<way')[1]+'</osm>'),encoding='utf-8')
+    # The fixture uses XML. Route the extraction call to GDAL's XML entry point.
+    pbf = raw/'germany.osm.pbf'
+    pbf.write_bytes(fixture.read_bytes())
+    (raw/'germany.osm.pbf.md5').write_text(script['digest'](pbf),encoding='ascii')
+    (raw/'germany.poly').write_text(
+        'Region\n1\n 7.9 48.9\n 8.2 48.9\n 8.2 49.2\n 7.9 49.2\nEND\nEND\n',encoding='utf-8')
+    official_fixture(output/'official.gpkg',raw/'fva_wbk.zip')
+    originals = {path.name:script['digest'](path) for path in raw.iterdir()}
+    driver = offline['importer']
+    extract = driver['extract_osm']
+    validate = driver['validate_package']
+    with patch('builtins.input',return_value='j'), patch('urllib.request.urlopen',side_effect=AssertionError('Network access')):
+        with patch.dict(driver,{
+            'extract_osm':lambda path,*args,**kwargs: extract(fixture,*args,**kwargs),
+            'validate_package':lambda *args,**kwargs: (_ for _ in ()).throw(RuntimeError('fixture interruption')),
+        }):
+            try:
+                offline['offline_import'](output)
+            except RuntimeError as error:
+                assert str(error) == 'fixture interruption'
+            else:
+                raise AssertionError('Expected an interrupted import')
+        checkpoint = json.loads((output/'germany-work'/'checkpoint.json').read_text())
+        assert set(checkpoint['steps']) == {'fva','osm','water','catalog'}
+        assert Path(checkpoint['steps']['catalog'],'manifest.json').exists()
+
+        def unexpected_step(*args, **kwargs):
+            raise AssertionError('A completed stage was executed again')
+
+        with patch.dict(driver,{'extract_fva':unexpected_step,'extract_osm':unexpected_step}), \
+             patch.dict(offline['builder'],{'build':unexpected_step}):
+            offline['offline_import'](output)
+    final = output/checkpoint['version']
+    _, stats = validate(final/'habitat-data-deutschland')
+    assert stats['counts']['coniferMeadow'] == 1
+    assert (final/'osm-water.gpkg').is_file()
+    assert (final/'Pruefbericht.json').is_file()
+    assert originals == {path.name:script['digest'](path) for path in raw.iterdir()}

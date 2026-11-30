@@ -37,11 +37,14 @@ def http(url, method='GET'):
     }), timeout=60)
 
 
-def digest(path):
+def digest(path, progress=None):
     md5 = hashlib.md5(usedforsecurity=False)
     with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(MiB), b''):
+        total = path.stat().st_size
+        for number,block in enumerate(iter(lambda: stream.read(MiB), b''),1):
             md5.update(block)
+            if progress and number % 256 == 0:
+                progress(f'MD5: {min(total, number*MiB)/total:.0%}')
     return md5.hexdigest()
 
 
@@ -169,7 +172,7 @@ def osm_classes(fields, include_other_orchards=False):
     return result
 
 
-def extract_osm(pbf, working, *, include_other_orchards=False, quality=None, water_index=None):
+def extract_osm(pbf, working, *, include_other_orchards=False, quality=None, water_index=None, progress=None):
     kinds = ('orchard','conifer','potentialFloodplain','meadow')
     if include_other_orchards:
         kinds += ('otherOrchard',)
@@ -191,10 +194,20 @@ def extract_osm(pbf, working, *, include_other_orchards=False, quality=None, wat
     osm.ExecuteSQL('SET interest_layers = multipolygons'+(',lines,multilinestrings' if water_index else ''))
     counts = Counter()
     water_kind = water_index.classify if water_index else None
+    processed = 0
     while True:
         feature, layer = osm.GetNextFeature()
         if feature is None:
             break
+        processed += 1
+        if progress and processed % 10000 == 0:
+            for _, output in outputs.values():
+                output.CommitTransaction()
+                output.StartTransaction()
+            if water_index:
+                water_index.finish()
+                water_index.layer.StartTransaction()
+            progress(f'OSM: {processed} Objekte verarbeitet, {sum(counts.values())} Habitat-Zuordnungen')
         polygon = layer.GetName() == 'multipolygons'
         fields = feature.items()
         geometry = feature.GetGeometryRef()
@@ -220,6 +233,8 @@ def extract_osm(pbf, working, *, include_other_orchards=False, quality=None, wat
         layer.CommitTransaction()
     del dataset,layer
     outputs.clear()
+    if progress:
+        progress(f'OSM: {processed} Objekte verarbeitet')
     for kind in kinds:
         print(f'OSM {kind}: {counts[kind]}',flush=True)
     if any(not counts[kind] for kind in ('conifer','meadow')) or not counts['orchard'] + counts['otherOrchard']:
@@ -227,7 +242,7 @@ def extract_osm(pbf, working, *, include_other_orchards=False, quality=None, wat
     return paths
 
 
-def extract_fva(archive,working,footprint):
+def extract_fva(archive,working,footprint,quality=None):
     path = working / 'floodplain.gpkg'
     writer,output = output_layer(path)
     grouped = {}
@@ -260,10 +275,19 @@ def extract_fva(archive,working,footprint):
                     if code not in {'91E0','91F0'} or identity is None or geom is None or geom.IsEmpty():
                         continue
                     geom = geom.Clone()
-                    geom.Transform(transform)
-                    geom.FlattenTo2D()
-                    if not geom.IsValid():
-                        geom = geom.MakeValid()
+                    try:
+                        geom.Transform(transform)
+                        geom.FlattenTo2D()
+                        if not geom.IsValid():
+                            geom = geom.MakeValid()
+                        geom = builder['polygonal'](geom)
+                        if geom.IsEmpty() or not geom.IsValid():
+                            raise ValueError('Kein gueltiger FVA-Umriss nach Reparatur')
+                    except (RuntimeError, ValueError) as exc:
+                        if quality is not None:
+                            quality['geometryRejected'] += 1
+                            quality.setdefault('geometryIssues',[]).append({'id':f'{identity}-{code}','source':'fva-wbk','reason':str(exc)})
+                        continue
                     tags = {'name':feature.GetField(fields['biotopname'])} if 'biotopname' in fields else {}
                     key = f'{identity}-{code}'
                     if key not in grouped:
@@ -278,7 +302,16 @@ def extract_fva(archive,working,footprint):
             for polygon in builder['polygon_parts'](builder['polygonal'](geom)):
                 combined.AddGeometry(polygon)
         if not combined.IsEmpty():
-            add_feature(output,key,tags,combined.UnionCascaded())
+            try:
+                geom = combined.UnionCascaded()
+                if geom is None:
+                    raise ValueError('FVA-Vereinigung ergab keine Geometrie')
+            except (RuntimeError, ValueError) as exc:
+                if quality is not None:
+                    quality['geometryRejected'] += 1
+                    quality.setdefault('geometryIssues',[]).append({'id':key,'source':'fva-wbk','reason':str(exc)})
+                continue
+            add_feature(output,key,tags,geom,quality)
     output.CommitTransaction()
     print(f'FVA Biotope mit LRT 91E0/91F0: {len(grouped)}',flush=True)
     if not grouped:
@@ -304,13 +337,13 @@ def record_signature(record):
     return hashlib.sha256(json.dumps(record,sort_keys=True).encode()).digest()
 
 
-def validate_package(package):
+def validate_package(package, progress=None):
     manifest, files = package_tiles(package)
     checked = {}
     counts = Counter()
     total = (package/'manifest.json').stat().st_size
     largest = 0
-    for path in files:
+    for index, path in enumerate(files,1):
         total += path.stat().st_size
         largest = max(largest,path.stat().st_size)
         rows = json.loads(path.read_text(encoding='utf-8'))
@@ -333,6 +366,8 @@ def validate_package(package):
             if signature != checksum or path.stem not in remaining:
                 raise ValueError('Falsche Kachel oder widerspruechliches Duplikat: '+key)
             remaining.remove(path.stem)
+        if progress and (index == len(files) or index % 25 == 0):
+            progress(f'Validierung: {index}/{len(files)} Kacheln ({100*index/len(files):.0f} %), {sum(counts.values())} Objekte')
     if any(remaining for _,remaining in checked.values()) or dict(counts) != manifest['counts']:
         raise ValueError('Unvollstaendiger Index oder falsche Flaechenzahlen')
     if not all(counts[kind] for kind in ('floodplain','coniferMeadow')) or not counts['orchard'] + counts['otherOrchard']:
@@ -390,6 +425,8 @@ def report(release,region,inputs,validation):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--region',choices=REGIONS,default='karlsruhe')
+    parser.add_argument('--offline-germany',action='store_true',help='Deutschland aus lokalen Rohdaten importieren oder fortsetzen')
+    parser.add_argument('--output-root',type=Path,help='Ordner habitat-import-output im Offline-Modus')
     parser.add_argument('--refresh',action='store_true',help='FVA-Auszug erneut herunterladen')
     parser.add_argument('--repair',nargs='?',const='',help='Vorhandenes Kataster ohne Download reparieren')
     parser.add_argument('--validate',type=Path,help='Nur ein vorhandenes habitat-data-Verzeichnis pruefen')
@@ -397,6 +434,10 @@ def main():
     gdal.UseExceptions()
     ogr.UseExceptions()
     osr.UseExceptions()
+    if args.offline_germany:
+        offline = runpy.run_path(str(HERE/'resume-germany-import.py'))['offline_import']
+        offline(args.output_root or HERE.parent/'habitat-import-output')
+        return
     if args.repair is not None:
         repair = runpy.run_path(str(HERE/'repair-habitat-catalog.py'))['main']
         repair([args.repair] if args.repair else [])

@@ -1,3 +1,3 @@
 @echo off
-call "%~dp0Habitatkataster-importieren.cmd" --region germany %*
+call "%~dp0Habitatkataster-importieren.cmd" --offline-germany %*
 exit /b %ERRORLEVEL%
