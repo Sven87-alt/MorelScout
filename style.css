@@ -618,3 +618,5 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 .history-cluster{display:flex;align-items:center;justify-content:center;gap:3px;background:#eee7d4;color:#172a20;border:2px solid #172a20;border-radius:20px;font-size:12px;font-weight:700;box-shadow:0 1px 3px #0005}.history-cluster svg{flex:none}
 
 .history-accuracy-info{border-top:1px solid #536d59;padding-top:10px;font-size:.85rem;color:#dce8df}.history-accuracy-info summary{color:#e5c16c;font-weight:600;cursor:pointer;line-height:1.5}.history-accuracy-info summary::before{content:'ⓘ ';margin-right:4px}.history-accuracy-info p{margin:8px 0;line-height:1.5}.history-accuracy-illustration{margin-top:10px}.history-accuracy-illustration>svg{display:block;width:100%;height:auto}
+
+#habitat-area-notice{margin:0;padding:9px 10px;border-left:2px solid #e5c16c;color:#e5c16c;font-size:.85rem;line-height:1.45}#habitat-area-notice[hidden]{display:none!important}
