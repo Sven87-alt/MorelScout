@@ -530,7 +530,7 @@ function renderHabitatResults() {
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
   if (habitatResults.catalogUnavailable) $('habitat-status').textContent = language === 'de' ? 'Für diesen Suchbereich sind keine Habitatkatasterdaten verfügbar oder sie konnten nicht geladen werden.' : 'No habitat catalog data available for this search area, or the data could not be loaded.';
   if (habitatItems.length) {
-    $('habitat-status').textContent = `${format(habitatItems.length,0)} ${language === 'de' ? 'potenzielle Habitate gefunden' : 'potential habitats found'}${limited ? (language === 'de' ? ' · Daten unvollständig' : ' · incomplete data') : ''}`;
+    $('habitat-status').textContent = `${format(habitatItems.length,0)} ${language === 'de' ? 'potenzielle Habitate im Suchradius' : 'potential habitats within search radius'}${limited ? (language === 'de' ? ' · Daten unvollständig' : ' · incomplete data') : ''}`;
     $('habitats').closest('details').open = true;
   }
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
@@ -839,7 +839,7 @@ $('radius').oninput = event => {
 $('radar-refresh').textContent=language==='de'?'Radar aktualisieren':'Refresh radar';
 $('radar-refresh').onclick=()=>scanHabitats(false);
 $('scan').onclick = () => {
-  if($('radar-map-modal').open){habitatsVisible=!habitatsVisible;syncHabitatToggle();scheduleWideHabitats();return;}
+  if($('radar-map-modal').open){if(!habitatsVisible && (!habitatResults || habitatResults.catalogUnavailable)){scanHabitats(false);return;}habitatsVisible=!habitatsVisible;syncHabitatToggle();return;}
   if (habitatsVisible) {
     habitatsVisible = false;
     clearHabitatDetail();
@@ -1198,7 +1198,7 @@ function startEditing(entry) {
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
   renderDraftMarker();
-  fields.outcome.value = visitOutcome(entry);
+
 
   journalDirty = false;
   $('entry-title').textContent = t('journal.editTitle');
@@ -1225,10 +1225,7 @@ journal.addEventListener('input', event => {
     renderDraftMarker();
   }
 });
-fields.outcome.addEventListener('change', () => {
-  if (['none','unvisited'].includes(fields.outcome.value)) fields.count.value = 0;
-  else if (fields.outcome.value === 'found' && Number(fields.count.value) < 1) fields.count.value = 1;
-});
+
 $('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
 $('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.hidden)journal.scrollIntoView({block:'start'});};
 $('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
@@ -1251,8 +1248,8 @@ journal.onsubmit = async event => {
     const entry = {
       id:entryId || crypto.randomUUID(),
       date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
-      outcome:data.get('outcome'), observation:previous?.observation ?? {},
-      count:['none','unvisited'].includes(data.get('outcome')) ? 0 : Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
+      outcome:previous && visitOutcome(previous)!=='found' && Number(data.get('count'))===0 ? visitOutcome(previous) : 'found', observation:previous?.observation ?? {},
+      count:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
       visibility:previous?.visibility ?? 'private',
       ...(previous?.communityOwner ? {communityOwner:previous.communityOwner} : {}),
@@ -1455,7 +1452,7 @@ function initializeCommunity() {
 
 function syncOtherKind(){const show=fields.kind.value==='other';$('other-kind-label').hidden=!show;fields.otherKind.disabled=!show;}
 function initObservationForm() {
-  addOptions(fields.outcome,outcomes,'outcome.');
+
   
   for(const [code,variant] of Object.entries(communitySpecies)) fields.kind.add(new Option(t(variant.label),code));
   fields.kind.add(new Option(t('kind.other'),'other'));
@@ -1631,6 +1628,6 @@ if ('serviceWorker' in navigator) {
 // Viewport-based habitat browsing; coarse catalog cells avoid nationwide geometry downloads.
 var wideTimer,wideAbort,wideLayer,wideMap,wideManifests;
 function scheduleWideHabitats(){clearTimeout(wideTimer);wideAbort?.abort();if(!$('radar-map-modal')?.open){wideLayer?.clearLayers();return;}const map=maps.radar?.map;if(!map)return;if(wideMap!==map){wideMap=map;wideLayer=L.layerGroup().addTo(map);map.on('moveend',scheduleWideHabitats);}maps.radar.sites.clearLayers();maps.radar.habitatLayers.clear();if(!habitatsVisible){wideLayer.clearLayers();return;}wideTimer=setTimeout(loadWideHabitats,220);}
-async function loadWideHabitats(){const map=wideMap;if(!map||!habitatsVisible||!$('radar-map-modal').open)return;const controller=new AbortController();wideAbort=controller;const signal=controller.signal;const status=$('habitat-status');status.textContent=language==='de'?'Kartenausschnitt wird geladen …':'Loading visible area …';try{const urls=['./habitat-data-deutschland/manifest.json','./habitat-data-birken-deutschland/manifest.json'];if(!wideManifests)wideManifests=await Promise.all(urls.map(async url=>{const u=new URL(url,location.href);const response=await fetch(u,{signal});if(!response.ok)throw Error('catalog');return {url:u,data:await response.json()};}));const bounds=map.getBounds(),zoom=map.getZoom();const cells=new Map();for(const {url,data} of wideManifests)for(const key of data.tiles){const [x,y]=key.split('_').map(Number);const box=L.latLngBounds([y*.25,x*.25],[(y+1)*.25,(x+1)*.25]);if(!bounds.intersects(box))continue;if(!cells.has(key))cells.set(key,{box,tiles:[]});cells.get(key).tiles.push(new URL(data.version+'/'+key+'.json',url));}if(signal.aborted)return;wideLayer.clearLayers();if(zoom<11||cells.size>24){for(const {box} of cells.values()){const center=box.getCenter();L.circleMarker(center,{radius:5,color:'#e9c35d',weight:1,fillColor:'#416d39',fillOpacity:.85,bubblingMouseEvents:false}).bindTooltip(language==='de'?'Kartierungsgebiet – zum Vergrößern antippen':'Catalog area – tap to zoom').on('click',()=>map.fitBounds(box)).addTo(wideLayer);}status.textContent=cells.size+' '+(language==='de'?'Kartierungsgebiete · hineinzoomen für einzelne Habitate':'catalog areas · zoom in for individual habitats');return;}const records=new Map();for(const {tiles} of cells.values()){for(const url of tiles){const response=await fetch(url,{signal,cache:'force-cache'});if(!response.ok)throw Error('tile');const data=await response.json();const manifest=wideManifests.find(m=>url.href.startsWith(new URL(m.data.version+'/',m.url).href));for(const record of data)records.set(record.id,{...record,source:manifest.data.sources[record.source]});}}if(signal.aborted)return;const items=[];for(const record of records.values()){const item=rateCatalogArea(record,point);if(item&&bounds.contains(item.point)&&['orchard','floodplain','transition','birch'].includes(habitatCategory(item))&&(!isOtherOrchard(item)||zoom>=11))items.push(item);}const groups=new Map();for(const item of items){const p=map.project(item.point,zoom),key=Math.floor(p.x/44)+'/'+Math.floor(p.y/44);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);}for(const group of groups.values()){const item=group[0];if(group.length>1&&zoom<14){L.marker(item.point,{icon:L.divIcon({className:'habitat-cluster',html:'<span>'+group.length+'</span>',iconSize:[38,38],iconAnchor:[19,19]}),bubblingMouseEvents:false}).on('click',()=>map.setView(item.point,zoom+2)).addTo(wideLayer);continue;}for(const item of group){const category=habitatCategory(item),color=habitatColors[category]||'#e9c35d';const layer=zoom>=14&&item.geometry?L.geoJSON(item.geometry,{style:{color,weight:2,fillOpacity:.5},bubblingMouseEvents:false}):L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false});layer.bindTooltip(habitatName(item)).on('click',e=>showHabitat(item,e.originalEvent?.target)).addTo(wideLayer);}}status.textContent=items.length+' '+(language==='de'?'potenzielle Habitate im Kartenausschnitt':'potential habitats in view');}catch(error){if(!signal.aborted)status.textContent=language==='de'?'Habitatdaten konnten nicht vollständig geladen werden.':'Habitat data could not be fully loaded.';}}
+async function loadWideHabitats(){const map=wideMap;if(!map||!habitatsVisible||!$('radar-map-modal').open)return;const controller=new AbortController();wideAbort=controller;const signal=controller.signal;try{const urls=['./habitat-data-deutschland/manifest.json','./habitat-data-birken-deutschland/manifest.json'];if(!wideManifests)wideManifests=await Promise.all(urls.map(async url=>{const u=new URL(url,location.href);const response=await fetch(u,{signal});if(!response.ok)throw Error('catalog');return {url:u,data:await response.json()};}));const bounds=map.getBounds(),zoom=map.getZoom();const cells=new Map();for(const {url,data} of wideManifests)for(const key of data.tiles){const [x,y]=key.split('_').map(Number);const box=L.latLngBounds([y*.25,x*.25],[(y+1)*.25,(x+1)*.25]);if(!bounds.intersects(box))continue;if(!cells.has(key))cells.set(key,{box,tiles:[]});cells.get(key).tiles.push(new URL(data.version+'/'+key+'.json',url));}if(signal.aborted)return;wideLayer.clearLayers();if(zoom<11||cells.size>24){for(const {box} of cells.values()){const center=box.getCenter();L.circleMarker(center,{radius:5,color:'#e9c35d',weight:1,fillColor:'#416d39',fillOpacity:.85,bubblingMouseEvents:false}).bindTooltip(language==='de'?'Kartierungsgebiet – zum Vergrößern antippen':'Catalog area – tap to zoom').on('click',()=>map.fitBounds(box)).addTo(wideLayer);}return;}const records=new Map();for(const {tiles} of cells.values()){for(const url of tiles){const response=await fetch(url,{signal,cache:'force-cache'});if(!response.ok)throw Error('tile');const data=await response.json();const manifest=wideManifests.find(m=>url.href.startsWith(new URL(m.data.version+'/',m.url).href));for(const record of data)records.set(record.id,{...record,source:manifest.data.sources[record.source]});}}if(signal.aborted)return;const items=[];for(const record of records.values()){const item=rateCatalogArea(record,point);if(item&&bounds.contains(item.point)&&['orchard','floodplain','transition','birch'].includes(habitatCategory(item))&&(!isOtherOrchard(item)||zoom>=11))items.push(item);}const groups=new Map();for(const item of items){const p=map.project(item.point,zoom),key=Math.floor(p.x/44)+'/'+Math.floor(p.y/44);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);}for(const group of groups.values()){const item=group[0];if(group.length>1&&zoom<14){L.marker(item.point,{icon:L.divIcon({className:'habitat-cluster',html:'<span>'+group.length+'</span>',iconSize:[38,38],iconAnchor:[19,19]}),bubblingMouseEvents:false}).on('click',()=>map.setView(item.point,zoom+2)).addTo(wideLayer);continue;}for(const item of group){const category=habitatCategory(item),color=habitatColors[category]||'#e9c35d';const layer=zoom>=14&&item.geometry?L.geoJSON(item.geometry,{style:{color,weight:2,fillOpacity:.5},bubblingMouseEvents:false}):L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false});layer.bindTooltip(habitatName(item)).on('click',e=>showHabitat(item,e.originalEvent?.target)).addTo(wideLayer);}}}catch(error){if(!signal.aborted)console.warn('Viewport habitat load failed',error);}}
 $('radar-map-modal').addEventListener('close',()=>{scheduleWideHabitats();renderHabitatMarkers();});
 $('radar-fullscreen').addEventListener('click',()=>{if($('radar-map-modal').open)scheduleWideHabitats();});
