@@ -229,7 +229,7 @@ function renderConfirmedLocations(layer) {
     const popup = node('div','','find-popup');
     popup.append(node('strong',name),node('p',site.latin),node('p',t('public.confirmedExact')));
     const offset = site.point[0] === 49.06428 ? [-12,0] : site.point[0] === 49.06429 ? [12,0] : [0,0];
-    mapDot(layer,site.point,site.color,name,popup,offset,true);
+    mapDot(layer,site.point,communitySpecies[site.species]?.color ?? site.color,name,popup,offset,true);
   }
 }
 
