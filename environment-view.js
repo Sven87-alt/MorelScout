@@ -10,6 +10,11 @@ function textElement(tag, text) {
   return element;
 }
 
+function metric(label,value,symbol) {
+  const tile=document.createElement('div');tile.className='environment-metric';
+  const heading=textElement('span',symbol+'  '+label);heading.className='metric-label';
+  tile.append(heading,textElement('strong',value));return tile;
+}
 function table(headers, rows) {
   const element = document.createElement('table');
   const header = element.createTHead().insertRow();
@@ -110,6 +115,7 @@ export function initializeEnvironmentView(getPoint, displayDate) {
     clearTimeout(weatherTimer);
     const output = $('weather-result');
     output.textContent = t('weather.loading');
+    $('weather-history').replaceChildren();
     weatherButton.hidden = true;
     weatherTimer = setTimeout(async () => {
       try {
@@ -127,7 +133,8 @@ export function initializeEnvironmentView(getPoint, displayDate) {
         const history = document.createElement('div');
         details.append(history);
         details.addEventListener('toggle',()=>{if(details.open && !history.childElementCount) weatherView(history,data,displayDate);});
-        output.replaceChildren(textElement('p',t('weather.currentModel')), ...rows.map(([name,value,unit])=>textElement('p',t('weather.'+name)+': '+numeric(value,name==='soilMoisture'?3:1)+' '+unit)),details);
+        output.replaceChildren(...rows.map(([name,value,unit],index)=>metric(t('environment.'+name),name==='soilMoisture' ? numeric(Number.isFinite(value)?value*100:null)+' % Vol.' : numeric(value)+' '+unit,['♨','♨','♨','◉','☂'][index])));
+        $('weather-history').replaceChildren(textElement('p',t('weather.currentModel')),details);
       } catch {
         if(request===weatherRequest && JSON.stringify(getPoint())===key) {output.textContent=t('weather.failed');weatherButton.hidden=false;}
       }
@@ -142,8 +149,7 @@ export function initializeEnvironmentView(getPoint, displayDate) {
     const direction = aspect === null ? t('terrain.flat') : t('terrain.direction',{
       direction:t('terrain.'+directions[Math.round(aspect / 45) % 8]), angle:numeric(Math.round(aspect) % 360,0),
     });
-    output.replaceChildren(textElement('p',t('terrain.value',{elevation:numeric(elevation,0),slope:numeric(slope),aspect:direction})),
-      textElement('p',t('terrain.source')),textElement('p',t('terrain.context')));
+    output.replaceChildren(metric(t('environment.elevation'),numeric(elevation,0)+' m','▲'),metric(t('environment.slope'),numeric(slope)+'°','△'),metric(t('environment.aspect'),direction,'◈'));
   };
   let terrainRequest = 0;
   let lastPoint;
