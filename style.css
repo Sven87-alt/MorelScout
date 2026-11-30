@@ -269,3 +269,40 @@ button:focus-visible,a:focus-visible{outline:2px solid #687d50;outline-offset:3p
 #knowledge .knowledge-fold{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:0 1rem;margin-bottom:1rem}#knowledge .knowledge-fold>summary{cursor:pointer;padding:1rem 0;color:var(--ink)}#knowledge .knowledge-fold>summary h2{display:inline;font-size:1.2rem;margin:0}#knowledge .knowledge-fold[open]>summary{margin-bottom:.5rem}#knowledge .knowledge-fold>article{margin-bottom:1rem}
 
 #knowledge .knowledge-group[hidden]{display:none!important}#knowledge-contents{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}#knowledge-contents a{flex:1 1 180px;text-align:center;padding:.75rem;border-radius:8px;background:var(--white);color:var(--ink);text-decoration:none;font-weight:600}#knowledge-contents a[aria-current=page]{background:#e4b45d;color:#35432f}
+
+/* Modern outdoor design */
+:root{--paper:#eef1eb;--white:#fff;--ink:#233f35;--muted:#65736a;--line:#dce4dd;--green:#233f35;--soft:#dce9df}
+body{background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.card{border:0;border-radius:20px;box-shadow:0 2px 12px #233f3508}
+.top{background:var(--paper);border:0;box-shadow:none;padding:.75rem 1rem;flex-direction:row;align-items:center;justify-content:space-between}
+.top .brand{width:auto;color:#233f35;font-size:clamp(1.5rem,3vw,2rem);padding:0;white-space:nowrap}
+.brand-wordmark>span{color:#a57932}.brand-compass{background:#233f35;border-radius:50%;width:40px;height:40px;padding:3px}
+.top nav{width:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}
+.top nav a.nav-primary,.top nav a.nav-secondary{background:transparent;color:#526358;border:0;border-radius:12px;box-shadow:none;padding:.6rem;gap:.3rem}
+.top nav a.nav-primary svg,.top nav a.nav-secondary svg{color:inherit}
+.top nav a[aria-current].nav-primary,.top nav a[aria-current].nav-secondary{background:#dce9df;color:#233f35}
+#radar>.dashboard{background:#233f35;color:#fff;border-radius:22px;padding:1rem;gap:.5rem}
+#radar>.dashboard>.card{background:transparent;color:inherit;box-shadow:none;padding:0}
+#radar>.dashboard h2{color:#fff;margin:.25rem 0 .75rem}
+#radar .radar-eyebrow{color:#b9cbbf;text-transform:uppercase;letter-spacing:.04em;margin:0}
+#radar #map{border-radius:16px;border:0;isolation:isolate}
+#radar #scan{background:#e9b65e;color:#233f35;border:0;border-radius:14px;width:100%;padding:1rem;font-size:1.05rem;font-weight:700}
+#radar>.dashboard p,#radar>.dashboard label,#radar>.dashboard .legend{color:#e0eae3}
+#radar>.dashboard button.secondary{background:#dce9df;color:#233f35}
+#radar .radar-environment{background:transparent;box-shadow:none;padding:0}
+#radar .environment-metric{background:white;border-radius:18px;padding:1rem;gap:.45rem}
+#radar .environment-metric strong{order:1;font-size:clamp(1.35rem,3vw,2rem);color:#233f35}
+#radar .metric-label{order:2;color:#65736a}
+#radar .environment-metric::before{content:"";width:22px;height:22px;background:#527760;mask:var(--metric-icon) center/contain no-repeat;order:0}
+#radar #weather-result .environment-metric{--metric-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M10 14V5a2 2 0 0 1 4 0v9a5 5 0 1 1-4 0Z'/%3E%3C/svg%3E")}
+#radar #terrain-result .environment-metric{--metric-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m2 20 8-14 5 8 3-5 4 11Z'/%3E%3C/svg%3E")}
+.season-compact{cursor:pointer;list-style:none;display:grid;gap:.8rem;color:var(--ink)}
+.season-compact::-webkit-details-marker{display:none}
+.season-compact-title{display:flex;justify-content:space-between;color:var(--muted)}
+.season-compact-title::after{content:"⌄";font-weight:700}
+.season-expand[open] .season-compact-title::after{content:"⌃"}
+.season-compact-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.season-compact-month{display:grid;gap:4px;text-align:center;font-size:.8rem;color:var(--muted)}
+.season-compact-swatch{height:25px;border-radius:5px}
+.season-compact-status{font-size:.9rem;color:var(--muted)}
+@media(max-width:760px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.top{padding:.75rem 1rem}.top nav{position:fixed;bottom:0;left:0;right:0;width:100%;z-index:1100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #233f3518;border-radius:18px 18px 0 0}.top nav a.nav-primary,.top nav a.nav-secondary{grid-column:auto;flex-direction:column;font-size:clamp(.58rem,2.4vw,.78rem);padding:.45rem .1rem;min-width:0;overflow-wrap:anywhere}.top nav a[href="#profil"]{position:fixed;top:.7rem;right:.7rem;background:var(--paper);padding:.4rem}.top nav a[href="#profil"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top nav a[href="#profil"] svg{width:26px;height:26px}.top .brand{max-width:85%}#radar>.dashboard{padding:.8rem}#radar #map{height:clamp(250px,40vh,420px)}#habitat-detail{bottom:calc(84px + env(safe-area-inset-bottom))}}
