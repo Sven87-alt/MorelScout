@@ -1461,15 +1461,21 @@ function renderChapter([id, count, sources]) {
   const companionLink = node('a',t('knowledge.plants.companionLink'));
   companionLink.href = '#arten-begleitpilze';
   const illustrations = {
-    floodplain:['ash','wildGarlic'],
+    yellowHabitats:['yellowMorel'], floodplain:['ash','wildGarlic'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
-    halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'], cup:['veinedCup'],
+    halfFreeHabitats:['halfFree','thimbleConica','thimbleCap'], blackHabitats:['blackMorel'], cup:['veinedCup'],
     plants:['wildGarlic','autumnCrocus','lilyIllustration'],
   };
   const groups = illustrations[id] ?? [];
   chapter.append(node('h3',t(key + '.title')), ...paragraphs,
     ...groups.flatMap(group => {
-      const illustrations = packageGallery(group);
+      const illustrations = id === 'yellowHabitats'
+        ? [lexiconGallery(lexiconPhotos(group,species.find(([,key]) => key === group)[3]).slice(0,4),t('species.'+group+'.name'))]
+        : id === 'floodplain' && group === 'ash'
+          ? [lexiconGallery(lexiconPhotos(group).filter(photo => !photo.path.includes('/archiv/knospenzeichnung/')),t('species.'+group+'.name'))]
+          : id === 'halfFreeHabitats'
+            ? [lexiconGallery(lexiconPhotos(group),t('species.'+group+'.name'))]
+            : packageGallery(group);
       if (id === 'cup') {
         const originals = species.find(([,key]) => key === group)[3];
         illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name'),true));
