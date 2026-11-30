@@ -717,7 +717,7 @@ export default {
   "habitat.lateSlope": "Regional late-season clue for yellow morels: the sample faces north. Actual moisture and cooling on the slope are unknown.",
   "nav.community": "Community",
   "knowledge.floodplain.title": "Yellow morels in floodplain woods",
-  "knowledge.floodplain.p1": "When looking for yellow morels in floodplain woods, focus on open stands of ash, alder and elm. Oaks are also possible companion trees. Calcareous soils that stay moist without becoming persistently waterlogged are especially interesting. In traditional orchards, look beneath old fruit trees and along hedges. In floodplain woods, check where water collects and where light reaches the ground.",
+  "knowledge.floodplain.p1": "When looking for yellow morels in floodplain woods, focus on open stands of ash, alder and elm. Oaks are also possible companion trees. Calcareous soils that stay moist without becoming persistently waterlogged are especially interesting. In floodplain woods, check where water collects and where light reaches the ground.",
   "knowledge.floodplain.p2": "Start where ground vegetation is sparse, where soil is exposed or where leaves form a loose layer. Heavily overgrown ground is often less promising. Compare these features within the same stand, since litter and ground cover can change over just a few steps.",
   "knowledge.floodplain.p3": "Two clues can help you time your searches. Once ash and oak have formed a mostly closed canopy, the yellow morel season in floodplain woods is often largely over. When wild garlic is flowering across large patches, the main season at those sites is usually ending too. These clues are practical guidance and may vary regionally.",
   "habitat.reason.oak": "Oak in the dataset",
