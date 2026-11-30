@@ -31,7 +31,7 @@ function yearBar(months,status,todayDate) {
     row.append(title);
     if (weeks.some(week => week.current)) {
       row.setAttribute('aria-current','date');
-      title.append(element('span',' '+new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(new Date(todayDate+'T00:00:00Z')),'season-today-label'));
+      title.append(element('span',' '+t('season.today')+' '+new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(todayDate+'T00:00:00Z')),'season-today-label'));
     }
     for (const kind of seasonSpecies) {
       const track = element('div','','season-track');
