@@ -604,3 +604,5 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 #radar [hidden]{display:none!important}.radar-map-actions > #radar-history[aria-pressed=true]{color:#e9bd57!important;border-color:#e9bd57!important}.history-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:.5rem 0;font-size:.85rem}.history-legend span{display:inline-flex;align-items:center;gap:6px}.history-legend i{width:12px;height:12px;border-radius:50%;border:1px solid white;display:inline-block}#radar #radar-find-legend,#radar #radar-private-legend{display:none!important}
 
 .morel-map-pin{background:none;border:0;filter:drop-shadow(0 1px 2px #0008)}.history-legend .history-pin-preview{width:18px;height:23px;border:0;border-radius:0;background:none}.history-pin-preview svg{width:18px;height:23px;display:block}
+
+#radar .community-legend,#radar #radar-private-legend{display:none!important}.habitat-symbol{background:none;border:0;filter:drop-shadow(0 1px 2px #0008)}#habitat-legend span::before{background:var(--habitat-symbol) center/contain no-repeat!important;width:24px!important;height:24px!important;border-radius:0!important;flex:none}
