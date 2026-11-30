@@ -894,7 +894,6 @@ function renderSpecies(filter = 'morels') {
       ];
       const content = [];
       if (latin) content.push(node('em',latin));
-      if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
       if (plant) {
         const facts = node('dl','','lexicon-facts');
         for (const [field,label] of [['recognition','recognize'],['habitat','where'],['search','search'],['bloom','bloom']]) {
@@ -906,9 +905,30 @@ function renderSpecies(filter = 'morels') {
       } else {
         content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
       }
+      if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
       if (photos.length) content.push(lexiconGallery(photos,name));
       content.push(lexiconCredits(id,latin,photos));
-      return card(name,...content);
+      const tile = node('article','','woodland-species-tile');
+      const toggle = node('button','','woodland-species-cover');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded','false');
+      if (photos.length) toggle.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true));
+      const caption = node('span','','woodland-species-caption');
+      caption.append(node('strong',name),node('em',latin));
+      if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
+      toggle.append(caption);
+      const detail = node('div','','woodland-species-detail');
+      detail.hidden = true;
+      detail.append(...content);
+      toggle.onclick = () => {
+        const opening = detail.hidden;
+        detail.hidden = !opening;
+        toggle.setAttribute('aria-expanded',String(opening));
+        tile.classList.toggle('is-open',opening);
+      };
+      if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
+      tile.append(toggle,detail);
+      return tile;
     }));
 }
 
@@ -1338,7 +1358,7 @@ function renderChapter([id, count, sources]) {
   }
   const chapter = node('article', '', 'card');
   const illustrations = {
-    floodplain:['ash','wildGarlic','yellowMorel'],
+    floodplain:['ash','wildGarlic'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
     halfFreeHabitats:['halfFree'], blackHabitats:['blackMorel'], cup:['veinedCup'],
     plants:['wildGarlic','autumnCrocus','lilyIllustration'],
@@ -1347,7 +1367,7 @@ function renderChapter([id, count, sources]) {
   chapter.append(node('h3',t(key + '.title')), ...paragraphs,
     ...groups.flatMap(group => {
       const illustrations = packageGallery(group);
-      if ((id === 'floodplain' && group !== 'ash') || id === 'cup') {
+      if (id === 'cup') {
         const originals = species.find(([,key]) => key === group)[3];
         illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name'),true));
       }
