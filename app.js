@@ -642,7 +642,8 @@ function route() {
   const id = location.hash.slice(1);
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
-  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar'
+  const profileAbout = id === 'profil-ueber';
+  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : profileAbout ? 'profil'
     : ['radar','arten','wissen','fundbuch','community','profil'].includes(id) ? id : 'start';
   if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
   if (current === 'wissen') {
@@ -672,7 +673,10 @@ function route() {
   if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
   syncViewport();
   if (radarSeason) requestAnimationFrame(() => $('radar-season').scrollIntoView());
-  else window.scrollTo(0,0);
+  else if (profileAbout) {
+    $('founder-title').focus({preventScroll:true});
+    $('profil-ueber').scrollIntoView();
+  } else window.scrollTo(0,0);
 }
 
 document.querySelectorAll('[data-gps]').forEach(control => {
