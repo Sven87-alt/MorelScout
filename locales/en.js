@@ -1,4 +1,10 @@
 export default {
+  "compass.toggle": "Device compass",
+  "compass.north": "North arrow. Tap to turn on the device compass.",
+  "compass.waiting": "Starting the device compass.",
+  "compass.active": "The arrow shows the direction the device is facing. The map stays north-up.",
+  "compass.unavailable": "No compass signal is available. The arrow points to map north.",
+  "compass.denied": "Compass permission was denied. The arrow points to map north.",
   "learning.title": "Together we can improve MorelScout.",
   "learning.intro": "Our goal is a learning forecasting system that combines historical records, weather conditions and voluntarily shared observations. Reliable reports could help refine regional search windows and growing conditions.",
   "learning.status": "Learning-based analysis is under development. Test reports do not affect forecasts. Private journal data is not automatically transferred for this purpose.",
