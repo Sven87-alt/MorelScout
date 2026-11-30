@@ -764,6 +764,7 @@ function route() {
     else link.removeAttribute('aria-current');
   });
   if (current === 'community') refreshExperiences();
+  if (current === 'profil') {const host=$('profile-achievements');if(host)try{renderAchievements(host,entries,language);}catch(error){console.error(error);host.textContent='Abzeichen konnten nicht geladen werden / Achievements unavailable';}}
   if (activeMap === 'radar' && current !== 'radar') maps.radar?.compass?.disable();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   document.body.classList.toggle('home-active',current === 'start');
