@@ -1,8 +1,9 @@
-const cacheName = 'morelscout-shell-051-v32-forum-identity-diagonal-preview-journal-map-clean-map-eight-sites-clean-habitat-status-radar-markers-v2-journal-species-other-fungi-environment-grid-bright-species-site-dashboard-knowledge-fold-three-habitats-knowledge-tabs-clean-radar-season-colors-season-clean-swap-levels-strong-yellow-current-date-orchard-zoom-full-today-orchard-zoom12-orchard-visible-orchard-radius7-radar-order-modern-outdoor-daisy-community-morel-rotation-black-morel-rotation-morel-quarter-turn-morel-clockwise-buttercup-clue';
+const cacheName = 'morelscout-shell-061-woodland-preview';
 const scope = self.registration.scope;
 const shell = ['./forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
   './morelscout-logo-144.webp', './morelscout-logo-288.webp',
+  ...['morels','habitats','terrain','season','field'].map(name => './assets/woodland-'+name+'.webp'),
   ...['leaflet.css','leaflet.js','images/layers.png','images/layers-2x.png','images/marker-icon.png',
     'images/marker-icon-2x.png','images/marker-shadow.png'].map(file => './vendor/leaflet/'+file)];
 const originals = [1746,1747,1753,1754,1771,1773,1775,1777,1778,1780,1781,1822,1823,1824,1926,2015,2148,2219,2321,2328,2343]
