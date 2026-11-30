@@ -593,3 +593,6 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 
 .radar-map-actions > button {box-sizing:border-box!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#142a20!important;color:#fff!important;border:1px solid #d5e0d8!important;box-shadow:none!important;}
 .radar-map-actions > #scan[aria-pressed=true] {color:#e9bd57!important;border-color:#e9bd57!important;}
+
+#habitat-legend .habitat-birch{--dot:#b9e65b}
+#habitat-legend .habitat-birch::before{background:#b9e65b!important;}
