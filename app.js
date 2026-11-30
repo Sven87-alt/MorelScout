@@ -798,7 +798,7 @@ function packageGallery(id) {
 }
 
 const lexiconSources = {
-  stGeorgesMushroom:[['Naturhistorisk museum, Universitetet i Oslo','https://www.nhm2.uio.no/botanisk/bot-mus/sopp/fakta/fakt-4.htm']],
+  stGeorgesMushroom:[['GIZ Bonn','https://gizbonn.de/giftzentrale-bonn/pilze/giftige-pilze-und-ihre-doppelgaenger/mairitterling-calocybe-gambosa'],['Stadt Wien','https://www.wien.gv.at/gesundheit/pilzberatung-mairitterling'],['Naturhistorisk museum, Universitetet i Oslo','https://www.nhm2.uio.no/botanisk/bot-mus/sopp/fakta/fakt-4.htm']],
   ash:[['Waldwissen','https://www.waldwissen.net/de/lebensraum-wald/baeume-und-waldpflanzen/laubbaeume/laubbaeume-im-winter-erkennen']],
   wildGarlic:[['BfR','https://www.bfr.bund.de/presseinformation/baerlauch-vorsicht-vor-verwechslungen/'],
     ['Universitätsklinikum Freiburg','https://www.uniklinik-freiburg.de/giftberatung/aktuelle-themen/vorsicht-beim-baerlauchsammeln.html']],
