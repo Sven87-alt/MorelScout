@@ -1104,21 +1104,7 @@ function renderEntryMarkers(layers) {
   }
 }
 
-let journalPreview;
-function renderJournalPreview(){
- if(!window.L || activeMap!=='journal')return;
- if(!journalPreview){
- const map=L.map('journal-preview-map',{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
- map.setView(point,12);
- const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, Maxar, Earthstar Geographics, GIS User Community'}).addTo(map);
- let errors=0;imagery.on('tileerror',()=>{if(++errors===6){map.removeLayer(imagery);L.tileLayer(tileUrl,{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);}});
- journalPreview={map,markers:L.layerGroup().addTo(map)};
- }
- const {map,markers}=journalPreview;markers.clearLayers();
- const finds=entries.filter(e=>visitOutcome(e)==='found');
- for(const e of finds){const sp=communitySpecies[speciesForName(e.kind)];L.marker([e.lat,e.lon],{interactive:false,keyboard:false,icon:morelPin(L,sp?.color||'#858d89',{kind:sp&&sp!==communitySpecies.other?'morel':'other'})}).addTo(markers);}
- requestAnimationFrame(()=>{map.invalidateSize();if(finds.length)map.fitBounds(L.latLngBounds(finds.map(e=>[e.lat,e.lon])),{padding:[24,20],maxZoom:13,animate:false});else map.setView(point,12);});
-}
+function renderJournalPreview(){}
 let journalShowAll=false;
 const jtr=(de,en)=>language==='de'?de:en;
 function journalFilterOptions(id,values,label){const select=$(id),old=select.value;select.replaceChildren(new Option(label,''),...values.map(([value,name])=>new Option(name,value)));if([...select.options].some(o=>o.value===old))select.value=old;}
