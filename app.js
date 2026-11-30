@@ -359,7 +359,7 @@ function isOtherOrchard(item) {
 
 function renderHabitatMarkers() {
   for (const [key,{map,sites,habitatLayers}] of Object.entries(maps)) {
-    const displayed = habitatItems.filter(item => !isOtherOrchard(item) || map.getZoom() >= 12);
+    const displayed = habitatItems.filter(item => !isOtherOrchard(item) || map.getZoom() >= 11);
     const visible = new Set(displayed.map(item => item.id));
     for (const [id,{layer}] of habitatLayers) {
       if (visible.has(id)) continue;
@@ -372,9 +372,9 @@ function renderHabitatMarkers() {
       if (previous?.geometry === item.geometry && previous?.category === category) continue;
       if (previous) sites.removeLayer(previous.layer);
       const secondary = isOtherOrchard(item);
-      const style = {color:habitatColors[category],weight:secondary ? 1 : 2,fillOpacity:secondary ? .20 : .36,opacity:secondary ? .65 : 1};
+      const style = {color:habitatColors[category],weight:secondary ? 1 : 2,fillOpacity:secondary ? .42 : .36,opacity:secondary ? .85 : 1};
       const layer = (item.geometry ? L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})
-        : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:secondary ? 3 : 6,dashArray:'2 2'})).addTo(sites);
+        : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:secondary ? 4.5 : 6,dashArray:'2 2'})).addTo(sites);
       const label = habitatName(item);
       layer.bindTooltip(node('span',label));
       const open = trigger => {
