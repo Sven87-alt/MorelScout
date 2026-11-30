@@ -534,3 +534,35 @@ main, footer {
 
 /* Woodland visual field guide */
 #arten #species{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}.woodland-species-tile{min-width:0;border:1px solid #526b50;border-radius:16px;overflow:hidden;background:#172b1e}.woodland-species-tile.woodland-wide,.woodland-species-tile.is-open{grid-column:1/-1}.woodland-species-cover{position:relative;display:flex;flex-direction:column;justify-content:end;width:100%;min-height:130px;padding:0;border:0;border-radius:0;background:#203b27;color:#fff;text-align:left;overflow:hidden}.woodland-species-cover img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.woodland-wide .woodland-species-cover img{aspect-ratio:16/9}.woodland-species-caption{display:grid;gap:.2rem;width:100%;padding:.85rem;background:linear-gradient(0deg,#102319,#203b27);color:#fff}.woodland-species-caption strong{font-size:clamp(.95rem,2.5vw,1.3rem);overflow-wrap:anywhere}.woodland-species-caption em{font-size:.8rem;color:#cbd8c9;font-weight:400}.woodland-warning{color:#ffd2c9;font-size:.78rem;line-height:1.35}.woodland-species-detail{padding:1rem}.woodland-species-detail[hidden]{display:none!important}.lexicon-safety{border:1px solid #526b50;border-radius:12px;padding:.7rem 1rem;margin:1rem 0}.lexicon-safety summary{cursor:pointer;color:#edbd58;font-weight:600}.top nav a[aria-current] svg{color:#ffcf69!important;stroke:currentColor!important}#knowledge .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:.6rem}#knowledge .gallery img{width:100%;max-width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}#knowledge .gallery img:only-child{grid-column:1/-1;max-width:100%}@media(max-width:760px){.top nav a[href="#profil"]{position:static;display:none}.woodland-profile-link{display:flex;align-items:center;color:#e8eee1;padding:.4rem}.woodland-profile-link svg{width:26px;height:26px}}@media(min-width:761px){.woodland-profile-link{display:none}}
+
+.about-link {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-size: .9rem;
+}
+
+.about-link a { color: var(--muted); }
+
+.founder-card {
+  max-width: 58rem;
+  margin: 1.25rem auto 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #142a1c;
+  color: #faf5e7;
+}
+
+.founder-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.founder-copy { padding: clamp(1rem, 4vw, 2rem); }
+.founder-copy h1 { color: #e6b958; }
+.founder-copy h1, .founder-copy h2 { margin: 0 0 .65rem; }
+.founder-copy h2 { font-size: 1.05rem; color: inherit; }
+.founder-copy p { margin: 0 0 .9rem; line-height: 1.55; color: inherit; }
+.founder-copy .founder-name { font-size: 1.25rem; margin-bottom: .15rem; }
+.founder-copy .founder-closing { color: #e6b958; margin-bottom: 0; }

@@ -42,6 +42,7 @@
     <a href="#community"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx='9' cy='8' r='3'/><path d='M2 20v-2a7 7 0 0 1 14 0v2M17 5a3 3 0 0 1 0 6M22 20v-2a6 6 0 0 0-4-6'/></svg><span data-i18n="nav.community">Community</span></a>
     <a href="#radar-season"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg><span data-i18n="home.season">Saison</span></a>
   </nav>
+  <p class="about-link"><a href="#ueber-morelscout" data-i18n="about.title">Über MorelScout</a></p>
 </section>
 <section id="radar">
   
@@ -105,6 +106,7 @@
   <div id="experience-feed" class="cards"></div>
 <article id="forum-beta" class="card"></article>
   <article class="card"><h2 data-i18n="learning.title">Gemeinsam machen wir MorelScout besser.</h2><p data-i18n="learning.intro">Unser Ziel ist ein lernendes Prognosesystem, das historische Funddaten, Wetterbedingungen und freiwillig bereitgestellte Beobachtungen verbindet. Verlässliche Fundberichte können künftig helfen, regionale Suchfenster und Wachstumsbedingungen besser einzuschätzen.</p><p data-i18n="learning.status">Die lernende Auswertung ist in Entwicklung. Testmeldungen fließen nicht in die Prognose ein. Private Fundbuchdaten werden dafür nicht automatisch übertragen.</p></article>
+  <p class="about-link"><a href="#ueber-morelscout" data-i18n="about.title">Über MorelScout</a></p>
 </section>
 <section id="profil"><header class="intro"><div><h1 data-i18n="nav.profile">Profil</h1><p data-i18n="profile.local">Lokaler Modus</p></div></header><article class="card"><label for="language" data-i18n="profile.language">Sprache</label><select id="language"></select><p data-i18n="profile.languageReload">Beim Sprachwechsel wird die Ansicht neu geladen.</p><p id="language-status" role="status" hidden></p></article><article class="card"><h2 data-i18n="profile.data">Deine Daten</h2><p data-i18n="profile.storage">Funddaten und Fotos bleiben im Speicher dieses Browsers. Sichere sie regelmäßig im Fundbuch. Eine Community-Freigabe veröffentlicht ausschließlich Art und ungefähre Rasterregion.</p><p data-i18n="profile.services">Karten-, Such-, Habitat- und Wetteranfragen gehen an externe Dienste. GPS wird nur auf Knopfdruck abgefragt.</p><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a></article><article class="card community-panel">
   <h2 data-i18n="community.title">Community-Meldungen</h2>
@@ -116,7 +118,20 @@
   </form>
   <button type="button" class="secondary" id="community-logout" data-i18n="community.logout" hidden>Abmelden</button>
   <div id="community-mine" hidden></div>
-</article></section>
+</article>
+</section>
+<section id="ueber-morelscout" class="founder-card" aria-labelledby="founder-title">
+  <img src="assets/founder-sven.webp" width="1536" height="864" loading="lazy" decoding="async" alt="Sven auf einer Streuobstwiese" data-i18n-alt="about.photoAlt">
+  <div class="founder-copy">
+    <h1 id="founder-title" tabindex="-1" data-i18n="about.title">Über MorelScout</h1>
+    <h2 data-i18n="about.heading">Der Mensch hinter MorelScout</h2>
+    <p class="founder-name"><strong>Sven</strong></p>
+    <p class="founder-role" data-i18n="about.role">Gründer von MorelScout · Morchelsammler aus Leidenschaft</p>
+    <p data-i18n="about.intro">MorelScout entstand aus meiner langjährigen Leidenschaft für die Morchelsuche. Eigene Funde, Erfahrungen und Naturbeobachtungen bilden die Grundlage dieser App.</p>
+    <p data-i18n="about.goal">Mein Ziel ist es, praktisches Sammlerwissen mit modernen Technologien zu verbinden, die Suche nach geeigneten Morchelstandorten zu erleichtern und eine Gemeinschaft aufzubauen, in der Erfahrungen und Wissen geteilt werden.</p>
+    <p class="founder-closing"><em data-i18n="about.closing">Von einem Morchelsammler für Morchelsammler.</em></p>
+  </div>
+</section>
 </main>
 <footer data-i18n="footer.notice">MorelScout 0.6.1 Beta</footer>
 <dialog id="photo-dialog"><form method="dialog"><button class="secondary" data-i18n="common.close">Schließen</button></form><img alt=""><p id="photo-caption" hidden></p></dialog>

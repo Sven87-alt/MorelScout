@@ -1,8 +1,8 @@
-const cacheName = 'morelscout-shell-062-woodland-guide';
+const cacheName = 'morelscout-shell-062-woodland-about';
 const scope = self.registration.scope;
 const shell = ['./forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
-  './morelscout-logo-144.webp', './morelscout-logo-288.webp',
+  './assets/founder-sven.webp', './morelscout-logo-144.webp', './morelscout-logo-288.webp',
   ...['morels','habitats','terrain','season','field'].map(name => './assets/woodland-'+name+'.webp'),
   ...['leaflet.css','leaflet.js','images/layers.png','images/layers-2x.png','images/marker-icon.png',
     'images/marker-icon-2x.png','images/marker-shadow.png'].map(file => './vendor/leaflet/'+file)];
