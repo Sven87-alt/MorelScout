@@ -166,11 +166,25 @@ function configureMap(key, map, click) {
   map.on('popupopen', ({popup}) => {
     popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', t('map.closePopup'));
   });
-  L.control.zoom({zoomInTitle:t('map.zoomIn'), zoomOutTitle:t('map.zoomOut')}).addTo(map);
+  L.control.zoom({position:key === 'radar' ? 'bottomright' : 'topleft',zoomInTitle:t('map.zoomIn'), zoomOutTitle:t('map.zoomOut')}).addTo(map);
   const tiles = L.tileLayer(tileUrl, {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
-  tiles.addTo(map);
+  if (key === 'radar') {
+    const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    let satellite = true;
+    const toggle = $('radar-basemap');
+    function switchBase(useSatellite) {
+      satellite = useSatellite;
+      map.removeLayer(useSatellite ? tiles : imagery);
+      (useSatellite ? imagery : tiles).addTo(map);
+      toggle.setAttribute('aria-pressed',String(useSatellite));
+    }
+    toggle.onclick = () => switchBase(!satellite);
+    $('radar-center').onclick = () => map.panTo(point);
+    imagery.on('tileerror', () => { if (satellite) switchBase(false); });
+    switchBase(true);
+  } else tiles.addTo(map);
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
   });
@@ -293,7 +307,7 @@ function refreshVisibleCommunity() {
 function syncSearchOverlay(target) {
   if (!target.center) {
     target.center = L.marker(point, {title:t('map.marker'), alt:t('map.marker'), interactive:false}).addTo(target.map);
-    target.circle = L.circle(point, {color:'#517e52', fillOpacity:.1, interactive:false}).addTo(target.map);
+    target.circle = L.circle(point, {color:target.map === maps.radar?.map ? '#ffffff' : '#517e52', weight:2, fillOpacity:.04, interactive:false}).addTo(target.map);
   }
   target.center.setLatLng(point);
   target.circle.setLatLng(point).setRadius(searchLocation.radius * 1000);
