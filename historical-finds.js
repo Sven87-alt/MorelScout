@@ -37,7 +37,8 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
     line(r.license);
     for(const [url,name] of [[r.licenseUrl,label('Lizenz','License')],[r.gbifUrl,label('Originalnachweis','Original record')]]){if(typeof url==='string'&&url.startsWith('https://')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;box.append(a,document.createElement('br'));}}
     const navigate=document.createElement('a');navigate.className='find-navigation';navigate.textContent=label('Hierhin navigieren','Navigate here');navigate.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:Number(r.decimalLatitude)+','+Number(r.decimalLongitude),travelmode:'walking'});navigate.target='_blank';navigate.rel='noopener noreferrer';box.append(navigate);
-    line(label('Navigation zur gemeldeten Koordinate, nicht zwingend zum tatsächlichen Fundort. Betretungsregeln beachten.','Navigation to the reported coordinate, not necessarily the actual find location. Observe access restrictions.'));
+    line(label('Navigation zur gemeldeten Koordinate, nicht zwingend zum tatsächlichen Fundort.','Navigation to the reported coordinate, not necessarily the actual find location.'));
+    line(label('Fundnachweise sind keine Fundgarantie. Örtliche Betretungs- und Sammelregelungen beachten.','Find records do not guarantee future finds. Observe local access and collecting rules.'));
     return box;
   }
   async function refresh(){
