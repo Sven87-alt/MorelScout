@@ -200,7 +200,6 @@ function configureMap(key, map, click) {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
   });
   map.on('click', event => {
-    if (key === 'radar' && (habitatResults || scanController)) return;
     const wrapped = event.latlng.wrap();
     click([wrapped.lat, wrapped.lng]);
   });
