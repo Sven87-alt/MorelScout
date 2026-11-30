@@ -1,6 +1,6 @@
 // Category, translation ID, scientific name and original photo IDs.
 export const species = [
-  ["morels", "yellowMorel", "Morchella esculenta agg.", [1771, 1773, 1778, 1753, 1754, 1926, 1822]],
+  ["morels", "yellowMorel", "Morchella esculenta agg.", [1771, 1773, 1778, 1753, 1926, 1822]],
   ["morels", "blackMorel", "Morchella sect. Distantes", [1777, 2015]],
   ["morels", "halfFree", "Morchella semilibera", []],
   ["lookalikes", "falseMorel", "Gyromitra esculenta", []],
