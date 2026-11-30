@@ -1,0 +1,217 @@
+[
+  {
+    "gbifId": 441953294,
+    "gbifUrl": "https://www.gbif.org/occurrence/441953294",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "1967-04",
+    "year": 1967,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.123055",
+    "decimalLongitude": "11.636666",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "n.n.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/33538/45469/33097",
+      "catalogNumber": "GLM-F002681 / 45469 / 33097",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028229,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028229",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1970-05-18",
+    "year": 1970,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.123055",
+    "decimalLongitude": "11.636666",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Ruta",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/58094/89383/57653",
+      "catalogNumber": "GLM-F028472 / 89383 / 57653",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028230,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028230",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1982-05-09",
+    "year": 1982,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.123055",
+    "decimalLongitude": "11.636666",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Kurth, J.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/58112/89408/57671",
+      "catalogNumber": "GLM-F028491 / 89408 / 57671",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028550,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028550",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "1981-04-10",
+    "year": 1981,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.123055",
+    "decimalLongitude": "11.636666",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Crucius",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/89755/143661/89311",
+      "catalogNumber": "GLM-F070011 / 143661 / 89311",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 6890703847,
+    "gbifUrl": "https://www.gbif.org/occurrence/6890703847",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2026-04-26T00:00",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.14518",
+    "decimalLongitude": "11.648403",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-110105231",
+      "references": "https://enjoynature.net/?gebiet=652274049&datum=26.04.26&art=1856259581",
+      "catalogNumber": "1475070703",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

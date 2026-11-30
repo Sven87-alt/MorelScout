@@ -1,0 +1,129 @@
+[
+  {
+    "gbifId": 442028329,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028329",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2001-04-29",
+    "year": 2001,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.280003",
+    "decimalLongitude": "10.45978",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Boyle, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/72863/113315/72422",
+      "catalogNumber": "GLM-F044031 / 113315 / 72422",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 5024335304,
+    "gbifUrl": "https://www.gbif.org/occurrence/5024335304",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2014-04-19T00:00",
+    "year": 2014,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.474155",
+    "decimalLongitude": "10.34704",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1510526472",
+      "references": "https://enjoynature.net/?gebiet=-1725467159&datum=19.04.14&art=1945319486",
+      "catalogNumber": "34169759",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5027942532,
+    "gbifUrl": "https://www.gbif.org/occurrence/5027942532",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2014-04-13T00:00",
+    "year": 2014,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.474155",
+    "decimalLongitude": "10.34704",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1510526472",
+      "references": "https://enjoynature.net/?gebiet=-1725467159&datum=13.04.14&art=1945319486",
+      "catalogNumber": "-841267829",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

@@ -1,0 +1,1282 @@
+[
+  {
+    "gbifId": 4974050198,
+    "gbifUrl": "https://www.gbif.org/occurrence/4974050198",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2023-05-01T13:14:36",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.899236",
+    "decimalLongitude": "9.339081",
+    "coordinateUncertaintyInMeters": "117.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/193889389",
+      "occurrenceID": "https://www.inaturalist.org/observations/193889389",
+      "catalogNumber": "193889389",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 4974130201,
+    "gbifUrl": "https://www.gbif.org/occurrence/4974130201",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-11T15:15:29",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.864437",
+    "decimalLongitude": "9.303446",
+    "coordinateUncertaintyInMeters": "1414.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/184157264",
+      "occurrenceID": "https://www.inaturalist.org/observations/184157264",
+      "catalogNumber": "184157264",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 4974228393,
+    "gbifUrl": "https://www.gbif.org/occurrence/4974228393",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2024-03-09T09:41:49",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.867159",
+    "decimalLongitude": "9.301755",
+    "coordinateUncertaintyInMeters": "1007.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/201765921",
+      "occurrenceID": "https://www.inaturalist.org/observations/201765921",
+      "catalogNumber": "201765921",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 4974314173,
+    "gbifUrl": "https://www.gbif.org/occurrence/4974314173",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2023-04-01T11:54:07",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.864923",
+    "decimalLongitude": "9.301273",
+    "coordinateUncertaintyInMeters": "1346.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/184157788",
+      "occurrenceID": "https://www.inaturalist.org/observations/184157788",
+      "catalogNumber": "184157788",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 5012479141,
+    "gbifUrl": "https://www.gbif.org/occurrence/5012479141",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2016-04-30T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.897339",
+    "decimalLongitude": "9.306021",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "647578479",
+      "references": "https://enjoynature.net/?gebiet=-126536528&datum=30.04.16&art=441417484",
+      "catalogNumber": "9061718",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5012527755,
+    "gbifUrl": "https://www.gbif.org/occurrence/5012527755",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2011-04-07T00:00",
+    "year": 2011,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.849197",
+    "decimalLongitude": "9.403396",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "304941",
+      "references": "https://enjoynature.net/?gebiet=1728222705&datum=07.04.11",
+      "catalogNumber": "439019672",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5012601156,
+    "gbifUrl": "https://www.gbif.org/occurrence/5012601156",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2013-05-05T00:00",
+    "year": 2013,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.86504",
+    "decimalLongitude": "9.355738",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          5019033004
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-905300334&datum=05.05.13&art=1945319486",
+      "catalogNumber": "1289062303",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5013943646,
+    "gbifUrl": "https://www.gbif.org/occurrence/5013943646",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2016-04-20T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=20.04.16&art=1945319486",
+      "catalogNumber": "-313799144",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5014598723,
+    "gbifUrl": "https://www.gbif.org/occurrence/5014598723",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2016-04-19T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=19.04.16&art=441417484",
+      "catalogNumber": "-534372098",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5014783568,
+    "gbifUrl": "https://www.gbif.org/occurrence/5014783568",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2023-04-29T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.849197",
+    "decimalLongitude": "9.403396",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=1728222705&datum=29.04.23&art=-716233966",
+      "catalogNumber": "1440738702",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5015625212,
+    "gbifUrl": "https://www.gbif.org/occurrence/5015625212",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2011-04-03T00:00",
+    "year": 2011,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.849197",
+    "decimalLongitude": "9.403396",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "304941",
+      "references": "https://enjoynature.net/?gebiet=1728222705&datum=03.04.11",
+      "catalogNumber": "1158941345",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5016501927,
+    "gbifUrl": "https://www.gbif.org/occurrence/5016501927",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2017-04-07T00:00",
+    "year": 2017,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=07.04.17&art=441417484",
+      "catalogNumber": "2120446229",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5017139494,
+    "gbifUrl": "https://www.gbif.org/occurrence/5017139494",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2008-05-01T00:00",
+    "year": 2008,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.861835",
+    "decimalLongitude": "9.409704",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-2075801121",
+      "references": "https://enjoynature.net/?gebiet=684478563&datum=01.05.08",
+      "catalogNumber": "-1306877444",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5017761027,
+    "gbifUrl": "https://www.gbif.org/occurrence/5017761027",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2005-04-26T00:00",
+    "year": 2005,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.849197",
+    "decimalLongitude": "9.403396",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "1441951053",
+      "references": "https://enjoynature.net/?gebiet=1728222705&datum=26.04.05",
+      "catalogNumber": "-717762095",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5018952243,
+    "gbifUrl": "https://www.gbif.org/occurrence/5018952243",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2012-04-22T00:00",
+    "year": 2012,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.870953",
+    "decimalLongitude": "9.486094",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "304941",
+      "references": "https://enjoynature.net/?gebiet=-1098132893&datum=22.04.12",
+      "catalogNumber": "-188957549",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5019033004,
+    "gbifUrl": "https://www.gbif.org/occurrence/5019033004",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2013-05-05T00:00",
+    "year": 2013,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.86504",
+    "decimalLongitude": "9.355738",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          5012601156
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "1963321923",
+      "references": "https://enjoynature.net/?gebiet=-905300334&datum=05.05.13",
+      "catalogNumber": "53774858",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5021197320,
+    "gbifUrl": "https://www.gbif.org/occurrence/5021197320",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2023-05-01T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.923977",
+    "decimalLongitude": "9.373916",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "1728022264",
+      "references": "https://enjoynature.net/?gebiet=76640208&datum=01.05.23&art=1945319486",
+      "catalogNumber": "627891077",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5021683531,
+    "gbifUrl": "https://www.gbif.org/occurrence/5021683531",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2024-03-25T00:00",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=25.03.24&art=441417484",
+      "catalogNumber": "851332939",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5022130149,
+    "gbifUrl": "https://www.gbif.org/occurrence/5022130149",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2019-04-14T00:00",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=14.04.19&art=1327186169",
+      "catalogNumber": "1807675468",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5022369195,
+    "gbifUrl": "https://www.gbif.org/occurrence/5022369195",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2024-03-23T00:00",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-346650039",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=23.03.24&art=441417484",
+      "catalogNumber": "1801134147",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5022529932,
+    "gbifUrl": "https://www.gbif.org/occurrence/5022529932",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2008-04-27T00:00",
+    "year": 2008,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.904842",
+    "decimalLongitude": "9.36842",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "304941",
+      "references": "https://enjoynature.net/?gebiet=502926251&datum=27.04.08&art=1945319486",
+      "catalogNumber": "1701434230",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5022880638,
+    "gbifUrl": "https://www.gbif.org/occurrence/5022880638",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2016-04-19T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=19.04.16&art=1945319486",
+      "catalogNumber": "1778968942",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5024740536,
+    "gbifUrl": "https://www.gbif.org/occurrence/5024740536",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2016-04-20T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=20.04.16&art=441417484",
+      "catalogNumber": "-1826259061",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5025772868,
+    "gbifUrl": "https://www.gbif.org/occurrence/5025772868",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-29T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.849197",
+    "decimalLongitude": "9.403396",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=1728222705&datum=29.04.23&art=441417484",
+      "catalogNumber": "357252964",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5027040878,
+    "gbifUrl": "https://www.gbif.org/occurrence/5027040878",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2019-04-14T00:00",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=14.04.19&art=441417484",
+      "catalogNumber": "-337388689",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5027836978,
+    "gbifUrl": "https://www.gbif.org/occurrence/5027836978",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2008-05-27T00:00",
+    "year": 2008,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.904842",
+    "decimalLongitude": "9.36842",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "304941",
+      "references": "https://enjoynature.net/?gebiet=502926251&datum=27.05.08&art=1945319486",
+      "catalogNumber": "-353884062",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5028036321,
+    "gbifUrl": "https://www.gbif.org/occurrence/5028036321",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2021-01-10T00:00",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.888252",
+    "decimalLongitude": "9.283619",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-182797985",
+      "references": "https://enjoynature.net/?gebiet=-1932195032&datum=10.01.21&art=-716233966",
+      "catalogNumber": "-970475066",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5028335465,
+    "gbifUrl": "https://www.gbif.org/occurrence/5028335465",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-15T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.848671",
+    "decimalLongitude": "9.404197",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "323595770",
+      "references": "https://enjoynature.net/?gebiet=-929001738&datum=15.04.23&art=441417484",
+      "catalogNumber": "1500597451",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 6184779013,
+    "gbifUrl": "https://www.gbif.org/occurrence/6184779013",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2026-03-17T13:15",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.849874",
+    "decimalLongitude": "9.402022",
+    "coordinateUncertaintyInMeters": "8.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/343534372",
+      "occurrenceID": "https://www.inaturalist.org/observations/343534372",
+      "catalogNumber": "343534372",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 6234490409,
+    "gbifUrl": "https://www.gbif.org/occurrence/6234490409",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2026-04-19T10:20",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.865817",
+    "decimalLongitude": "9.295492",
+    "coordinateUncertaintyInMeters": "15.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/351201014",
+      "occurrenceID": "https://www.inaturalist.org/observations/351201014",
+      "catalogNumber": "351201014",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

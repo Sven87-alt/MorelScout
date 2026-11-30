@@ -1,0 +1,218 @@
+[
+  {
+    "gbifId": 5240160776,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240160776",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.4134",
+    "decimalLongitude": "9.542",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00787441_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  },
+  {
+    "gbifId": 5240162646,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240162646",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.4191",
+    "decimalLongitude": "9.5122",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00787430_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  },
+  {
+    "gbifId": 5240167545,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240167545",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.4191",
+    "decimalLongitude": "9.5122",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786956_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  },
+  {
+    "gbifId": 5240169801,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240169801",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.4191",
+    "decimalLongitude": "9.5122",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786670_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  },
+  {
+    "gbifId": 5241340734,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241340734",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.4134",
+    "decimalLongitude": "9.542",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786303_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Mitrophora:Mitrophora_semilibera"
+    }
+  },
+  {
+    "gbifId": 5241655522,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241655522",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.4134",
+    "decimalLongitude": "9.542",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786699_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  }
+]

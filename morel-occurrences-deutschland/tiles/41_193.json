@@ -1,0 +1,43 @@
+[
+  {
+    "gbifId": 1099034346,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099034346",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "1961-04-28",
+    "year": 1961,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "OBSERVATION",
+    "datasetKey": "85930e96-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.456112",
+    "decimalLongitude": "10.277778",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Wohlfarth, F. (no. 1854)",
+      "references": "http://www.botanischestaatssammlung.de/DatabaseClients/BSMwohlfcoll/DiversityCollection_BSMwohlfcoll_Details.cfm?CollectionSpecimenID=12130",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/12130/18767/11952",
+      "catalogNumber": "M-0051675 / 18767 / 11952",
+      "institutionCode": "M",
+      "collectionCode": "BSMwohlfcoll"
+    }
+  }
+]

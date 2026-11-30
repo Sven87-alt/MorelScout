@@ -1,0 +1,44 @@
+[
+  {
+    "gbifId": 5017067921,
+    "gbifUrl": "https://www.gbif.org/occurrence/5017067921",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2023-04-19T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.837135",
+    "decimalLongitude": "11.55528",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-547791836",
+      "references": "https://enjoynature.net/?gebiet=-352765877&datum=19.04.23&art=-716233966",
+      "catalogNumber": "-227728318",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

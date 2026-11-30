@@ -1,0 +1,86 @@
+[
+  {
+    "gbifId": 5016512043,
+    "gbifUrl": "https://www.gbif.org/occurrence/5016512043",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2019-05-01T00:00",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "53.652855",
+    "decimalLongitude": "12.294701",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1056420899",
+      "references": "https://enjoynature.net/?gebiet=-748441119&datum=01.05.19&art=441417484",
+      "catalogNumber": "1369969547",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5023045715,
+    "gbifUrl": "https://www.gbif.org/occurrence/5023045715",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-05-18T00:00",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "53.676468",
+    "decimalLongitude": "12.349588",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1056420899",
+      "references": "https://enjoynature.net/?gebiet=1674103589&datum=18.05.21&art=441417484",
+      "catalogNumber": "-1245481319",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

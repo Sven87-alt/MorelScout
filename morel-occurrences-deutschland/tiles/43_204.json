@@ -1,0 +1,257 @@
+[
+  {
+    "gbifId": 5240184449,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240184449",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.2069",
+    "decimalLongitude": "10.7536",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786780_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_sp._Mes-21"
+    }
+  },
+  {
+    "gbifId": 5240190712,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240190712",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.2069",
+    "decimalLongitude": "10.7536",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00787456_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_sp._Mes-21"
+    }
+  },
+  {
+    "gbifId": 5240474098,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240474098",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.1907",
+    "decimalLongitude": "10.7526",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786490_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella"
+    }
+  },
+  {
+    "gbifId": 5240523315,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240523315",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.2069",
+    "decimalLongitude": "10.7536",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00787456_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella"
+    }
+  },
+  {
+    "gbifId": 5240766326,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240766326",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.2069",
+    "decimalLongitude": "10.7536",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786780_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_crassipes"
+    }
+  },
+  {
+    "gbifId": 5241327509,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241327509",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.1907",
+    "decimalLongitude": "10.7526",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786490_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_sp._Mes-21"
+    }
+  },
+  {
+    "gbifId": 5241687344,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241687344",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.2069",
+    "decimalLongitude": "10.7536",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00787456_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_crassipes"
+    }
+  }
+]

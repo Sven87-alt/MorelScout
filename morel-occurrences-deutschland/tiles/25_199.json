@@ -1,0 +1,202 @@
+[
+  {
+    "gbifId": 4534306308,
+    "gbifUrl": "https://www.gbif.org/occurrence/4534306308",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-04-20",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.950708",
+    "decimalLongitude": "6.493797",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54732838?format=xml",
+      "occurrenceID": "18baa92c-251a-5b32-81ee-2ba485c097b8",
+      "catalogNumber": "18baa92c-251a-5b32-81ee-2ba485c097b8",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 4534438019,
+    "gbifUrl": "https://www.gbif.org/occurrence/4534438019",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-28",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.947966",
+    "decimalLongitude": "6.418074",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54924877?format=xml",
+      "occurrenceID": "cdd1c1ab-634a-5db6-b16b-d615bcc8cf73",
+      "catalogNumber": "cdd1c1ab-634a-5db6-b16b-d615bcc8cf73",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 4534530713,
+    "gbifUrl": "https://www.gbif.org/occurrence/4534530713",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2019-05-06",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.96691",
+    "decimalLongitude": "6.41038",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54528040?format=xml",
+      "occurrenceID": "4837937d-9817-552c-a5ed-29b356495af3",
+      "catalogNumber": "4837937d-9817-552c-a5ed-29b356495af3",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 4535168219,
+    "gbifUrl": "https://www.gbif.org/occurrence/4535168219",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-05-27",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.945781",
+    "decimalLongitude": "6.420533",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54748147?format=xml",
+      "occurrenceID": "d4be22db-f8a6-51ed-ac0b-0992503d46d6",
+      "catalogNumber": "d4be22db-f8a6-51ed-ac0b-0992503d46d6",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 5146511312,
+    "gbifUrl": "https://www.gbif.org/occurrence/5146511312",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2025-04-27",
+    "year": 2025,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.910971",
+    "decimalLongitude": "6.377007",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/55246080?format=xml",
+      "occurrenceID": "1f189742-7da0-508d-9051-ee2240c906fa",
+      "catalogNumber": "1f189742-7da0-508d-9051-ee2240c906fa",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  }
+]

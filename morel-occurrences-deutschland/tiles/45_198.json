@@ -1,0 +1,83 @@
+[
+  {
+    "gbifId": 1099034345,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099034345",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "1968-05-14",
+    "year": 1968,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "OBSERVATION",
+    "datasetKey": "85930e96-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.512501",
+    "decimalLongitude": "11.280556",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Wohlfarth, F. (no. 1854)",
+      "references": "http://www.botanischestaatssammlung.de/DatabaseClients/BSMwohlfcoll/DiversityCollection_BSMwohlfcoll_Details.cfm?CollectionSpecimenID=9529",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/9529/14740/9354",
+      "catalogNumber": "M-0051674 / 14740 / 9354",
+      "institutionCode": "M",
+      "collectionCode": "BSMwohlfcoll"
+    }
+  },
+  {
+    "gbifId": 5079991909,
+    "gbifUrl": "https://www.gbif.org/occurrence/5079991909",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "1997-05-03",
+    "year": 1997,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "55b9ac33-0532-46d3-9796-c4c157f2b097",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.51549",
+    "decimalLongitude": "11.25981",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Reinwald,Karl F.",
+      "occurrenceID": "https://wu.jacq.org/WU-MYC0024551",
+      "catalogNumber": "0024551",
+      "institutionCode": "WU-MYC",
+      "collectionCode": "Herbarium Österreichische Mykologische Gesellschaft"
+    }
+  }
+]

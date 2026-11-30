@@ -1,0 +1,124 @@
+[
+  {
+    "gbifId": 4534318904,
+    "gbifUrl": "https://www.gbif.org/occurrence/4534318904",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2013-05-04",
+    "year": 2013,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.424195",
+    "decimalLongitude": "8.16306",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54069694?format=xml",
+      "occurrenceID": "1bf7a397-fa88-5779-8a01-8bf77c5fd26a",
+      "catalogNumber": "1bf7a397-fa88-5779-8a01-8bf77c5fd26a",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 4534701818,
+    "gbifUrl": "https://www.gbif.org/occurrence/4534701818",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-21",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.347164",
+    "decimalLongitude": "8.135414",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54916800?format=xml",
+      "occurrenceID": "716ce88d-b991-5e28-8770-0a737e10d382",
+      "catalogNumber": "716ce88d-b991-5e28-8770-0a737e10d382",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 5025623268,
+    "gbifUrl": "https://www.gbif.org/occurrence/5025623268",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-06-01T00:00",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.450294",
+    "decimalLongitude": "8.078432",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "141743212",
+      "references": "https://enjoynature.net/?gebiet=-1480430076&datum=01.06.21&art=441417484",
+      "catalogNumber": "597340034",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

@@ -1,0 +1,771 @@
+[
+  {
+    "gbifId": 441953414,
+    "gbifUrl": "https://www.gbif.org/occurrence/441953414",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2002-04-22",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          441953415
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81964/129029/81522",
+      "catalogNumber": "GLM-F053319 / 129029 / 81522",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 441953415,
+    "gbifUrl": "https://www.gbif.org/occurrence/441953415",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2002-04-22",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          441953414
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81967/129033/81525",
+      "catalogNumber": "GLM-F053322 / 129033 / 81525",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 441976538,
+    "gbifUrl": "https://www.gbif.org/occurrence/441976538",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "1983-04-28",
+    "year": 1983,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Conrad, G.|Conrad, R.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/58103/89395/57662",
+      "catalogNumber": "GLM-F028482 / 89395 / 57662",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028395,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028395",
+    "scientificName": "Morchella spongiola Boud.",
+    "acceptedScientificName": "Morchella spongiola Boud.",
+    "species": "Morchella spongiola",
+    "taxonKey": 6019621,
+    "speciesKey": 6019621,
+    "eventDate": "2002-05-11",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/80333/126478/79891",
+      "catalogNumber": "GLM-F051662 / 126478 / 79891",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028396,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028396",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": "2002-04-30",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          442028409
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/80334/126479/79892",
+      "catalogNumber": "GLM-F051663 / 126479 / 79892",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028397,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028397",
+    "scientificName": "Morchella spongiola Boud.",
+    "acceptedScientificName": "Morchella spongiola Boud.",
+    "species": "Morchella spongiola",
+    "taxonKey": 6019621,
+    "speciesKey": 6019621,
+    "eventDate": "2002-04-26",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Eckstein, J.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/80335/126480/79893",
+      "catalogNumber": "GLM-F051664 / 126480 / 79893",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028409,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028409",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": "2002-04-30",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          442028396
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81960/129023/81518",
+      "catalogNumber": "GLM-F053315 / 129023 / 81518",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028411,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028411",
+    "scientificName": "Morchella conica var. deliciosa (Fr.) Cetto",
+    "acceptedScientificName": "Morchella deliciosa Fr.",
+    "species": "Morchella deliciosa",
+    "taxonKey": 2594621,
+    "speciesKey": 2594620,
+    "eventDate": "2002-05-08",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81962/129026/81520",
+      "catalogNumber": "GLM-F053317 / 129026 / 81520",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028412,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028412",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2002-04-21",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Buscot, F.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81963/129028/81521",
+      "catalogNumber": "GLM-F053318 / 129028 / 81521",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028413,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028413",
+    "scientificName": "Morchella gigas (Batsch) Pers.",
+    "acceptedScientificName": "Morchella gigas (Batsch) Pers.",
+    "species": "Morchella gigas",
+    "taxonKey": 2594642,
+    "speciesKey": 2594642,
+    "eventDate": "2002-04-22",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81965/129030/81523",
+      "catalogNumber": "GLM-F053320 / 129030 / 81523",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028414,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028414",
+    "scientificName": "Morchella gigas (Batsch) Pers.",
+    "acceptedScientificName": "Morchella gigas (Batsch) Pers.",
+    "species": "Morchella gigas",
+    "taxonKey": 2594642,
+    "speciesKey": 2594642,
+    "eventDate": "2002-04-26",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Kellner, H.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81966/129031/81524",
+      "catalogNumber": "GLM-F053321 / 129031 / 81524",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 442028415,
+    "gbifUrl": "https://www.gbif.org/occurrence/442028415",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2002-05-08",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "7a2660bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.976944",
+    "decimalLongitude": "11.03",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Miethbauer, S.",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/81968/129034/81526",
+      "catalogNumber": "GLM-F053323 / 129034 / 81526",
+      "institutionCode": "GLM",
+      "collectionCode": "GLMcoll"
+    }
+  },
+  {
+    "gbifId": 1135774181,
+    "gbifUrl": "https://www.gbif.org/occurrence/1135774181",
+    "scientificName": "Verpa bohemica var. bispora (Sorokīn) Syd. & P.Syd.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259058,
+    "speciesKey": 5259057,
+    "eventDate": "1910-04",
+    "year": 1910,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "ee27b1b0-3b55-11dc-8c18-b8a03c50a862",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.861111",
+    "decimalLongitude": "11.051944",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_FUZZY",
+      "COLLECTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "H Diedicke",
+      "rightsHolder": "Manaaki Whenua - Landcare Research NZ Ltd.",
+      "references": "https://scd.landcareresearch.co.nz/Specimen/PDD_51633",
+      "occurrenceID": "99460ED8-1DB5-49EB-ADFD-378DB49813DC",
+      "catalogNumber": "PDD 51633",
+      "institutionCode": "PDD",
+      "collectionCode": "PDD"
+    }
+  },
+  {
+    "gbifId": 1135785534,
+    "gbifUrl": "https://www.gbif.org/occurrence/1135785534",
+    "scientificName": "Morchella hybrida Pers.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594652,
+    "speciesKey": 2594649,
+    "eventDate": "1916-05",
+    "year": 1916,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "ee27b1b0-3b55-11dc-8c18-b8a03c50a862",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.861111",
+    "decimalLongitude": "11.051944",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_FUZZY",
+      "COLLECTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "H Diedicke",
+      "rightsHolder": "Manaaki Whenua - Landcare Research NZ Ltd.",
+      "references": "https://scd.landcareresearch.co.nz/Specimen/PDD_51692",
+      "occurrenceID": "B7CC9BA0-0A9F-4361-9D80-345D632A4883",
+      "catalogNumber": "PDD 51692",
+      "institutionCode": "PDD",
+      "collectionCode": "PDD"
+    }
+  },
+  {
+    "gbifId": 1212216494,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212216494",
+    "scientificName": "Ptychoverpa bohemica (Krombh.) Boud.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 2594635,
+    "speciesKey": 5259057,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.9167",
+    "decimalLongitude": "11.0",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "RECORDED_DATE_INVALID",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Gröger, F.",
+      "catalogNumber": "124151",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 4099213193,
+    "gbifUrl": "https://www.gbif.org/occurrence/4099213193",
+    "scientificName": "Verpa bohemica var. bispora (Sorokīn) Syd. & P.Syd.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259058,
+    "speciesKey": 5259057,
+    "eventDate": "1906-04",
+    "year": 1906,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "d1a3b128-b406-46bb-a6d1-f3591dcc8a7b",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.978695",
+    "decimalLongitude": "11.032831",
+    "coordinateUncertaintyInMeters": "301.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          4099707181
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Diedicke H.",
+      "references": "https://mycoportal.org/portal/collections/individual/index.php?occid=1381148",
+      "occurrenceID": "d0a7caa9-5de0-417a-a41c-7cea5dc58aed",
+      "catalogNumber": "BPI 567990",
+      "institutionCode": "BPI"
+    }
+  },
+  {
+    "gbifId": 4099707181,
+    "gbifUrl": "https://www.gbif.org/occurrence/4099707181",
+    "scientificName": "Verpa bohemica var. bispora (Sorokīn) Syd. & P.Syd.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259058,
+    "speciesKey": 5259057,
+    "eventDate": "1906-04",
+    "year": 1906,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "d1a3b128-b406-46bb-a6d1-f3591dcc8a7b",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.978695",
+    "decimalLongitude": "11.032831",
+    "coordinateUncertaintyInMeters": "301.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          4099213193
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Diedicke H.",
+      "references": "https://mycoportal.org/portal/collections/individual/index.php?occid=1381149",
+      "occurrenceID": "a834357a-417d-4d3e-9b80-847467438e51",
+      "catalogNumber": "BPI 567991",
+      "institutionCode": "BPI"
+    }
+  }
+]

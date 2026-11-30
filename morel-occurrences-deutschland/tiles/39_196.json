@@ -1,0 +1,87 @@
+[
+  {
+    "gbifId": 5020469707,
+    "gbifUrl": "https://www.gbif.org/occurrence/5020469707",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2017-04-09T00:00",
+    "year": 2017,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.140034",
+    "decimalLongitude": "9.758961",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "145315845",
+      "references": "https://enjoynature.net/?gebiet=1481856046&datum=09.04.17&art=-1967082751",
+      "catalogNumber": "328534338",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5027351516,
+    "gbifUrl": "https://www.gbif.org/occurrence/5027351516",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2016-04-20T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.17395",
+    "decimalLongitude": "9.79052",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "145315845",
+      "references": "https://enjoynature.net/?gebiet=-1336849794&datum=20.04.16&art=1327186169",
+      "catalogNumber": "-544262290",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

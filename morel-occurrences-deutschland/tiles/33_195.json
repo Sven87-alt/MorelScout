@@ -1,0 +1,164 @@
+[
+  {
+    "gbifId": 2845980092,
+    "gbifUrl": "https://www.gbif.org/occurrence/2845980092",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2011-04-02",
+    "year": 2011,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.9",
+    "decimalLongitude": "8.4",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0026803%20/%20472533%20/%2031665",
+      "catalogNumber": "KR-M-0026803 / 472533 / 31665",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2845984620,
+    "gbifUrl": "https://www.gbif.org/occurrence/2845984620",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2014-04-04",
+    "year": 2014,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.9",
+    "decimalLongitude": "8.4",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0002747%20/%20558422%20/%2086692",
+      "catalogNumber": "KR-M-0002747 / 558422 / 86692",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2846013641,
+    "gbifUrl": "https://www.gbif.org/occurrence/2846013641",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2012-04-15",
+    "year": 2012,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.9",
+    "decimalLongitude": "8.4",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0035010%20/%20506597%20/%2042557",
+      "catalogNumber": "KR-M-0035010 / 506597 / 42557",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 5024391411,
+    "gbifUrl": "https://www.gbif.org/occurrence/5024391411",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2019-03-27T00:00",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.771767",
+    "decimalLongitude": "8.439694",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-494397920",
+      "references": "https://enjoynature.net/?gebiet=-624526014&datum=27.03.19&art=-2098506197",
+      "catalogNumber": "-1628843693",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

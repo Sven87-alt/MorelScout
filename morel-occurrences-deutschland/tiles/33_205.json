@@ -1,0 +1,44 @@
+[
+  {
+    "gbifId": 5932201320,
+    "gbifUrl": "https://www.gbif.org/occurrence/5932201320",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2025-04-29T17:00",
+    "year": 2025,
+    "countryCode": "DE",
+    "stateProvince": "Nordrhein-Westfalen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.448885",
+    "decimalLongitude": "8.36476",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Philokretes",
+      "rightsHolder": "Philokretes",
+      "references": "https://www.inaturalist.org/observations/277346256",
+      "occurrenceID": "https://www.inaturalist.org/observations/277346256",
+      "catalogNumber": "277346256",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

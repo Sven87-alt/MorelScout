@@ -1,0 +1,448 @@
+[
+  {
+    "gbifId": 1212165295,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212165295",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.1333",
+    "decimalLongitude": "13.5833",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "RECORDED_DATE_INVALID",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Benkert, D.",
+      "catalogNumber": "127336",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 1212165319,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212165319",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1972-04-25",
+    "year": 1972,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.1333",
+    "decimalLongitude": "13.5833",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Benkert, D.",
+      "catalogNumber": "127337",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 1212165341,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212165341",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.1333",
+    "decimalLongitude": "13.5833",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "RECORDED_DATE_INVALID",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Benkert, D.",
+      "catalogNumber": "127340",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 1212165450,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212165450",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.1333",
+    "decimalLongitude": "13.5833",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "RECORDED_DATE_INVALID",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Benkert, D.",
+      "catalogNumber": "127376",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 1212165465,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212165465",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.1333",
+    "decimalLongitude": "13.5833",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "RECORDED_DATE_INVALID",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Benkert, D.",
+      "catalogNumber": "127338",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 3059535731,
+    "gbifUrl": "https://www.gbif.org/occurrence/3059535731",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1972-05-10",
+    "year": 1972,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85714c48-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.13333",
+    "decimalLongitude": "13.58333",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          3059555735,
+          3059557745,
+          3059559732
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Benkert,D.",
+      "references": "https://herbarium.bgbm.org/object/B700003186",
+      "occurrenceID": "https://herbarium.bgbm.org/object/B700003186",
+      "catalogNumber": "B 70 0003186",
+      "institutionCode": "B",
+      "collectionCode": "Herbarium Berolinense"
+    }
+  },
+  {
+    "gbifId": 3059552728,
+    "gbifUrl": "https://www.gbif.org/occurrence/3059552728",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1972-04-25",
+    "year": 1972,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85714c48-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.13333",
+    "decimalLongitude": "13.58333",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Benkert,D.",
+      "references": "https://herbarium.bgbm.org/object/B700003183",
+      "occurrenceID": "https://herbarium.bgbm.org/object/B700003183",
+      "catalogNumber": "B 70 0003183",
+      "institutionCode": "B",
+      "collectionCode": "Herbarium Berolinense"
+    }
+  },
+  {
+    "gbifId": 3059555735,
+    "gbifUrl": "https://www.gbif.org/occurrence/3059555735",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1972-05-10",
+    "year": 1972,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85714c48-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.13333",
+    "decimalLongitude": "13.58333",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "SCIENTIFIC_NAME_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          3059535731,
+          3059557745,
+          3059559732
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Benkert,D.",
+      "references": "https://herbarium.bgbm.org/object/B700003222",
+      "occurrenceID": "https://herbarium.bgbm.org/object/B700003222",
+      "catalogNumber": "B 70 0003222",
+      "institutionCode": "B",
+      "collectionCode": "Herbarium Berolinense"
+    }
+  },
+  {
+    "gbifId": 3059557745,
+    "gbifUrl": "https://www.gbif.org/occurrence/3059557745",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1972-05-10",
+    "year": 1972,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85714c48-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.13333",
+    "decimalLongitude": "13.58333",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          3059535731,
+          3059555735,
+          3059559732
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Benkert,D.",
+      "references": "https://herbarium.bgbm.org/object/B700003182",
+      "occurrenceID": "https://herbarium.bgbm.org/object/B700003182",
+      "catalogNumber": "B 70 0003182",
+      "institutionCode": "B",
+      "collectionCode": "Herbarium Berolinense"
+    }
+  },
+  {
+    "gbifId": 3059559732,
+    "gbifUrl": "https://www.gbif.org/occurrence/3059559732",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1972-05-10",
+    "year": 1972,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85714c48-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.13333",
+    "decimalLongitude": "13.58333",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          3059535731,
+          3059555735,
+          3059557745
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Benkert,D.",
+      "references": "https://herbarium.bgbm.org/object/B700003184",
+      "occurrenceID": "https://herbarium.bgbm.org/object/B700003184",
+      "catalogNumber": "B 70 0003184",
+      "institutionCode": "B",
+      "collectionCode": "Herbarium Berolinense"
+    }
+  }
+]

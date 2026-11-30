@@ -1,0 +1,46 @@
+[
+  {
+    "gbifId": 2609244310,
+    "gbifUrl": "https://www.gbif.org/occurrence/2609244310",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2020-04-22T14:36",
+    "year": 2020,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.744733",
+    "decimalLongitude": "13.771911",
+    "coordinateUncertaintyInMeters": "15.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Enrico Tomschke",
+      "rightsHolder": "Enrico Tomschke",
+      "references": "https://www.inaturalist.org/observations/42874363",
+      "occurrenceID": "https://www.inaturalist.org/observations/42874363",
+      "catalogNumber": "42874363",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

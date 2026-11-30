@@ -1,0 +1,40 @@
+[
+  {
+    "gbifId": 4940812502,
+    "gbifUrl": "https://www.gbif.org/occurrence/4940812502",
+    "scientificName": "Disciotis venosa (Pers.) Boud.",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9540991,
+    "speciesKey": 9032566,
+    "eventDate": "2024-03-24",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "47.68659",
+    "decimalLongitude": "8.67064",
+    "coordinateUncertaintyInMeters": "3535.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "rightsHolder": "https://www.swissfungi.ch",
+      "bibliographicCitation": "Swiss Fungi (2026-11-10) SWISSFUNGI-CH-990842. Swiss National Fungi Databank. Birmensdorf, Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "occurrenceID": "SWISSFUNGI-CH-990842",
+      "catalogNumber": "SWISSFUNGI-CH-990842"
+    }
+  }
+]

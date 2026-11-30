@@ -1,0 +1,171 @@
+[
+  {
+    "gbifId": 4597462052,
+    "gbifUrl": "https://www.gbif.org/occurrence/4597462052",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2024-03-11T15:12",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.894062",
+    "decimalLongitude": "9.195464",
+    "coordinateUncertaintyInMeters": "2000.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "karsten_s",
+      "rightsHolder": "karsten_s",
+      "references": "https://www.inaturalist.org/observations/202508192",
+      "occurrenceID": "https://www.inaturalist.org/observations/202508192",
+      "catalogNumber": "202508192",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 5013728871,
+    "gbifUrl": "https://www.gbif.org/occurrence/5013728871",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2021-03-10T00:00",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.913277",
+    "decimalLongitude": "9.243203",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-182797985",
+      "references": "https://enjoynature.net/?gebiet=1172886205&datum=10.03.21&art=-716233966",
+      "catalogNumber": "-688777710",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5015913011,
+    "gbifUrl": "https://www.gbif.org/occurrence/5015913011",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2017-04-05T00:00",
+    "year": 2017,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.858051",
+    "decimalLongitude": "9.228644",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "1195197577",
+      "references": "https://enjoynature.net/?gebiet=446115308&datum=05.04.17&art=441417484",
+      "catalogNumber": "-495529181",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 6890333393,
+    "gbifUrl": "https://www.gbif.org/occurrence/6890333393",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2026-04-19T00:00",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.794369",
+    "decimalLongitude": "9.107666",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "2033215490",
+      "references": "https://enjoynature.net/?gebiet=-858835900&datum=19.04.26&art=1327186169",
+      "catalogNumber": "-1751030075",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

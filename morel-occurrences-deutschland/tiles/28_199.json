@@ -1,0 +1,42 @@
+[
+  {
+    "gbifId": 6244903337,
+    "gbifUrl": "https://www.gbif.org/occurrence/6244903337",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2026-04-06",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.775866",
+    "decimalLongitude": "7.197328",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/55473016?format=xml",
+      "occurrenceID": "ceb20c84-8363-51ff-b416-950b88c3cbca",
+      "catalogNumber": "ceb20c84-8363-51ff-b416-950b88c3cbca",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  }
+]

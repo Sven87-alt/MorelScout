@@ -1,0 +1,46 @@
+[
+  {
+    "gbifId": 3112717933,
+    "gbifUrl": "https://www.gbif.org/occurrence/3112717933",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-05-01T11:06:07",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": "Bayern",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.759101",
+    "decimalLongitude": "11.376377",
+    "coordinateUncertaintyInMeters": "26486.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Katrin Simon",
+      "rightsHolder": "Katrin Simon",
+      "references": "https://www.inaturalist.org/observations/76101519",
+      "occurrenceID": "https://www.inaturalist.org/observations/76101519",
+      "catalogNumber": "76101519",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

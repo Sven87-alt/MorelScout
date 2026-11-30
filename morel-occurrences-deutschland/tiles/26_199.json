@@ -1,0 +1,82 @@
+[
+  {
+    "gbifId": 4535047706,
+    "gbifUrl": "https://www.gbif.org/occurrence/4535047706",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2016-04-29",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.970439",
+    "decimalLongitude": "6.589007",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54214407?format=xml",
+      "occurrenceID": "c8f7ac6c-0478-53f0-a190-96efa12adc18",
+      "catalogNumber": "c8f7ac6c-0478-53f0-a190-96efa12adc18",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 4535096283,
+    "gbifUrl": "https://www.gbif.org/occurrence/4535096283",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-30",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.97054",
+    "decimalLongitude": "6.588681",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54924915?format=xml",
+      "occurrenceID": "a9c86330-c68b-5105-ba13-bcc06ecd5f49",
+      "catalogNumber": "a9c86330-c68b-5105-ba13-bcc06ecd5f49",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  }
+]

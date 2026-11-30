@@ -1,0 +1,131 @@
+[
+  {
+    "gbifId": 2611038135,
+    "gbifUrl": "https://www.gbif.org/occurrence/2611038135",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2020-04-26T17:38",
+    "year": 2020,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.72696",
+    "decimalLongitude": "12.511352",
+    "coordinateUncertaintyInMeters": "9.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Peter Gabler",
+      "rightsHolder": "Peter Gabler",
+      "references": "https://www.inaturalist.org/observations/43643563",
+      "occurrenceID": "https://www.inaturalist.org/observations/43643563",
+      "catalogNumber": "43643563",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 2611241532,
+    "gbifUrl": "https://www.gbif.org/occurrence/2611241532",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2020-04-26T17:35",
+    "year": 2020,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.726983",
+    "decimalLongitude": "12.511332",
+    "coordinateUncertaintyInMeters": "24.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Peter Gabler",
+      "rightsHolder": "Peter Gabler",
+      "references": "https://www.inaturalist.org/observations/43643039",
+      "occurrenceID": "https://www.inaturalist.org/observations/43643039",
+      "catalogNumber": "43643039",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 3118395667,
+    "gbifUrl": "https://www.gbif.org/occurrence/3118395667",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2021-05-14T15:59:57",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.727105",
+    "decimalLongitude": "12.511493",
+    "coordinateUncertaintyInMeters": "9.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Peter Gabler",
+      "rightsHolder": "Peter Gabler",
+      "references": "https://www.inaturalist.org/observations/78700648",
+      "occurrenceID": "https://www.inaturalist.org/observations/78700648",
+      "catalogNumber": "78700648",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

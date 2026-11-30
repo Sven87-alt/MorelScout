@@ -1,0 +1,178 @@
+[
+  {
+    "gbifId": 4940791398,
+    "gbifUrl": "https://www.gbif.org/occurrence/4940791398",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2023-05-06",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "47.82216",
+    "decimalLongitude": "8.60703",
+    "coordinateUncertaintyInMeters": "3535.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "rightsHolder": "https://www.swissfungi.ch",
+      "bibliographicCitation": "Swiss Fungi (2026-11-10) SWISSFUNGI-CH-948890. Swiss National Fungi Databank. Birmensdorf, Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "occurrenceID": "SWISSFUNGI-CH-948890",
+      "catalogNumber": "SWISSFUNGI-CH-948890"
+    }
+  },
+  {
+    "gbifId": 4940792972,
+    "gbifUrl": "https://www.gbif.org/occurrence/4940792972",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2024-04-01",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "47.82281",
+    "decimalLongitude": "8.54027",
+    "coordinateUncertaintyInMeters": "3535.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          4940812904,
+          4940813754
+        ]
+      }
+    ],
+    "attribution": {
+      "rightsHolder": "https://www.swissfungi.ch",
+      "bibliographicCitation": "Swiss Fungi (2026-11-10) SWISSFUNGI-CH-994327. Swiss National Fungi Databank. Birmensdorf, Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "occurrenceID": "SWISSFUNGI-CH-994327",
+      "catalogNumber": "SWISSFUNGI-CH-994327"
+    }
+  },
+  {
+    "gbifId": 4940812904,
+    "gbifUrl": "https://www.gbif.org/occurrence/4940812904",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2024-04-01",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "47.82281",
+    "decimalLongitude": "8.54027",
+    "coordinateUncertaintyInMeters": "3535.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          4940792972,
+          4940813754
+        ]
+      }
+    ],
+    "attribution": {
+      "rightsHolder": "https://www.swissfungi.ch",
+      "bibliographicCitation": "Swiss Fungi (2026-11-10) SWISSFUNGI-CH-994123. Swiss National Fungi Databank. Birmensdorf, Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "occurrenceID": "SWISSFUNGI-CH-994123",
+      "catalogNumber": "SWISSFUNGI-CH-994123"
+    }
+  },
+  {
+    "gbifId": 4940813754,
+    "gbifUrl": "https://www.gbif.org/occurrence/4940813754",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2024-04-01",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "47.82281",
+    "decimalLongitude": "8.54027",
+    "coordinateUncertaintyInMeters": "3535.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          4940792972,
+          4940812904
+        ]
+      }
+    ],
+    "attribution": {
+      "rightsHolder": "https://www.swissfungi.ch",
+      "bibliographicCitation": "Swiss Fungi (2026-11-10) SWISSFUNGI-CH-994326. Swiss National Fungi Databank. Birmensdorf, Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "occurrenceID": "SWISSFUNGI-CH-994326",
+      "catalogNumber": "SWISSFUNGI-CH-994326"
+    }
+  }
+]

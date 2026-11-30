@@ -1,0 +1,130 @@
+[
+  {
+    "gbifId": 4846749660,
+    "gbifUrl": "https://www.gbif.org/occurrence/4846749660",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2023-04-28T10:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Niedersachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.267328",
+    "decimalLongitude": "8.028748",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Lorenz Wenner",
+      "rightsHolder": "Lorenz Wenner",
+      "references": "https://www.inaturalist.org/observations/157451888",
+      "occurrenceID": "https://www.inaturalist.org/observations/157451888",
+      "catalogNumber": "157451888",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 4846762643,
+    "gbifUrl": "https://www.gbif.org/occurrence/4846762643",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2023-04-28T10:35",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Niedersachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.262235",
+    "decimalLongitude": "8.023589",
+    "coordinateUncertaintyInMeters": "6.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Lorenz Wenner",
+      "rightsHolder": "Lorenz Wenner",
+      "references": "https://www.inaturalist.org/observations/157451933",
+      "occurrenceID": "https://www.inaturalist.org/observations/157451933",
+      "catalogNumber": "157451933",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 5028481796,
+    "gbifUrl": "https://www.gbif.org/occurrence/5028481796",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2012-05-05T00:00",
+    "year": 2012,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.253048",
+    "decimalLongitude": "8.065375",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-211187433",
+      "references": "https://enjoynature.net/?gebiet=-550935828&datum=05.05.12",
+      "catalogNumber": "-961653232",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

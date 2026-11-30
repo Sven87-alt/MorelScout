@@ -1,0 +1,45 @@
+[
+  {
+    "gbifId": 3109199886,
+    "gbifUrl": "https://www.gbif.org/occurrence/3109199886",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2021-04-25T15:59:29",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": "Nordrhein-Westfalen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.78457",
+    "decimalLongitude": "7.019064",
+    "coordinateUncertaintyInMeters": "1100.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "connyklein",
+      "rightsHolder": "connyklein",
+      "references": "https://www.inaturalist.org/observations/75171048",
+      "occurrenceID": "https://www.inaturalist.org/observations/75171048",
+      "catalogNumber": "75171048",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

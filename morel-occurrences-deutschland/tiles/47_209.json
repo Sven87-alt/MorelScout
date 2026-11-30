@@ -1,0 +1,45 @@
+[
+  {
+    "gbifId": 4111607720,
+    "gbifUrl": "https://www.gbif.org/occurrence/4111607720",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2023-04-27T16:54:59",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen-Anhalt",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.379892",
+    "decimalLongitude": "11.824379",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "luciferin_luciferase",
+      "rightsHolder": "luciferin_luciferase",
+      "references": "https://www.inaturalist.org/observations/158728732",
+      "occurrenceID": "https://www.inaturalist.org/observations/158728732",
+      "catalogNumber": "158728732",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

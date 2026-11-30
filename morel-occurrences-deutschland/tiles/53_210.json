@@ -1,0 +1,623 @@
+[
+  {
+    "gbifId": 1571031869,
+    "gbifUrl": "https://www.gbif.org/occurrence/1571031869",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2017-04-16T00:00",
+    "year": 2017,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "e1beb83c-9b83-4d17-ac5e-d24e09507ec5",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.5502",
+    "decimalLongitude": "13.3384",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "D. Röllig",
+      "occurrenceID": "6C61EAA2-DAE3-49EE-A29D-AFF19A9D5AC6",
+      "catalogNumber": "6C61EAA2-DAE3-49EE-A29D-AFF19A9D5AC6",
+      "institutionCode": "BGBM",
+      "collectionCode": "BoBO"
+    }
+  },
+  {
+    "gbifId": 1571031872,
+    "gbifUrl": "https://www.gbif.org/occurrence/1571031872",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2017-04-15T00:00",
+    "year": 2017,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "e1beb83c-9b83-4d17-ac5e-d24e09507ec5",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.51667",
+    "decimalLongitude": "13.3",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "H. Beyer",
+      "occurrenceID": "7A23132D-8019-4212-B74B-F099284FC976",
+      "catalogNumber": "7A23132D-8019-4212-B74B-F099284FC976",
+      "institutionCode": "BGBM",
+      "collectionCode": "BoBO"
+    }
+  },
+  {
+    "gbifId": 2236267501,
+    "gbifUrl": "https://www.gbif.org/occurrence/2236267501",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2019-04-09T13:56:42",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": "Berlin",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.508146",
+    "decimalLongitude": "13.327565",
+    "coordinateUncertaintyInMeters": "17.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "d1618d96",
+      "rightsHolder": "d1618d96",
+      "references": "https://www.inaturalist.org/observations/22232572",
+      "occurrenceID": "https://www.inaturalist.org/observations/22232572",
+      "catalogNumber": "22232572",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 3113526912,
+    "gbifUrl": "https://www.gbif.org/occurrence/3113526912",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-05-03T15:55",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": "Berlin",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.510243",
+    "decimalLongitude": "13.354455",
+    "coordinateUncertaintyInMeters": "21.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Alexis Tinker-Tsavalas",
+      "rightsHolder": "Alexis Tinker-Tsavalas",
+      "references": "https://www.inaturalist.org/observations/77872365",
+      "occurrenceID": "https://www.inaturalist.org/observations/77872365",
+      "catalogNumber": "77872365",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 4499631682,
+    "gbifUrl": "https://www.gbif.org/occurrence/4499631682",
+    "scientificName": "Morchella deliciosa Fr.",
+    "acceptedScientificName": "Morchella deliciosa Fr.",
+    "species": "Morchella deliciosa",
+    "taxonKey": 2594620,
+    "speciesKey": 2594620,
+    "eventDate": "1831-03-01",
+    "year": 1831,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.5",
+    "decimalLongitude": "13.4",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "J. F. Klotzsch",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0057312%20/%20832250%20/%20319383",
+      "catalogNumber": "KR-M-0057312 / 832250 / 319383",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 4499638201,
+    "gbifUrl": "https://www.gbif.org/occurrence/4499638201",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "1850-03-21",
+    "year": 1850,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.5",
+    "decimalLongitude": "13.3",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "J. F. Klotzsch",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0055588%20/%20813423%20/%20302744",
+      "catalogNumber": "KR-M-0055588 / 813423 / 302744",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 4499639366,
+    "gbifUrl": "https://www.gbif.org/occurrence/4499639366",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2002-05-05",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.5",
+    "decimalLongitude": "13.4",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "G. Blümel, C. Blümel",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0058648%20/%20853062%20/%20337700",
+      "catalogNumber": "KR-M-0058648 / 853062 / 337700",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 4499639582,
+    "gbifUrl": "https://www.gbif.org/occurrence/4499639582",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2002-05-05",
+    "year": 2002,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.5",
+    "decimalLongitude": "13.4",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "G. Blümel, C. Blümel",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0058647%20/%20853060%20/%20337699",
+      "catalogNumber": "KR-M-0058647 / 853060 / 337699",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 4534186062,
+    "gbifUrl": "https://www.gbif.org/occurrence/4534186062",
+    "scientificName": "Morchella vulgaris (Pers.) Gray",
+    "acceptedScientificName": "Morchella vulgaris (Pers.) Gray",
+    "species": "Morchella vulgaris",
+    "taxonKey": 8071344,
+    "speciesKey": 8071344,
+    "eventDate": "2023-04-10",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.615058",
+    "decimalLongitude": "13.418177",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/54913109?format=xml",
+      "occurrenceID": "ced5a07a-ea7e-56a0-ba33-f6ecb364c164",
+      "catalogNumber": "ced5a07a-ea7e-56a0-ba33-f6ecb364c164",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 4874944387,
+    "gbifUrl": "https://www.gbif.org/occurrence/4874944387",
+    "scientificName": "Morchella vulgaris (Pers.) Gray",
+    "acceptedScientificName": "Morchella vulgaris (Pers.) Gray",
+    "species": "Morchella vulgaris",
+    "taxonKey": 8071344,
+    "speciesKey": 8071344,
+    "eventDate": "2024-03-28",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.519583",
+    "decimalLongitude": "13.269361",
+    "coordinateUncertaintyInMeters": "5.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://artenfinder.net/api/v2/sichtbeobachtungen/55042046?format=xml",
+      "occurrenceID": "daff3802-6683-5bc8-b99f-82d5d6e08f7d",
+      "catalogNumber": "daff3802-6683-5bc8-b99f-82d5d6e08f7d",
+      "institutionCode": "https://artenfinder.net",
+      "collectionCode": "artenfinder"
+    }
+  },
+  {
+    "gbifId": 5019951170,
+    "gbifUrl": "https://www.gbif.org/occurrence/5019951170",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2023-04-30T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.598816",
+    "decimalLongitude": "13.388757",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-619538877",
+      "references": "https://enjoynature.net/?gebiet=332553155&datum=30.04.23&art=1945319486",
+      "catalogNumber": "2134163861",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5020113112,
+    "gbifUrl": "https://www.gbif.org/occurrence/5020113112",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2022-04-25T00:00",
+    "year": 2022,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.588402",
+    "decimalLongitude": "13.401265",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-918763970",
+      "references": "https://enjoynature.net/?gebiet=-828485240&datum=25.04.22&art=-1967082751",
+      "catalogNumber": "494735628",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 6195128395,
+    "gbifUrl": "https://www.gbif.org/occurrence/6195128395",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2026-04-06T00:00",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.599606",
+    "decimalLongitude": "13.389102",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-619538877",
+      "references": "https://enjoynature.net/?gebiet=332553155&datum=06.04.26&art=441417484",
+      "catalogNumber": "1491628794",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 6236171707,
+    "gbifUrl": "https://www.gbif.org/occurrence/6236171707",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2026-04-26T15:06:22",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": "Berlin",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.623032",
+    "decimalLongitude": "13.372454",
+    "coordinateUncertaintyInMeters": "4.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Alexis Tinker-Tsavalas",
+      "rightsHolder": "Alexis Tinker-Tsavalas",
+      "references": "https://www.inaturalist.org/observations/354752189",
+      "occurrenceID": "https://www.inaturalist.org/observations/354752189",
+      "catalogNumber": "354752189",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 6890364299,
+    "gbifUrl": "https://www.gbif.org/occurrence/6890364299",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2026-04-17T00:00",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.56834",
+    "decimalLongitude": "13.433546",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1576849103",
+      "references": "https://enjoynature.net/?gebiet=-1974070271&datum=17.04.26&art=441417484",
+      "catalogNumber": "1249584007",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

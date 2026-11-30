@@ -1,0 +1,90 @@
+[
+  {
+    "gbifId": 4973931106,
+    "gbifUrl": "https://www.gbif.org/occurrence/4973931106",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "2024-03-30T12:29",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Nordrhein-Westfalen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.557032",
+    "decimalLongitude": "8.895837",
+    "coordinateUncertaintyInMeters": "26196.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/205238286",
+      "occurrenceID": "https://www.inaturalist.org/observations/205238286",
+      "catalogNumber": "205238286",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 6253241475,
+    "gbifUrl": "https://www.gbif.org/occurrence/6253241475",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2026-04-26T09:57",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": "Nordrhein-Westfalen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.563406",
+    "decimalLongitude": "8.83578",
+    "coordinateUncertaintyInMeters": "26196.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/357521435",
+      "occurrenceID": "https://www.inaturalist.org/observations/357521435",
+      "catalogNumber": "357521435",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

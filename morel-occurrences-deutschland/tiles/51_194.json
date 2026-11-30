@@ -1,0 +1,45 @@
+[
+  {
+    "gbifId": 4846731358,
+    "gbifUrl": "https://www.gbif.org/occurrence/4846731358",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2019-05-14T06:29:25",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": "Bayern",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.739504",
+    "decimalLongitude": "12.925874",
+    "coordinateUncertaintyInMeters": "132.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Markus Krieger",
+      "rightsHolder": "Markus Krieger",
+      "references": "https://www.inaturalist.org/observations/25124605",
+      "occurrenceID": "https://www.inaturalist.org/observations/25124605",
+      "catalogNumber": "25124605",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

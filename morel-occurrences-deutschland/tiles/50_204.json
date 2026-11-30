@@ -1,0 +1,129 @@
+[
+  {
+    "gbifId": 2641373316,
+    "gbifUrl": "https://www.gbif.org/occurrence/2641373316",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "2017-04-09T11:31:59",
+    "year": 2017,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.144031",
+    "decimalLongitude": "12.522495",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Enrico Tomschke",
+      "rightsHolder": "Enrico Tomschke",
+      "references": "https://www.inaturalist.org/observations/48993327",
+      "occurrenceID": "https://www.inaturalist.org/observations/48993327",
+      "catalogNumber": "48993327",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  },
+  {
+    "gbifId": 5012530809,
+    "gbifUrl": "https://www.gbif.org/occurrence/5012530809",
+    "scientificName": "Morchella elata Fr.",
+    "acceptedScientificName": "Morchella elata Fr.",
+    "species": "Morchella elata",
+    "taxonKey": 2594626,
+    "speciesKey": 2594626,
+    "eventDate": "2021-02-09T00:00",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.049206",
+    "decimalLongitude": "12.672489",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "1905766556",
+      "references": "https://enjoynature.net/?gebiet=383148801&datum=09.02.21&art=-2098506197",
+      "catalogNumber": "976814686",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5135617751,
+    "gbifUrl": "https://www.gbif.org/occurrence/5135617751",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "2025-04-12T00:00",
+    "year": 2025,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.123745",
+    "decimalLongitude": "12.540087",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-692837639",
+      "references": "https://enjoynature.net/?gebiet=-1274733800&datum=12.04.25&art=-511716401",
+      "catalogNumber": "2022504658",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "gbifId": 6262221735,
+    "gbifUrl": "https://www.gbif.org/occurrence/6262221735",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2025-04-06",
+    "year": 2025,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.1",
+    "decimalLongitude": "49.1",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_COORDINATE_MISMATCH",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COUNTRY_COORDINATE_MISMATCH",
+      "Koordinaten außerhalb des groben Deutschlandrahmens"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0054164%20/%201944891%20/%20714961",
+      "catalogNumber": "KR-M-0054164 / 1944891 / 714961",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  }
+]

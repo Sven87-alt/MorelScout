@@ -1,0 +1,40 @@
+[
+  {
+    "gbifId": 6118439006,
+    "gbifUrl": "https://www.gbif.org/occurrence/6118439006",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "2024-04-11",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Baden-Württemberg",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "47.68071",
+    "decimalLongitude": "9.13668",
+    "coordinateUncertaintyInMeters": "3535.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "rightsHolder": "https://www.swissfungi.ch",
+      "bibliographicCitation": "Swiss Fungi (2026-11-10) SWISSFUNGI-CH-994248. Swiss National Fungi Databank. Birmensdorf, Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "occurrenceID": "SWISSFUNGI-CH-994248",
+      "catalogNumber": "SWISSFUNGI-CH-994248"
+    }
+  }
+]

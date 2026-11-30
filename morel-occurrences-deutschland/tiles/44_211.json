@@ -1,0 +1,46 @@
+[
+  {
+    "gbifId": 3314206834,
+    "gbifUrl": "https://www.gbif.org/occurrence/3314206834",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2021-04-14T15:41",
+    "year": 2021,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen-Anhalt",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "52.988825",
+    "decimalLongitude": "11.12211",
+    "coordinateUncertaintyInMeters": "25972.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "cymbalaria",
+      "rightsHolder": "cymbalaria",
+      "references": "https://www.inaturalist.org/observations/83670710",
+      "occurrenceID": "https://www.inaturalist.org/observations/83670710",
+      "catalogNumber": "83670710",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

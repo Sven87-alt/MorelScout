@@ -1,0 +1,322 @@
+[
+  {
+    "gbifId": 2845975030,
+    "gbifUrl": "https://www.gbif.org/occurrence/2845975030",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2004-04-04",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.1",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0013966%20/%20460881%20/%2013954",
+      "catalogNumber": "KR-M-0013966 / 460881 / 13954",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2845978853,
+    "gbifUrl": "https://www.gbif.org/occurrence/2845978853",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1982-04-21",
+    "year": 1982,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.1",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0024091%20/%20454433%20/%2029541",
+      "catalogNumber": "KR-M-0024091 / 454433 / 29541",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2845997071,
+    "gbifUrl": "https://www.gbif.org/occurrence/2845997071",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2004-03-30",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.1",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0013963%20/%20460878%20/%2013951",
+      "catalogNumber": "KR-M-0013963 / 460878 / 13951",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2846002880,
+    "gbifUrl": "https://www.gbif.org/occurrence/2846002880",
+    "scientificName": "Ptychoverpa bohemica (Krombh.) Boud.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 2594635,
+    "speciesKey": 5259057,
+    "eventDate": "2004-03-28",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.2",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0023737%20/%20471410%20/%2015965",
+      "catalogNumber": "KR-M-0023737 / 471410 / 15965",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2846004803,
+    "gbifUrl": "https://www.gbif.org/occurrence/2846004803",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2004-04-04",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.1",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0023736%20/%20471409%20/%2015964",
+      "catalogNumber": "KR-M-0023736 / 471409 / 15964",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2846022063,
+    "gbifUrl": "https://www.gbif.org/occurrence/2846022063",
+    "scientificName": "Ptychoverpa bohemica (Krombh.) Boud.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 2594635,
+    "speciesKey": 5259057,
+    "eventDate": "2004-03-30",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.2",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0013958%20/%20460873%20/%2013946",
+      "catalogNumber": "KR-M-0013958 / 460873 / 13946",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2846024079,
+    "gbifUrl": "https://www.gbif.org/occurrence/2846024079",
+    "scientificName": "Ptychoverpa bohemica (Krombh.) Boud.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 2594635,
+    "speciesKey": 5259057,
+    "eventDate": "2004-04-04",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.2",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0013964%20/%20460879%20/%2013952",
+      "catalogNumber": "KR-M-0013964 / 460879 / 13952",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  },
+  {
+    "gbifId": 2846026055,
+    "gbifUrl": "https://www.gbif.org/occurrence/2846026055",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": "2004-04-04",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.8",
+    "decimalLongitude": "8.1",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE",
+      "INSTITUTION_MATCH_FUZZY"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=SMNKfungicoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=SMNKfungicoll&schema=http://www.tdwg.org/schemas/abcd/2.06&cat=KR-M-0013965%20/%20460880%20/%2013953",
+      "catalogNumber": "KR-M-0013965 / 460880 / 13953",
+      "institutionCode": "KR",
+      "collectionCode": "SMNKfungicoll"
+    }
+  }
+]

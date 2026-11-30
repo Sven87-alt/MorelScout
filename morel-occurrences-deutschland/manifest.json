@@ -1,0 +1,2630 @@
+{
+  "schema": 1,
+  "catalog": "morel-occurrences-deutschland",
+  "cellSizeDegrees": 0.25,
+  "coordinateEncoding": "GBIF interpreted public decimal value as text",
+  "createdUtc": "2026-11-30T15:04:32.416177+00:00",
+  "count": 1551,
+  "criteria": {
+    "country": "DE",
+    "occurrenceStatus": "PRESENT",
+    "taxonKeys": {
+      "Morchella": 2594601,
+      "Verpa bohemica": 5259057,
+      "Verpa conica": 5499531,
+      "Disciotis venosa": 9032566
+    },
+    "licenses": {
+      "CC0_1_0": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "CC_BY_4_0": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "datasets": {
+    "aa6c5ee6-d4d7-4a65-a04f-379cffbf4842": {
+      "title": "ArtenFinder",
+      "publisher": "ArtenFinder bei der Stiftung Natur und Umwelt RLP und der Stiftung Naturschutz Berlin",
+      "publisherKey": "2754e9c0-0e43-4f65-968a-6f16b9c378ce",
+      "citation": {
+        "text": "ArtenFinder bei der Stiftung Natur und Umwelt RLP und der Stiftung Naturschutz Berlin. ArtenFinder. Occurrence dataset https://doi.org/10.15468/jnnald accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/jnnald",
+      "sourceUrl": "https://www.gbif.org/dataset/aa6c5ee6-d4d7-4a65-a04f-379cffbf4842",
+      "creators": [
+        {
+          "firstName": "Stiftung Natur und Umwelt Rheinland-Pfalz"
+        }
+      ]
+    },
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": {
+      "title": "iNaturalist Research-grade Observations",
+      "publisher": "iNaturalist.org",
+      "publisherKey": "28eb1a3f-1c15-4a95-931a-4af90ecb574d",
+      "citation": {
+        "text": "iNaturalist contributors, iNaturalist (2026). iNaturalist Research-grade Observations. iNaturalist.org. Occurrence dataset https://doi.org/10.15468/ab3s5x accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/ab3s5x",
+      "sourceUrl": "https://www.gbif.org/dataset/50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "creators": [
+        {
+          "lastName": "iNaturalist contributors",
+          "organization": "iNaturalist"
+        }
+      ]
+    },
+    "e1beb83c-9b83-4d17-ac5e-d24e09507ec5": {
+      "title": "BoBO - Botanic Garden and Botanical Museum Berlin Observations",
+      "publisher": "Botanic Garden and Botanical Museum Berlin",
+      "publisherKey": "57254bd0-8256-11d8-b7ed-b8a03c50a862",
+      "citation": {
+        "text": "Botanic Garden and Botanical Museum Berlin (2019). BoBO - Botanic Garden and Botanical Museum Berlin Observations. Occurrence dataset https://doi.org/10.15468/9ll2gz accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/9ll2gz",
+      "sourceUrl": "https://www.gbif.org/dataset/e1beb83c-9b83-4d17-ac5e-d24e09507ec5",
+      "creators": [
+        {
+          "firstName": "Gabi Droege, Wolf-Henning Kusber"
+        }
+      ]
+    },
+    "85739778-f762-11e1-a439-00145eb45e9a": {
+      "title": "Lichens at Herbarium Berolinense, Berlin (B)",
+      "publisher": "Botanic Garden and Botanical Museum Berlin",
+      "publisherKey": "57254bd0-8256-11d8-b7ed-b8a03c50a862",
+      "citation": {
+        "text": "Botanic Garden and Botanical Museum Berlin (2016). Lichens at Herbarium Berolinense, Berlin (B). Occurrence dataset https://doi.org/10.15468/gmyyyu accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/gmyyyu",
+      "sourceUrl": "https://www.gbif.org/dataset/85739778-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Dr. Harrie Sipman"
+        }
+      ]
+    },
+    "85714c48-f762-11e1-a439-00145eb45e9a": {
+      "title": "Herbarium Berolinense, Berlin (B)",
+      "publisher": "Botanic Garden and Botanical Museum Berlin",
+      "publisherKey": "57254bd0-8256-11d8-b7ed-b8a03c50a862",
+      "citation": {
+        "text": "Botanic Garden and Botanical Museum Berlin (2023). Herbarium Berolinense, Berlin (B). Occurrence dataset https://doi.org/10.15468/dlwwhz accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/dlwwhz",
+      "sourceUrl": "https://www.gbif.org/dataset/85714c48-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Botanic Garden and Botanical Museum Berlin"
+        }
+      ]
+    },
+    "905daf20-04fd-11df-8c28-b8a03c50a862": {
+      "title": "Herbarium of Umeå University (UME)",
+      "publisher": "Umeå University",
+      "publisherKey": "065e3c2a-35f3-44f6-9ae0-ee5d1f19eec5",
+      "citation": {
+        "text": "Ericson N, Stenman K (2026). Herbarium of Umeå University (UME). Umeå University. Occurrence dataset https://doi.org/10.15468/gatdg4 accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/gatdg4",
+      "sourceUrl": "https://www.gbif.org/dataset/905daf20-04fd-11df-8c28-b8a03c50a862",
+      "creators": [
+        {
+          "firstName": "Nils",
+          "lastName": "Ericson",
+          "organization": "Umeå University"
+        }
+      ]
+    },
+    "962f59bc-f762-11e1-a439-00145eb45e9a": {
+      "title": "Collections and observation data National Museum of Natural History Luxembourg",
+      "publisher": "National Museum of Natural History Luxembourg",
+      "publisherKey": "75642970-f855-11dd-8235-b8a03c50a862",
+      "citation": {
+        "text": "National Museum of Natural History Luxembourg (2026). Collections and observation data National Museum of Natural History Luxembourg. Occurrence dataset https://doi.org/10.15468/s2iu7d accessed via GBIF.org on 2026-11-30.",
+        "identifier": "DOI10.15468/s2iu7d",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/s2iu7d",
+      "sourceUrl": "https://www.gbif.org/dataset/962f59bc-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "organization": "National Museum of Natural History, Luxembourg"
+        }
+      ]
+    },
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": {
+      "title": "NABU|naturgucker",
+      "publisher": "naturgucker.de",
+      "publisherKey": "bb646dff-a905-4403-a49b-6d378c2cf0d9",
+      "citation": {
+        "text": "naturgucker.de. NABU|naturgucker. Occurrence dataset https://doi.org/10.15468/uc1apo accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/uc1apo",
+      "sourceUrl": "https://www.gbif.org/dataset/6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+      "creators": [
+        {
+          "firstName": "S. Munzinger"
+        }
+      ]
+    },
+    "61a9ca38-b62f-11e2-afcb-00145eb45e9a": {
+      "title": "Fungus Collections at Staatliches Museum für Naturkunde Karlsruhe (Herbarium KR)",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. Fungus Collections at Staatliches Museum für Naturkunde Karlsruhe (Herbarium KR). Occurrence dataset https://doi.org/10.15468/0bhhip accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/0bhhip",
+      "sourceUrl": "https://www.gbif.org/dataset/61a9ca38-b62f-11e2-afcb-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Markus Scholler"
+        }
+      ]
+    },
+    "d74890a5-0979-4413-8914-a587e4ece7e7": {
+      "title": "University of Tartu Natural History Museum and Botanical Garden  DNA and Environmental Sample Collections",
+      "publisher": "University of Tartu, Natural History Museum and Botanical Garden",
+      "publisherKey": "cc483d69-50e9-4463-8eb6-41fc459fa485",
+      "citation": {
+        "text": "Põlme S. University of Tartu Natural History Museum and Botanical Garden  DNA and Environmental Sample Collections. University of Tartu, Natural History Museum and Botanical Garden. Occurrence dataset https://doi.org/10.15468/ed3ukm accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/ed3ukm",
+      "sourceUrl": "https://www.gbif.org/dataset/d74890a5-0979-4413-8914-a587e4ece7e7",
+      "creators": [
+        {
+          "firstName": "Sergei",
+          "lastName": "Põlme",
+          "userId": [
+            "https://orcid.org/0000-0002-9658-1166"
+          ]
+        }
+      ]
+    },
+    "a7ef675a-9851-4919-ac77-a0f956e70d2b": {
+      "title": "University of Tartu Natural History Museum and Botanical Garden Mycological Collections",
+      "publisher": "University of Tartu, Natural History Museum and Botanical Garden",
+      "publisherKey": "cc483d69-50e9-4463-8eb6-41fc459fa485",
+      "citation": {
+        "text": "Suija A. University of Tartu Natural History Museum and Botanical Garden Mycological Collections. University of Tartu, Natural History Museum and Botanical Garden. Occurrence dataset https://doi.org/10.15468/d59dmk accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/d59dmk",
+      "sourceUrl": "https://www.gbif.org/dataset/a7ef675a-9851-4919-ac77-a0f956e70d2b",
+      "creators": [
+        {
+          "firstName": "Ave",
+          "lastName": "Suija",
+          "userId": [
+            "https://orcid.org/0000-0003-3784-9414"
+          ]
+        }
+      ]
+    },
+    "c0633ec5-19cd-4a58-b84c-ca55c2e7ae64": {
+      "title": "Swiss National Fungi Databank",
+      "publisher": "Swiss National Biodiversity Data and Information Centres – InfoSpecies",
+      "publisherKey": "64ee55c9-570a-42af-b7da-3f13c6b4e5a9",
+      "citation": {
+        "text": "Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. Version 1.8. Swiss National Biodiversity Data and Information Centres – InfoSpecies. Occurrence dataset https://doi.org/10.16904/envidat.136 accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.16904/envidat.136",
+      "sourceUrl": "https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64",
+      "creators": [
+        {
+          "firstName": "Andrin",
+          "lastName": "Gross",
+          "organization": "Swiss Federal Research Institute WSL",
+          "userId": [
+            "https://orcid.org/0000-0002-2489-8105"
+          ]
+        },
+        {
+          "firstName": "Stefan",
+          "lastName": "Blaser",
+          "organization": "Swiss Federal Research Institute WSL"
+        },
+        {
+          "firstName": "Beatrice",
+          "lastName": "Senn-Irlet",
+          "organization": "Swiss Federal Research Institute WSL"
+        }
+      ]
+    },
+    "935c81fd-2a50-4c1c-b747-50369ffd20a3": {
+      "title": "Global Spore Sampling Project: a global, standardized dataset of airborne fungal DNA",
+      "publisher": "University of Jyväskylä - Department of Biological and Environmental Sciences",
+      "publisherKey": "4f983369-781f-47c0-90b9-094e2f2e371d",
+      "citation": {
+        "text": "Abrego N, Ovaskainen O, Furneaux B, Babiy U, Bao T, Bässler C, Bazzano G, Bondarchuk S, Bonebrake T, Brennan G, Bret-Harte S, Cagnolo L, Cameron E, Chapurlat E, Creer S, D’Acqui L, de Vere N, Desprez-Loustau M, Dongmo M, Fisher B, Flores de Jesus M, Gilbert G, Griffith G, Gritsuk A, Gross A, Grudd H, Halme P, Hanna R, Hansen J, Hansen L, Hardwick B, Hebert P, Hegbe A, Hill S, Hogg I, Hultman J, Hyde K, Hynson N, Ivanova N, Jacobsen I, Karisto P, Kerdraon D, Knorre A, Krisai-Greilhuber I, Kurhinen J, Kuzmina M, Lecomte E, Lecomte N, Loaiza V, Lundin E, Meire A, Mešić A, Miettinen O, Monkhause N, Mortimer P, Müller J, Nilsson R H, Nonti P, Nordén B, Nordén J, Palorinne I, Pätsi S, Paz C, Pellikka P, Pereira D, Petch G, Pitkänen J, Popa F, Potter C, Purhonen J, Rafiq A, Raharinjanahary D, Rakos N, Rathnayaka A, Raundrup K, Rebriev Y, Rikkinen J, Rogers H, Rogovsky A, Roslin T, Rozhkov Y, Runnel K, Saarto A, Savchenko A, Schlegel M, Schmidt N, Seibold S, Skjøth C, Somervuo P, Stengel E, Sutyrina S, Syvänperä I, Tedersoo L, Timm J, Tipton L, Toju H, Uscka-Perzanowska M, van der Bank F H, van der Bank M, Vandenbrink B, Ventura S, Vignisson S, Wang X, Weisser W, Wijesinghe S, Wright S J, Yang C, Yorou N, Young A, Yu D, Zakharov E (2025). Global Spore Sampling Project: a global, standardized dataset of airborne fungal DNA. University of Jyväskylä - Department of Biological and Environmental Sciences. Occurrence dataset https://doi.org/10.15468/psyfjq accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/psyfjq",
+      "sourceUrl": "https://www.gbif.org/dataset/935c81fd-2a50-4c1c-b747-50369ffd20a3",
+      "creators": [
+        {
+          "firstName": "Nerea",
+          "lastName": "Abrego",
+          "organization": "University of Jyväskylä",
+          "userId": [
+            "http://orcid.org/0000-0001-6347-6127"
+          ]
+        },
+        {
+          "firstName": "Otso",
+          "lastName": "Ovaskainen",
+          "organization": "University of Jyväskylä",
+          "userId": [
+            "http://orcid.org/0000-0001-9750-4421"
+          ]
+        },
+        {
+          "firstName": "Brendan",
+          "lastName": "Furneaux",
+          "organization": "University of Jyväskylä",
+          "userId": [
+            "http://orcid.org/0000-0003-3522-7363"
+          ]
+        },
+        {
+          "firstName": "Ulyana",
+          "lastName": "Babiy",
+          "organization": "Wrangel Island State Nature Reserve"
+        },
+        {
+          "firstName": "Tan",
+          "lastName": "Bao",
+          "organization": "Department of Biological Sciences, MacEwan University"
+        },
+        {
+          "firstName": "Claus",
+          "lastName": "Bässler",
+          "organization": "Goethe-University Frankfurt, Faculty of Biological Sciences, Institute for Ecology,Evolution and Diversity,Conservation Biology"
+        },
+        {
+          "firstName": "Gisela",
+          "lastName": "Bazzano",
+          "organization": "Universidad Nacional de Còrdoba, Facultad de Ciencias Exactas Físicas y Naturales,Centro de Zoología Aplicada"
+        },
+        {
+          "firstName": "Svetlana",
+          "lastName": "Bondarchuk",
+          "organization": "Sikhote-Alin State Nature Biosphere Reserve named after K. G. Abramov"
+        },
+        {
+          "firstName": "Timothy",
+          "lastName": "Bonebrake",
+          "organization": "School of Biological Sciences, The University of Hong Kong"
+        },
+        {
+          "firstName": "Georgina",
+          "lastName": "Brennan",
+          "organization": "CSIC,Institute of Marine Sciences, Passeig Marítim de la Barceloneta"
+        },
+        {
+          "firstName": "Syndonia",
+          "lastName": "Bret-Harte",
+          "organization": "Institute of Arctic Biology, University of Alaska"
+        },
+        {
+          "firstName": "Luciano",
+          "lastName": "Cagnolo",
+          "organization": "Consejo de Investigaciones Científicas y Técnicas (CONICET), Instituto Multidisciplinario de Biología Vegetal"
+        },
+        {
+          "firstName": "Erin",
+          "lastName": "Cameron",
+          "organization": "Department of Environmental Science, Saint Mary’s University"
+        },
+        {
+          "firstName": "Elodie",
+          "lastName": "Chapurlat",
+          "organization": "Department of Ecology, Swedish University of Agricultural Sciences (SLU)"
+        },
+        {
+          "firstName": "Simon",
+          "lastName": "Creer",
+          "organization": "Molecular Ecology and Evolution at Bangor (MEEB), School of Environmental and Natural Sciences, Bangor University, Environment Centre Wales"
+        },
+        {
+          "firstName": "Luigi",
+          "lastName": "D’Acqui",
+          "organization": "Research Institute on Terrestrial Ecosystems - IRET, National Research Council - CNR"
+        },
+        {
+          "firstName": "Natasha",
+          "lastName": "de Vere",
+          "organization": "Natural History Museum of Denmark, University of Copenhagen"
+        },
+        {
+          "firstName": "Marie-Laure",
+          "lastName": "Desprez-Loustau",
+          "organization": "INRAE, BIOGECO"
+        },
+        {
+          "firstName": "Michel",
+          "lastName": "Dongmo",
+          "organization": "School of Biological Sciences, The University of Hong Kong"
+        },
+        {
+          "firstName": "Brian",
+          "lastName": "Fisher",
+          "organization": "Entomology, California Academy of Sciences"
+        },
+        {
+          "firstName": "Miguel",
+          "lastName": "Flores de Jesus",
+          "organization": "Legado das Águas, Reserva Votorantin"
+        },
+        {
+          "firstName": "Gregory",
+          "lastName": "Gilbert",
+          "organization": "Environmental Studies Department, University of California"
+        },
+        {
+          "firstName": "Gareth",
+          "lastName": "Griffith",
+          "organization": "Department of Life Sciences, Aberystwyth University"
+        },
+        {
+          "firstName": "Anna",
+          "lastName": "Gritsuk",
+          "organization": "Sikhote-Alin State Nature Biosphere Reserve named after K. G. Abramov"
+        },
+        {
+          "firstName": "Andrin",
+          "lastName": "Gross",
+          "organization": "Research Unit Biodiversity and Conservation Biology, SwissFungi, Swiss Federal Research Institute WSL"
+        },
+        {
+          "firstName": "Håkan",
+          "lastName": "Grudd",
+          "organization": "Swedish Polar Research Secretariat, Abisko Scientific Research Station"
+        },
+        {
+          "firstName": "Panu",
+          "lastName": "Halme",
+          "organization": "Department of Biological and Environmental Science, University of Jyväskylä"
+        },
+        {
+          "firstName": "Rachid",
+          "lastName": "Hanna",
+          "organization": "Center for Tropical Research, Congo Basin Institute, University of California Los Angeles (UCLA)"
+        },
+        {
+          "firstName": "Jannik",
+          "lastName": "Hansen",
+          "organization": "Department of Ecoscience, Aarhus University"
+        },
+        {
+          "firstName": "Lars",
+          "lastName": "Hansen",
+          "organization": "Department of Ecoscience, Aarhus University"
+        },
+        {
+          "firstName": "Bess",
+          "lastName": "Hardwick",
+          "organization": "Department of Agricultural Sciences, University of Helsinki"
+        },
+        {
+          "firstName": "Paul",
+          "lastName": "Hebert",
+          "organization": "Canadian High Arctic Research Station, Polar Knowledge Canada"
+        },
+        {
+          "firstName": "Paul",
+          "lastName": "Hebert",
+          "organization": "Centre for Biodiversity Genomics, University of Guelph"
+        },
+        {
+          "firstName": "Apollon",
+          "lastName": "Hegbe",
+          "organization": "Research Unit in Tropical Mycology and Plant-Soil Fungi Interactions, Faculty of Agronomy, University of Parakou"
+        },
+        {
+          "firstName": "Sarah",
+          "lastName": "Hill",
+          "organization": "Natural History Museum, Zoology, University of New England"
+        },
+        {
+          "firstName": "Ian",
+          "lastName": "Hogg",
+          "organization": "Canadian High Arctic Research Station, Polar Knowledge Canada"
+        },
+        {
+          "firstName": "Jenni",
+          "lastName": "Hultman",
+          "organization": "Department of Microbiology, University of Helsinki"
+        },
+        {
+          "firstName": "Kevin",
+          "lastName": "Hyde",
+          "organization": "Center of Excellence in Fungal Research, Mae Fah Luang University"
+        },
+        {
+          "firstName": "Nicole",
+          "lastName": "Hynson",
+          "organization": "Pacific Biosciences Research Center, University of Hawaii at Manoa"
+        },
+        {
+          "firstName": "Natalia",
+          "lastName": "Ivanova",
+          "organization": "Centre for Biodiversity Genomics, University of Guelph"
+        },
+        {
+          "firstName": "Ida",
+          "lastName": "Jacobsen",
+          "organization": "Greenland Institute of Natural Resources"
+        },
+        {
+          "firstName": "Petteri",
+          "lastName": "Karisto",
+          "organization": "Plant Pathology Group, Institute of Integrative Biology"
+        },
+        {
+          "firstName": "Deirdre",
+          "lastName": "Kerdraon",
+          "organization": "Department of Ecology, Swedish University of Agricultural Sciences (SLU)"
+        },
+        {
+          "firstName": "Anastasia",
+          "lastName": "Knorre",
+          "organization": "Science Department, National Park Krasnoyarsk Stolby"
+        },
+        {
+          "firstName": "Irmgard",
+          "lastName": "Krisai-Greilhuber",
+          "organization": "Department of Botany and Biodiversity Research, University of Vienna"
+        },
+        {
+          "firstName": "Juri",
+          "lastName": "Kurhinen",
+          "organization": "Organismal and Evolutionary Biology Research Programme, Faculty of Biological and Environmental Sciences, University of Helsinki"
+        },
+        {
+          "firstName": "Masha",
+          "lastName": "Kuzmina",
+          "organization": "Centre for Biodiversity Genomics, University of Guelph"
+        },
+        {
+          "firstName": "Erin",
+          "lastName": "Lecomte",
+          "organization": "Centre d’études nordiques and Canada Research Chair in Polar and Boreal Ecology, Department of Biology"
+        },
+        {
+          "firstName": "Nicolas",
+          "lastName": "Lecomte",
+          "organization": "Centre d’études nordiques and Canada Research Chair in Polar and Boreal Ecology, Department of Biology"
+        },
+        {
+          "firstName": "Viviana",
+          "lastName": "Loaiza",
+          "organization": "Department of Evolutionary Biology and Environmental Sciences, University of Zürich"
+        },
+        {
+          "firstName": "Erik",
+          "lastName": "Lundin",
+          "organization": "Swedish Polar Research Secretariat, Abisko Scientific Research Station"
+        },
+        {
+          "firstName": "Alexander",
+          "lastName": "Meire",
+          "organization": "Swedish Polar Research Secretariat, Abisko Scientific Research Station"
+        },
+        {
+          "firstName": "Armin",
+          "lastName": "Mešić",
+          "organization": "Laboratory for Biological Diversity, Rudjer Boskovic Institute"
+        },
+        {
+          "firstName": "Otto",
+          "lastName": "Miettinen",
+          "organization": "Finnish Museum of Natural History, University of Helsinki"
+        },
+        {
+          "firstName": "Norman",
+          "lastName": "Monkhause",
+          "organization": "Centre for Biodiversity Genomics, University of Guelph"
+        },
+        {
+          "firstName": "Peter",
+          "lastName": "Mortimer",
+          "organization": "Centre for Mountain Futures, Kunming Institute of Botany, Chinese Academy of Sciences"
+        },
+        {
+          "firstName": "Jörg",
+          "lastName": "Müller",
+          "organization": "Field Station Fabrikschleichach, Department of Animal Ecology and Tropical Biology (Zoology III), Julius Maximilians University Würzburg"
+        },
+        {
+          "firstName": "R. Henrik",
+          "lastName": "Nilsson",
+          "organization": "Department of Biological and Environmental Sciences, Gothenburg Global Biodiversity Centre, University of Gothenburg"
+        },
+        {
+          "firstName": "Puani",
+          "lastName": "Nonti",
+          "organization": "Research Unit in Tropical Mycology and Plant-Soil Fungi Interactions, Faculty of Agronomy, University of Parakou"
+        },
+        {
+          "firstName": "Björn",
+          "lastName": "Nordén",
+          "organization": "Norwegian Institute for Nature Research (NINA)"
+        },
+        {
+          "firstName": "Jenni",
+          "lastName": "Nordén",
+          "organization": "Norwegian Institute for Nature Research (NINA)"
+        },
+        {
+          "firstName": "Isabella",
+          "lastName": "Palorinne",
+          "organization": "Department of Agricultural Sciences, University of Helsinki"
+        },
+        {
+          "firstName": "Sanna",
+          "lastName": "Pätsi",
+          "organization": "The Biodiversity Unit of the University of Turku"
+        },
+        {
+          "firstName": "Claudia",
+          "lastName": "Paz",
+          "organization": "Department of Biodiversity,Institute of Biosciences, São Paulo State University"
+        },
+        {
+          "firstName": "Petri",
+          "lastName": "Pellikka",
+          "organization": "Department of Geosciences and Geography, Faculty of Science,University of Helsinki"
+        },
+        {
+          "firstName": "Danilo",
+          "lastName": "Pereira",
+          "organization": "Plant Pathology Group, Institute of Integrative Biology"
+        },
+        {
+          "firstName": "Geoff",
+          "lastName": "Petch",
+          "organization": "School of Science and the Environment, University of Worcester"
+        },
+        {
+          "firstName": "Juha-Matti",
+          "lastName": "Pitkänen",
+          "organization": "Natural Resources Institute Finland"
+        },
+        {
+          "firstName": "Flavius",
+          "lastName": "Popa",
+          "organization": "Department of Ecosystem Monitoring, Research & Conservation, Black Forest National Park"
+        },
+        {
+          "firstName": "Caitlin",
+          "lastName": "Potter",
+          "organization": "Department of Life Sciences, Aberystwyth University"
+        },
+        {
+          "firstName": "Jenna",
+          "lastName": "Purhonen",
+          "organization": "Department of Biological and Environmental Science, University of Jyväskylä"
+        },
+        {
+          "firstName": "Abdullah",
+          "lastName": "Rafiq",
+          "organization": "Molecular Ecology and Evolution at Bangor (MEEB), School of Environmental and Natural Sciences, Bangor University, Environment Centre Wales"
+        },
+        {
+          "firstName": "Dimby",
+          "lastName": "Raharinjanahary",
+          "organization": "Madagascar Biodiversity Center, Parc Botanique et Zoologique de Tsimbazaza"
+        },
+        {
+          "firstName": "Niklas",
+          "lastName": "Rakos",
+          "organization": "Swedish Polar Research Secretariat, Abisko Scientific Research Station"
+        },
+        {
+          "firstName": "Achala",
+          "lastName": "Rathnayaka",
+          "organization": "Center of Excellence in Fungal Research, Mae Fah Luang University"
+        },
+        {
+          "firstName": "Katrine",
+          "lastName": "Raundrup",
+          "organization": "Greenland Institute of Natural Resources"
+        },
+        {
+          "firstName": "Yury",
+          "lastName": "Rebriev",
+          "organization": "Southern Scientific Center of the Russian Academy of Sciences"
+        },
+        {
+          "firstName": "Jouko",
+          "lastName": "Rikkinen",
+          "organization": "Organismal and Evolutionary Biology Research Programme, Faculty of Biological and Environmental Sciences, University of Helsinki"
+        },
+        {
+          "firstName": "Hanna",
+          "lastName": "Rogers",
+          "organization": "Department of Ecology, Swedish University of Agricultural Sciences (SLU)"
+        },
+        {
+          "firstName": "Andrey",
+          "lastName": "Rogovsky",
+          "organization": "Science Department, National Park Krasnoyarsk Stolby"
+        },
+        {
+          "firstName": "Tomas",
+          "lastName": "Roslin",
+          "organization": "Organismal and Evolutionary Biology Research Programme, Faculty of Biological and Environmental Sciences, University of Helsinki"
+        },
+        {
+          "firstName": "Yuri",
+          "lastName": "Rozhkov",
+          "organization": "State Nature Reserve Olekminsky,Olekminsk"
+        },
+        {
+          "firstName": "Kadri",
+          "lastName": "Runnel",
+          "organization": "Mycology and Microbiology Center, University of Tartu"
+        },
+        {
+          "firstName": "Annika",
+          "lastName": "Saarto",
+          "organization": "The Biodiversity Unit of the University of Turku"
+        },
+        {
+          "firstName": "Anton",
+          "lastName": "Savchenko",
+          "organization": "Institute of Ecology and Earth Sciences, University of Tartu"
+        },
+        {
+          "firstName": "Markus",
+          "lastName": "Schlegel",
+          "organization": "Research Unit Biodiversity and Conservation Biology, SwissFungi, Swiss Federal Research Institute WSL"
+        },
+        {
+          "firstName": "Niels",
+          "lastName": "Schmidt",
+          "organization": "Department of Ecoscience, Aarhus University"
+        },
+        {
+          "firstName": "Sebastian",
+          "lastName": "Seibold",
+          "organization": "TUD Dresden University of Technology, Forest Zoology"
+        },
+        {
+          "firstName": "Carsten",
+          "lastName": "Skjøth",
+          "organization": "School of Science and the Environment, University of Worcester"
+        },
+        {
+          "firstName": "Panu",
+          "lastName": "Somervuo",
+          "organization": "Organismal and Evolutionary Biology Research Programme, Faculty of Biological and Environmental Sciences, University of Helsinki"
+        },
+        {
+          "firstName": "Elisa",
+          "lastName": "Stengel",
+          "organization": "Field Station Fabrikschleichach, Department of Animal Ecology and Tropical Biology (Zoology III), Julius Maximilians University Würzburg"
+        },
+        {
+          "firstName": "Svetlana",
+          "lastName": "Sutyrina",
+          "organization": "Sikhote-Alin State Nature Biosphere Reserve named after K. G. Abramov"
+        },
+        {
+          "firstName": "Ilkka",
+          "lastName": "Syvänperä",
+          "organization": "The Biodiversity Unit of the University of Turku"
+        },
+        {
+          "firstName": "Leho",
+          "lastName": "Tedersoo",
+          "organization": "Mycology and Microbiology Center, University of Tartu"
+        },
+        {
+          "firstName": "Jebidiah",
+          "lastName": "Timm",
+          "organization": "Institute of Arctic Biology, University of Alaska"
+        },
+        {
+          "firstName": "Laura",
+          "lastName": "Tipton",
+          "organization": "School of Natural Science and Mathematics, Chaminade University of Honolulu"
+        },
+        {
+          "firstName": "Hirokazu",
+          "lastName": "Toju",
+          "organization": "Laboratory of Ecosystems and Coevolution, Graduate School of Biostudies, Kyoto University"
+        },
+        {
+          "firstName": "Maria",
+          "lastName": "Uscka-Perzanowska",
+          "organization": "Department of Ecology, Swedish University of Agricultural Sciences (SLU)"
+        },
+        {
+          "firstName": "F. Herman",
+          "lastName": "van der Bank",
+          "organization": "African Centre for DNA Barcoding (ACDB), University of Johannesburg"
+        },
+        {
+          "firstName": "Michelle",
+          "lastName": "van der Bank",
+          "organization": "African Centre for DNA Barcoding (ACDB), University of Johannesburg"
+        },
+        {
+          "firstName": "Bryan",
+          "lastName": "Vandenbrink",
+          "organization": "Canadian High Arctic Research Station, Polar Knowledge Canada"
+        },
+        {
+          "firstName": "Stefano",
+          "lastName": "Ventura",
+          "organization": "Research Institute on Terrestrial Ecosystems - IRET, National Research Council - CNR"
+        },
+        {
+          "firstName": "Solvi",
+          "lastName": "Vignisson",
+          "organization": "Sudurnes Science and Learning Center"
+        },
+        {
+          "firstName": "Xiaoyang",
+          "lastName": "Wang",
+          "organization": "State Key Laboratory of Genetic Resources and Evolution, Kunming Institute of Zoology, Chinese Academy of Sciences"
+        },
+        {
+          "firstName": "Wolfgang",
+          "lastName": "Weisser",
+          "organization": "Technical University of Munich, Terrestrial Ecology Research Group, Department of Life Science Systems, School of Life Sciences"
+        },
+        {
+          "firstName": "Subodini",
+          "lastName": "Wijesinghe",
+          "organization": "Center of Excellence in Fungal Research, Mae Fah Luang University"
+        },
+        {
+          "firstName": "S. Joseph",
+          "lastName": "Wright",
+          "organization": "Smithsonian Tropical Research Institute"
+        },
+        {
+          "firstName": "Chunyan",
+          "lastName": "Yang",
+          "organization": "State Key Laboratory of Genetic Resources and Evolution, Kunming Institute of Zoology, Chinese Academy of Sciences"
+        },
+        {
+          "firstName": "Nourou",
+          "lastName": "Yorou",
+          "organization": "Research Unit in Tropical Mycology and Plant-Soil Fungi Interactions, Faculty of Agronomy, University of Parakou"
+        },
+        {
+          "firstName": "Amanda",
+          "lastName": "Young",
+          "organization": "Institute of Arctic Biology, University of Alaska"
+        },
+        {
+          "firstName": "Douglas",
+          "lastName": "Yu",
+          "organization": "State Key Laboratory of Genetic Resources and Evolution, Kunming Institute of Zoology, Chinese Academy of Sciences"
+        },
+        {
+          "firstName": "Evgeny",
+          "lastName": "Zakharov",
+          "organization": "Centre for Biodiversity Genomics, University of Guelph"
+        }
+      ]
+    },
+    "3ef2309c-2997-462f-a654-df5a0ac7ab70": {
+      "title": "European grassland soils subjected to multiple disturbances",
+      "publisher": "MGnify",
+      "publisherKey": "ab733144-7043-4e88-bd4f-fca7bf858880",
+      "citation": {
+        "text": "MGnify (2022). European grassland soils subjected to multiple disturbances. Sampling event dataset https://doi.org/10.15468/nsc2qv accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/nsc2qv",
+      "sourceUrl": "https://www.gbif.org/dataset/3ef2309c-2997-462f-a654-df5a0ac7ab70",
+      "creators": [
+        {
+          "organization": "CEH"
+        }
+      ]
+    },
+    "c711c16e-8db5-4f66-aa06-03d9e472fbbc": {
+      "title": "The Fungal, Lichen and Plant Collections at the Herbarium Marburgense",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. The Fungal, Lichen and Plant Collections at the Herbarium Marburgense. Occurrence dataset https://doi.org/10.15468/7o2xuw accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/7o2xuw",
+      "sourceUrl": "https://www.gbif.org/dataset/c711c16e-8db5-4f66-aa06-03d9e472fbbc",
+      "creators": [
+        {
+          "firstName": "K.-H. Rexer"
+        }
+      ]
+    },
+    "719c947a-f762-11e1-a439-00145eb45e9a": {
+      "title": "Schieferbrüche",
+      "publisher": "GEO-Tag der Artenvielfalt",
+      "publisherKey": "ef69a030-3940-11dd-b168-b8a03c50a862",
+      "citation": {
+        "text": "GEO-Tag der Artenvielfalt. Schieferbrüche. Occurrence dataset https://doi.org/10.15468/ol78kw accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/ol78kw",
+      "sourceUrl": "https://www.gbif.org/dataset/719c947a-f762-11e1-a439-00145eb45e9a",
+      "creators": []
+    },
+    "55b9ac33-0532-46d3-9796-c4c157f2b097": {
+      "title": "Österreichische Mykologische Gesellschaft - Austrian Mycological Society Herbarium",
+      "publisher": "University of Vienna - Herbarium WU",
+      "publisherKey": "58520c30-bafb-11d9-8e53-b8a03c50a862",
+      "citation": {
+        "text": "University of Vienna - Herbarium WU (2026). Österreichische Mykologische Gesellschaft - Austrian Mycological Society Herbarium. Occurrence dataset https://doi.org/10.15468/wang2b accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/wang2b",
+      "sourceUrl": "https://www.gbif.org/dataset/55b9ac33-0532-46d3-9796-c4c157f2b097",
+      "creators": [
+        {
+          "organization": "Österreichische Mykologische Gesellschaft - Austrian Mycological Society"
+        }
+      ]
+    },
+    "7a2660bc-f762-11e1-a439-00145eb45e9a": {
+      "title": "The Fungal Collection at the Senckenberg Museum für Naturkunde Görlitz",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. The Fungal Collection at the Senckenberg Museum für Naturkunde Görlitz. Occurrence dataset https://doi.org/10.15468/fhmwzv accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/fhmwzv",
+      "sourceUrl": "https://www.gbif.org/dataset/7a2660bc-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Herbert Boyle"
+        }
+      ]
+    },
+    "8278e7bc-f762-11e1-a439-00145eb45e9a": {
+      "title": "The Fungal Collection of Helga Große-Brauckmann at the Botanische Staatssammlung München",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. The Fungal Collection of Helga Große-Brauckmann at the Botanische Staatssammlung München. Occurrence dataset https://doi.org/10.15468/onfqgb accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/onfqgb",
+      "sourceUrl": "https://www.gbif.org/dataset/8278e7bc-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Dagmar Triebel"
+        }
+      ]
+    },
+    "8a14f524-f762-11e1-a439-00145eb45e9a": {
+      "title": "Landesgartenschau",
+      "publisher": "GEO-Tag der Artenvielfalt",
+      "publisherKey": "ef69a030-3940-11dd-b168-b8a03c50a862",
+      "citation": {
+        "text": "GEO-Tag der Artenvielfalt. Landesgartenschau. Occurrence dataset https://doi.org/10.15468/d9fhny accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/d9fhny",
+      "sourceUrl": "https://www.gbif.org/dataset/8a14f524-f762-11e1-a439-00145eb45e9a",
+      "creators": []
+    },
+    "fe35d6a0-0c6e-11dd-84d2-b8a03c50a862": {
+      "title": "Fungi (S)",
+      "publisher": "Swedish Museum of Natural History",
+      "publisherKey": "6ba9a8cc-513a-4a51-bf93-6f5de8040a96",
+      "citation": {
+        "text": "Lundberg J (2026). Fungi (S). Swedish Museum of Natural History. Occurrence dataset https://doi.org/10.15468/qfmb77 accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/qfmb77",
+      "sourceUrl": "https://www.gbif.org/dataset/fe35d6a0-0c6e-11dd-84d2-b8a03c50a862",
+      "creators": [
+        {
+          "firstName": "Johannes",
+          "lastName": "Lundberg",
+          "organization": "Swedish Museum of Natural History"
+        }
+      ]
+    },
+    "84b18cce-083a-4464-bee8-25b2083a17cd": {
+      "title": "Natural History Collections of the Faculty of Biology AMU",
+      "publisher": "Adam Mickiewicz University in Poznań",
+      "publisherKey": "5480dea7-2a71-409b-a832-cbc5f1b5a2e6",
+      "citation": {
+        "text": "Adam Mickiewicz University in Poznań. Natural History Collections of the Faculty of Biology AMU. Occurrence dataset https://doi.org/10.15468/54hgbz accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/54hgbz",
+      "sourceUrl": "https://www.gbif.org/dataset/84b18cce-083a-4464-bee8-25b2083a17cd",
+      "creators": []
+    },
+    "85930e96-f762-11e1-a439-00145eb45e9a": {
+      "title": "Water Colours of Fungi by Fritz Wohlfarth at the Botanische Staatssammlung München",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. Water Colours of Fungi by Fritz Wohlfarth at the Botanische Staatssammlung München. Occurrence dataset https://doi.org/10.15468/vldzvk accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/vldzvk",
+      "sourceUrl": "https://www.gbif.org/dataset/85930e96-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Dagmar Triebel"
+        }
+      ]
+    },
+    "859445c2-f762-11e1-a439-00145eb45e9a": {
+      "title": "Water Colours of Fungi by Konrad Schieferdecker at the Botanische Staatssammlung München",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. Water Colours of Fungi by Konrad Schieferdecker at the Botanische Staatssammlung München. Occurrence dataset https://doi.org/10.15468/342g8j accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/342g8j",
+      "sourceUrl": "https://www.gbif.org/dataset/859445c2-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Dagmar Triebel"
+        }
+      ]
+    },
+    "c5843752-6eae-4869-ba5c-b5fe0996cfca": {
+      "title": "ARC-PPRI: National Collection Of Fungi(1817-2009)",
+      "publisher": "South African National Biodiversity Institute",
+      "publisherKey": "c5f7ef70-e233-11d9-a4d6-b8a03c50a862",
+      "citation": {
+        "text": "Jacobs R, Ranwashe F (2017). ARC-PPRI: National Collection Of Fungi(1817-2009). Version 1.2. South African National Biodiversity Institute. Occurrence dataset https://doi.org/10.15468/dxv8da accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/dxv8da",
+      "sourceUrl": "https://www.gbif.org/dataset/c5843752-6eae-4869-ba5c-b5fe0996cfca",
+      "creators": [
+        {
+          "firstName": "Riana",
+          "lastName": "Jacobs",
+          "organization": "Agricultural Research Council,  Plant Protection Research Institute"
+        }
+      ]
+    },
+    "ee27b1b0-3b55-11dc-8c18-b8a03c50a862": {
+      "title": "New Zealand Fungal and Plant Disease Collection (PDD)",
+      "publisher": "Landcare Research",
+      "publisherKey": "6b2f029b-7823-4b84-9c30-31ff364238fe",
+      "citation": {
+        "text": "Wilton A (2026). New Zealand Fungal and Plant Disease Collection (PDD). Landcare Research. Occurrence dataset https://doi.org/10.15468/nrq12b accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/nrq12b",
+      "sourceUrl": "https://www.gbif.org/dataset/ee27b1b0-3b55-11dc-8c18-b8a03c50a862",
+      "creators": [
+        {
+          "firstName": "Aaron",
+          "lastName": "Wilton",
+          "organization": "Landcare Research"
+        }
+      ]
+    },
+    "4ce8e3f9-2546-4af1-b28d-e2eadf05dfd4": {
+      "title": "National Herbarium of Victoria (MEL) AVH data",
+      "publisher": "Royal Botanic Gardens Victoria",
+      "publisherKey": "215fad6d-884d-4127-9635-fad209824cdf",
+      "citation": {
+        "text": "Klazenga N (2026). National Herbarium of Victoria (MEL) AVH data. Royal Botanic Gardens Victoria. Occurrence dataset https://doi.org/10.15468/rhzrxw accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/rhzrxw",
+      "sourceUrl": "https://www.gbif.org/dataset/4ce8e3f9-2546-4af1-b28d-e2eadf05dfd4",
+      "creators": [
+        {
+          "firstName": "Niels",
+          "lastName": "Klazenga",
+          "organization": "Australia's Virtual Herbarium"
+        },
+        {
+          "organization": "National Herbarium of Victoria"
+        }
+      ]
+    },
+    "040c5662-da76-4782-a48e-cdea1892d14c": {
+      "title": "International Barcode of Life project (iBOL)",
+      "publisher": "The International Barcode of Life Consortium",
+      "publisherKey": "b3bf3a83-1f68-4541-a03f-330d30d567f5",
+      "citation": {
+        "text": "The International Barcode of Life Consortium (2026). International Barcode of Life project (iBOL). Occurrence dataset https://doi.org/10.15468/inygc6 accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/inygc6",
+      "sourceUrl": "https://www.gbif.org/dataset/040c5662-da76-4782-a48e-cdea1892d14c",
+      "creators": [
+        {
+          "organization": "International Barcode of Life project (iBOL)"
+        }
+      ]
+    },
+    "90533959-8819-4641-96e6-1924a296f99a": {
+      "title": "General soil fungi from 150 German grassland and 150 German forest plots from 2011, 2014 and 2017 (Illumina MiSeq)",
+      "publisher": "MGnify",
+      "publisherKey": "ab733144-7043-4e88-bd4f-fca7bf858880",
+      "citation": {
+        "text": "MGnify (2025). General soil fungi from 150 German grassland and 150 German forest plots from 2011, 2014 and 2017 (Illumina MiSeq). Sampling event dataset https://doi.org/10.15468/cf7zy2 accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/cf7zy2",
+      "sourceUrl": "https://www.gbif.org/dataset/90533959-8819-4641-96e6-1924a296f99a",
+      "creators": [
+        {
+          "organization": "Helmholtz Centre for Environmental Research - UFZ"
+        }
+      ]
+    },
+    "a547baa4-9b4d-4751-9c8d-4d35e0938079": {
+      "title": "Microbial genomic DNA was extracted from the root, rhizosphere and bulk soil compartments from grassland phytometer plant species and was then used as templates for bacterial 16S and/or fungal ITS rDNA paired-end amplicon sequencing using Illumina MiSeq",
+      "publisher": "MGnify",
+      "publisherKey": "ab733144-7043-4e88-bd4f-fca7bf858880",
+      "citation": {
+        "text": "MGnify (2025). Microbial genomic DNA was extracted from the root, rhizosphere and bulk soil compartments from grassland phytometer plant species and was then used as templates for bacterial 16S and/or fungal ITS rDNA paired-end amplicon sequencing using Illumina MiSeq. Sampling event dataset https://doi.org/10.15468/3fdvjv accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/3fdvjv",
+      "sourceUrl": "https://www.gbif.org/dataset/a547baa4-9b4d-4751-9c8d-4d35e0938079",
+      "creators": [
+        {
+          "organization": "Helmholtz Centre for Environmental Research GmbH - UFZ"
+        }
+      ]
+    },
+    "5d7edb9e-1e10-4bd7-bd27-83cc60371b65": {
+      "title": "Arbuscular mycorrhizal fungi from 150 German grassland and 150 German forest plots from 2011, 2014 and 2017 (Illumina MiSeq)",
+      "publisher": "MGnify",
+      "publisherKey": "ab733144-7043-4e88-bd4f-fca7bf858880",
+      "citation": {
+        "text": "MGnify (2025). Arbuscular mycorrhizal fungi from 150 German grassland and 150 German forest plots from 2011, 2014 and 2017 (Illumina MiSeq). Sampling event dataset https://doi.org/10.15468/p32y2y accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/p32y2y",
+      "sourceUrl": "https://www.gbif.org/dataset/5d7edb9e-1e10-4bd7-bd27-83cc60371b65",
+      "creators": [
+        {
+          "organization": "Helmholtz Centre for Environmental Research - UFZ"
+        }
+      ]
+    },
+    "d1a3b128-b406-46bb-a6d1-f3591dcc8a7b": {
+      "title": "USDA United States National Fungus Collections",
+      "publisher": "USDA-ARS US National Fungus Collection",
+      "publisherKey": "e43cf4b8-849e-4fac-b075-e652d019d2cf",
+      "citation": {
+        "text": "USDA-ARS US National Fungus Collection (2026). USDA United States National Fungus Collections. Occurrence dataset https://doi.org/10.15468/w78rwb accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/w78rwb",
+      "sourceUrl": "https://www.gbif.org/dataset/d1a3b128-b406-46bb-a6d1-f3591dcc8a7b",
+      "creators": [
+        {
+          "organization": "Mycology Collections Portal"
+        }
+      ]
+    },
+    "7b91859e-f762-11e1-a439-00145eb45e9a": {
+      "title": "The Fungal Collection at the Botanische Staatssammlung München",
+      "publisher": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+      "publisherKey": "0674aea0-a7e1-11d8-9534-b8a03c50a862",
+      "citation": {
+        "text": "Staatliche Naturwissenschaftliche Sammlungen Bayerns. The Fungal Collection at the Botanische Staatssammlung München. Occurrence dataset https://doi.org/10.15468/zinzhd accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/zinzhd",
+      "sourceUrl": "https://www.gbif.org/dataset/7b91859e-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Dagmar Triebel"
+        }
+      ]
+    },
+    "bec77265-2883-4d41-a405-6683b8ec56e3": {
+      "title": "Ascomycetes externi",
+      "publisher": "Finnish Museum of Natural History -  Botany and Mycology Unit",
+      "publisherKey": "e5585950-488e-11db-a1c2-b8a03c50a862",
+      "citation": {
+        "text": "Finnish Museum of Natural History -  Botany and Mycology Unit (2026). Ascomycetes externi. Version 20261112. Occurrence dataset https://doi.org/10.15468/ahsk5n accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/ahsk5n",
+      "sourceUrl": "https://www.gbif.org/dataset/bec77265-2883-4d41-a405-6683b8ec56e3",
+      "creators": [
+        {
+          "organization": "Finnish Museum of Natural History"
+        }
+      ]
+    },
+    "5a6538b8-e35c-46c4-8978-6858a657a75f": {
+      "title": "Cornell University Plant Pathology Herbarium",
+      "publisher": "Cornell Plant Pathology Herbarium (CUP)",
+      "publisherKey": "a26dde42-dd82-4d07-a763-353ab27fc02c",
+      "citation": {
+        "text": "Cornell Plant Pathology Herbarium (CUP) (2026). Cornell University Plant Pathology Herbarium. Occurrence dataset https://doi.org/10.15468/xzn5g5 accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/xzn5g5",
+      "sourceUrl": "https://www.gbif.org/dataset/5a6538b8-e35c-46c4-8978-6858a657a75f",
+      "creators": [
+        {
+          "organization": "Mycology Collections Portal"
+        }
+      ]
+    },
+    "828a3d8c-f762-11e1-a439-00145eb45e9a": {
+      "title": "Herbarium Senckenbergianum (FR) - Fungi",
+      "publisher": "Senckenberg",
+      "publisherKey": "c76cf030-2a95-11da-9cc1-b8a03c50a862",
+      "citation": {
+        "text": "Senckenberg. Herbarium Senckenbergianum (FR) - Fungi. Occurrence dataset https://doi.org/10.15468/0oaq5v accessed via GBIF.org on 2026-11-30.",
+        "citationProvidedBySource": false
+      },
+      "doi": "10.15468/0oaq5v",
+      "sourceUrl": "https://www.gbif.org/dataset/828a3d8c-f762-11e1-a439-00145eb45e9a",
+      "creators": [
+        {
+          "firstName": "Dr. Christian Printzen, Dr. Volker Otte"
+        }
+      ]
+    }
+  },
+  "tiles": {
+    "196_196": {
+      "file": "tiles/196_196.json",
+      "count": 1
+    },
+    "24_204": {
+      "file": "tiles/24_204.json",
+      "count": 1
+    },
+    "25_199": {
+      "file": "tiles/25_199.json",
+      "count": 5
+    },
+    "25_205": {
+      "file": "tiles/25_205.json",
+      "count": 1
+    },
+    "25_206": {
+      "file": "tiles/25_206.json",
+      "count": 2
+    },
+    "26_197": {
+      "file": "tiles/26_197.json",
+      "count": 1
+    },
+    "26_199": {
+      "file": "tiles/26_199.json",
+      "count": 2
+    },
+    "26_200": {
+      "file": "tiles/26_200.json",
+      "count": 4
+    },
+    "26_201": {
+      "file": "tiles/26_201.json",
+      "count": 7
+    },
+    "26_202": {
+      "file": "tiles/26_202.json",
+      "count": 5
+    },
+    "26_203": {
+      "file": "tiles/26_203.json",
+      "count": 1
+    },
+    "26_204": {
+      "file": "tiles/26_204.json",
+      "count": 2
+    },
+    "26_206": {
+      "file": "tiles/26_206.json",
+      "count": 2
+    },
+    "26_207": {
+      "file": "tiles/26_207.json",
+      "count": 1
+    },
+    "27_203": {
+      "file": "tiles/27_203.json",
+      "count": 5
+    },
+    "27_204": {
+      "file": "tiles/27_204.json",
+      "count": 2
+    },
+    "27_205": {
+      "file": "tiles/27_205.json",
+      "count": 4
+    },
+    "28_196": {
+      "file": "tiles/28_196.json",
+      "count": 5
+    },
+    "28_197": {
+      "file": "tiles/28_197.json",
+      "count": 1
+    },
+    "28_198": {
+      "file": "tiles/28_198.json",
+      "count": 1
+    },
+    "28_199": {
+      "file": "tiles/28_199.json",
+      "count": 1
+    },
+    "28_200": {
+      "file": "tiles/28_200.json",
+      "count": 4
+    },
+    "28_203": {
+      "file": "tiles/28_203.json",
+      "count": 1
+    },
+    "28_204": {
+      "file": "tiles/28_204.json",
+      "count": 8
+    },
+    "28_205": {
+      "file": "tiles/28_205.json",
+      "count": 5
+    },
+    "28_206": {
+      "file": "tiles/28_206.json",
+      "count": 1
+    },
+    "28_208": {
+      "file": "tiles/28_208.json",
+      "count": 1
+    },
+    "29_196": {
+      "file": "tiles/29_196.json",
+      "count": 1
+    },
+    "29_197": {
+      "file": "tiles/29_197.json",
+      "count": 1
+    },
+    "29_198": {
+      "file": "tiles/29_198.json",
+      "count": 1
+    },
+    "29_200": {
+      "file": "tiles/29_200.json",
+      "count": 1
+    },
+    "29_205": {
+      "file": "tiles/29_205.json",
+      "count": 1
+    },
+    "29_206": {
+      "file": "tiles/29_206.json",
+      "count": 2
+    },
+    "29_209": {
+      "file": "tiles/29_209.json",
+      "count": 1
+    },
+    "30_191": {
+      "file": "tiles/30_191.json",
+      "count": 1
+    },
+    "30_192": {
+      "file": "tiles/30_192.json",
+      "count": 3
+    },
+    "30_193": {
+      "file": "tiles/30_193.json",
+      "count": 1
+    },
+    "30_197": {
+      "file": "tiles/30_197.json",
+      "count": 1
+    },
+    "30_199": {
+      "file": "tiles/30_199.json",
+      "count": 6
+    },
+    "30_200": {
+      "file": "tiles/30_200.json",
+      "count": 1
+    },
+    "30_203": {
+      "file": "tiles/30_203.json",
+      "count": 1
+    },
+    "30_206": {
+      "file": "tiles/30_206.json",
+      "count": 1
+    },
+    "30_207": {
+      "file": "tiles/30_207.json",
+      "count": 3
+    },
+    "30_208": {
+      "file": "tiles/30_208.json",
+      "count": 1
+    },
+    "31_190": {
+      "file": "tiles/31_190.json",
+      "count": 1
+    },
+    "31_192": {
+      "file": "tiles/31_192.json",
+      "count": 3
+    },
+    "31_193": {
+      "file": "tiles/31_193.json",
+      "count": 1
+    },
+    "31_196": {
+      "file": "tiles/31_196.json",
+      "count": 6
+    },
+    "31_197": {
+      "file": "tiles/31_197.json",
+      "count": 2
+    },
+    "31_198": {
+      "file": "tiles/31_198.json",
+      "count": 4
+    },
+    "31_199": {
+      "file": "tiles/31_199.json",
+      "count": 1
+    },
+    "31_201": {
+      "file": "tiles/31_201.json",
+      "count": 3
+    },
+    "31_202": {
+      "file": "tiles/31_202.json",
+      "count": 1
+    },
+    "31_203": {
+      "file": "tiles/31_203.json",
+      "count": 1
+    },
+    "31_204": {
+      "file": "tiles/31_204.json",
+      "count": 1
+    },
+    "31_207": {
+      "file": "tiles/31_207.json",
+      "count": 1
+    },
+    "31_208": {
+      "file": "tiles/31_208.json",
+      "count": 1
+    },
+    "32_190": {
+      "file": "tiles/32_190.json",
+      "count": 1
+    },
+    "32_195": {
+      "file": "tiles/32_195.json",
+      "count": 8
+    },
+    "32_196": {
+      "file": "tiles/32_196.json",
+      "count": 8
+    },
+    "32_197": {
+      "file": "tiles/32_197.json",
+      "count": 3
+    },
+    "32_198": {
+      "file": "tiles/32_198.json",
+      "count": 8
+    },
+    "32_199": {
+      "file": "tiles/32_199.json",
+      "count": 4
+    },
+    "32_200": {
+      "file": "tiles/32_200.json",
+      "count": 10
+    },
+    "32_201": {
+      "file": "tiles/32_201.json",
+      "count": 2
+    },
+    "32_202": {
+      "file": "tiles/32_202.json",
+      "count": 2
+    },
+    "32_204": {
+      "file": "tiles/32_204.json",
+      "count": 1
+    },
+    "32_207": {
+      "file": "tiles/32_207.json",
+      "count": 1
+    },
+    "32_209": {
+      "file": "tiles/32_209.json",
+      "count": 3
+    },
+    "33_190": {
+      "file": "tiles/33_190.json",
+      "count": 1
+    },
+    "33_191": {
+      "file": "tiles/33_191.json",
+      "count": 3
+    },
+    "33_194": {
+      "file": "tiles/33_194.json",
+      "count": 2
+    },
+    "33_195": {
+      "file": "tiles/33_195.json",
+      "count": 4
+    },
+    "33_196": {
+      "file": "tiles/33_196.json",
+      "count": 38
+    },
+    "33_197": {
+      "file": "tiles/33_197.json",
+      "count": 32
+    },
+    "33_198": {
+      "file": "tiles/33_198.json",
+      "count": 2
+    },
+    "33_199": {
+      "file": "tiles/33_199.json",
+      "count": 13
+    },
+    "33_200": {
+      "file": "tiles/33_200.json",
+      "count": 7
+    },
+    "33_202": {
+      "file": "tiles/33_202.json",
+      "count": 3
+    },
+    "33_203": {
+      "file": "tiles/33_203.json",
+      "count": 1
+    },
+    "33_205": {
+      "file": "tiles/33_205.json",
+      "count": 1
+    },
+    "33_212": {
+      "file": "tiles/33_212.json",
+      "count": 1
+    },
+    "34_190": {
+      "file": "tiles/34_190.json",
+      "count": 1
+    },
+    "34_191": {
+      "file": "tiles/34_191.json",
+      "count": 4
+    },
+    "34_192": {
+      "file": "tiles/34_192.json",
+      "count": 2
+    },
+    "34_195": {
+      "file": "tiles/34_195.json",
+      "count": 4
+    },
+    "34_196": {
+      "file": "tiles/34_196.json",
+      "count": 16
+    },
+    "34_197": {
+      "file": "tiles/34_197.json",
+      "count": 11
+    },
+    "34_198": {
+      "file": "tiles/34_198.json",
+      "count": 8
+    },
+    "34_199": {
+      "file": "tiles/34_199.json",
+      "count": 8
+    },
+    "34_200": {
+      "file": "tiles/34_200.json",
+      "count": 12
+    },
+    "34_201": {
+      "file": "tiles/34_201.json",
+      "count": 1
+    },
+    "34_202": {
+      "file": "tiles/34_202.json",
+      "count": 4
+    },
+    "34_203": {
+      "file": "tiles/34_203.json",
+      "count": 2
+    },
+    "34_205": {
+      "file": "tiles/34_205.json",
+      "count": 4
+    },
+    "34_206": {
+      "file": "tiles/34_206.json",
+      "count": 1
+    },
+    "34_207": {
+      "file": "tiles/34_207.json",
+      "count": 1
+    },
+    "34_208": {
+      "file": "tiles/34_208.json",
+      "count": 1
+    },
+    "35_190": {
+      "file": "tiles/35_190.json",
+      "count": 1
+    },
+    "35_192": {
+      "file": "tiles/35_192.json",
+      "count": 4
+    },
+    "35_193": {
+      "file": "tiles/35_193.json",
+      "count": 2
+    },
+    "35_194": {
+      "file": "tiles/35_194.json",
+      "count": 2
+    },
+    "35_195": {
+      "file": "tiles/35_195.json",
+      "count": 11
+    },
+    "35_196": {
+      "file": "tiles/35_196.json",
+      "count": 1
+    },
+    "35_197": {
+      "file": "tiles/35_197.json",
+      "count": 3
+    },
+    "35_199": {
+      "file": "tiles/35_199.json",
+      "count": 13
+    },
+    "35_200": {
+      "file": "tiles/35_200.json",
+      "count": 3
+    },
+    "35_201": {
+      "file": "tiles/35_201.json",
+      "count": 4
+    },
+    "35_202": {
+      "file": "tiles/35_202.json",
+      "count": 6
+    },
+    "35_203": {
+      "file": "tiles/35_203.json",
+      "count": 2
+    },
+    "35_204": {
+      "file": "tiles/35_204.json",
+      "count": 3
+    },
+    "35_205": {
+      "file": "tiles/35_205.json",
+      "count": 11
+    },
+    "35_206": {
+      "file": "tiles/35_206.json",
+      "count": 2
+    },
+    "35_207": {
+      "file": "tiles/35_207.json",
+      "count": 1
+    },
+    "35_208": {
+      "file": "tiles/35_208.json",
+      "count": 1
+    },
+    "36_190": {
+      "file": "tiles/36_190.json",
+      "count": 1
+    },
+    "36_191": {
+      "file": "tiles/36_191.json",
+      "count": 4
+    },
+    "36_192": {
+      "file": "tiles/36_192.json",
+      "count": 1
+    },
+    "36_193": {
+      "file": "tiles/36_193.json",
+      "count": 7
+    },
+    "36_194": {
+      "file": "tiles/36_194.json",
+      "count": 5
+    },
+    "36_195": {
+      "file": "tiles/36_195.json",
+      "count": 4
+    },
+    "36_196": {
+      "file": "tiles/36_196.json",
+      "count": 1
+    },
+    "36_199": {
+      "file": "tiles/36_199.json",
+      "count": 6
+    },
+    "36_201": {
+      "file": "tiles/36_201.json",
+      "count": 2
+    },
+    "36_202": {
+      "file": "tiles/36_202.json",
+      "count": 11
+    },
+    "36_203": {
+      "file": "tiles/36_203.json",
+      "count": 4
+    },
+    "36_205": {
+      "file": "tiles/36_205.json",
+      "count": 1
+    },
+    "37_190": {
+      "file": "tiles/37_190.json",
+      "count": 1
+    },
+    "37_193": {
+      "file": "tiles/37_193.json",
+      "count": 30
+    },
+    "37_194": {
+      "file": "tiles/37_194.json",
+      "count": 1
+    },
+    "37_195": {
+      "file": "tiles/37_195.json",
+      "count": 30
+    },
+    "37_196": {
+      "file": "tiles/37_196.json",
+      "count": 1
+    },
+    "37_200": {
+      "file": "tiles/37_200.json",
+      "count": 2
+    },
+    "37_202": {
+      "file": "tiles/37_202.json",
+      "count": 2
+    },
+    "37_204": {
+      "file": "tiles/37_204.json",
+      "count": 9
+    },
+    "37_205": {
+      "file": "tiles/37_205.json",
+      "count": 2
+    },
+    "37_206": {
+      "file": "tiles/37_206.json",
+      "count": 1
+    },
+    "37_209": {
+      "file": "tiles/37_209.json",
+      "count": 4
+    },
+    "38_191": {
+      "file": "tiles/38_191.json",
+      "count": 6
+    },
+    "38_192": {
+      "file": "tiles/38_192.json",
+      "count": 1
+    },
+    "38_193": {
+      "file": "tiles/38_193.json",
+      "count": 6
+    },
+    "38_194": {
+      "file": "tiles/38_194.json",
+      "count": 3
+    },
+    "38_195": {
+      "file": "tiles/38_195.json",
+      "count": 5
+    },
+    "38_196": {
+      "file": "tiles/38_196.json",
+      "count": 3
+    },
+    "38_197": {
+      "file": "tiles/38_197.json",
+      "count": 1
+    },
+    "38_199": {
+      "file": "tiles/38_199.json",
+      "count": 1
+    },
+    "38_203": {
+      "file": "tiles/38_203.json",
+      "count": 4
+    },
+    "38_205": {
+      "file": "tiles/38_205.json",
+      "count": 5
+    },
+    "38_206": {
+      "file": "tiles/38_206.json",
+      "count": 1
+    },
+    "38_207": {
+      "file": "tiles/38_207.json",
+      "count": 1
+    },
+    "38_208": {
+      "file": "tiles/38_208.json",
+      "count": 2
+    },
+    "38_209": {
+      "file": "tiles/38_209.json",
+      "count": 4
+    },
+    "39_190": {
+      "file": "tiles/39_190.json",
+      "count": 1
+    },
+    "39_191": {
+      "file": "tiles/39_191.json",
+      "count": 1
+    },
+    "39_193": {
+      "file": "tiles/39_193.json",
+      "count": 2
+    },
+    "39_194": {
+      "file": "tiles/39_194.json",
+      "count": 8
+    },
+    "39_195": {
+      "file": "tiles/39_195.json",
+      "count": 2
+    },
+    "39_196": {
+      "file": "tiles/39_196.json",
+      "count": 2
+    },
+    "39_198": {
+      "file": "tiles/39_198.json",
+      "count": 1
+    },
+    "39_199": {
+      "file": "tiles/39_199.json",
+      "count": 8
+    },
+    "39_201": {
+      "file": "tiles/39_201.json",
+      "count": 1
+    },
+    "39_202": {
+      "file": "tiles/39_202.json",
+      "count": 2
+    },
+    "39_203": {
+      "file": "tiles/39_203.json",
+      "count": 1
+    },
+    "39_205": {
+      "file": "tiles/39_205.json",
+      "count": 2
+    },
+    "39_206": {
+      "file": "tiles/39_206.json",
+      "count": 3
+    },
+    "39_207": {
+      "file": "tiles/39_207.json",
+      "count": 11
+    },
+    "39_208": {
+      "file": "tiles/39_208.json",
+      "count": 23
+    },
+    "39_209": {
+      "file": "tiles/39_209.json",
+      "count": 4
+    },
+    "39_214": {
+      "file": "tiles/39_214.json",
+      "count": 2
+    },
+    "39_217": {
+      "file": "tiles/39_217.json",
+      "count": 1
+    },
+    "39_219": {
+      "file": "tiles/39_219.json",
+      "count": 3
+    },
+    "40_190": {
+      "file": "tiles/40_190.json",
+      "count": 3
+    },
+    "40_191": {
+      "file": "tiles/40_191.json",
+      "count": 1
+    },
+    "40_193": {
+      "file": "tiles/40_193.json",
+      "count": 4
+    },
+    "40_200": {
+      "file": "tiles/40_200.json",
+      "count": 11
+    },
+    "40_201": {
+      "file": "tiles/40_201.json",
+      "count": 1
+    },
+    "40_205": {
+      "file": "tiles/40_205.json",
+      "count": 1
+    },
+    "40_206": {
+      "file": "tiles/40_206.json",
+      "count": 1
+    },
+    "40_208": {
+      "file": "tiles/40_208.json",
+      "count": 7
+    },
+    "40_209": {
+      "file": "tiles/40_209.json",
+      "count": 1
+    },
+    "40_210": {
+      "file": "tiles/40_210.json",
+      "count": 3
+    },
+    "40_214": {
+      "file": "tiles/40_214.json",
+      "count": 1
+    },
+    "40_217": {
+      "file": "tiles/40_217.json",
+      "count": 4
+    },
+    "41_189": {
+      "file": "tiles/41_189.json",
+      "count": 3
+    },
+    "41_190": {
+      "file": "tiles/41_190.json",
+      "count": 8
+    },
+    "41_193": {
+      "file": "tiles/41_193.json",
+      "count": 1
+    },
+    "41_195": {
+      "file": "tiles/41_195.json",
+      "count": 1
+    },
+    "41_199": {
+      "file": "tiles/41_199.json",
+      "count": 4
+    },
+    "41_200": {
+      "file": "tiles/41_200.json",
+      "count": 1
+    },
+    "41_202": {
+      "file": "tiles/41_202.json",
+      "count": 2
+    },
+    "41_203": {
+      "file": "tiles/41_203.json",
+      "count": 1
+    },
+    "41_204": {
+      "file": "tiles/41_204.json",
+      "count": 31
+    },
+    "41_205": {
+      "file": "tiles/41_205.json",
+      "count": 3
+    },
+    "41_206": {
+      "file": "tiles/41_206.json",
+      "count": 1
+    },
+    "41_207": {
+      "file": "tiles/41_207.json",
+      "count": 5
+    },
+    "41_209": {
+      "file": "tiles/41_209.json",
+      "count": 3
+    },
+    "41_212": {
+      "file": "tiles/41_212.json",
+      "count": 5
+    },
+    "41_213": {
+      "file": "tiles/41_213.json",
+      "count": 1
+    },
+    "41_216": {
+      "file": "tiles/41_216.json",
+      "count": 1
+    },
+    "42_190": {
+      "file": "tiles/42_190.json",
+      "count": 1
+    },
+    "42_191": {
+      "file": "tiles/42_191.json",
+      "count": 1
+    },
+    "42_192": {
+      "file": "tiles/42_192.json",
+      "count": 1
+    },
+    "42_196": {
+      "file": "tiles/42_196.json",
+      "count": 1
+    },
+    "42_201": {
+      "file": "tiles/42_201.json",
+      "count": 8
+    },
+    "42_206": {
+      "file": "tiles/42_206.json",
+      "count": 8
+    },
+    "42_207": {
+      "file": "tiles/42_207.json",
+      "count": 6
+    },
+    "42_208": {
+      "file": "tiles/42_208.json",
+      "count": 2
+    },
+    "42_209": {
+      "file": "tiles/42_209.json",
+      "count": 3
+    },
+    "42_214": {
+      "file": "tiles/42_214.json",
+      "count": 1
+    },
+    "42_215": {
+      "file": "tiles/42_215.json",
+      "count": 3
+    },
+    "43_192": {
+      "file": "tiles/43_192.json",
+      "count": 15
+    },
+    "43_193": {
+      "file": "tiles/43_193.json",
+      "count": 58
+    },
+    "43_194": {
+      "file": "tiles/43_194.json",
+      "count": 19
+    },
+    "43_200": {
+      "file": "tiles/43_200.json",
+      "count": 1
+    },
+    "43_201": {
+      "file": "tiles/43_201.json",
+      "count": 1
+    },
+    "43_203": {
+      "file": "tiles/43_203.json",
+      "count": 1
+    },
+    "43_204": {
+      "file": "tiles/43_204.json",
+      "count": 7
+    },
+    "43_205": {
+      "file": "tiles/43_205.json",
+      "count": 3
+    },
+    "43_206": {
+      "file": "tiles/43_206.json",
+      "count": 3
+    },
+    "43_207": {
+      "file": "tiles/43_207.json",
+      "count": 9
+    },
+    "43_215": {
+      "file": "tiles/43_215.json",
+      "count": 5
+    },
+    "43_216": {
+      "file": "tiles/43_216.json",
+      "count": 1
+    },
+    "44_189": {
+      "file": "tiles/44_189.json",
+      "count": 1
+    },
+    "44_190": {
+      "file": "tiles/44_190.json",
+      "count": 2
+    },
+    "44_192": {
+      "file": "tiles/44_192.json",
+      "count": 3
+    },
+    "44_194": {
+      "file": "tiles/44_194.json",
+      "count": 1
+    },
+    "44_195": {
+      "file": "tiles/44_195.json",
+      "count": 2
+    },
+    "44_197": {
+      "file": "tiles/44_197.json",
+      "count": 2
+    },
+    "44_198": {
+      "file": "tiles/44_198.json",
+      "count": 2
+    },
+    "44_200": {
+      "file": "tiles/44_200.json",
+      "count": 1
+    },
+    "44_201": {
+      "file": "tiles/44_201.json",
+      "count": 1
+    },
+    "44_202": {
+      "file": "tiles/44_202.json",
+      "count": 2
+    },
+    "44_203": {
+      "file": "tiles/44_203.json",
+      "count": 17
+    },
+    "44_205": {
+      "file": "tiles/44_205.json",
+      "count": 4
+    },
+    "44_206": {
+      "file": "tiles/44_206.json",
+      "count": 6
+    },
+    "44_207": {
+      "file": "tiles/44_207.json",
+      "count": 18
+    },
+    "44_211": {
+      "file": "tiles/44_211.json",
+      "count": 1
+    },
+    "44_213": {
+      "file": "tiles/44_213.json",
+      "count": 1
+    },
+    "44_214": {
+      "file": "tiles/44_214.json",
+      "count": 1
+    },
+    "44_215": {
+      "file": "tiles/44_215.json",
+      "count": 5
+    },
+    "44_216": {
+      "file": "tiles/44_216.json",
+      "count": 3
+    },
+    "45_191": {
+      "file": "tiles/45_191.json",
+      "count": 2
+    },
+    "45_192": {
+      "file": "tiles/45_192.json",
+      "count": 2
+    },
+    "45_195": {
+      "file": "tiles/45_195.json",
+      "count": 1
+    },
+    "45_196": {
+      "file": "tiles/45_196.json",
+      "count": 2
+    },
+    "45_197": {
+      "file": "tiles/45_197.json",
+      "count": 2
+    },
+    "45_198": {
+      "file": "tiles/45_198.json",
+      "count": 2
+    },
+    "45_199": {
+      "file": "tiles/45_199.json",
+      "count": 1
+    },
+    "45_202": {
+      "file": "tiles/45_202.json",
+      "count": 1
+    },
+    "45_203": {
+      "file": "tiles/45_203.json",
+      "count": 5
+    },
+    "45_206": {
+      "file": "tiles/45_206.json",
+      "count": 4
+    },
+    "45_213": {
+      "file": "tiles/45_213.json",
+      "count": 2
+    },
+    "45_214": {
+      "file": "tiles/45_214.json",
+      "count": 20
+    },
+    "45_215": {
+      "file": "tiles/45_215.json",
+      "count": 6
+    },
+    "45_216": {
+      "file": "tiles/45_216.json",
+      "count": 1
+    },
+    "46_190": {
+      "file": "tiles/46_190.json",
+      "count": 2
+    },
+    "46_191": {
+      "file": "tiles/46_191.json",
+      "count": 2
+    },
+    "46_192": {
+      "file": "tiles/46_192.json",
+      "count": 17
+    },
+    "46_193": {
+      "file": "tiles/46_193.json",
+      "count": 1
+    },
+    "46_194": {
+      "file": "tiles/46_194.json",
+      "count": 2
+    },
+    "46_195": {
+      "file": "tiles/46_195.json",
+      "count": 1
+    },
+    "46_196": {
+      "file": "tiles/46_196.json",
+      "count": 1
+    },
+    "46_197": {
+      "file": "tiles/46_197.json",
+      "count": 5
+    },
+    "46_198": {
+      "file": "tiles/46_198.json",
+      "count": 1
+    },
+    "46_201": {
+      "file": "tiles/46_201.json",
+      "count": 1
+    },
+    "46_203": {
+      "file": "tiles/46_203.json",
+      "count": 14
+    },
+    "46_204": {
+      "file": "tiles/46_204.json",
+      "count": 1
+    },
+    "46_206": {
+      "file": "tiles/46_206.json",
+      "count": 1
+    },
+    "46_207": {
+      "file": "tiles/46_207.json",
+      "count": 6
+    },
+    "46_208": {
+      "file": "tiles/46_208.json",
+      "count": 5
+    },
+    "46_212": {
+      "file": "tiles/46_212.json",
+      "count": 1
+    },
+    "46_214": {
+      "file": "tiles/46_214.json",
+      "count": 4
+    },
+    "46_215": {
+      "file": "tiles/46_215.json",
+      "count": 2
+    },
+    "46_216": {
+      "file": "tiles/46_216.json",
+      "count": 2
+    },
+    "47_190": {
+      "file": "tiles/47_190.json",
+      "count": 1
+    },
+    "47_193": {
+      "file": "tiles/47_193.json",
+      "count": 4
+    },
+    "47_197": {
+      "file": "tiles/47_197.json",
+      "count": 1
+    },
+    "47_203": {
+      "file": "tiles/47_203.json",
+      "count": 1
+    },
+    "47_204": {
+      "file": "tiles/47_204.json",
+      "count": 3
+    },
+    "47_205": {
+      "file": "tiles/47_205.json",
+      "count": 6
+    },
+    "47_206": {
+      "file": "tiles/47_206.json",
+      "count": 2
+    },
+    "47_207": {
+      "file": "tiles/47_207.json",
+      "count": 5
+    },
+    "47_209": {
+      "file": "tiles/47_209.json",
+      "count": 1
+    },
+    "47_215": {
+      "file": "tiles/47_215.json",
+      "count": 2
+    },
+    "47_216": {
+      "file": "tiles/47_216.json",
+      "count": 2
+    },
+    "48_196": {
+      "file": "tiles/48_196.json",
+      "count": 1
+    },
+    "48_202": {
+      "file": "tiles/48_202.json",
+      "count": 9
+    },
+    "48_204": {
+      "file": "tiles/48_204.json",
+      "count": 18
+    },
+    "48_205": {
+      "file": "tiles/48_205.json",
+      "count": 1
+    },
+    "48_208": {
+      "file": "tiles/48_208.json",
+      "count": 2
+    },
+    "48_211": {
+      "file": "tiles/48_211.json",
+      "count": 1
+    },
+    "48_216": {
+      "file": "tiles/48_216.json",
+      "count": 11
+    },
+    "49_192": {
+      "file": "tiles/49_192.json",
+      "count": 1
+    },
+    "49_197": {
+      "file": "tiles/49_197.json",
+      "count": 1
+    },
+    "49_201": {
+      "file": "tiles/49_201.json",
+      "count": 1
+    },
+    "49_202": {
+      "file": "tiles/49_202.json",
+      "count": 4
+    },
+    "49_204": {
+      "file": "tiles/49_204.json",
+      "count": 5
+    },
+    "49_205": {
+      "file": "tiles/49_205.json",
+      "count": 6
+    },
+    "49_206": {
+      "file": "tiles/49_206.json",
+      "count": 3
+    },
+    "49_214": {
+      "file": "tiles/49_214.json",
+      "count": 2
+    },
+    "49_217": {
+      "file": "tiles/49_217.json",
+      "count": 5
+    },
+    "50_202": {
+      "file": "tiles/50_202.json",
+      "count": 3
+    },
+    "50_204": {
+      "file": "tiles/50_204.json",
+      "count": 3
+    },
+    "50_205": {
+      "file": "tiles/50_205.json",
+      "count": 1
+    },
+    "50_207": {
+      "file": "tiles/50_207.json",
+      "count": 1
+    },
+    "50_210": {
+      "file": "tiles/50_210.json",
+      "count": 2
+    },
+    "50_217": {
+      "file": "tiles/50_217.json",
+      "count": 2
+    },
+    "51_190": {
+      "file": "tiles/51_190.json",
+      "count": 3
+    },
+    "51_191": {
+      "file": "tiles/51_191.json",
+      "count": 2
+    },
+    "51_192": {
+      "file": "tiles/51_192.json",
+      "count": 1
+    },
+    "51_193": {
+      "file": "tiles/51_193.json",
+      "count": 1
+    },
+    "51_194": {
+      "file": "tiles/51_194.json",
+      "count": 1
+    },
+    "51_195": {
+      "file": "tiles/51_195.json",
+      "count": 10
+    },
+    "51_208": {
+      "file": "tiles/51_208.json",
+      "count": 3
+    },
+    "51_209": {
+      "file": "tiles/51_209.json",
+      "count": 2
+    },
+    "51_217": {
+      "file": "tiles/51_217.json",
+      "count": 1
+    },
+    "52_195": {
+      "file": "tiles/52_195.json",
+      "count": 1
+    },
+    "52_206": {
+      "file": "tiles/52_206.json",
+      "count": 1
+    },
+    "52_209": {
+      "file": "tiles/52_209.json",
+      "count": 16
+    },
+    "52_210": {
+      "file": "tiles/52_210.json",
+      "count": 7
+    },
+    "52_211": {
+      "file": "tiles/52_211.json",
+      "count": 2
+    },
+    "52_213": {
+      "file": "tiles/52_213.json",
+      "count": 1
+    },
+    "53_193": {
+      "file": "tiles/53_193.json",
+      "count": 1
+    },
+    "53_208": {
+      "file": "tiles/53_208.json",
+      "count": 1
+    },
+    "53_209": {
+      "file": "tiles/53_209.json",
+      "count": 32
+    },
+    "53_210": {
+      "file": "tiles/53_210.json",
+      "count": 15
+    },
+    "53_214": {
+      "file": "tiles/53_214.json",
+      "count": 2
+    },
+    "53_215": {
+      "file": "tiles/53_215.json",
+      "count": 1
+    },
+    "53_216": {
+      "file": "tiles/53_216.json",
+      "count": 7
+    },
+    "54_194": {
+      "file": "tiles/54_194.json",
+      "count": 1
+    },
+    "54_204": {
+      "file": "tiles/54_204.json",
+      "count": 35
+    },
+    "54_207": {
+      "file": "tiles/54_207.json",
+      "count": 6
+    },
+    "54_208": {
+      "file": "tiles/54_208.json",
+      "count": 10
+    },
+    "54_209": {
+      "file": "tiles/54_209.json",
+      "count": 4
+    },
+    "54_210": {
+      "file": "tiles/54_210.json",
+      "count": 9
+    },
+    "54_211": {
+      "file": "tiles/54_211.json",
+      "count": 1
+    },
+    "54_212": {
+      "file": "tiles/54_212.json",
+      "count": 2
+    },
+    "54_216": {
+      "file": "tiles/54_216.json",
+      "count": 1
+    },
+    "55_202": {
+      "file": "tiles/55_202.json",
+      "count": 1
+    },
+    "55_203": {
+      "file": "tiles/55_203.json",
+      "count": 1
+    },
+    "55_204": {
+      "file": "tiles/55_204.json",
+      "count": 2
+    },
+    "55_207": {
+      "file": "tiles/55_207.json",
+      "count": 1
+    },
+    "55_209": {
+      "file": "tiles/55_209.json",
+      "count": 7
+    },
+    "55_210": {
+      "file": "tiles/55_210.json",
+      "count": 12
+    },
+    "55_211": {
+      "file": "tiles/55_211.json",
+      "count": 1
+    },
+    "56_203": {
+      "file": "tiles/56_203.json",
+      "count": 1
+    },
+    "56_204": {
+      "file": "tiles/56_204.json",
+      "count": 1
+    },
+    "56_209": {
+      "file": "tiles/56_209.json",
+      "count": 2
+    },
+    "56_210": {
+      "file": "tiles/56_210.json",
+      "count": 7
+    },
+    "56_211": {
+      "file": "tiles/56_211.json",
+      "count": 2
+    },
+    "57_204": {
+      "file": "tiles/57_204.json",
+      "count": 1
+    },
+    "57_205": {
+      "file": "tiles/57_205.json",
+      "count": 1
+    },
+    "57_206": {
+      "file": "tiles/57_206.json",
+      "count": 3
+    },
+    "58_203": {
+      "file": "tiles/58_203.json",
+      "count": 1
+    },
+    "58_204": {
+      "file": "tiles/58_204.json",
+      "count": 1
+    },
+    "58_209": {
+      "file": "tiles/58_209.json",
+      "count": 13
+    },
+    "59_203": {
+      "file": "tiles/59_203.json",
+      "count": 2
+    },
+    "59_204": {
+      "file": "tiles/59_204.json",
+      "count": 53
+    }
+  },
+  "unindexable": {
+    "file": "nicht-indexierbar.json",
+    "count": 0
+  }
+}

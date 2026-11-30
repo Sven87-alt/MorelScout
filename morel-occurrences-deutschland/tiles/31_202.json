@@ -1,0 +1,46 @@
+[
+  {
+    "gbifId": 6179489683,
+    "gbifUrl": "https://www.gbif.org/occurrence/6179489683",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "2026-03-08T11:50",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": "Rheinland-Pfalz",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.583347",
+    "decimalLongitude": "7.998491",
+    "coordinateUncertaintyInMeters": "26357.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Patrick Bayan",
+      "rightsHolder": "Patrick Bayan",
+      "references": "https://www.inaturalist.org/observations/342124547",
+      "occurrenceID": "https://www.inaturalist.org/observations/342124547",
+      "catalogNumber": "342124547",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

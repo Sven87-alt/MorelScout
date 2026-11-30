@@ -1,0 +1,45 @@
+[
+  {
+    "gbifId": 5087014810,
+    "gbifUrl": "https://www.gbif.org/occurrence/5087014810",
+    "scientificName": "Morchella importuna M.Kuo, O'Donnell & T.J.Volk",
+    "acceptedScientificName": "Morchella importuna M.Kuo, O'Donnell & T.J.Volk",
+    "species": "Morchella importuna",
+    "taxonKey": 8426492,
+    "speciesKey": 8426492,
+    "eventDate": "2024-04-09T07:15:03",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Sachsen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.980806",
+    "decimalLongitude": "13.863062",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Jana",
+      "rightsHolder": "Jana",
+      "references": "https://www.inaturalist.org/observations/206439445",
+      "occurrenceID": "https://www.inaturalist.org/observations/206439445",
+      "catalogNumber": "206439445",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

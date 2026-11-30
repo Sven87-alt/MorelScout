@@ -1,0 +1,44 @@
+[
+  {
+    "gbifId": 4982402829,
+    "gbifUrl": "https://www.gbif.org/occurrence/4982402829",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1879-05",
+    "year": 1879,
+    "countryCode": "DE",
+    "stateProvince": "Rheinland-Pfalz",
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "4ce8e3f9-2546-4af1-b28d-e2eadf05dfd4",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.148611",
+    "decimalLongitude": "7.706944",
+    "coordinateUncertaintyInMeters": "10000.0",
+    "coordinatePrecision": "0.0002777778",
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_CONCEPT_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert",
+      "Koordinatenpräzision dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Herpell, G.J.",
+      "rightsHolder": "Royal Botanic Gardens Board",
+      "occurrenceID": "582a5923-10bf-4999-82c7-4fdd150b4800",
+      "catalogNumber": "MEL 2553233A",
+      "institutionCode": "MEL",
+      "collectionCode": "MEL"
+    }
+  }
+]

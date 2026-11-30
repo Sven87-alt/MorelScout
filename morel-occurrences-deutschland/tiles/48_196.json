@@ -1,0 +1,41 @@
+[
+  {
+    "gbifId": 6361772811,
+    "gbifUrl": "https://www.gbif.org/occurrence/6361772811",
+    "scientificName": "Morchella conica var. pusilla Krombh.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 3495608,
+    "speciesKey": 2594602,
+    "eventDate": "1899-12-30",
+    "year": 1899,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "962f59bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "49.0177",
+    "decimalLongitude": "12.1003",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COUNTRY_DERIVED_FROM_COORDINATES",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Heinrich Rehm",
+      "occurrenceID": "DSS0043900002UHT::DSS00439000020OU::",
+      "catalogNumber": "MNHNL96286",
+      "institutionCode": "MNHNL"
+    }
+  }
+]

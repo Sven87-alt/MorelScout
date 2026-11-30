@@ -1,0 +1,1188 @@
+[
+  {
+    "gbifId": 2250150772,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250150772",
+    "scientificName": "Morchella gigas (Batsch) Pers.",
+    "acceptedScientificName": "Morchella gigas (Batsch) Pers.",
+    "species": "Morchella gigas",
+    "taxonKey": 2594642,
+    "speciesKey": 2594642,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ219-13",
+      "occurrenceID": "GBPEZ219-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250151310,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250151310",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ208-13",
+      "occurrenceID": "GBPEZ208-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250151617,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250151617",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ216-13",
+      "occurrenceID": "GBPEZ216-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250152104,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250152104",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ205-13",
+      "occurrenceID": "GBPEZ205-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250152159,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250152159",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ227-13",
+      "occurrenceID": "GBPEZ227-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250152272,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250152272",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ218-13",
+      "occurrenceID": "GBPEZ218-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250152413,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250152413",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ207-13",
+      "occurrenceID": "GBPEZ207-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250152839,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250152839",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ215-13",
+      "occurrenceID": "GBPEZ215-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250152873,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250152873",
+    "scientificName": "Morchella spongiola (Pers.) Gray",
+    "acceptedScientificName": "Morchella spongiola (Pers.) Gray",
+    "species": "Morchella spongiola",
+    "taxonKey": 10566331,
+    "speciesKey": 10566331,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ236-13",
+      "occurrenceID": "GBPEZ236-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250153084,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250153084",
+    "scientificName": "Morchella gigas (Batsch) Pers.",
+    "acceptedScientificName": "Morchella gigas (Batsch) Pers.",
+    "species": "Morchella gigas",
+    "taxonKey": 2594642,
+    "speciesKey": 2594642,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ220-13",
+      "occurrenceID": "GBPEZ220-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250153251,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250153251",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ2018-13",
+      "occurrenceID": "GBPEZ2018-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250153426,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250153426",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ223-13",
+      "occurrenceID": "GBPEZ223-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250153992,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250153992",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ2013-13",
+      "occurrenceID": "GBPEZ2013-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250154117,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250154117",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ229-13",
+      "occurrenceID": "GBPEZ229-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250154247,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250154247",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ226-13",
+      "occurrenceID": "GBPEZ226-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250154650,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250154650",
+    "scientificName": "Morchella spongiola (Pers.) Gray",
+    "acceptedScientificName": "Morchella spongiola (Pers.) Gray",
+    "species": "Morchella spongiola",
+    "taxonKey": 10566331,
+    "speciesKey": 10566331,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ234-13",
+      "occurrenceID": "GBPEZ234-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250154658,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250154658",
+    "scientificName": "Morchella spongiola (Pers.) Gray",
+    "acceptedScientificName": "Morchella spongiola (Pers.) Gray",
+    "species": "Morchella spongiola",
+    "taxonKey": 10566331,
+    "speciesKey": 10566331,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ233-13",
+      "occurrenceID": "GBPEZ233-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250155186,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250155186",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ206-13",
+      "occurrenceID": "GBPEZ206-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250155279,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250155279",
+    "scientificName": "Morchella spongiola (Pers.) Gray",
+    "acceptedScientificName": "Morchella spongiola (Pers.) Gray",
+    "species": "Morchella spongiola",
+    "taxonKey": 10566331,
+    "speciesKey": 10566331,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ235-13",
+      "occurrenceID": "GBPEZ235-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250155936,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250155936",
+    "scientificName": "Morchella spongiola (Pers.) Gray",
+    "acceptedScientificName": "Morchella spongiola (Pers.) Gray",
+    "species": "Morchella spongiola",
+    "taxonKey": 10566331,
+    "speciesKey": 10566331,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ232-13",
+      "occurrenceID": "GBPEZ232-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250155979,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250155979",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ254-13",
+      "occurrenceID": "GBPEZ254-13",
+      "catalogNumber": "G. Mueller 1604 LZ",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250156258,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250156258",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ221-13",
+      "occurrenceID": "GBPEZ221-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 2250156946,
+    "gbifUrl": "https://www.gbif.org/occurrence/2250156946",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "040c5662-da76-4782-a48e-cdea1892d14c",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.083046",
+    "decimalLongitude": "10.426171",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "references": "https://portal.boldsystems.org/record/GBPEZ217-13",
+      "occurrenceID": "GBPEZ217-13",
+      "institutionCode": "Mined from GenBank, NCBI"
+    }
+  },
+  {
+    "gbifId": 5218149109,
+    "gbifUrl": "https://www.gbif.org/occurrence/5218149109",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": "2020-02-24",
+    "year": 2020,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "935c81fd-2a50-4c1c-b747-50369ffd20a3",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.1129",
+    "decimalLongitude": "10.46559",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "HAI_20_9A:OTU04575"
+    }
+  },
+  {
+    "gbifId": 5240660219,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240660219",
+    "scientificName": "Morchella gigas (Batsch) Pers.",
+    "acceptedScientificName": "Morchella gigas (Batsch) Pers.",
+    "species": "Morchella gigas",
+    "taxonKey": 2594642,
+    "speciesKey": 2594642,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.0799",
+    "decimalLongitude": "10.4983",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00787342_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_gigas"
+    }
+  },
+  {
+    "gbifId": 5240720091,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240720091",
+    "scientificName": "Morchella crassipes (Vent.) Pers.",
+    "acceptedScientificName": "Morchella crassipes (Vent.) Pers.",
+    "species": "Morchella crassipes",
+    "taxonKey": 2594612,
+    "speciesKey": 2594612,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.0705",
+    "decimalLongitude": "10.4705",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786820_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_crassipes"
+    }
+  },
+  {
+    "gbifId": 5240763380,
+    "gbifUrl": "https://www.gbif.org/occurrence/5240763380",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.0705",
+    "decimalLongitude": "10.4705",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_MATCH_HIGHERRANK"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786820_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella:Morchella_sp._Mes-21"
+    }
+  },
+  {
+    "gbifId": 5241286541,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241286541",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.0234",
+    "decimalLongitude": "10.3223",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00785954_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  },
+  {
+    "gbifId": 5241663556,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241663556",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.0234",
+    "decimalLongitude": "10.3223",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786839_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Disciotis:Disciotis_venosa"
+    }
+  },
+  {
+    "gbifId": 5241695825,
+    "gbifUrl": "https://www.gbif.org/occurrence/5241695825",
+    "scientificName": "Mitrophora semilibera (DC.) Lév.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 9159194,
+    "speciesKey": 2594649,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "90533959-8819-4641-96e6-1924a296f99a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.1011",
+    "decimalLongitude": "10.3512",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786835_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Mitrophora:Mitrophora_semilibera"
+    }
+  },
+  {
+    "gbifId": 5242739615,
+    "gbifUrl": "https://www.gbif.org/occurrence/5242739615",
+    "scientificName": "Morchella Dill. ex Pers.",
+    "acceptedScientificName": "Morchella Dill. ex Pers.",
+    "species": null,
+    "taxonKey": 2594601,
+    "speciesKey": null,
+    "eventDate": null,
+    "year": null,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "MATERIAL_SAMPLE",
+    "datasetKey": "5d7edb9e-1e10-4bd7-bd27-83cc60371b65",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "51.0705",
+    "decimalLongitude": "10.4705",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "occurrenceID": "MGYA00786286_Eukaryota:Fungi:Ascomycota:Pezizomycetes:Pezizales:Morchellaceae:Morchella"
+    }
+  }
+]

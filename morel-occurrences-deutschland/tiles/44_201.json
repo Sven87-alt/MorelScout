@@ -1,0 +1,42 @@
+[
+  {
+    "gbifId": 4026572010,
+    "gbifUrl": "https://www.gbif.org/occurrence/4026572010",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "1964-05-08",
+    "year": 1964,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "bec77265-2883-4d41-a405-6683b8ec56e3",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "50.39",
+    "decimalLongitude": "11.0",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "TAXON_CONCEPT_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Arnold, G. R. W.",
+      "bibliographicCitation": "http://id.luomus.fi/HA.H7064016 Source: FinBIF",
+      "occurrenceID": "http://id.luomus.fi/MY.9432642",
+      "catalogNumber": "http://id.luomus.fi/HA.H7064016",
+      "institutionCode": "H",
+      "collectionCode": "HR.142"
+    }
+  }
+]

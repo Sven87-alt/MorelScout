@@ -1,0 +1,44 @@
+[
+  {
+    "gbifId": 6236156188,
+    "gbifUrl": "https://www.gbif.org/occurrence/6236156188",
+    "scientificName": "Morchella vulgaris (Pers.) Gray",
+    "acceptedScientificName": "Morchella vulgaris (Pers.) Gray",
+    "species": "Morchella vulgaris",
+    "taxonKey": 8071344,
+    "speciesKey": 8071344,
+    "eventDate": "2026-04-24T06:18:02",
+    "year": 2026,
+    "countryCode": "DE",
+    "stateProvince": "Schleswig-Holstein",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "54.161864",
+    "decimalLongitude": "10.433033",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Heiko Weber",
+      "rightsHolder": "Heiko Weber",
+      "references": "https://www.inaturalist.org/observations/352509999",
+      "occurrenceID": "https://www.inaturalist.org/observations/352509999",
+      "catalogNumber": "352509999",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

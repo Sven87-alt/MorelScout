@@ -1,0 +1,86 @@
+[
+  {
+    "gbifId": 1851908545,
+    "gbifUrl": "https://www.gbif.org/occurrence/1851908545",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1989-03-28",
+    "year": 1989,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "c711c16e-8db5-4f66-aa06-03d9e472fbbc",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.588669",
+    "decimalLongitude": "8.797266",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "AMBIGUOUS_INSTITUTION"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Rexer, K.-H. (no. KR 3750)",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/781399/900368/459677",
+      "catalogNumber": "MB-008928 / 900368 / 459677",
+      "institutionCode": "MB",
+      "collectionCode": "MBcoll"
+    }
+  },
+  {
+    "gbifId": 1851921728,
+    "gbifUrl": "https://www.gbif.org/occurrence/1851921728",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1988-05-02",
+    "year": 1988,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "c711c16e-8db5-4f66-aa06-03d9e472fbbc",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.59108",
+    "decimalLongitude": "8.801899",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "REFERENCES_URI_INVALID",
+      "AMBIGUOUS_INSTITUTION"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Rexer, K.-H. (no. KR 2711)",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/766245/883887/444399",
+      "catalogNumber": "MB-007416 / 883887 / 444399",
+      "institutionCode": "MB",
+      "collectionCode": "MBcoll"
+    }
+  }
+]

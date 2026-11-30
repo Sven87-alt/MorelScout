@@ -1,0 +1,338 @@
+[
+  {
+    "gbifId": 1099942943,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099942943",
+    "scientificName": "Morchella semilibera DC.",
+    "acceptedScientificName": "Morchella semilibera DC.",
+    "species": "Morchella semilibera",
+    "taxonKey": 2594649,
+    "speciesKey": 2594649,
+    "eventDate": "1976-04-17",
+    "year": 1976,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "8278e7bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.810276",
+    "decimalLongitude": "8.515",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Große-Brauckmann, H.",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=BSMgrossebrcoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=BSMgrossebrcoll&schema=http://www.tdwg.org/schemas/abcd/2.06&col=BSMgrossebrcoll&cat=M-0130877%20/%20215290%20/%20127853",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/128687/215290/127853",
+      "catalogNumber": "M-0130877 / 215290 / 127853",
+      "institutionCode": "M",
+      "collectionCode": "BSMgrossebrcoll"
+    }
+  },
+  {
+    "gbifId": 1099943270,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099943270",
+    "scientificName": "Morchella costata Pers.",
+    "acceptedScientificName": "Morchella costata Pers.",
+    "species": "Morchella costata",
+    "taxonKey": 2594630,
+    "speciesKey": 2594630,
+    "eventDate": "1983-05-18",
+    "year": 1983,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "8278e7bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.766666",
+    "decimalLongitude": "8.666667",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Große-Brauckmann, G.",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=BSMgrossebrcoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=BSMgrossebrcoll&schema=http://www.tdwg.org/schemas/abcd/2.06&col=BSMgrossebrcoll&cat=M-0130881%20/%20215294%20/%20127857",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/128691/215294/127857",
+      "catalogNumber": "M-0130881 / 215294 / 127857",
+      "institutionCode": "M",
+      "collectionCode": "BSMgrossebrcoll"
+    }
+  },
+  {
+    "gbifId": 1099943271,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099943271",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1978-05-04",
+    "year": 1978,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "8278e7bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.813332",
+    "decimalLongitude": "8.5675",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Große-Brauckmann, H.",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=BSMgrossebrcoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=BSMgrossebrcoll&schema=http://www.tdwg.org/schemas/abcd/2.06&col=BSMgrossebrcoll&cat=M-0130883%20/%20215296%20/%20127859",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/128693/215296/127859",
+      "catalogNumber": "M-0130883 / 215296 / 127859",
+      "institutionCode": "M",
+      "collectionCode": "BSMgrossebrcoll"
+    }
+  },
+  {
+    "gbifId": 1099943272,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099943272",
+    "scientificName": "Morchella deliciosa Fr.",
+    "acceptedScientificName": "Morchella deliciosa Fr.",
+    "species": "Morchella deliciosa",
+    "taxonKey": 2594620,
+    "speciesKey": 2594620,
+    "eventDate": "2004-04",
+    "year": 2004,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "8278e7bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.766666",
+    "decimalLongitude": "8.666667",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Große-Brauckmann, H.",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=BSMgrossebrcoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=BSMgrossebrcoll&schema=http://www.tdwg.org/schemas/abcd/2.06&col=BSMgrossebrcoll&cat=M-0130884%20/%20215297%20/%20127860",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/128694/215297/127860",
+      "catalogNumber": "M-0130884 / 215297 / 127860",
+      "institutionCode": "M",
+      "collectionCode": "BSMgrossebrcoll"
+    }
+  },
+  {
+    "gbifId": 1099943273,
+    "gbifUrl": "https://www.gbif.org/occurrence/1099943273",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1976-04-17",
+    "year": 1976,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "8278e7bc-f762-11e1-a439-00145eb45e9a",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.810276",
+    "decimalLongitude": "8.515",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Große-Brauckmann, H.",
+      "references": "http://biocase.snsb.info/wrapper/querytool/details.cgi?dsa=BSMgrossebrcoll&detail=unit&wrapper_url=http://biocase.snsb.info/wrapper/pywrapper.cgi?dsa=BSMgrossebrcoll&schema=http://www.tdwg.org/schemas/abcd/2.06&col=BSMgrossebrcoll&cat=M-0130882%20/%20215295%20/%20127858",
+      "occurrenceID": "http://id.snsb.info/snsb/collection/128692/215295/127858",
+      "catalogNumber": "M-0130882 / 215295 / 127858",
+      "institutionCode": "M",
+      "collectionCode": "BSMgrossebrcoll"
+    }
+  },
+  {
+    "gbifId": 5020752978,
+    "gbifUrl": "https://www.gbif.org/occurrence/5020752978",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "2023-04-17T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.810051",
+    "decimalLongitude": "8.647347",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1104206174",
+      "references": "https://enjoynature.net/?gebiet=368784443&datum=17.04.23&art=1313843797",
+      "catalogNumber": "-550326687",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5020996905,
+    "gbifUrl": "https://www.gbif.org/occurrence/5020996905",
+    "scientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "acceptedScientificName": "Verpa conica (O.F.Müll.) Sw.",
+    "species": "Verpa conica",
+    "taxonKey": 5499531,
+    "speciesKey": 5499531,
+    "eventDate": "2016-05-01T00:00",
+    "year": 2016,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.758297",
+    "decimalLongitude": "8.624063",
+    "coordinateUncertaintyInMeters": "250.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-70014853",
+      "references": "https://enjoynature.net/?gebiet=-1365942015&datum=01.05.16&art=1327186169",
+      "catalogNumber": "-909235000",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  },
+  {
+    "gbifId": 5027794842,
+    "gbifUrl": "https://www.gbif.org/occurrence/5027794842",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2023-04-30T00:00",
+    "year": 2023,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "49.815075",
+    "decimalLongitude": "8.664755",
+    "coordinateUncertaintyInMeters": "25.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED",
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "-1104206174",
+      "references": "https://enjoynature.net/?gebiet=368784443&datum=30.04.23&art=-716233966",
+      "catalogNumber": "-790530198",
+      "institutionCode": "NABU|naturgucker",
+      "collectionCode": "NABU|naturgucker"
+    }
+  }
+]

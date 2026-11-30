@@ -1,0 +1,46 @@
+[
+  {
+    "gbifId": 4599999801,
+    "gbifUrl": "https://www.gbif.org/occurrence/4599999801",
+    "scientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "acceptedScientificName": "Verpa bohemica (Krombh.) J.Schröt.",
+    "species": "Verpa bohemica",
+    "taxonKey": 5259057,
+    "speciesKey": 5259057,
+    "eventDate": "2024-03-20T11:18:55",
+    "year": 2024,
+    "countryCode": "DE",
+    "stateProvince": "Hessen",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "50.44638",
+    "decimalLongitude": "9.988596",
+    "coordinateUncertaintyInMeters": "26357.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "T. Pedro Hafermann",
+      "rightsHolder": "T. Pedro Hafermann",
+      "references": "https://www.inaturalist.org/observations/203212461",
+      "occurrenceID": "https://www.inaturalist.org/observations/203212461",
+      "catalogNumber": "203212461",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "gbifId": 5079997512,
+    "gbifUrl": "https://www.gbif.org/occurrence/5079997512",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "1991-05-09",
+    "year": 1991,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "55b9ac33-0532-46d3-9796-c4c157f2b097",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.27222",
+    "decimalLongitude": "12.80889",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Schaufler,E.",
+      "occurrenceID": "https://wu.jacq.org/WU-MYC0039175",
+      "catalogNumber": "0039175",
+      "institutionCode": "WU-MYC",
+      "collectionCode": "Herbarium Österreichische Mykologische Gesellschaft"
+    }
+  }
+]

@@ -1,0 +1,126 @@
+[
+  {
+    "gbifId": 5080003593,
+    "gbifUrl": "https://www.gbif.org/occurrence/5080003593",
+    "scientificName": "Disciotis venosa (Pers.) Arnould",
+    "acceptedScientificName": "Disciotis venosa (Pers.) Arnould",
+    "species": "Disciotis venosa",
+    "taxonKey": 9032566,
+    "speciesKey": 9032566,
+    "eventDate": "2008-03-24",
+    "year": 2008,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "55b9ac33-0532-46d3-9796-c4c157f2b097",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.06528",
+    "decimalLongitude": "11.03639",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Hahn,C. CH 2008/0002",
+      "occurrenceID": "https://wu.jacq.org/WU-MYC0040868",
+      "catalogNumber": "0040868",
+      "institutionCode": "WU-MYC",
+      "collectionCode": "Herbarium Österreichische Mykologische Gesellschaft"
+    }
+  },
+  {
+    "gbifId": 5080003598,
+    "gbifUrl": "https://www.gbif.org/occurrence/5080003598",
+    "scientificName": "Morchella esculenta var. umbrina (Boud.) S.Imai",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594603,
+    "speciesKey": 2594602,
+    "eventDate": "2008-03-24",
+    "year": 2008,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "55b9ac33-0532-46d3-9796-c4c157f2b097",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.06528",
+    "decimalLongitude": "11.03639",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "INSTITUTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "Koordinatenherkunft nicht dokumentiert"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Hahn,C. CH 2008/0003",
+      "occurrenceID": "https://wu.jacq.org/WU-MYC0040863",
+      "catalogNumber": "0040863",
+      "institutionCode": "WU-MYC",
+      "collectionCode": "Herbarium Österreichische Mykologische Gesellschaft"
+    }
+  },
+  {
+    "gbifId": 5229967400,
+    "gbifUrl": "https://www.gbif.org/occurrence/5229967400",
+    "scientificName": "Morchella esculenta (L.) Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594602,
+    "speciesKey": 2594602,
+    "eventDate": "2019-05-16T17:02",
+    "year": 2019,
+    "countryCode": "DE",
+    "stateProvince": "Bayern",
+    "basisOfRecord": "HUMAN_OBSERVATION",
+    "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+    "license": "CC_BY_4_0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "decimalLatitude": "48.220325",
+    "decimalLongitude": "11.092073",
+    "coordinateUncertaintyInMeters": "26711.0",
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "COORDINATE_ROUNDED",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "TAXON_ID_NOT_FOUND"
+    ],
+    "coordinateEvidence": [
+      "Daten generalisiert oder zurückgehalten laut Metadatenfeld",
+      "GBIF-Qualitätsflag: COORDINATE_ROUNDED"
+    ],
+    "duplicateCandidates": [],
+    "attribution": {
+      "recordedBy": "Robert Kampf",
+      "rightsHolder": "Robert Kampf",
+      "references": "https://www.inaturalist.org/observations/153630745",
+      "occurrenceID": "https://www.inaturalist.org/observations/153630745",
+      "catalogNumber": "153630745",
+      "institutionCode": "iNaturalist",
+      "collectionCode": "Observations"
+    }
+  }
+]

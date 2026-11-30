@@ -1,0 +1,97 @@
+[
+  {
+    "gbifId": 1212165429,
+    "gbifUrl": "https://www.gbif.org/occurrence/1212165429",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1991-04-20",
+    "year": 1991,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85739778-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.75",
+    "decimalLongitude": "13.2",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES",
+      "COLLECTION_MATCH_NONE"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          3059558725
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Diekow, W.",
+      "catalogNumber": "127335",
+      "institutionCode": "B",
+      "collectionCode": "Lichen Herbarium Berlin"
+    }
+  },
+  {
+    "gbifId": 3059558725,
+    "gbifUrl": "https://www.gbif.org/occurrence/3059558725",
+    "scientificName": "Morchella conica Pers.",
+    "acceptedScientificName": "Morchella esculenta (L.) Pers.",
+    "species": "Morchella esculenta",
+    "taxonKey": 2594617,
+    "speciesKey": 2594602,
+    "eventDate": "1991-04-20",
+    "year": 1991,
+    "countryCode": "DE",
+    "stateProvince": null,
+    "basisOfRecord": "PRESERVED_SPECIMEN",
+    "datasetKey": "85714c48-f762-11e1-a439-00145eb45e9a",
+    "license": "CC0_1_0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decimalLatitude": "52.75",
+    "decimalLongitude": "13.2",
+    "coordinateUncertaintyInMeters": null,
+    "coordinatePrecision": null,
+    "sourceGeodeticDatum": "WGS84",
+    "coordinateOrigin": "GBIF interpreted public coordinates (WGS84)",
+    "georeferencedDate": null,
+    "georeferenceVerificationStatus": null,
+    "gbifIssues": [
+      "GEODETIC_DATUM_ASSUMED_WGS84",
+      "CONTINENT_DERIVED_FROM_COORDINATES"
+    ],
+    "coordinateEvidence": [
+      "GBIF-Qualitätsflag: GEODETIC_DATUM_ASSUMED_WGS84"
+    ],
+    "duplicateCandidates": [
+      {
+        "reason": "sameTaxonDateAndPoint",
+        "gbifIds": [
+          1212165429
+        ]
+      }
+    ],
+    "attribution": {
+      "recordedBy": "Diekow,W.",
+      "references": "https://herbarium.bgbm.org/object/B700003181",
+      "occurrenceID": "https://herbarium.bgbm.org/object/B700003181",
+      "catalogNumber": "B 70 0003181",
+      "institutionCode": "B",
+      "collectionCode": "Herbarium Berolinense"
+    }
+  }
+]
