@@ -1,4 +1,6 @@
 export default {
+  'kind.other': 'Other fungi',
+  'kind.otherName': 'Enter species',
   "compass.toggle": "Device compass",
   "compass.north": "North arrow. Tap to turn on the device compass.",
   "compass.waiting": "Starting the device compass.",
