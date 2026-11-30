@@ -1,5 +1,4 @@
 import {prepareLeaflet, tileUrl} from './map-assets.js';
-import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
@@ -192,13 +191,12 @@ function configureMap(key, map, click) {
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
   maps[key].zero = L.layerGroup().addTo(map);
-  if (key === 'radar') maps.radar.compass = installRadarCompass(L,map);
   if (key === 'journal') {
     L.control.layers({}, {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
     }).addTo(map);
   }
-  maps[key].publicSites = L.layerGroup().addTo(map);
+  if (communityEnabled) maps[key].publicSites = L.layerGroup().addTo(map);
   syncSearchOverlay(maps[key]);
   renderHabitatMarkers();
   renderPublicMarkers();
@@ -231,8 +229,7 @@ function renderPublicMarkers() {
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
       popup.append(node('strong',row.german_name),node('p',row.scientific_name),
-        node('p',t('community.grid',{region:row.region}))); 
-      if (row.operator_confirmed) popup.append(node('p',t('public.operatorConfirmed')));
+        node('p',t('community.grid',{region:row.region})));
       const offset = [(index-(rows.length-1)/2)*38,-38];
       mapDot(publicSites,cellCenter(row.cell_lat,row.cell_lon),communitySpecies[row.species_code].color,
         row.german_name,popup,offset,true);
@@ -254,15 +251,7 @@ async function refreshPublicFindings(map) {
     return;
   }
   try {
-    const bounds = map.getBounds();
-    const confirmed = [
-      {species_code:'yellow',cell_lat:490,cell_lon:87,german_name:'Speisemorchel',scientific_name:'Morchella esculenta agg.',region:'Kraichgau',operator_confirmed:true},
-      {species_code:'yellow',cell_lat:490,cell_lon:87,german_name:'Speisemorchel',scientific_name:'Morchella esculenta agg.',region:'Kraichgau',operator_confirmed:true},
-      {species_code:'veinedCup',cell_lat:518,cell_lon:139,german_name:'Aderiger Morchelbecherling',scientific_name:'Disciotis venosa',region:'Lübbenau',operator_confirmed:true}
-    ].filter(row => bounds.contains(cellCenter(row.cell_lat,row.cell_lon)));
-    let remote = [];
-    try { if (communityEnabled) remote = await getCommunity(bounds); } catch { /* confirmed locations remain available offline */ }
-    const rows = [...confirmed,...remote];
+    const rows = await getCommunity(map.getBounds());
     if (run !== publicRun) return;
     if (JSON.stringify(rows) !== JSON.stringify(publicRows)) {
       publicRows = rows;
@@ -276,7 +265,7 @@ async function refreshPublicFindings(map) {
 
 function refreshVisibleCommunity() {
   const map = maps[activeMap]?.map;
-  if (map) refreshPublicFindings(map);
+  if (communityEnabled && map) refreshPublicFindings(map);
 }
 
 function syncSearchOverlay(target) {
@@ -647,7 +636,6 @@ function route() {
     else link.removeAttribute('aria-current');
   });
   if (current === 'community') refreshExperiences();
-  if (activeMap === 'radar' && current !== 'radar') maps.radar?.compass?.disable();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   if (activeMap === 'radar') { updateTerrain(); if (!habitatResults && !scanController) scheduleHabitatScan(); }
   if (activeMap === 'journal') renderEntries();
