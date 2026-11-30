@@ -1156,7 +1156,7 @@ journal.onsubmit = async event => {
     if (entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
     const entry = {
       id:entryId || crypto.randomUUID(),
-      date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling'}[data.get('kind')] ?? data.get('kind')).trim()),
+      date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
       outcome:data.get('outcome'), observation:previous?.observation ?? {},
       count:['none','unvisited'].includes(data.get('outcome')) ? 0 : Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
