@@ -197,6 +197,8 @@ function configureMap(key, map, click) {
     }).addTo(map);
   }
   if (communityEnabled) maps[key].publicSites = L.layerGroup().addTo(map);
+  maps[key].confirmedSites = L.layerGroup().addTo(map);
+  renderConfirmedLocations(maps[key].confirmedSites);
   syncSearchOverlay(maps[key]);
   renderHabitatMarkers();
   renderPublicMarkers();
@@ -213,6 +215,21 @@ function mapDot(layer, coords, color, label, content = node('span',label), offse
   });
   return L.marker(coords,{icon,title:label,alt:label,riseOnHover:true})
     .addTo(layer).bindPopup(content,{autoPan:!isPublic});
+}
+
+// Explicitly released operator locations; no journal metadata.
+const confirmedLocations = Object.freeze([
+  {point:[49.00067,8.74115],species:'yellow',latin:'Morchella esculenta agg.',color:'#a05b00'},
+  {point:[49.08719,8.79713],species:'yellow',latin:'Morchella esculenta agg.',color:'#a05b00'},
+  {point:[51.85786,13.91543],species:'cup',latin:'Disciotis venosa',color:'#875c38'}
+]);
+function renderConfirmedLocations(layer) {
+  for (const site of confirmedLocations) {
+    const name = t(site.species === 'yellow' ? 'species.yellowMorel.name' : 'public.confirmedCup');
+    const popup = node('div','','find-popup');
+    popup.append(node('strong',name),node('p',site.latin),node('p',t('public.confirmedExact')));
+    mapDot(layer,site.point,site.color,name,popup,[0,0],true);
+  }
 }
 
 function renderPublicMarkers() {
