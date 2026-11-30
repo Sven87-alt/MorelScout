@@ -1,4 +1,10 @@
 export default {
+  "compass.toggle": "Gerätekompass",
+  "compass.north": "Nordpfeil. Tippe, um den Gerätekompass einzuschalten.",
+  "compass.waiting": "Gerätekompass wird gestartet.",
+  "compass.active": "Der Pfeil zeigt die Ausrichtung des Geräts. Die Karte bleibt nach Norden ausgerichtet.",
+  "compass.unavailable": "Kein Kompasssignal verfügbar. Der Pfeil zeigt Kartennorden.",
+  "compass.denied": "Kompassfreigabe verweigert. Der Pfeil zeigt Kartennorden.",
   "learning.title": "Gemeinsam machen wir MorelScout besser.",
   "learning.intro": "Unser Ziel ist ein lernendes Prognosesystem, das historische Funddaten, Wetterbedingungen und freiwillig bereitgestellte Beobachtungen verbindet. Verlässliche Fundberichte können künftig helfen, regionale Suchfenster und Wachstumsbedingungen besser einzuschätzen.",
   "learning.status": "Die lernende Auswertung ist in Entwicklung. Testmeldungen fließen nicht in die Prognose ein. Private Fundbuchdaten werden dafür nicht automatisch übertragen.",
