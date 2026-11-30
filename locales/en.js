@@ -1,4 +1,9 @@
 export default {
+  "learning.title": "Together we can improve MorelScout.",
+  "learning.intro": "Our goal is a learning forecasting system that combines historical records, weather conditions and voluntarily shared observations. Reliable reports could help refine regional search windows and growing conditions.",
+  "learning.status": "Learning-based analysis is under development. Test reports do not affect forecasts. Private journal data is not automatically transferred for this purpose.",
+  "learning.journal": "Document your finds as accurately as possible. Voluntarily shared observations are intended to improve regional forecasts in the future.",
+  "learning.forum": "Your regional find reports could help improve future morel forecasts.",
   'public.confirmedCup': 'Veined cup fungus',
   'public.confirmedExact': 'Confirmed finding location',
   "nav.label": "Main navigation",
