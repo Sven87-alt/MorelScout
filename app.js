@@ -906,7 +906,15 @@ function renderSpecies(filter = 'morels') {
       }
       if (photos.length) content.push(lexiconGallery(photos,name));
       content.push(lexiconCredits(id,latin,photos));
-      return card(name,...content);
+      const tile = card(name,...content);
+      tile.classList.add('woodland-species');
+      if (photos.length) {
+        const cover = button('', () => openPhoto(photos[0].path,name), 'woodland-cover');
+        cover.setAttribute('aria-label',name);
+        cover.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true));
+        tile.prepend(cover);
+      }
+      return tile;
     }));
 }
 
@@ -940,6 +948,8 @@ function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
   if (activeMap !== 'journal') return;
+  const stats = $('woodland-journal-stats');
+  if (stats) { const finds = entries.filter(e => visitOutcome(e) === 'found'); stats.replaceChildren(...[[t('nav.journal'),entries.length],[t('outcome.found'),finds.length],[t('journal.count'),finds.reduce((sum,e)=>sum+(Number(e.count)||0),0)]].map(([label,value])=>{const tile=node('div','','woodland-stat');tile.append(node('strong',String(value)),node('span',label));return tile;})); }
   $('entries').replaceChildren(...entries.map(entry => {
     const actions = node('div', '', 'actions');
     actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => deleteEntry(entry)));
@@ -1361,6 +1371,8 @@ function renderKnowledge() {
     const link = node('a',title);
     link.id = section.id+'-tab';
     link.href = '#' + section.id;
+    const coverId = {sites:1771,conditions:1823,season:2321,field:1777}[group];
+    if (coverId) { const image = previewImage('photos/'+coverId+'.jpg','', '320px',true); image.alt=''; link.prepend(image); }
     section.setAttribute('aria-labelledby',link.id);
     section.append(...items.map(renderChapter));
     contents.append(link);
