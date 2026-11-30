@@ -3,8 +3,8 @@
   "short_name": "MorelScout",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f4eb",
-  "theme_color": "#f5f4eb",
+  "background_color": "#0c1c13",
+  "theme_color": "#102319",
   "icons": [
     {
       "src": "morelscout-icon-192.png",
