@@ -1,4 +1,6 @@
 export default {
+  'habitat.catalog.birchWoodland':'Birkenwald / birkenreicher Bestand',
+  'habitat.guide.birch':'Potenzieller Spitzmorchelstandort bei geeigneten Boden- und Standortbedingungen.',
   "environment.title": "Aktuelle Standortbedingungen",
   "environment.source": "Modelldaten: Open-Meteo / Copernicus",
   "environment.air": "Lufttemperatur",
