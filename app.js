@@ -184,6 +184,7 @@ function configureMap(key, map, click) {
     if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
+  map.on('zoomend',renderHabitatMarkers);
   maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'radar') maps.radar.compass = installRadarCompass(L,map);
   if (key === 'journal') {
@@ -352,22 +353,28 @@ const habitatSpeciesByCategory = {
 };
 
 
+function isOtherOrchard(item) {
+  return item.catalogKind === 'otherOrchard' || (!item.catalogKind && item.kind === 'orchard' && item.tags?.orchard !== 'meadow_orchard');
+}
+
 function renderHabitatMarkers() {
-  const visible = new Set(habitatItems.map(item => item.id));
-  for (const [key,{sites,habitatLayers}] of Object.entries(maps)) {
+  for (const [key,{map,sites,habitatLayers}] of Object.entries(maps)) {
+    const displayed = habitatItems.filter(item => !isOtherOrchard(item) || map.getZoom() >= 14);
+    const visible = new Set(displayed.map(item => item.id));
     for (const [id,{layer}] of habitatLayers) {
       if (visible.has(id)) continue;
       sites.removeLayer(layer);
       habitatLayers.delete(id);
     }
-    for (const item of habitatItems) {
+    for (const item of displayed) {
       const previous = habitatLayers.get(item.id);
       const category = habitatCategory(item);
       if (previous?.geometry === item.geometry && previous?.category === category) continue;
       if (previous) sites.removeLayer(previous.layer);
-      const style = {color:habitatColors[category],weight:2,fillOpacity:.36};
+      const secondary = isOtherOrchard(item);
+      const style = {color:habitatColors[category],weight:secondary ? 1 : 2,fillOpacity:secondary ? .20 : .36,opacity:secondary ? .65 : 1};
       const layer = (item.geometry ? L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})
-        : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:6,dashArray:'2 2'})).addTo(sites);
+        : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:secondary ? 3 : 6,dashArray:'2 2'})).addTo(sites);
       const label = habitatName(item);
       layer.bindTooltip(node('span',label));
       const open = trigger => {
