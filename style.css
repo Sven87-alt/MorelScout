@@ -581,3 +581,7 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 #scan[aria-busy="true"]::before {content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:habitat-spin .8s linear infinite;}
 @keyframes habitat-spin {to {transform:rotate(360deg);}}
 #habitat-progress:empty,#habitat-status:empty {display:none;}
+
+#habitat-legend .habitat-orchard::before {background:#ff9b43!important;}
+#habitat-legend .habitat-floodplain::before {background:#25d9ca!important;}
+#habitat-legend .habitat-transition::before {background:#c19aff!important;}
