@@ -1137,7 +1137,7 @@ function renderEntries() {
 
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
-    const wrap=node('details','','journal-find-card');const summary=node('summary');const thumb=node('span','','journal-find-thumb');if(entry.photos.length){const img=node('img');img.src=entry.photos[0];img.alt='';img.loading='lazy';thumb.append(img);}else thumb.textContent='♧';const copy=node('span','','journal-find-copy');copy.append(node('strong',detail.querySelector('h2').textContent),node('small',[displayDate(entry.date),quantity('journal.specimens',entry.count)].join(' · ')));summary.append(thumb,copy,node('span','›','journal-find-arrow'));wrap.append(summary,detail);return wrap;
+    const wrap=node('details','','journal-find-card');const summary=node('summary');const thumb=node('span','','journal-find-thumb');if(entry.photos.length){const img=node('img');img.src=entry.photos[0];img.alt='';img.loading='lazy';thumb.append(img);}else {const code=speciesForName(entry.kind);const kind=visitOutcome(entry)==='found'?(code?'morel':'other'):'none';const color=communitySpecies[code]?.color||'#858d89';thumb.innerHTML=morelPin({divIcon:options=>options},color,{kind}).html;}const copy=node('span','','journal-find-copy');copy.append(node('strong',detail.querySelector('h2').textContent),node('small',[displayDate(entry.date),quantity('journal.specimens',entry.count),entry.regionLabel||entry.locationLabel||''].filter(Boolean).join(' · ')));summary.append(thumb,copy,node('span','›','journal-find-arrow'));wrap.append(summary,detail);return wrap;
   }));
 }
 
@@ -1201,10 +1201,10 @@ fields.outcome.addEventListener('change', () => {
 });
 $('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
 $('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.hidden)journal.scrollIntoView({block:'start'});};
-$('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').textContent=map.classList.contains('journal-map-expanded')?jtr('Karte verkleinern','Shrink map'):jtr('Fundkarte öffnen','Open find map');maps.journal?.map.invalidateSize();};
+$('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?jtr('Karte verkleinern','Shrink map'):jtr('Fundkarte öffnen','Open find map'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
 for(const id of ['journal-filter-kind','journal-filter-year','journal-filter-month'])$(id).onchange=()=>{journalShowAll=false;renderEntries();};
 $('journal-show-all').onclick=()=>{journalShowAll=!journalShowAll;renderEntries();};
-if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':'Search records','journal-new-entry':'+ Record a find','journal-map-expand':'Open find map','journal-list-title':'My finds'}))$(id).textContent=label;}
+if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':'Search records','journal-new-entry':'+ Record a find','journal-legend-label':'Map legend','journal-list-title':'My finds'}))$(id).textContent=label;}
 journal.onsubmit = async event => {
   event.preventDefault();
   const data = new FormData(journal);
