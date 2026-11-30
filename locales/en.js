@@ -209,7 +209,7 @@ export default {
   "outcome.noneHint": "A zero find records the visit; it does not establish that morels are absent.",
   "outcome.needCount": "Enter at least one specimen for a positive find.",
   "journal.observation": "Additional observations",
-  "journal.localMap": "The finds map shows your points without external map data. You can explicitly load a basemap for this view.",
+  "journal.localMap": "The external basemap loads automatically and can be hidden. Map tiles are requested from OpenStreetMap.",
   "journal.loadTiles": "Load external basemap",
   "journal.tilesNotice": "The tile provider receives the visible map area, which may reveal approximate find locations. Load the basemap?",
   "journal.hideTiles": "Hide basemap",
