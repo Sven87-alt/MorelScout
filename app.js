@@ -464,6 +464,7 @@ function renderHabitatResults() {
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
+  if (habitatResults.catalogUnavailable) $('habitat-status').textContent = language === 'de' ? 'Für diesen Suchbereich sind keine Habitatkatasterdaten verfügbar oder sie konnten nicht geladen werden.' : 'No habitat catalog data available for this search area, or the data could not be loaded.';
   if (habitatItems.length) {
     $('habitat-status').textContent = `${format(habitatItems.length,0)} ${language === 'de' ? 'potenzielle Habitate gefunden' : 'potential habitats found'}${limited ? (language === 'de' ? ' · Daten unvollständig' : ' · incomplete data') : ''}`;
     $('habitats').closest('details').open = true;
@@ -780,6 +781,7 @@ async function scanHabitats(fit) {
       maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
     }
     const result = await findHabitats(point,Number($('radius').value),{
+      catalogOnly:true,
       signal:controller.signal,
       progress:stage => { if (scanController === controller) progress.textContent = t('habitat.progress.'+stage); },
       onResults: result => {
@@ -796,7 +798,7 @@ async function scanHabitats(fit) {
     if (scanController !== controller) return;
     scanController = null;
     console.warn('Habitat search failed',error.message);
-    status.textContent = t('habitat.overpassError');
+    status.textContent = language === 'de' ? 'Habitatkataster konnte nicht ausgewertet werden.' : 'Habitat catalog analysis failed.';
   } finally {
     if (!scanController) {
       progress.textContent = '';
