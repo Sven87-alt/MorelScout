@@ -1103,6 +1103,9 @@ function renderEntryMarkers(layers) {
   }
 }
 
+let journalShowAll=false;
+const jtr=(de,en)=>language==='de'?de:en;
+function journalFilterOptions(id,values,label){const select=$(id),old=select.value;select.replaceChildren(new Option(label,''),...values.map(([value,name])=>new Option(name,value)));if([...select.options].some(o=>o.value===old))select.value=old;}
 function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
@@ -1111,7 +1114,14 @@ function renderEntries() {
   $('journal-count-finds').textContent = format(finds.length,0);
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
-  $('entries').replaceChildren(...entries.map(entry => {
+  $('journal-count-visits').textContent=format(entries.filter(e=>visitOutcome(e)!=='unvisited').length,0);
+  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),jtr('Alle Arten','All species'));
+  journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),jtr('Alle Jahre','All years'));
+  journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),jtr('Alle Monate','All months'));
+  const filtered=entries.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('journal-show-all').hidden=filtered.length<=3;
+  $('journal-show-all').textContent=journalShowAll?jtr('Weniger anzeigen','Show less'):jtr('Alle Funde anzeigen','Show all finds');
+  $('entries').replaceChildren(...(journalShowAll?filtered:filtered.slice(0,3)).map(entry => {
     const actions = node('div', '', 'actions');
     actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => deleteEntry(entry)));
     const cutoff = new Date();
@@ -1119,7 +1129,7 @@ function renderEntries() {
     const age = entry.date < cutoff.toLocaleDateString('sv-SE') ? t('journal.historical') : t('public.current');
     const outcome = t('outcome.'+visitOutcome(entry));
 
-    return card(communitySpecies[speciesForName(entry.kind)] ? t(communitySpecies[speciesForName(entry.kind)].label) : entry.kind || outcome,
+    const detail=card(communitySpecies[speciesForName(entry.kind)] ? t(communitySpecies[speciesForName(entry.kind)].label) : entry.kind || outcome,
       node('p',outcome),
       node('p', [displayDate(entry.date), age, quantity('journal.specimens', entry.count), entry.visibility === 'private' ? t('journal.private') : t('journal.localDraft')].join(' · ')),
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
@@ -1127,6 +1137,7 @@ function renderEntries() {
 
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
+    const wrap=node('details','','journal-find-card');const summary=node('summary');const thumb=node('span','','journal-find-thumb');if(entry.photos.length){const img=node('img');img.src=entry.photos[0];img.alt='';img.loading='lazy';thumb.append(img);}else thumb.textContent='♧';const copy=node('span','','journal-find-copy');copy.append(node('strong',detail.querySelector('h2').textContent),node('small',[displayDate(entry.date),quantity('journal.specimens',entry.count)].join(' · ')));summary.append(thumb,copy,node('span','›','journal-find-arrow'));wrap.append(summary,detail);return wrap;
   }));
 }
 
@@ -1145,6 +1156,7 @@ function commitEntries(next, message) {
 }
 
 function startEditing(entry) {
+  journal.hidden=false;
   editing = entry.id;
   journalDirty = false;
   journal.reset();
@@ -1187,7 +1199,12 @@ fields.outcome.addEventListener('change', () => {
   if (['none','unvisited'].includes(fields.outcome.value)) fields.count.value = 0;
   else if (fields.outcome.value === 'found' && Number(fields.count.value) < 1) fields.count.value = 1;
 });
-$('cancel-edit').onclick = resetForm;
+$('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
+$('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.hidden)journal.scrollIntoView({block:'start'});};
+$('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').textContent=map.classList.contains('journal-map-expanded')?jtr('Karte verkleinern','Shrink map'):jtr('Fundkarte öffnen','Open find map');maps.journal?.map.invalidateSize();};
+for(const id of ['journal-filter-kind','journal-filter-year','journal-filter-month'])$(id).onchange=()=>{journalShowAll=false;renderEntries();};
+$('journal-show-all').onclick=()=>{journalShowAll=!journalShowAll;renderEntries();};
+if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':'Search records','journal-new-entry':'+ Record a find','journal-map-expand':'Open find map','journal-list-title':'My finds'}))$(id).textContent=label;}
 journal.onsubmit = async event => {
   event.preventDefault();
   const data = new FormData(journal);
@@ -1213,7 +1230,7 @@ journal.onsubmit = async event => {
       if (entry.count < 1) throw new Error(t('outcome.needCount'));
     }
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
-    if (commitEntries(next, t('journal.saved'))) resetForm();
+    if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;}
   } catch (error) {
     $('journal-status').textContent = error.message;
   } finally {
