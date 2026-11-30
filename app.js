@@ -6,7 +6,7 @@ import {editorialPreviews} from './editorial-previews.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
 import {initializeSeasonView} from './season-view.js';
-import {distanceKm, observationData, observationFields, outcomes, regions, summarizeVisits, visitOutcome} from './observations.js';
+import {distanceKm, observationData, observationFields, outcomes, regions, visitOutcome} from './observations.js';
 import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, phenologyPhases, references} from './knowledge.js';
@@ -228,7 +228,8 @@ function renderConfirmedLocations(layer) {
     const name = t(site.species === 'yellow' ? 'species.yellowMorel.name' : 'public.confirmedCup');
     const popup = node('div','','find-popup');
     popup.append(node('strong',name),node('p',site.latin),node('p',t('public.confirmedExact')));
-    mapDot(layer,site.point,site.color,name,popup,[0,0],true);
+    const offset = site.point[0] === 49.06428 ? [-12,0] : site.point[0] === 49.06429 ? [12,0] : [0,0];
+    mapDot(layer,site.point,site.color,name,popup,offset,true);
   }
 }
 
@@ -1251,12 +1252,7 @@ function refreshSeason() {
 
 function renderLocalRadar() {
   refreshSeason();
-  const radius = Number($('radius').value);
-  const {counts,years} = summarizeVisits(entries,point,radius);
-  const line = values => outcomes.filter(key => values[key]).map(key => t('outcome.'+key)+': '+format(values[key],0)).join(' · ');
-  const text = line(counts);
-  $('visit-summary').replaceChildren(node('p',text || t('status.historyEmpty')),
-    ...Object.keys(years).sort().reverse().map(year => node('p',year+' · '+line(years[year]))));
+
 }
 
 translateDocument(document);
