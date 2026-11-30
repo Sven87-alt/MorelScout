@@ -1,11 +1,4 @@
 export default {
-  'public.operatorConfirmed': 'Operator-confirmed finding location',
-  "compass.toggle": "Device compass",
-  "compass.north": "North arrow. Tap to turn on the device compass.",
-  "compass.waiting": "Starting the device compass.",
-  "compass.active": "The arrow shows the direction the device is facing. The map stays north-up.",
-  "compass.unavailable": "No compass signal is available. The arrow points to map north.",
-  "compass.denied": "Compass permission was denied. The arrow points to map north.",
   "nav.label": "Main navigation",
   "nav.radar": "Radar",
   "nav.species": "Species guide",
