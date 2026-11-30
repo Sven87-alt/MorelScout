@@ -13,7 +13,7 @@ export const languages = Object.freeze({
 });
 
 const preferenceKey = 'morelscout.language';
-const fallback = 'de';
+const fallback = 'en';
 const browser = globalThis.navigator;
 const requestedLanguages = browser?.languages?.length ? browser.languages : [browser?.language].filter(Boolean);
 export const availableLanguages = Object.keys(languages).filter(code => {
@@ -23,7 +23,7 @@ export const availableLanguages = Object.keys(languages).filter(code => {
 
 export function selectLanguage(preference, requested = []) {
   if (availableLanguages.includes(preference)) return preference;
-  const candidates = requested.map(tag => tag.toLowerCase().split('-')[0]);
+  const candidates = requested.map(tag => String(tag).toLowerCase().split(/[-_]/)[0]);
   return candidates.find(code => availableLanguages.includes(code)) ?? fallback;
 }
 
