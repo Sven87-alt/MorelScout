@@ -857,6 +857,7 @@ export default {
   "lexicon.credits": "Quellen und Bildnachweise",
   "lexicon.zoom": "Bild vergrößern: {name}",
   "lexicon.photo": "Fundfoto {id}",
+  "lexicon.plantPhotoUnconfirmed": "Pflanzenzuordnung unbest\u00e4tigt",
   "lexicon.illustration": "KI-Illustration · kein Bestimmungsfoto",
   "lexicon.drawing": "Knospenzeichnung · Artzuordnung offen",
   "species.lilyOfValley.name": "Maiglöckchen",
