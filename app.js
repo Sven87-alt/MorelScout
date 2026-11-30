@@ -1,4 +1,5 @@
 import {prepareLeaflet, tileUrl} from './map-assets.js';
+import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
 import {editorialPreviews} from './editorial-previews.js';
@@ -195,6 +196,7 @@ function configureMap(key, map, click) {
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
   maps[key].zero = L.layerGroup().addTo(map);
+  if (key === 'radar') maps.radar.compass = installRadarCompass(L,map);
   if (key === 'journal') {
     L.control.layers({}, {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
@@ -657,6 +659,7 @@ function route() {
     else link.removeAttribute('aria-current');
   });
   if (current === 'community') refreshExperiences();
+  if (activeMap === 'radar' && current !== 'radar') maps.radar?.compass?.disable();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   if (activeMap === 'radar') { updateTerrain(); if (!habitatResults && !scanController) scheduleHabitatScan(); }
   if (activeMap === 'journal') renderEntries();
