@@ -596,3 +596,5 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 
 #habitat-legend .habitat-birch{--dot:#b9e65b}
 #habitat-legend .habitat-birch::before{background:#b9e65b!important;}
+
+#fundbuch .journal-hero{display:flex;align-items:flex-start;gap:12px;padding:20px;border:1px solid #827044;border-radius:20px;background:linear-gradient(145deg,#203b2a,#10251a);margin-bottom:18px}#fundbuch .journal-hero-content{flex:1;min-width:0}#fundbuch .journal-hero-kicker{color:#d6b66b;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}#fundbuch .journal-hero h1{font-size:clamp(1.45rem,5vw,2.1rem);line-height:1.15;margin:0 0 10px;color:#faf5e8}#fundbuch .journal-hero-tagline{color:#e1d7b8;line-height:1.5;margin:0}#fundbuch .journal-hero-features{display:grid;gap:12px;border-top:1px solid #52634b;margin-top:18px;padding-top:16px}#fundbuch .journal-hero-features>div{display:flex;align-items:center;gap:10px;font-size:.9rem;color:#e5ebe2}#fundbuch .journal-hero-features svg{width:21px;height:21px;flex:none;color:#d6b66b}
