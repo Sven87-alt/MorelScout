@@ -83,7 +83,7 @@ function render(output,model,{status}) {
     const summary = element('div');
     summary.append(rating('outside'),element('p',t('season.offSeasonSummary')));
     output.replaceChildren(element('h3',t('season.history')),context,
-      element('p',t('season.historyHelp')),legend,calendar,
+      legend,calendar,
       element('h3',t('season.current')),summary);
     return;
   }
@@ -119,7 +119,7 @@ function render(output,model,{status}) {
   progress.setAttribute('role','status');
   progress.hidden = !progress.textContent;
   output.replaceChildren(element('h3',t('season.history')),context,
-    element('p',t('season.historyHelp')),legend,calendar,
+    legend,calendar,
     element('h3',t('season.current')),progress,current,metrics,
     element('h3',t('season.forecast')),week);
 }
