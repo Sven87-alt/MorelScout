@@ -182,7 +182,9 @@ function configureMap(key, map, click) {
     }
     toggle.onclick = () => switchBase(!satellite);
     $('radar-center').onclick = () => map.panTo(point);
-    imagery.on('tileerror', () => { if (satellite) switchBase(false); });
+    let failures = 0;
+    imagery.on('tileload', () => { failures = 0; });
+    imagery.on('tileerror', () => { if (satellite && ++failures >= 6) switchBase(false); });
     switchBase(true);
   } else tiles.addTo(map);
   tiles.on('tileerror', () => {
@@ -389,7 +391,7 @@ function renderHabitatMarkers() {
       if (previous?.geometry === item.geometry && previous?.category === category) continue;
       if (previous) sites.removeLayer(previous.layer);
       const secondary = isOtherOrchard(item);
-      const style = {color:habitatColors[category],weight:secondary ? 1 : 2,fillOpacity:secondary ? .50 : .36,opacity:secondary ? 1 : 1};
+      const style = {color:habitatColors[category],weight:secondary ? 1 : 2,fillOpacity:secondary ? .50 : .55,opacity:secondary ? 1 : 1};
       const layer = (item.geometry ? L.geoJSON(item.geometry,{style,bubblingMouseEvents:false})
         : L.circleMarker(item.point,{...style,bubblingMouseEvents:false,radius:secondary ? 7 : 6,dashArray:'2 2'})).addTo(sites);
       const label = habitatName(item);
@@ -685,6 +687,8 @@ function route() {
   if (current === 'community') refreshExperiences();
   if (activeMap === 'radar' && current !== 'radar') maps.radar?.compass?.disable();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
+  document.body.classList.toggle('home-active',current === 'start');
+  if (current === 'start') { $('home-location').textContent = searchLocation.label || ''; updateTerrain(); }
   if (activeMap === 'radar') { updateTerrain(); if (!habitatResults && !scanController) scheduleHabitatScan(); }
   if (activeMap === 'journal') renderEntries();
   else refreshSeason();
