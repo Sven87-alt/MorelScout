@@ -348,7 +348,7 @@ function setPoint(coords, {source = 'manual', label = ''} = {}) {
   renderLocalRadar();
   if (activeMap === 'radar') updateTerrain(true);
   clearHabitats();
-  if (activeMap === 'radar') scheduleHabitatScan();
+
 }
 
 const habitatTargetsKey = 'morelscout.habitat-targets.v1';
@@ -450,6 +450,7 @@ function clearHabitats() {
   habitatDetails.clear();
   habitatResults = null;
   $('scan').disabled = false;
+  $('scan').removeAttribute('aria-busy');
   $('habitat-preview').hidden = true;
   for (const id of ['habitats','habitat-status','habitat-progress']) $(id).replaceChildren();
   habitatItems = [];
@@ -463,7 +464,10 @@ function renderHabitatResults() {
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
-  if (habitatItems.length && !maps.radar) $('habitats').closest('details').open = true;
+  if (habitatItems.length) {
+    $('habitat-status').textContent = `${format(habitatItems.length,0)} ${language === 'de' ? 'potenzielle Habitate gefunden' : 'potential habitats found'}${limited ? (language === 'de' ? ' · Daten unvollständig' : ' · incomplete data') : ''}`;
+    $('habitats').closest('details').open = true;
+  }
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
     node('p',[habitatLabel(item) && habitatType(item),t('unit.distance',{value:format(item.km)})].filter(Boolean).join(' · ')),
     button(t('habitat.selectArea'),event => showHabitat(item,event.currentTarget)))));
@@ -689,7 +693,7 @@ function route() {
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   document.body.classList.toggle('home-active',current === 'start');
   if (current === 'start') { $('home-location').textContent = searchLocation.label || ''; updateTerrain(); }
-  if (activeMap === 'radar') { updateTerrain(); if (!habitatResults && !scanController) scheduleHabitatScan(); }
+  if (activeMap === 'radar') updateTerrain();
   if (activeMap === 'journal') renderEntries();
   else refreshSeason();
   if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? setPoint : setJournalPoint);
@@ -758,15 +762,10 @@ $('radius').oninput = event => {
   showSearchPoint();
   clearHabitats();
   renderLocalRadar();
-  scheduleHabitatScan();
+
 };
 
-let habitatScanTimer;
-function scheduleHabitatScan() {
-  clearTimeout(habitatScanTimer);
-  habitatScanTimer = setTimeout(()=>{if(activeMap==='radar') scanHabitats(false);},350);
-}
-$('scan').onclick = () => {clearTimeout(habitatScanTimer); scanHabitats(true);};
+$('scan').onclick = () => scanHabitats(true);
 async function scanHabitats(fit) {
   clearHabitats();
   const controller = new AbortController();
@@ -774,6 +773,8 @@ async function scanHabitats(fit) {
   const status = $('habitat-status');
   const progress = $('habitat-progress');
   $('scan').disabled = true;
+  $('scan').setAttribute('aria-busy','true');
+  progress.textContent = language === 'de' ? 'Habitate werden analysiert …' : 'Analyzing habitats …';
   try {
     if (fit && activeMap === 'radar' && maps.radar?.circle) {
       maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
@@ -800,6 +801,7 @@ async function scanHabitats(fit) {
     if (!scanController) {
       progress.textContent = '';
       $('scan').disabled = false;
+      $('scan').removeAttribute('aria-busy');
     }
   }
 };
