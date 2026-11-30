@@ -147,8 +147,8 @@ button.lexicon-zoom{display:block;width:100%;padding:0;border:0;background:var(-
 .season-missing{background:#e9ebea;color:#3f4943}
 .season-outside{background:#e9ebea;color:#3f4943}
 .season-veryLow{background:#ef7777;color:#551414}
-.season-low{background:#ffb35c;color:#603500}
-.season-moderate{background:#f9ecb7;color:#574002}
+.season-low{background:#f9ecb7;color:#574002}
+.season-moderate{background:#ffb35c;color:#603500}
 .season-good{background:#36df40;color:#103d13}
 
 .season-year,.season-legend{list-style:none;padding:0;display:grid;gap:.4rem}
