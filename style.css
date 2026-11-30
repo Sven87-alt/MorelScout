@@ -108,6 +108,7 @@ footer{padding:2rem 0;color:var(--muted)}
 #habitat-legend .habitat-other{--dot:#727b82}
 #coords,#journal-search-point{min-block-size:1.55em}
 .gallery img{flex-shrink:0}
+.knowledge-gallery img{height:auto;aspect-ratio:4/3}
 
 /* Artenlexikon */
 #arten #species{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
