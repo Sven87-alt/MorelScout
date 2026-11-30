@@ -1,6 +1,12 @@
+import {plantImages} from './plant-images.js';
 import {packageImages} from './package-images.js';
 
 const assignments = {
+  'begleitpflanzen/oak':'oak',
+  'begleitpflanzen/alder':'alder',
+  'begleitpflanzen/elm':'elm',
+  'begleitpflanzen/foxglove':'foxglove',
+
   'pflanzen/nadelbaeume':'conifers',
   'pflanzen/wildkirsche':'wildCherry',
   'pflanzen/birne':'pear',
@@ -27,7 +33,9 @@ const assignments = {
   'archiv/knospenzeichnung':'ash',
 };
 
-export function imagesFor(id, images = packageImages) {
+const availableImages = [...plantImages, ...packageImages];
+
+export function imagesFor(id, images = availableImages) {
   return images.filter(image => assignments[image.gruppe] === id)
     .sort((a,b) => Number(b.hauptbild) - Number(a.hauptbild));
 }

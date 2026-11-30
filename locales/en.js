@@ -857,6 +857,7 @@ export default {
   "lexicon.credits": "Sources and image credits",
   "lexicon.zoom": "Enlarge image: {name}",
   "lexicon.photo": "Field photo {id}",
+  "lexicon.plantPhotoUnconfirmed": "Plant identification unconfirmed",
   "lexicon.illustration": "AI illustration · not an identification photo",
   "lexicon.drawing": "Bud drawing · species uncertain",
   "species.lilyOfValley.name": "Lily of the valley",

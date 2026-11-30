@@ -83,7 +83,7 @@ function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px),
   if (customPreview) {
     image.src = customPreview;
   } else if (preview) {
-    const cropped = editorial && editorialPreviews.has(src);
+    const cropped = editorial && (editorialPreviews.has(src) || src.startsWith('bilder/begleitpflanzen/'));
     const [version, widths] = cropped ? ['v2', [240,480]] : ['v1', [210,420]];
     const url = width => `previews/${version}/${width}/${preview}`;
     image.sizes = sizes;
@@ -880,8 +880,8 @@ function lexiconCredits(id, latin, photos) {
 
 function lexiconPhotos(id, originals = []) {
   const existing = [
-    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
-      caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
+    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,reviewRequired:image.reviewRequired,
+      caption:image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
         : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
     ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
   ];
@@ -948,6 +948,7 @@ function renderSpecies(filter = 'morels') {
       if (photos.length) toggle.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true,photos[0].preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
+      if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
       toggle.append(caption);
       const detail = node('div','','woodland-species-detail');
