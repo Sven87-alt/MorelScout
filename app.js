@@ -1006,12 +1006,9 @@ let lexiconFilter='morels';
 function renderSpecies(filter = lexiconFilter) {
   lexiconFilter=filter;
   const detailView=$('lexicon-detail-view');
-  const search=$('lexicon-search');
-  const listParts=[$('arten').querySelector('.lexicon-hero'),$('arten').querySelector('.lexicon-safety'),$('arten').querySelector('.lexicon-search-row'),$('filters'),$('indicator-filters'),$('lexicon-count'),$('species')];
+  const listParts=[$('arten').querySelector('.lexicon-hero'),$('arten').querySelector('.lexicon-safety'),$('filters'),$('indicator-filters'),$('lexicon-count'),$('species')];
   detailView.hidden=true;detailView.replaceChildren();
   for(const el of listParts)el.hidden=false;
-  search.placeholder=language==='de'?'Art suchen …':'Search species …';
-  search.oninput=()=>renderSpecies(lexiconFilter);
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
@@ -1039,8 +1036,7 @@ function renderSpecies(filter = lexiconFilter) {
     control.setAttribute('aria-pressed', String(control.dataset.speciesFilter === filter));
   }
 
-  const query=search.value.trim().toLocaleLowerCase();
-  const choices=query?[...new Map(['morels','lookalikes','plants','trees','companionFungi'].flatMap(c=>speciesForFilter(c)).map(x=>[x[1],x])).values()].filter(([,id,latin])=>(t('species.'+id+'.name')+' '+latin).toLocaleLowerCase().includes(query)):speciesForFilter(filter);
+  const choices=speciesForFilter(filter);
   $('lexicon-count').textContent=choices.length+' '+(language==='de'?'Arten':'species');
   $('species').replaceChildren(...choices
     .map(([category,id,latin,originals]) => {
