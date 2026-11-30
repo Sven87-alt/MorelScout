@@ -832,6 +832,8 @@ $('radius').oninput = event => {
 
 };
 
+$('radar-refresh').textContent=language==='de'?'Radar aktualisieren':'Refresh radar';
+$('radar-refresh').onclick=()=>scanHabitats(false);
 $('scan').onclick = () => {
   if (habitatsVisible) {
     habitatsVisible = false;
