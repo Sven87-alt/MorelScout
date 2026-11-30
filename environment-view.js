@@ -1,6 +1,6 @@
 import {historicalWeatherAt, terrainAt, sharedWeatherAt} from './radar.js';
 import {rainHistory} from './observations.js';
-import {locale, t} from './i18n.js';
+import {locale, t, language} from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const numeric = (value, digits = 1) => Number.isFinite(value) ? value.toLocaleString(locale, {maximumFractionDigits:digits}) : '–';
@@ -135,7 +135,7 @@ export function initializeEnvironmentView(getPoint, displayDate) {
         const history = document.createElement('div');
         details.append(history);
         details.addEventListener('toggle',()=>{if(details.open && !history.childElementCount) weatherView(history,data,displayDate);});
-        $('radar-quick-metrics').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit],index)=>metric(t('environment.'+name),name==='soilMoisture'?numeric(Number.isFinite(value)?value*100:null)+' % Vol.':numeric(value)+' '+unit,name)));
+        $('radar-quick-metrics').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit],index)=>(()=>{const labels={air:['Luft','Air','2 m'],soil6:['Boden','Soil','6 cm'],rain:['Regen','Rain',language==='de'?'Heute':'Today'],soilMoisture:['Feuchte','Moisture','0–1 cm']};const [de,en,sub]=labels[name];const tile=metric(language==='de'?de:en,name==='soilMoisture'?numeric(Number.isFinite(value)?value*100:null)+' %':numeric(value)+(unit==='°C'?'°':' '+unit),name);tile.title=t('environment.'+name)+(name==='soilMoisture'?' · % Vol.':'');const icon=tile.querySelector('.radar-metric-icon');tile.prepend(icon);tile.append(textElement('small',sub));return tile;})()));
         $('home-weather').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit])=>metric(t('home.metric.'+name),name==='soilMoisture' ? numeric(Number.isFinite(value)?value*100:null)+' %' : numeric(value)+' '+unit,'')));
         $('weather-history').replaceChildren(textElement('p',t('weather.currentModel')),details);
       } catch {

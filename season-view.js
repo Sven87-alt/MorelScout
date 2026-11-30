@@ -1,4 +1,4 @@
-import {locale, t} from './i18n.js';
+import {locale, t, language} from './i18n.js';
 import {sharedWeatherAt} from './radar.js';
 import {buildSeasonOutlook, seasonClock, seasonSpecies, seasonWeatherRelevant} from './seasonal-outlook.js';
 
@@ -98,7 +98,7 @@ function compactSeason(months,status,today,forecast,output) {
 function render(output,model,{status}) {
   const {region,months,today,forecast} = model;
   const dashboard=document.getElementById('radar-season-summary');
-  if(dashboard){const heading=element('h3',t('season.title'));const grid=element('div','','radar-season-rings');for(const kind of seasonSpecies){const grade=today.grades[kind].grade;const rank=['outside','veryLow','low','moderate','good'].indexOf(grade);const tile=element('div','','radar-season-tile');const ring=element('div','','radar-grade-ring');ring.style.setProperty('--grade-angle',Math.max(0,rank)*90+'deg');ring.append(element('span',rank>0?String(rank)+'/4':'–'));ring.setAttribute('aria-hidden','true');const copy=element('div');copy.append(element('strong',speciesName(kind)),rating(grade));tile.append(ring,copy);grid.append(tile);}dashboard.replaceChildren(heading,grid);}
+  if(dashboard){const heading=element('h3',t('season.title'));const grid=element('div','','radar-season-rings');for(const kind of seasonSpecies){const grade=today.grades[kind].grade;const rank=['outside','veryLow','low','moderate','good'].indexOf(grade);const tile=element('div','','radar-season-tile');const ring=element('div','','radar-grade-ring');ring.style.setProperty('--grade-angle',Math.max(0,rank)*90+'deg');if(grade==='outside'){const inner=element('span','','radar-rest');inner.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>';inner.append(element('small',language==='de'?'Ruhephase':'Dormant'));ring.append(inner);}else ring.append(element('span',rank>0?String(rank)+'/4':'–'));ring.setAttribute('aria-hidden','true');const copy=element('div');const state=rating(grade);if(grade==='outside')state.textContent=language==='de'?'Außerhalb der Saison':'Outside season';copy.append(element('strong',speciesName(kind)),state);tile.append(ring,copy);grid.append(tile);}dashboard.replaceChildren(heading,grid);}
   const hasLocalFinds = [...region.years.values()].some(years => years.size >= 3);
   const context = element('p',t(region.regional || hasLocalFinds || Object.values(region.history ?? {}).some(counts => counts.reduce((a,b)=>a+b,0) >= 20) ? 'season.regionalBasis' : 'season.nationalBasis'));
   if (hasLocalFinds) context.append(' · '+t('season.localFinds'));
