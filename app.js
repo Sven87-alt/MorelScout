@@ -28,6 +28,7 @@ const pendingMaps = new Map();
 const searchLocation = readLocation();
 let point = searchLocation.point;
 let radarCursor = null;
+let radarCursorSource = 'manual';
 let activeMap;
 let syncingMap = false;
 let habitatItems = [];
@@ -211,7 +212,7 @@ function configureMap(key, map, click) {
       toggle.setAttribute('aria-pressed',String(useSatellite));
     }
     toggle.onclick = () => switchBase(!satellite);
-    $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords);}else map.panTo(point);};
+    $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords,{source:radarCursorSource});}else map.panTo(point);};
     updateRadarCursorControl();
     $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
     $('radar-overview').title = language==='de'?'Suchgebietsübersicht':'Search area overview';
@@ -384,7 +385,7 @@ function showSearchPoint() {
 }
 
 function updateRadarCursorControl(){const control=$('radar-center');const label=language==='de'?(radarCursor?'Cursor als Suchmittelpunkt bestätigen':'Suchpunkt zentrieren'):(radarCursor?'Confirm cursor as search center':'Center search point');control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-pressed',String(!!radarCursor));}
-function selectRadarCursor(coords){if(!validCoordinates(coords))return;radarCursor=coords;maps.radar?.center?.setLatLng(coords);updateRadarCursorControl();}
+function selectRadarCursor(coords,source='manual'){if(!validCoordinates(coords))return;radarCursor=coords;radarCursorSource=source;maps.radar?.center?.setLatLng(coords);updateRadarCursorControl();}
 function setPoint(coords, {source = 'manual', label = ''} = {}) {
   if (!validCoordinates(coords)) return;
   radarCursor=null;updateRadarCursorControl();
@@ -787,7 +788,7 @@ document.querySelectorAll('[data-gps]').forEach(control => {
       return;
     }
     control.disabled = true;
-    status.textContent = t('gps.loading');
+    if(control.dataset.gps !== 'radar') status.textContent = t('gps.loading');
     navigator.geolocation.getCurrentPosition(({coords}) => {
       const position = [coords.latitude, coords.longitude];
       if (search) {
@@ -796,8 +797,8 @@ document.querySelectorAll('[data-gps]').forEach(control => {
           const radar = maps.radar;
           if (!radar.gpsMarker) radar.gpsMarker = L.circleMarker(position,{radius:8,color:'#ffffff',weight:3,fillColor:'#268cff',fillOpacity:1,interactive:false}).addTo(radar.map);
           radar.gpsMarker.setLatLng(position).bringToFront();
-          searchLocation.zoom=$('radar-map-modal').open?16:radar.map.getZoom();
-          setPoint(position,{source:'gps'});
+          selectRadarCursor(position,'gps');
+          radar.map.setView(position,$('radar-map-modal').open?16:radar.map.getZoom(),{animate:false});
 
         } else setPoint(position, {source:'gps'});
       }
@@ -805,7 +806,7 @@ document.querySelectorAll('[data-gps]').forEach(control => {
         setJournalPoint(position);
 
       }
-      status.textContent = t('gps.success');
+      if(control.dataset.gps !== 'radar') status.textContent = t('gps.success');
       control.disabled = false;
     }, error => {
       status.textContent = error.code === 1 ? t('gps.denied') : t('gps.failed');
