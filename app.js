@@ -1479,8 +1479,8 @@ function renderChapter([id, count, sources]) {
   }) : [];
   const habitatGrid = compact && habitatPhotos.length ? lexiconGallery(habitatPhotos,'',true) : null;
   if (habitatGrid) habitatGrid.classList.add('habitat-photo-grid');
-  chapter.append(node('h3',t(key + '.title')), ...paragraphs,
-    ...(habitatGrid ? [habitatGrid] : []),
+  chapter.append(node('h3',t(key + '.title')),
+    ...(habitatGrid ? [...paragraphs.slice(0,1),habitatGrid,...paragraphs.slice(1)] : paragraphs),
     ...(compact ? [] : groups).flatMap(group => {
       const illustrations = id === 'yellowHabitats'
         ? [lexiconGallery(lexiconPhotos(group,species.find(([,key]) => key === group)[3]).slice(0,4),t('species.'+group+'.name'))]
