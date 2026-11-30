@@ -167,13 +167,14 @@ function configureMap(key, map, click) {
   const tiles = L.tileLayer(tileUrl, {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
-  if (key === 'radar') tiles.addTo(map);
-  else {
+  tiles.addTo(map);
+  if (key !== 'radar') {
+    $('journal-tiles').textContent = t('journal.hideTiles');
     $('journal-tiles').onclick = () => {
       if (map.hasLayer(tiles)) {
         map.removeLayer(tiles);
         $('journal-tiles').textContent = t('journal.loadTiles');
-      } else if (confirm(t('journal.tilesNotice'))) {
+      } else {
         tiles.addTo(map);
         $('journal-tiles').textContent = t('journal.hideTiles');
       }
