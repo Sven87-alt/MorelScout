@@ -538,6 +538,7 @@ export default {
   "gps.recordLocation": "GPS als Fundpunkt übernehmen",
   "knowledge.group.sites": "Lebensräume nach Artengruppe",
   "knowledge.group.conditions": "Boden und Gelände",
+  "radar.habitatPanel": "Potenzielle Habitate",
   "knowledge.group.season": "Saison und Vegetation",
   "knowledge.group.field": "Suche und Bestimmung",
   "knowledge.contents": "In diesem Bereich",
