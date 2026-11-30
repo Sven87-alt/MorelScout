@@ -40,6 +40,15 @@ let detailTrigger;
 let currentGps;
 const habitatDetails = new Map();
 let habitatResults;
+let habitatsVisible = false;
+function syncHabitatToggle() {
+  const control = $('scan');
+  control.setAttribute('aria-pressed',String(habitatsVisible));
+  const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
+  control.setAttribute('aria-label',label);
+  control.title = label;
+  control.querySelector('.habitat-eye-slash').style.display = habitatsVisible ? 'none' : '';
+}
 
 let journalReadable = true;
 let journalDirty = false;
@@ -379,7 +388,7 @@ function isOtherOrchard(item) {
 
 function renderHabitatMarkers() {
   for (const [key,{map,sites,habitatLayers}] of Object.entries(maps)) {
-    const displayed = habitatItems.filter(item => !isOtherOrchard(item) || map.getZoom() >= 11);
+    const displayed = (key === 'radar' && !habitatsVisible ? [] : habitatItems).filter(item => !isOtherOrchard(item) || map.getZoom() >= 11);
     const visible = new Set(displayed.map(item => item.id));
     for (const [id,{layer}] of habitatLayers) {
       if (visible.has(id)) continue;
@@ -454,6 +463,8 @@ function clearHabitats() {
   clearHabitatDetail();
   habitatDetails.clear();
   habitatResults = null;
+  habitatsVisible = false;
+  syncHabitatToggle();
   $('scan').disabled = false;
   $('scan').removeAttribute('aria-busy');
   $('habitat-preview').hidden = true;
@@ -772,9 +783,27 @@ $('radius').oninput = event => {
 
 };
 
-$('scan').onclick = () => scanHabitats(true);
+$('scan').onclick = () => {
+  if (habitatsVisible) {
+    habitatsVisible = false;
+    clearHabitatDetail();
+    renderHabitatMarkers();
+    syncHabitatToggle();
+    return;
+  }
+  if (habitatResults && !habitatResults.catalogUnavailable) {
+    habitatsVisible = true;
+    renderHabitatMarkers();
+    syncHabitatToggle();
+    return;
+  }
+  scanHabitats(false);
+};
+syncHabitatToggle();
 async function scanHabitats(fit) {
   clearHabitats();
+  habitatsVisible = true;
+  syncHabitatToggle();
   const controller = new AbortController();
   scanController = controller;
   const status = $('habitat-status');
@@ -803,6 +832,8 @@ async function scanHabitats(fit) {
   } catch (error) {
     if (scanController !== controller) return;
     scanController = null;
+    habitatsVisible = false;
+    syncHabitatToggle();
     console.warn('Habitat search failed',error.message);
     status.textContent = language === 'de' ? 'Habitatkataster konnte nicht ausgewertet werden.' : 'Habitat catalog analysis failed.';
   } finally {
