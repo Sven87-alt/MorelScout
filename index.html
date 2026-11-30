@@ -30,8 +30,8 @@
   <div class="home-hero">
     <img src="assets/woodland-morels.webp" width="1000" height="750" alt="" fetchpriority="high">
     <div class="home-hero-copy">
-      <h1 id="home-title" data-i18n="home.title">Dein digitaler Morchelführer</h1>
-      <p data-i18n="home.intro">Entdecke mögliche Lebensräume, lerne die Arten kennen und halte deine Funde fest.</p>
+      <h1 id="home-title" data-i18n="home.title">Dein Begleiter für Morchelsuche, Wissen und Funddokumentation.</h1>
+      
     </div>
   </div>
   <nav class="home-shortcuts" aria-label="Schnellzugriff" data-i18n-label="home.shortcuts">
@@ -42,12 +42,13 @@
     <a href="#community"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx='9' cy='8' r='3'/><path d='M2 20v-2a7 7 0 0 1 14 0v2M17 5a3 3 0 0 1 0 6M22 20v-2a6 6 0 0 0-4-6'/></svg><span data-i18n="nav.community">Community</span></a>
     <a href="#radar-season"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg><span data-i18n="home.season">Saison</span></a>
   </nav>
+  <a class="home-conditions" href="#radar"><strong data-i18n="home.conditions">Aktuelle Lage</strong><span id="home-location"></span><div id="home-weather" aria-live="polite"></div></a>
   <p class="about-link"><a href="#ueber-morelscout" data-i18n="about.title">Über MorelScout</a></p>
 </section>
 <section id="radar">
   
   <div class="dashboard">
-    <article class="card map-card"><p class="radar-eyebrow" data-i18n="radar.area">Suchgebiet</p><h2 data-i18n="radar.title">Habitatradar</h2><div class="radar-map-frame"><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><div class="radar-radius-overlay"><label><span data-i18n="radar.radius">Suchradius</span> <output id="radius-value"></output><select id="radius"><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label></div><div class="radar-map-actions"><button type="button" id="radar-basemap" aria-label="Kartenebene wechseln" data-i18n-label="radar.layers" aria-pressed="true">▱</button><button type="button" data-gps="radar" aria-label="Mein Standort" data-i18n-label="gps.myLocation">➤</button><button type="button" id="radar-center" aria-label="Suchpunkt zentrieren" data-i18n-label="radar.center">◎</button></div></div><p class="legend"><span class="blue" data-i18n="legend.private">Private Funde ohne Artfarbe</span></p>
+    <article class="card map-card"><h2 data-i18n="radar.title">Habitatradar</h2><p class="radar-subtitle" data-i18n="radar.subtitle">Potenzielle Morchelstandorte in deiner Region.</p><div class="radar-map-frame"><div id="map" class="map" aria-label="Karte des Suchgebiets" data-i18n-label="radar.mapLabel"></div><div class="radar-radius-overlay"><label><span data-i18n="radar.radius">Suchradius</span> <output id="radius-value"></output><select id="radius"><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label></div><div class="radar-map-actions"><button type="button" id="radar-basemap" aria-label="Kartenebene wechseln" data-i18n-label="radar.layers" aria-pressed="true">▱</button><button type="button" data-gps="radar" aria-label="Mein Standort" data-i18n-label="gps.myLocation">➤</button><button type="button" id="radar-center" aria-label="Suchpunkt zentrieren" data-i18n-label="radar.center">◎</button></div></div><p class="legend"><span class="blue" data-i18n="legend.private">Private Funde ohne Artfarbe</span></p>
     <div id="habitat-legend" class="legend"><span class="habitat-orchard" data-i18n="habitat.legend.orchard">Streuobstwiesen und Obstflächen</span><span class="habitat-floodplain" data-i18n="habitat.legend.floodplain">Auwälder und potenzielle Auwaldstandorte</span><span class="habitat-transition" data-i18n="habitat.legend.transition">Nadelwald-Wiesen-Übergänge</span></div><div class="community-legend"></div><div class="community-status" role="status"></div><button id="scan" data-i18n="radar.scan">Habitate analysieren</button></article>
     <aside class="card"><h2 data-i18n="radar.selectPoint">Suchpunkt wählen</h2><form id="search"><label><span data-i18n="search.label">Ort oder PLZ</span><input name="place" required minlength="2" placeholder="z. B. Bretten" data-i18n-placeholder="search.placeholder"></label><button data-i18n="search.button">Suchen</button></form><div id="search-results" aria-live="polite"></div>
     <p id="coords"></p>
