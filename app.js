@@ -1180,11 +1180,12 @@ function renderEntries() {
   renderJournalPreview();
   const finds = entries.filter(entry => visitOutcome(entry) === 'found');
   renderJournalSeason(finds);
-  let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-content').closest('article').after(achievementHost);}renderAchievements(achievementHost,entries,language);
+  
   $('journal-count-finds').textContent = format(finds.length,0);
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
   $('journal-count-visits').textContent=format(entries.filter(e=>visitOutcome(e)!=='unvisited').length,0);
+  try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);}catch(error){console.error('Achievement rendering failed',error);}
   journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),jtr('Alle Arten','All species'));
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),jtr('Alle Jahre','All years'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),jtr('Alle Monate','All months'));
