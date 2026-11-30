@@ -22,7 +22,7 @@ const symbols = {outside:'–',veryLow:'·',low:'1',moderate:'2',good:'3'};
 const dateLabel = date => dayFormat.format(new Date(date+'T00:00:00Z'));
 const gradeLabel = grade => t('season.grade.'+grade);
 
-function yearBar(months,status) {
+function yearBar(months,status,todayDate) {
   const calendar = element('ul','','season-year');
   for (const {month,baseline,weeks} of months) {
     const row = element('li');
@@ -31,7 +31,7 @@ function yearBar(months,status) {
     row.append(title);
     if (weeks.some(week => week.current)) {
       row.setAttribute('aria-current','date');
-      title.append(element('span',' '+t('season.today'),'season-today-label'));
+      title.append(element('span',' '+new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(new Date(todayDate+'T00:00:00Z')),'season-today-label'));
     }
     for (const kind of seasonSpecies) {
       const track = element('div','','season-track');
@@ -77,7 +77,7 @@ function render(output,model,{status}) {
     item.append(element('span',symbol,'season-segment season-'+grade),gradeLabel(grade));
     legend.append(item);
   }
-  const calendar = yearBar(months,status);
+  const calendar = yearBar(months,status,today.date);
 
   if ([today,...forecast].every(day => seasonSpecies.every(kind => day.grades[kind].grade === 'outside'))) {
     const summary = element('div');
