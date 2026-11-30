@@ -350,7 +350,7 @@ export function rateCatalogArea(record,point,context = habitatContext([])) {
     catalog:true,memberIds:[]};
 }
 
-export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogOnly=false,catalogUrl=[{url:services.habitatCatalogUrl},...services.habitatCatalogRegions,{url:services.habitatCatalogGermanyUrl}]}={}) {
+export async function findHabitats(point,radius,{signal,progress=()=>{},onResults=()=>{},catalogOnly=false,catalogUrl=[{url:services.habitatCatalogGermanyUrl},{url:services.habitatCatalogUrl},...services.habitatCatalogRegions]}={}) {
   checkAbort(signal);
   const items = new Map();
   const catalogOsmIds = new Set();
