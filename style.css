@@ -543,29 +543,7 @@ main, footer {
 
 .about-link a { color: var(--muted); }
 
-.founder-card {
-  max-width: 58rem;
-  margin: 1.25rem auto 0;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  overflow: hidden;
-  background: #142a1c;
-  color: #faf5e7;
-}
 
-.founder-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.founder-copy { padding: clamp(1rem, 4vw, 2rem); }
-.founder-copy h1 { color: #e6b958; }
-.founder-copy h1, .founder-copy h2 { margin: 0 0 .65rem; }
-.founder-copy h2 { font-size: 1.05rem; color: inherit; }
-.founder-copy p { margin: 0 0 .9rem; line-height: 1.55; color: inherit; }
-.founder-copy .founder-name { font-size: 1.25rem; margin-bottom: .15rem; }
-.founder-copy .founder-closing { color: #e6b958; margin-bottom: 0; }
 
 /* Woodland radar map controls */
 #radar .radar-map-frame{position:relative;isolation:isolate;border-radius:16px;overflow:hidden}#radar #map{height:clamp(440px,65vh,760px);border:0;border-radius:16px}#radar .radar-radius-overlay{position:absolute;top:12px;right:12px;z-index:500;background:#101d18e8;border:1px solid #d5dfd3;border-radius:12px;padding:4px 8px}#radar .radar-radius-overlay label{display:flex;align-items:center;gap:6px;margin:0;font-size:.85rem}#radar .radar-radius-overlay output{display:none}#radar .radar-radius-overlay select{width:auto;background:transparent;color:white;border:0;padding:6px;min-height:36px}#radar .radar-radius-overlay option{background:#203b27;color:white}#radar .radar-map-actions{position:absolute;left:12px;top:12px;z-index:500;display:grid;gap:8px}#radar .radar-map-actions button,#radar .radar-compass button{width:44px;height:44px;padding:0;border-radius:50%;background:#101d18e0;color:white;border:1px solid #d5dfd3;font-size:23px;box-shadow:0 2px 6px #0005}#radar .leaflet-top.leaflet-right{top:64px}#radar .leaflet-bottom.leaflet-right .leaflet-control-zoom{margin-bottom:28px;border:1px solid #d5dfd3;border-radius:20px;overflow:hidden}#radar .leaflet-control-zoom a{background:#101d18e0;color:white;width:40px;height:40px;line-height:40px}#radar #habitat-legend{background:#101d18b0;border:1px solid #647b69;border-radius:20px;padding:10px;justify-content:center;gap:8px;flex-wrap:wrap}#radar #scan{margin-top:10px}#radar .public-find .find-marker-dot{border:3px dashed white} @media(max-width:760px){#radar #map{height:clamp(390px,58vh,600px)}#radar .radar-radius-overlay{right:8px;top:8px}#radar .radar-map-actions{left:8px;top:8px}}
@@ -623,33 +601,210 @@ main > section .intro:has(> .page-back), .page-heading {display:flex;align-items
 
 .leaflet-popup-content a.find-navigation{display:block;background:#e5c16c;color:#142a20;border-radius:8px;padding:10px 12px;margin:10px 0 6px;text-align:center;font-weight:700;text-decoration:none}
 
-.founder-copy .about-tagline{color:#e5c16c;font-style:italic;margin-bottom:1.5rem}.founder-copy .about-section{border-top:1px solid #405b48;padding-top:1.25rem;margin-top:1.5rem}.founder-copy .about-section h2{color:#e5c16c}.about-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.about-stats>div{background:#1c3828;border:1px solid #405b48;border-radius:12px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}.about-stats svg,.about-stats strong,.about-feature i{color:#e5c16c}.about-stats strong{font-size:1.35rem}.about-stats span{font-size:.8rem;line-height:1.35}.about-feature{display:flex;gap:12px;align-items:flex-start;margin:16px 0}.about-feature i{background:#1c3828;border-radius:10px;padding:10px;display:flex;flex:none}.about-feature h3{margin:0 0 4px;font-size:1rem}.about-feature p{margin:0;font-size:.9rem}.about-sources{border-top:1px solid #405b48;padding-top:12px;font-size:.85rem}.about-sources summary{cursor:pointer;color:#e5c16c}.founder-copy .about-date{text-align:center;font-size:.8rem;opacity:.7}
+/* About MorelScout */
+main:has(> .founder-card:target) + footer { display: none; }
 
-#ueber-morelscout{background:linear-gradient(145deg,#10291c,#071c13);border-color:#405b48}#ueber-morelscout>img{border-radius:16px;object-fit:cover}#ueber-morelscout .founder-copy{padding:clamp(16px,3vw,32px)}#ueber-morelscout .about-heading{display:flex;align-items:center;gap:10px;color:#e5c16c;font-size:clamp(1.05rem,2.4vw,1.4rem);margin:0 0 12px}#ueber-morelscout .about-heading svg{flex:none}#ueber-morelscout .about-section{border-top:1px solid #b99b51;padding-top:14px;margin-top:18px}#ueber-morelscout .about-tagline{color:#f4f3e9;border-bottom:1px solid #b99b51;padding-bottom:14px}#ueber-morelscout .about-origin{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #405b48;border-radius:12px;background:#1c3828}#ueber-morelscout .about-origin svg{color:#e5c16c;flex:none}#ueber-morelscout .about-origin p{margin:0;font-weight:600}#ueber-morelscout .about-feature{background:linear-gradient(90deg,#173322,transparent);border-radius:9px;margin:6px 0;padding:5px;align-items:center}#ueber-morelscout .about-feature i{background:#294725}#ueber-morelscout .about-stats>div{background:linear-gradient(145deg,#173d27,#0e2b1d)}#ueber-morelscout .about-stats strong{font-size:clamp(1rem,2.4vw,1.5rem)}#ueber-morelscout [data-i18n="about.new19"]{white-space:pre-line}#ueber-morelscout .founder-closing{border-block:1px solid #b99b51;padding:14px 0;text-align:center;font-weight:700}#ueber-morelscout .about-sources{border:1px solid #54725a;border-radius:22px;padding:12px 16px}#ueber-morelscout .about-date{margin-top:12px}@media(min-width:760px){#ueber-morelscout .about-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width: 760px) {
+  main:has(> .founder-card:target) { width: calc(100% - 12px); }
+}
 
-/* Approved compact About reference, including narrow phones. */
-#ueber-morelscout>img{display:block;width:100%;height:auto;aspect-ratio:4.65/1;object-fit:cover;object-position:50% 28%;border-radius:12px}
-#ueber-morelscout .founder-copy{padding:clamp(12px,3vw,30px);font-size:clamp(.78rem,2.7vw,1.05rem);line-height:1.35}
-#ueber-morelscout #founder-title{font-size:clamp(1.5rem,5.1vw,2.8rem);line-height:1.12;margin:8px 0 4px}
-#ueber-morelscout .founder-copy p{font-size:inherit;line-height:1.35;margin:6px 0}
-#ueber-morelscout .about-tagline{margin:4px 0 10px;padding-bottom:9px}
-#ueber-morelscout .about-heading{font-size:clamp(.95rem,3.3vw,1.45rem);gap:6px;margin:0 0 5px}
-#ueber-morelscout .about-heading svg{width:1.2em;height:1.2em}
-#ueber-morelscout .about-section{margin-top:9px;padding-top:8px}
-#ueber-morelscout .about-origin{padding:7px;gap:8px;margin:6px 0}
-#ueber-morelscout .about-origin svg{width:24px;height:24px}
-#ueber-morelscout .about-origin p{margin:0}
-#ueber-morelscout .about-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#ueber-morelscout .about-stats>div{padding:8px 3px;gap:4px;border-radius:8px;min-width:0}
-#ueber-morelscout .about-stats svg{width:clamp(18px,5vw,32px);height:clamp(18px,5vw,32px)}
-#ueber-morelscout .about-stats strong{font-size:clamp(.62rem,2.65vw,1.4rem);white-space:nowrap;letter-spacing:-.035em}
-#ueber-morelscout .about-stats span{font-size:clamp(.52rem,1.95vw,.85rem);line-height:1.15;overflow-wrap:anywhere}
-#ueber-morelscout .about-feature{gap:8px;margin:3px 0;padding:3px}
-#ueber-morelscout .about-feature i{padding:6px;border-radius:7px}
-#ueber-morelscout .about-feature i svg{width:22px;height:22px}
-#ueber-morelscout .about-feature h3{font-size:inherit;margin:0}
-#ueber-morelscout .about-feature p{font-size:inherit;margin:0}
-#ueber-morelscout .founder-closing{padding:8px 0;margin:9px 0}
-#ueber-morelscout .about-sources{padding:7px 10px}
+.founder-card {
+  --about-gold: #f0c56c;
+  --about-ink: #f4f3e9;
+  --about-rule: #957843;
+  max-width: 56rem;
+  margin: .5rem auto 0;
+  padding: 0 clamp(7px, 2vw, 14px) clamp(8px, 2vw, 16px);
+  border: 1px solid #263f30;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #0d2418, #091b12);
+  color: var(--about-ink);
+}
 
-#ueber-morelscout .about-title-art{float:right;width:clamp(54px,15vw,120px);margin:0 0 4px 8px;line-height:0}#ueber-morelscout .about-title-art svg{width:100%;height:auto}#ueber-morelscout .about-tagline{clear:none}#ueber-morelscout .about-tagline+ .about-heading{clear:both}
+.founder-card .page-back {
+  width: 38px;
+  height: 29px;
+  font-size: 19px;
+}
+
+.about-panorama {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.founder-copy {
+  padding: 0 clamp(8px, 2vw, 23px);
+  font-size: clamp(.71rem, 2.85vw, 1rem);
+  line-height: 1.29;
+}
+
+.founder-copy p {
+  margin: 0 0 .38em;
+  color: inherit;
+}
+
+.about-title {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: .5em;
+  padding: .36em 0 .55em;
+}
+
+.about-title h1 {
+  color: var(--about-gold);
+  margin: 0 0 .08em;
+  font-family: inherit;
+  font-size: clamp(1.47rem, 5.8vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+}
+
+.about-title .about-tagline {
+  font-size: .95em;
+  font-style: italic;
+  margin: 0;
+}
+
+.about-title-art {
+  width: clamp(39px, 13vw, 102px);
+  line-height: 0;
+}
+
+.about-title-art svg { width: 100%; height: auto; }
+
+.about-section {
+  border-top: 1px solid var(--about-rule);
+  padding-block: .45em .36em;
+}
+
+.about-heading {
+  display: flex;
+  align-items: center;
+  gap: .42em;
+  margin: 0 0 .26em;
+  color: var(--about-gold);
+  font-size: 1.27em;
+}
+
+.about-heading svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.about-story > p,
+.about-section:nth-last-of-type(-n+2) > p { padding-inline: 1.3em .4em; }
+
+.about-origin {
+  display: flex;
+  align-items: center;
+  gap: .9em;
+  margin: .38em .4em;
+  padding: .48em .85em;
+  border: 1px solid #3c5842;
+  border-radius: 7px;
+  background: #1b3826;
+}
+
+.about-origin svg {
+  flex: 0 0 2em;
+  width: 2em;
+  height: 2em;
+  color: var(--about-gold);
+}
+
+.about-origin p { margin: 0; font-weight: 670; }
+
+.about-stats,
+.about-features { list-style: none; margin: 0; padding: 0; }
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1.3vw, 12px);
+}
+
+.about-stats li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: .23em;
+  padding: .45em .17em;
+  border: 1px solid #39543d;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #173b26, #102a1c);
+  text-align: center;
+}
+
+.about-stats svg { width: 1.65em; height: 1.65em; color: var(--about-gold); }
+.about-stats strong { color: var(--about-gold); font-size: clamp(.66rem, 2.65vw, 1.4rem); }
+.about-stats span { font-size: .8em; line-height: 1.12; hyphens: auto; overflow-wrap: anywhere; }
+
+.about-features li {
+  display: grid;
+  grid-template-columns: 3.65em 1fr;
+  align-items: center;
+  gap: .75em;
+  margin-bottom: .26em;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #142c1e, #10271a55);
+}
+
+.about-feature-icon {
+  display: grid;
+  min-height: 2.2em;
+  place-items: center;
+  border-radius: 6px;
+  background: #233c21;
+  color: var(--about-gold);
+}
+
+.about-feature-icon svg { width: 1.63em; height: 1.63em; }
+.about-features h3 { font-size: 1em; margin: .12em 0; }
+.about-features p { margin: 0; padding-right: .25em; }
+
+.founder-copy .founder-closing {
+  margin: 0;
+  padding: .45em 0;
+  border-block: 1px solid var(--about-rule);
+  color: var(--about-gold);
+  font-size: 1.15em;
+  font-weight: 750;
+  font-style: italic;
+  text-align: center;
+}
+
+.about-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(5px, 2vw, 16px);
+  align-items: start;
+  margin: .4em -.3em 0;
+  font-size: .87em;
+}
+
+.about-sources {
+  border: 1px solid #527052;
+  border-radius: 12px;
+  padding: .45em .62em;
+}
+
+.about-sources summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.about-sources summary::-webkit-details-marker { display: none; }
+.about-sources svg { width: 1.2em; height: 1.2em; display: block; color: var(--about-gold); }
+.about-sources .about-chevron svg { color: var(--about-ink); }
+.about-sources[open] .about-chevron { rotate: 90deg; }
+.about-sources p { margin: .55em 0 0; }
+.founder-copy .about-date { margin: .55em 0 0; text-align: right; }
