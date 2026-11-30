@@ -1,22 +1,22 @@
 # Pilzbildpaket der Woodland Edition
 
-Die lokale Vorschau basiert auf `main` (`c8dd71c`). Die zehn gelieferten Originaldateien sind bytegleich im Paketarchiv unter `bilder/pilzpaket` gespeichert. Dateinamen, Reihenfolge und Aktionen sind in `local-fungi-images.js` nachvollziehbar. Die WebP-Vorschauen haben 240 × 180 Pixel. Schmale Motive erhalten einen ruhigen Seitenrand, damit Hut und Stiel im Bild bleiben. Der Bilddialog lädt die vollständigen Originale.
+Die Bildintegration basiert auf `main` (`c8dd71c`). Die zehn gelieferten Originaldateien sind bytegleich im Paketarchiv unter `bilder/pilzpaket` gespeichert. Dateinamen, Reihenfolge und Aktionen sind in `fungi-images.js` nachvollziehbar. Die WebP-Vorschauen haben 240 × 180 Pixel. Schmale Motive erhalten einen ruhigen Seitenrand, damit Hut und Stiel im Bild bleiben. Der Bilddialog lädt die vollständigen Originale.
 
-| Steckbrief | Lokale Integration |
+| Steckbrief | Integration |
 | --- | --- |
 | Frühjahrslorchel | Zwei neue Bilder ersetzen die bisherigen aktiven Galeriebilder. |
 | Riesenlorchel | Ein neues Bild folgt auf das bestehende. Deutsch „Riesenlorchel“, Englisch „Giant false morel“. |
 | Fingerhutverpel | Drei neue Bilder in Paket-Reihenfolge. Die Bilder der Böhmischen Verpel bleiben ihr zugeordnet. |
 | Maipilz | Neuer Steckbrief in „Begleitpilze“ mit zwei Bildern. Verlinkt aus „Wissen → Saison und Vegetation“ bei den Begleitpilzen. |
-| Käppchenmorchel | Zwei neue Prüfbilder ersetzen die bisherigen aktiven Galeriebilder. Der Steckbrief bleibt bei *Morchella semilibera*. |
+| Käppchenmorchel | Zwei neue Bilder ersetzen die bisherigen aktiven Galeriebilder. Der Steckbrief bleibt bei *Morchella semilibera*. |
 
 Die alten Bilddateien und Zuordnungsdaten bleiben im Repository erhalten. Die bestehenden Lorchelwarnungen bleiben sichtbar.
 
-## Offene Freigabepunkte
+## Zuordnung und Lizenz
 
-Für alle zehn Dateien fehlen bestätigte Bildquellen, Urheberangaben und Nutzungsrechte. Die Dateinamen allein sind kein Nachweis. Die lokale Vorschau kennzeichnet den Status in beiden Sprachen. Vor einer öffentlichen Auslieferung die Originalquellen, Nutzungsbedingungen und gegebenenfalls die Pflicht zur Namensnennung pro Bild klären.
+Die Zuordnung der Frühjahrslorchel-Fotos 1–2, der Riesenlorchel 3 und der Käppchenmorchel-Fotos 4–5 wurde vom Betreiber bestätigt. *Morchella gigas* ist ein historischer Name im Umfeld von *Morchella semilibera*. [Richard et al.](https://doi.org/10.3852/14-166)
 
-*Morchella gigas* ist ein historischer Name im Umfeld von *Morchella semilibera*. Die taxonomische Literatur stützt die Beibehaltung von *M. semilibera*. Ob die konkreten Bilder diese Art zeigen, bleibt fachlich zu bestätigen. [Richard et al.](https://doi.org/10.3852/14-166) · [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=62758&mode=Info)
+Für alle zehn Fotos wurden die zugehörigen Commons-Dateiseiten ermittelt. Urheber, Quellenlink und jeweilige Lizenz stehen an den Bildern. Die bearbeiteten WebP-Vorschauen sind dort als solche gekennzeichnet und bei Share-Alike-Fotos unter derselben Lizenz wie die Quelldatei verfügbar.
 
 ## Prüfung
 

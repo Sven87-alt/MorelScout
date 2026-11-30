@@ -2,7 +2,7 @@ import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
-import {localFungiImages} from './local-fungi-images.js';
+import {fungiImages} from './fungi-images.js';
 import {editorialPreviews} from './editorial-previews.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
@@ -72,7 +72,7 @@ function card(title, ...content) {
   return element;
 }
 
-function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px', editorial = false, reviewPreview) {
+function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px', editorial = false, customPreview) {
   const image = node('img');
   image.width = 210;
   image.height = 180;
@@ -80,8 +80,8 @@ function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px),
   image.loading = 'lazy';
   const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
     ? src.replace(/\.(jpg|png)$/,'.webp') : null;
-  if (reviewPreview) {
-    image.src = reviewPreview;
+  if (customPreview) {
+    image.src = customPreview;
   } else if (preview) {
     const cropped = editorial && editorialPreviews.has(src);
     const [version, widths] = cropped ? ['v2', [240,480]] : ['v1', [210,420]];
@@ -787,7 +787,7 @@ async function scanHabitats(fit) {
 };
 
 function packageGallery(id) {
-  if (localFungiImages[id]) {
+  if (fungiImages[id]) {
     return [lexiconGallery(lexiconPhotos(id),t('species.'+id+'.name'))];
   }
   const photos = imagesFor(id);
@@ -813,14 +813,24 @@ const lexiconSources = {
 
 function lexiconGallery(photos, name) {
   const grid = node('div','','lexicon-gallery');
-  for (const {path,caption,preview} of photos) {
+  for (const {path,caption,preview,file,author,license} of photos) {
     const figure = node('figure');
     const label = caption ? name+' · '+caption : name;
-    const zoom = button('',() => openPhoto(path,label,caption),'lexicon-zoom');
+    const zoom = button('',() => openPhoto(path,label,author ? author+' · '+license : caption),'lexicon-zoom');
     zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
     zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px',true,preview));
     figure.append(zoom);
-    if (caption) figure.append(node('figcaption',caption));
+    if (author) {
+      const credit = node('figcaption');
+      const source = node('a',author);
+      source.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file).replaceAll('%2C',',');
+      const licenseLink = node('a',license);
+      const [variant,version] = license.replace(/^CC /,'').toLowerCase().split(' ');
+      licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
+        : 'https://creativecommons.org/licenses/'+variant+'/'+version+'/';
+      credit.append(source,' · ',licenseLink,' · '+t('lexicon.fungusPreviewEdited'));
+      figure.append(credit);
+    } else if (caption) figure.append(node('figcaption',caption));
     grid.append(figure);
   }
   return grid;
@@ -875,11 +885,9 @@ function lexiconPhotos(id, originals = []) {
         : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
     ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
   ];
-  const review = localFungiImages[id];
-  if (!review) return existing;
-  const caption = t(id === 'halfFree' ? 'lexicon.fungusReviewTaxon' : 'lexicon.fungusReviewRights');
-  const additions = review.photos.map(photo => ({...photo, caption}));
-  return review.action === 'replace' ? additions : [...existing,...additions];
+  const images = fungiImages[id];
+  if (!images) return existing;
+  return images.action === 'replace' ? images.photos : [...existing,...images.photos];
 }
 
 function renderSpecies(filter = 'morels') {
@@ -940,7 +948,6 @@ function renderSpecies(filter = 'morels') {
       if (photos.length) toggle.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true,photos[0].preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
-      if (photos[0]?.preview) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
       toggle.append(caption);
       const detail = node('div','','woodland-species-detail');
