@@ -1,4 +1,9 @@
 export default {
+  "learning.title": "Gemeinsam machen wir MorelScout besser.",
+  "learning.intro": "Unser Ziel ist ein lernendes Prognosesystem, das historische Funddaten, Wetterbedingungen und freiwillig bereitgestellte Beobachtungen verbindet. Verlässliche Fundberichte können künftig helfen, regionale Suchfenster und Wachstumsbedingungen besser einzuschätzen.",
+  "learning.status": "Die lernende Auswertung ist in Entwicklung. Testmeldungen fließen nicht in die Prognose ein. Private Fundbuchdaten werden dafür nicht automatisch übertragen.",
+  "learning.journal": "Dokumentiere deine Funde möglichst genau. Freiwillig freigegebene Beobachtungen sollen künftig die regionalen Prognosen verbessern.",
+  "learning.forum": "Deine regionalen Fundberichte können künftig zur Verbesserung der Morchelprognosen beitragen.",
   'public.confirmedCup': 'Aderiger Morchelbecherling',
   'public.confirmedExact': 'Bestätigter Fundstandort',
   "nav.label": "Hauptnavigation",
