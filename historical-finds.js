@@ -43,12 +43,12 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
   }
   async function refresh(){
     const token=++revision;layer.clearLayers();if(!enabled)return;
-    if(map.getZoom()<8){status.textContent=label('Für Fundnachweise näher heranzoomen.','Zoom in to view records.');return;}
+
     status.textContent=label('Fundnachweise werden geladen …','Loading records …');
     try{
       manifest ||= await get('manifest.json');
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
-      const batches=await Promise.all(entries.map(async ([key,t])=>{if(!cache.has(key))cache.set(key,await get(t.file));return cache.get(key);}));
+      const batches=[];let failed=0;for(let i=0;i<entries.length;i+=12){if(token!==revision||!enabled)return;const batch=await Promise.allSettled(entries.slice(i,i+12).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,await get(t.file));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
       if(token!==revision||!enabled)return;
       let count=0;const seen=new Set(), records=[];
       for(const r of batches.flat()){
@@ -76,7 +76,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[56,34],iconAnchor:[28,17]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+label('Fundnachweise','records')}).addTo(layer).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
       }
-      status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view');
+      status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view')+(failed?label(' · Daten teilweise nicht geladen',' · some data unavailable'):'');
     }catch(e){if(token===revision)status.textContent=label('Funddaten konnten nicht geladen werden.','Could not load records.');}
   }
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
