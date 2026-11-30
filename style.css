@@ -313,3 +313,44 @@ body{background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemF
 #photo-dialog img[src$='/1778.jpg']{transform:rotate(360deg)}
 
 .lexicon-gallery img[src$='/1777.webp'],.lexicon-gallery img[src$='/1777.jpg'],#photo-dialog img[src$='/1777.jpg']{transform:rotate(180deg)}
+
+/* Woodland Premium — isolated visual layer; existing data and controls retained. */
+:root{color-scheme:dark;--paper:#0c1c13;--white:#172b1e;--ink:#f5f2e7;--muted:#b9c9b9;--line:#405743;--green:#dcb45b;--soft:#263e2b}
+body{background:radial-gradient(ellipse at 15% 0%,#304b2b 0,transparent 45%),linear-gradient(145deg,#102719,#0b1912 65%);color:var(--ink)}
+.top{background:#102319;color:var(--ink);border-bottom:1px solid #405743}
+.top .brand{color:#f5f2e7}.brand-wordmark>span{color:#edbd58}.brand-compass{background:#152c1c}
+.top nav a.nav-primary,.top nav a.nav-secondary{color:#d8e2d4;background:transparent}
+.top nav a[aria-current].nav-primary,.top nav a[aria-current].nav-secondary{background:#3a4226;color:#ffcf69;box-shadow:inset 0 -2px #e6b958}
+.card{background:linear-gradient(145deg,#213b27,#14291d);border:1px solid #405743;border-radius:16px;box-shadow:0 6px 22px #0003;color:var(--ink)}
+h1,h2,h3,h4,label{color:var(--ink)}p,small{color:var(--muted)}a{color:#f0c66f}
+button,.file-label{background:#e6b958;color:#14251a;border:1px solid #f3cf80;font-weight:700;border-radius:12px}
+button.secondary,button[aria-pressed=false],.file-label{background:#233b2a;color:#e8eee1;border:1px solid #526b50}
+button[aria-pressed=true]{background:#e6b958;color:#14251a}
+input,textarea,select{background:#102319;color:#f5f2e7;border:1px solid #526b50}
+input::placeholder,textarea::placeholder{color:#a7b6a7}
+#radar>.dashboard{background:linear-gradient(150deg,#203b27,#102319);border:1px solid #526b50;padding:.85rem}
+#radar #map{height:clamp(420px,65vh,760px);border:1px solid #81917a;border-radius:14px}
+#radar #scan{background:linear-gradient(180deg,#f3ce78,#dca83e);color:#15271a;border:1px solid #f4d18a;border-radius:30px}
+#radar .radar-environment{background:transparent;border:0}
+#radar .environment-metric{background:#1b3323;border:1px solid #405743;color:var(--ink);border-radius:14px}
+#radar .environment-metric strong{color:#f5f2e7}#radar .metric-label{color:#b9c9b9}#radar .environment-metric::before{background:#e6b958}
+#arten #filters,#indicator-filters{gap:.4rem}#arten #filters button{border-radius:24px}
+#arten #species>article{overflow:hidden;padding:1rem}
+#arten .lexicon-gallery{gap:.45rem}
+#arten .lexicon-zoom{border:1px solid #62795b;border-radius:12px}
+#arten .lexicon-zoom img{background:#102319}
+#knowledge-contents a{background:#203b27;color:#f5f2e7;border:1px solid #526b50;border-radius:14px;text-align:left;padding:1.2rem;min-height:84px;display:flex;align-items:end}
+#knowledge-contents a[aria-current=page]{background:#e6b958;color:#14251a}
+#forum-beta{background:#172b1e;color:var(--ink);border:1px solid #405743}
+#forum-beta .forum-heading{background:#102319}
+#forum-beta .forum-region strong,#forum-beta .forum-region p{color:var(--muted)}
+#forum-beta .forum-scopes button,#forum-beta .forum-categories button{background:#233b2a;color:#f5f2e7;border:1px solid #526b50;border-radius:22px}
+#forum-beta .forum-scopes button[aria-pressed=true],#forum-beta .forum-categories button[aria-pressed=true],#forum-beta .forum-create{background:#e6b958;color:#14251a}
+#forum-beta .forum-topic-card,#entries>.card{background:#f4f1e7;color:#172b1e;border:1px solid #d5cbb4}
+#forum-beta .forum-topic-card p,#forum-beta .forum-topic-card small,#entries>.card p,#entries>.card h3,#entries>.card h2{color:#263c2b}
+#forum-beta .forum-topic{color:#172b1e}
+.season-today-segment{outline-color:#fff!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-control-layers{background:#f5f2e7;color:#172b1e}
+.leaflet-popup-content p,.leaflet-control-layers label{color:#172b1e}
+dialog{background:#172b1e;color:var(--ink)}
+@media(max-width:760px){.top nav{background:#102319;border-top:1px solid #526b50;border-radius:18px 18px 0 0}.top nav a[href="#profil"]{background:#102319}.top nav a.nav-primary,.top nav a.nav-secondary{color:#d8e2d4}.top nav a[aria-current].nav-primary,.top nav a[aria-current].nav-secondary{color:#ffcf69;background:#3a4226}.top nav svg{width:23px;height:23px}#radar #map{height:clamp(340px,53vh,560px)}#knowledge-contents a{flex-basis:100%}}
