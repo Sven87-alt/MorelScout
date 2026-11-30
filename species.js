@@ -2,6 +2,7 @@
 export const species = [
   ["morels", "yellowMorel", "Morchella esculenta agg.", [1771, 1773, 1778, 1753, 1926, 1822]],
   ["morels", "blackMorel", "Morchella sect. Distantes", [1777, 2015]],
+  ["companionFungi", "stGeorgesMushroom", "Calocybe gambosa", []],
   ["morels", "halfFree", "Morchella semilibera", []],
   ["lookalikes", "falseMorel", "Gyromitra esculenta", []],
   ["lookalikes", "giantFalseMorel", "Gyromitra gigas", []],

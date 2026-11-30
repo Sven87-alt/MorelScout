@@ -2,6 +2,7 @@ import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
+import {localFungiImages} from './local-fungi-images.js';
 import {editorialPreviews} from './editorial-previews.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
@@ -71,7 +72,7 @@ function card(title, ...content) {
   return element;
 }
 
-function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px', editorial = false) {
+function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px', editorial = false, reviewPreview) {
   const image = node('img');
   image.width = 210;
   image.height = 180;
@@ -79,7 +80,9 @@ function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px),
   image.loading = 'lazy';
   const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
     ? src.replace(/\.(jpg|png)$/,'.webp') : null;
-  if (preview) {
+  if (reviewPreview) {
+    image.src = reviewPreview;
+  } else if (preview) {
     const cropped = editorial && editorialPreviews.has(src);
     const [version, widths] = cropped ? ['v2', [240,480]] : ['v1', [210,420]];
     const url = width => `previews/${version}/${width}/${preview}`;
@@ -642,9 +645,11 @@ function route() {
   const id = location.hash.slice(1);
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
-  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar'
+  const companion = id === 'arten-begleitpilze';
+  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : companion ? 'arten'
     : ['radar','arten','wissen','fundbuch','community','profil','ueber-morelscout'].includes(id) ? id : 'start';
-  if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
+  if (companion) renderSpecies('companionFungi');
+  else if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
   if (current === 'wissen') {
     renderKnowledge();
     const selected = knowledgeGroup ? id : 'wissen-sites';
@@ -782,15 +787,18 @@ async function scanHabitats(fit) {
 };
 
 function packageGallery(id) {
+  if (localFungiImages[id]) {
+    return [lexiconGallery(lexiconPhotos(id),t('species.'+id+'.name'))];
+  }
   const photos = imagesFor(id);
   if (!photos.length) return [];
   const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : null;
-  const label = id === 'giantFalseMorel' ? t('images.yellowGiant') : t('species.'+id+'.name');
-  return [...(id === 'giantFalseMorel' ? [node('p',label)] : []),
-    ...(type ? [node('p',t('images.'+type))] : []),gallery(photos.map(image => image.pfad),label,true)];
+  const label = t('species.'+id+'.name');
+  return [...(type ? [node('p',t('images.'+type))] : []),gallery(photos.map(image => image.pfad),label,true)];
 }
 
 const lexiconSources = {
+  stGeorgesMushroom:[['Naturhistorisk museum, Universitetet i Oslo','https://www.nhm2.uio.no/botanisk/bot-mus/sopp/fakta/fakt-4.htm']],
   ash:[['Waldwissen','https://www.waldwissen.net/de/lebensraum-wald/baeume-und-waldpflanzen/laubbaeume/laubbaeume-im-winter-erkennen']],
   wildGarlic:[['BfR','https://www.bfr.bund.de/presseinformation/baerlauch-vorsicht-vor-verwechslungen/'],
     ['Universitätsklinikum Freiburg','https://www.uniklinik-freiburg.de/giftberatung/aktuelle-themen/vorsicht-beim-baerlauchsammeln.html']],
@@ -805,12 +813,12 @@ const lexiconSources = {
 
 function lexiconGallery(photos, name) {
   const grid = node('div','','lexicon-gallery');
-  for (const {path,caption} of photos) {
+  for (const {path,caption,preview} of photos) {
     const figure = node('figure');
     const label = caption ? name+' · '+caption : name;
     const zoom = button('',() => openPhoto(path,label,caption),'lexicon-zoom');
     zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
-    zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px',true));
+    zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px',true,preview));
     figure.append(zoom);
     if (caption) figure.append(node('figcaption',caption));
     grid.append(figure);
@@ -860,14 +868,33 @@ function lexiconCredits(id, latin, photos) {
   return details;
 }
 
+function lexiconPhotos(id, originals = []) {
+  const existing = [
+    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
+      caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
+        : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
+    ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
+  ];
+  const review = localFungiImages[id];
+  if (!review) return existing;
+  const caption = t(id === 'halfFree' ? 'lexicon.fungusReviewTaxon' : 'lexicon.fungusReviewRights');
+  const additions = review.photos.map(photo => ({...photo, caption}));
+  return review.action === 'replace' ? additions : [...existing,...additions];
+}
+
 function renderSpecies(filter = 'morels') {
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
-    const categories = ['morels','lookalikes','plants','trees'];
+    const categories = ['morels','lookalikes','plants','trees','companionFungi'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
-        const control = button(t('filter.' + choice), () => renderSpecies(choice));
+        const control = button(t('filter.' + choice), () => {
+          if (choice !== 'companionFungi' && location.hash === '#arten-begleitpilze') {
+            history.replaceState(history.state,'','#arten');
+          }
+          renderSpecies(choice);
+        });
         control.dataset.speciesFilter = choice;
         container.append(control);
       }
@@ -889,12 +916,7 @@ function renderSpecies(filter = 'morels') {
       const plant = ['plants','trees','habitat'].includes(category);
       const warningKey = 'lexicon.'+id+'.warning';
       const warning = t(warningKey);
-      const photos = [
-        ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,
-          caption:image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
-            : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
-        ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
-      ];
+      const photos = lexiconPhotos(id,originals);
       const content = [];
       if (latin) content.push(node('em',latin));
       if (plant) {
@@ -915,9 +937,10 @@ function renderSpecies(filter = 'morels') {
       const toggle = node('button','','woodland-species-cover');
       toggle.type = 'button';
       toggle.setAttribute('aria-expanded','false');
-      if (photos.length) toggle.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true));
+      if (photos.length) toggle.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true,photos[0].preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
+      if (photos[0]?.preview) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
       toggle.append(caption);
       const detail = node('div','','woodland-species-detail');
@@ -1360,6 +1383,8 @@ function renderChapter([id, count, sources]) {
     sourceList.append(item);
   }
   const chapter = node('article', '', 'card');
+  const companionLink = node('a',t('knowledge.plants.companionLink'));
+  companionLink.href = '#arten-begleitpilze';
   const illustrations = {
     floodplain:['ash','wildGarlic'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
@@ -1376,6 +1401,7 @@ function renderChapter([id, count, sources]) {
       }
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
+    ...(id === 'plants' ? [node('h4',t('filter.companionFungi')),companionLink] : []),
     ...(id === 'phenology' ? phenologyPhases.map(renderPhenologyPhase) : []),
     ...(sources.length ? [node('h4',t('bio.label')), sourceList] : []));
   return chapter;
