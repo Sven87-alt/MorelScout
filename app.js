@@ -876,15 +876,17 @@ const lexiconSources = {
   celandine:[['Botanischer Garten Potsdam','https://www.uni-potsdam.de/de/botanischer-garten/aktuelles/pflanze-des-monats/archiv/ficaria-verna']],
 };
 
-function lexiconGallery(photos, name) {
+function lexiconGallery(photos, name, habitat = false) {
   const grid = node('div','','lexicon-gallery');
-  for (const {path,caption,preview,file,author,license} of photos) {
+  for (const {path,caption,preview,file,author,license,speciesName} of photos) {
     const figure = node('figure');
-    const label = caption ? name+' · '+caption : name;
+    const photoName = speciesName || name;
+    const label = caption ? photoName+' · '+caption : photoName;
     const zoom = button('',() => openPhoto(path,label,author ? author+' · '+license : caption),'lexicon-zoom');
     zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
     zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px',true,preview));
     figure.append(zoom);
+    if (habitat) figure.append(node('div',photoName,'habitat-photo-label'));
     if (author) {
       const credit = node('figcaption');
       const source = node('a',author);
@@ -1467,8 +1469,19 @@ function renderChapter([id, count, sources]) {
     plants:['wildGarlic','autumnCrocus','lilyIllustration'],
   };
   const groups = illustrations[id] ?? [];
+  const compact = ['yellowHabitats','floodplain','halfFreeHabitats','blackHabitats','cup'].includes(id);
+  const habitatPhotos = compact ? groups.flatMap(group => {
+    const originals = species.find(([,key]) => key === group)?.[3] ?? [];
+    let photos = lexiconPhotos(group, ['yellowHabitats','cup'].includes(id) ? originals : []);
+    if (id === 'yellowHabitats') photos = photos.slice(0,4);
+    if (id === 'floodplain' && group === 'ash') photos = photos.filter(photo => !photo.path.includes('/archiv/knospenzeichnung/'));
+    return photos.map(photo => ({...photo,speciesName:t('species.'+group+'.name')}));
+  }) : [];
+  const habitatGrid = compact && habitatPhotos.length ? lexiconGallery(habitatPhotos,'',true) : null;
+  if (habitatGrid) habitatGrid.classList.add('habitat-photo-grid');
   chapter.append(node('h3',t(key + '.title')), ...paragraphs,
-    ...groups.flatMap(group => {
+    ...(habitatGrid ? [habitatGrid] : []),
+    ...(compact ? [] : groups).flatMap(group => {
       const illustrations = id === 'yellowHabitats'
         ? [lexiconGallery(lexiconPhotos(group,species.find(([,key]) => key === group)[3]).slice(0,4),t('species.'+group+'.name'))]
         : id === 'floodplain' && group === 'ash'
