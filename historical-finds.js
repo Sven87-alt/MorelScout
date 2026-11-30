@@ -42,7 +42,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
     return box;
   }
   async function refresh(){
-    const token=++revision;layer.clearLayers();if(!enabled)return;
+    const token=++revision;if(!enabled){layer.clearLayers();return;}
 
     status.textContent=label('Fundnachweise werden geladen …','Loading records …');
     try{
@@ -61,9 +61,10 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         seen.add(r.gbifId);count++;
         records.push({r,g,u,limited,p:[lat,lon]});
       }
+      const next=L.layerGroup();
       function draw(record){
         const {r,g,u,limited,p}=record,color=colors[g];
-        const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'other':'morel'}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).bindPopup(()=>popup(r,g,u,limited)).addTo(layer);
+        const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'other':'morel'}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).bindPopup(()=>popup(r,g,u,limited)).addTo(next);
         let circle;
         marker.on('popupopen',()=>{if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});
         marker.on('popupclose',()=>{if(circle){layer.removeLayer(circle);circle=null;}});
@@ -74,8 +75,10 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         if(items.length===1||map.getZoom()>=17){items.forEach(draw);continue;}
         const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
-        L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+label('Fundnachweise','records')}).addTo(layer).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
+        L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+label('Fundnachweise','records')}).addTo(next).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
       }
+      if(token!==revision||!enabled)return;
+      layer.clearLayers();next.eachLayer(marker=>layer.addLayer(marker));
       status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view')+(failed?label(' · Daten teilweise nicht geladen',' · some data unavailable'):'');
     }catch(e){if(token===revision)status.textContent=label('Funddaten konnten nicht geladen werden.','Could not load records.');}
   }
