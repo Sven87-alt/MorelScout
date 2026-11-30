@@ -191,6 +191,7 @@ function configureMap(key, map, click) {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
   });
   map.on('click', event => {
+    if (key === 'radar' && (habitatResults || scanController)) return;
     const wrapped = event.latlng.wrap();
     click([wrapped.lat, wrapped.lng]);
   });
@@ -520,7 +521,7 @@ async function showHabitat(item,trigger) {
   const gpsDistance = node('p');
   gpsDistance.setAttribute('role','status');
   const targetNotice = node('p');
-  const navigate = node('a',t('habitat.navigate'),'habitat-navigation-link');
+  const navigate = node('a',language === 'de' ? 'Hierhin navigieren' : 'Navigate here','habitat-navigation-link');
   navigate.target = '_blank';
   navigate.rel = 'noopener noreferrer';
   let gpsStatus = '';
@@ -594,7 +595,7 @@ async function showHabitat(item,trigger) {
   const header = node('header','','habitat-detail-header');
   header.append(title,close);
   const panel = node('article','','card');
-  panel.append(header,type,interested,explanation,distance,gpsDistance,targetNotice,sourceLabel,status,actions);
+  panel.append(header,actions,type,interested,explanation,distance,gpsDistance,targetNotice,sourceLabel,status);
   updateDetails();
   updateNavigation();
   detail.replaceChildren(panel);
@@ -603,6 +604,7 @@ async function showHabitat(item,trigger) {
     if (event.key === 'Escape') clearHabitatDetail(true);
   };
   detail.scrollTop = 0;
+  detail.scrollIntoView({block:'nearest',behavior:'smooth'});
   title.focus({preventScroll:true});
   highlightHabitat(item);
   cachedHabitatNavigationWays(item).then(cached => {
