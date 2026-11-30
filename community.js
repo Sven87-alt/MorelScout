@@ -1,9 +1,10 @@
 import {services} from './config.js';
 
 export const communitySpecies = Object.freeze({
-  yellow:{label:'species.yellowMorel.name', color:'#a05b00', names:['speisemorchel','speisemorchel-gruppe','yellow morel','yellow morel group','morchella esculenta agg.']},
-  black:{label:'species.blackMorel.name', color:'#5f3792', names:['spitzmorchel','spitzmorchel-gruppe','black morel','black morel group','morchella sect. distantes']},
-  halfFree:{label:'kind.halfFree', color:'#00756c', names:['käppchenmorchel','half-free morel','morchella semilibera']},
+  cup:{label:'public.confirmedCup',color:'#875c38',names:['cup','morchelbecherling','morchelbecherlinge','aderiger morchelbecherling','disciotis venosa','veined cup fungus']},
+  yellow:{label:'species.yellowMorel.name', color:'#a05b00', names:['yellow','seisemorchel','speisemorchel','speisemorchel-gruppe','yellow morel','yellow morel group','morchella esculenta agg.']},
+  black:{label:'species.blackMorel.name', color:'#5f3792', names:['black','spitzmorchel','spitzmorchel-gruppe','black morel','black morel group','morchella sect. distantes']},
+  halfFree:{label:'kind.halfFree', color:'#00756c', names:['halffree','käppchenmorchel','half-free morel','morchella semilibera']},
 });
 
 export function speciesForName(name) {
