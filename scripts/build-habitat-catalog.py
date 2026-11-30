@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from osgeo import ogr, osr
+from osgeo import gdal, ogr, osr
 
 CELL_SIZE = 0.25
 KINDS = {'orchard', 'otherOrchard', 'floodplain', 'potentialFloodplain', 'conifer', 'meadow'}
@@ -45,6 +45,8 @@ def rectangle(bounds):
 
 
 def polygonal(geom):
+    if geom is None:
+        raise ValueError('GDAL hat kein Geometrieergebnis geliefert')
     kind = geom.GetGeometryName()
     if kind in {'POLYGON', 'MULTIPOLYGON'}:
         return geom
@@ -58,6 +60,44 @@ def polygonal(geom):
 
 def polygon_parts(geom):
     return [geom] if geom.GetGeometryName() == 'POLYGON' else list(geom)
+
+
+def outline_problem(geom):
+    if geom is None or geom.IsEmpty() or geom.GetGeometryName() not in {'POLYGON', 'MULTIPOLYGON'}:
+        return 'Kein nichtleerer Polygonumriss'
+    if not all(math.isfinite(value) for value in envelope(geom)):
+        return 'Nicht endliche Koordinaten'
+    west, south, east, north = envelope(geom)
+    if not (-180 <= west <= east <= 180 and -90 <= south <= north <= 90):
+        return 'Koordinaten ausserhalb WGS84'
+    gdal.ErrorReset()
+    gdal.PushErrorHandler('CPLQuietErrorHandler')
+    try:
+        if not geom.IsValid():
+            return gdal.GetLastErrorMsg() or 'GEOS meldet ungueltige Topologie'
+    finally:
+        gdal.PopErrorHandler()
+    return None
+
+
+def export_outline(geom):
+    """Validate the actual serialized geometry and repair if necessary."""
+    try:
+        data = json.loads(geom.ExportToJson())
+        decoded = ogr.CreateGeometryFromJson(json.dumps(data, allow_nan=False))
+        problem = outline_problem(decoded)
+        if problem is None:
+            return data, decoded, None
+        if decoded is None or decoded.IsEmpty() or problem.startswith(('Koordinaten', 'Nicht endliche')):
+            raise ValueError(problem)
+        fixed = polygonal(decoded.MakeValid())
+        data = json.loads(fixed.ExportToJson())
+        decoded = ogr.CreateGeometryFromJson(json.dumps(data, allow_nan=False))
+        if remaining := outline_problem(decoded):
+            raise ValueError(f'{problem}. Reparatur: {remaining}')
+        return data, decoded, problem
+    except (RuntimeError, TypeError, ValueError, AttributeError) as exc:
+        raise ValueError(str(exc) or 'Umriss kann nicht exportiert werden') from exc
 
 
 def layer_records(path, coverage):
@@ -131,6 +171,7 @@ def build(spec, output, base):
         raise ValueError('Coverage requires orchard, confirmed floodplain, conifer and meadow inputs')
 
     index, counts, seen = defaultdict(list), defaultdict(int), set()
+    geometry_events = []
 
     def add(kind, identity, tags, geom, source):
         if spec.get('clipToFootprint'):
@@ -142,8 +183,14 @@ def build(spec, output, base):
             raise ValueError('Duplicate source feature: '+identifier)
         seen.add(identifier)
         attrs = {'landuse': 'orchard' if kind in {'orchard','otherOrchard'} else 'forest', **tags}
-        record = {'id': identifier, 'kind': kind, 'source': source, 'tags': attrs,
-                  'geometry': json.loads(geom.ExportToJson())}
+        try:
+            geometry, geom, problem = export_outline(geom)
+        except ValueError as exc:
+            geometry_events.append({'id': identifier, 'action': 'excluded', 'reason': str(exc)})
+            return
+        if problem:
+            geometry_events.append({'id': identifier, 'action': 'repaired', 'reason': problem})
+        record = {'id': identifier, 'kind': kind, 'source': source, 'tags': attrs, 'geometry': geometry}
         counts[kind] += 1
         for tile in tiles(envelope(geom)):
             index[tile].append(record)
@@ -190,8 +237,13 @@ def build(spec, output, base):
             collection = ogr.Geometry(ogr.wkbMultiPolygon)
             for overlap in overlaps:
                 collection.AddGeometry(overlap)
-            combined = polygonal(collection.UnionCascaded())
-            combined.Transform(from_metres)
+            try:
+                combined = polygonal(collection.UnionCascaded())
+                combined.Transform(from_metres)
+            except (RuntimeError, ValueError) as exc:
+                geometry_events.append({'id':identity, 'kind':'coniferMeadow', 'source':conifer_source,
+                                        'action':'excluded', 'reason':str(exc)})
+                continue
             source_names = sorted({conifer_source,*meadow_sources})
             merged = 'derived_'+sha256(json.dumps(source_names).encode()).hexdigest()[:16]
             sources[merged] = {
@@ -223,6 +275,8 @@ def build(spec, output, base):
         write_json(staging / 'manifest.json', manifest)
         (staging / version).rename(output / version)
         (staging / 'manifest.json').replace(output / 'manifest.json')
+    if geometry_events:
+        write_json(output / 'geometry-import-report.json', geometry_events)
     print(json.dumps({'counts':dict(counts),'tiles':len(sizes),'bytes':sum(sizes),'maxTileBytes':max(sizes)}))
 
 

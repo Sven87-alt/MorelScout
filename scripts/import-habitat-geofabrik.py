@@ -286,20 +286,31 @@ def extract_fva(archive,working,footprint):
     return path
 
 
-def validate_package(package):
+def package_tiles(package):
     manifest = json.loads((package/'manifest.json').read_text(encoding='utf-8'))
     if manifest.get('schema') != 1 or not re.fullmatch(r'[a-zA-Z0-9_-]+',manifest.get('version','')):
         raise ValueError('Ungueltiges Kataster-Manifest')
     version_dir = package/manifest['version']
+    if not all(isinstance(tile,str) and re.fullmatch(r'-?\d+_-?\d+',tile) for tile in manifest['tiles']):
+        raise ValueError('Ungueltiger Kachelname')
     listed = set(manifest['tiles'])
     actual = {path.stem for path in version_dir.glob('*.json')}
     if actual != listed or len(listed) != len(manifest['tiles']):
         raise ValueError('Kachelliste und exportierte Dateien stimmen nicht ueberein')
+    return manifest, sorted(version_dir.glob('*.json'))
+
+
+def record_signature(record):
+    return hashlib.sha256(json.dumps(record,sort_keys=True).encode()).digest()
+
+
+def validate_package(package):
+    manifest, files = package_tiles(package)
     checked = {}
     counts = Counter()
     total = (package/'manifest.json').stat().st_size
     largest = 0
-    for path in sorted(version_dir.glob('*.json')):
+    for path in files:
         total += path.stat().st_size
         largest = max(largest,path.stat().st_size)
         rows = json.loads(path.read_text(encoding='utf-8'))
@@ -310,14 +321,12 @@ def validate_package(package):
             kind = record['kind']
             if kind not in {'orchard','otherOrchard','floodplain','potentialFloodplain','coniferMeadow'} or record['source'] not in manifest['sources']:
                 raise ValueError('Ungueltige Kategorie oder Quelle: '+key)
-            signature = hashlib.sha256(json.dumps(record,sort_keys=True).encode()).digest()
+            signature = record_signature(record)
             if key not in checked:
-                geom = ogr.CreateGeometryFromJson(json.dumps(record['geometry']))
-                if geom is None or geom.GetGeometryName() not in {'POLYGON','MULTIPOLYGON'} or geom.IsEmpty() or not geom.IsValid():
-                    raise ValueError('Ungueltiger Umriss: '+key)
+                geom = ogr.CreateGeometryFromJson(json.dumps(record['geometry'],allow_nan=False))
+                if problem := builder['outline_problem'](geom):
+                    raise ValueError(f'Ungueltiger Umriss: {key}. {problem}')
                 bounds = builder['envelope'](geom)
-                if not (-180 <= bounds[0] <= bounds[2] <= 180 and -90 <= bounds[1] <= bounds[3] <= 90):
-                    raise ValueError('Umriss ausserhalb WGS84: '+key)
                 checked[key] = signature,set(builder['tiles'](bounds))
                 counts[kind] += 1
             checksum,remaining = checked[key]
@@ -329,7 +338,7 @@ def validate_package(package):
     if not all(counts[kind] for kind in ('floodplain','coniferMeadow')) or not counts['orchard'] + counts['otherOrchard']:
         raise ValueError('Eine Kernkategorie ist im Ergebnis leer. Ursprungsdaten pruefen.')
     return manifest, {'packageBytes':total,'largestTileBytes':largest,'siteLimitBytes':1_000_000_000,
-                      'tiles':len(listed),'counts':dict(counts)}
+                      'tiles':len(files),'counts':dict(counts)}
 
 
 def report(release,region,inputs,validation):
@@ -382,11 +391,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--region',choices=REGIONS,default='karlsruhe')
     parser.add_argument('--refresh',action='store_true',help='FVA-Auszug erneut herunterladen')
+    parser.add_argument('--repair',nargs='?',const='',help='Vorhandenes Kataster ohne Download reparieren')
     parser.add_argument('--validate',type=Path,help='Nur ein vorhandenes habitat-data-Verzeichnis pruefen')
     args = parser.parse_args()
     gdal.UseExceptions()
     ogr.UseExceptions()
     osr.UseExceptions()
+    if args.repair is not None:
+        repair = runpy.run_path(str(HERE/'repair-habitat-catalog.py'))['main']
+        repair([args.repair] if args.repair else [])
+        return
     if args.validate:
         _, stats = validate_package(args.validate)
         print(json.dumps(stats,indent=2))
@@ -486,7 +500,13 @@ def main():
         package_name = {'brandenburg':'habitat-data-brandenburg','germany':'habitat-data-deutschland'}
         package = release/package_name.get(args.region,'habitat-data')
         builder['build'](spec,package,work)
-        _, stats = validate_package(package)
+        try:
+            _, stats = validate_package(package)
+        except (OSError, ValueError, RuntimeError, KeyError):
+            recovery = root/(version+'-zur-reparatur')
+            release.rename(recovery)
+            print('Erzeugte Kacheln zur Reparatur gesichert: '+str(recovery/package.name),flush=True)
+            raise
         # Leave room for the rest of the site even when importing a national extract.
         stats['pagesReviewRequired'] = stats['packageBytes'] >= 800_000_000
         if water_enabled:

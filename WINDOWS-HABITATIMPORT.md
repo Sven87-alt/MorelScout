@@ -57,3 +57,14 @@ Prüfe den lokalen Bericht und die Gesamtgröße der Website vor dem Veröffentl
 Der Importpfad wurde mit temporären OSM-, FVA- und Grenz-Testdaten unter Linux mit GDAL geprüft. In der Cloud waren beide echten Archivdownloads durch CONNECT 403 blockiert. Der letzte Schritt auf Windows mit Originaldaten steht daher noch aus.
 
 Der getrennte Brandenburg-Import und die Aktivierung neben Karlsruhe sind in der [Windows-Anleitung Brandenburg](WINDOWS-BRANDENBURG-IMPORT.md) beschrieben.
+
+## Vorhandenen Deutschland-Export reparieren
+
+1. Suche im Projektordner `habitat-import-output` nach `habitat-data-deutschland`. Ein vollständiges Quellpaket enthält `manifest.json` und den im Manifest genannten Versionsordner mit den JSON-Kacheln. Aktiviere im Explorer gegebenenfalls **Ansicht → Anzeigen → Ausgeblendete Elemente**, wenn du nach einem verbliebenen temporären Ordner suchst.
+2. Doppelklicke auf **`Habitatkataster-Deutschland-reparieren.cmd`**, wenn genau ein Deutschland-Paket unter `habitat-import-output` vorhanden ist. Bei mehreren Paketen oder einem anderen Speicherort ziehe den gewünschten Paketordner auf die CMD-Datei. Alternativ kannst du in der Eingabeaufforderung `Habitatkataster-Deutschland-reparieren.cmd "D:\Daten\habitat-data-deutschland"` ausführen.
+3. Warte auf **„Reparatur und Validierung abgeschlossen“**. Der ausgegebene Ordner `habitat-data-deutschland-repariert` enthält die geprüfte Kopie. Plane freien Speicher ungefähr in Größe des bestehenden Pakets ein. Das Beispiel mit 386.268.425 Bytes belegt rund 386 MB.
+4. Öffne `geometry-repair-report.json` in der Kopie. Der Bericht enthält IDs, GEOS-Meldungen, Reparaturen und Ausschlüsse sowie die aktualisierten Objektzahlen, Kachelzahl und Paketgrößen. Das Manifest verweist auf eine neue Kachelversion. Die Herkunfts- und Abdeckungsangaben werden aus dem Original übernommen. Verwende für die Integration nur die validierte Kopie.
+
+Die Reparatur arbeitet ausschließlich auf lokalen Dateien und ändert das Quellpaket nicht. Sie prüft Objekte einmal je ID, erneuert die Kachelzuordnung reparierter Umrisse, entfernt ausgeschlossene Objekte aus allen Kacheln und validiert das gesamte neue Paket. Fehlende Kacheldateien oder widersprüchliche Kopien desselben Objekts brechen den Vorgang mit einer Fehlermeldung ab.
+
+Der bisherige Importer exportierte zuerst in einen temporären Ordner, den Python auch nach einer fehlgeschlagenen Validierung automatisch löschte. Falls der alte Lauf diesen Ordner bereits entfernt hat und weder eine Kopie noch wiederherstellbare Kacheln vorliegen, kann die Reparatur das Paket nicht rekonstruieren. Künftige Läufe prüfen den exportierten Umriss vor der Kachelzuordnung. Scheitert die Abschlussprüfung dennoch, sichern sie die geschriebenen Kacheln unter `germany-…-zur-reparatur`.
