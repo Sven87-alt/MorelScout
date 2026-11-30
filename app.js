@@ -817,10 +817,14 @@ document.querySelectorAll('[data-gps]').forEach(control => {
       control.removeAttribute('aria-busy');
     }, error => {
       if(error.code===1){try{localStorage.removeItem('morelscout-gps-consent');}catch{}}
-      const message=error.code===1?(language==='de'?'Standort blockiert. Bitte Standortzugriff in den Browser- und Geräteeinstellungen erlauben.':'Location blocked. Allow location in browser and device settings.') : t('gps.failed');
+      const french=String(navigator.language||'').toLowerCase().startsWith('fr');
+      const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      const message=error.code===1?(apple?(french?'Localisation refusée. Réglages > Confidentialité et sécurité > Service de localisation > Sites web Safari : autoriser pendant l’utilisation. Vérifiez aussi les réglages du site dans Safari. Ouvrez MorelScout dans Safari et réessayez.':language==='de'?'Standort verweigert. iPhone: Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites: Beim Verwenden erlauben. Auch die Website-Einstellungen in Safari prüfen. MorelScout direkt in Safari öffnen und erneut versuchen.':'Location denied. iPhone: Settings → Privacy & Security → Location Services → Safari Websites: While Using. Check Safari website settings too. Open MorelScout in Safari and retry.'):(language==='de'?'Standort verweigert. Android: App-Info des Browsers → Berechtigungen → Standort erlauben. Auch die Website-Berechtigung im Browser prüfen.':'Location denied. Check browser app permissions and website location permissions.')):error.code===3?(language==='de'?'Zeitüberschreitung. Bitte im Freien erneut versuchen.':'Location timed out. Try again outdoors.'):(language==='de'?'Standort derzeit nicht verfügbar. Bitte Ortungsdienste prüfen.':'Location unavailable. Check location services.');
       gpsNotice(control,message);
-      status.textContent=message;
+      if(status)status.textContent=message;
       control.disabled = false;
+      control.removeAttribute('aria-busy');
+      const notice=document.querySelector('.gps-notice');if(notice){const retry=node('button',String(navigator.language||'').startsWith('fr')?'Réessayer':language==='de'?'Erneut versuchen':'Retry');retry.type='button';retry.className='gps-retry';retry.onclick=()=>{notice.remove();request();};notice.append(retry);}
     }, {timeout:25000, maximumAge:30000,enableHighAccuracy:false});
   };
   control.onclick=()=>{let accepted=false;try{accepted=localStorage.getItem('morelscout-gps-consent')==='1';}catch{}if(accepted)request();else gpsConsent(request);};

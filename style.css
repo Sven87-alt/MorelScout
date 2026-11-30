@@ -871,3 +871,5 @@ main:has(> .founder-card:target) + footer { display: none; }
 #member-account form{display:grid;gap:12px}#member-account>button{margin-top:12px}#member-account .member-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #dfbd6e;display:block;margin:12px auto}.member-profile-link{display:block;color:#dfbd6e;margin:12px 0}#member-account small{display:block;margin-top:12px}
 
 #member-account button:disabled{opacity:.45;cursor:default}#member-account h3{text-align:center}#member-account>button+button{margin-left:8px}
+
+.gps-notice .gps-retry{position:static;display:block;width:auto;height:auto;margin-top:12px;padding:8px 14px;border-radius:8px;background:#dfbd6e;color:#17291e;font-size:14px}.gps-notice{max-height:65vh;overflow:auto;white-space:normal}
