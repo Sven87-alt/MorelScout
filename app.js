@@ -1,6 +1,7 @@
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
+import {editorialPreviews} from './editorial-previews.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
 import {initializeSeasonView} from './season-view.js';
@@ -69,7 +70,7 @@ function card(title, ...content) {
   return element;
 }
 
-function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px') {
+function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px), 210px', editorial = false) {
   const image = node('img');
   image.width = 210;
   image.height = 180;
@@ -78,14 +79,17 @@ function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px),
   const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
     ? src.replace(/\.(jpg|png)$/,'.webp') : null;
   if (preview) {
+    const cropped = editorial && editorialPreviews.has(src);
+    const [version, widths] = cropped ? ['v2', [240,480]] : ['v1', [210,420]];
+    const url = width => `previews/${version}/${width}/${preview}`;
     image.sizes = sizes;
-    image.srcset = [210,420].map(width => `previews/v1/${width}/${preview} ${width}w`).join(', ');
+    image.srcset = widths.map(width => `${url(width)} ${width}w`).join(', ');
     image.onerror = () => {
       image.onerror = null;
       image.removeAttribute('srcset');
       image.src = src;
     };
-    image.src = 'previews/v1/210/'+preview;
+    image.src = url(widths[0]);
   } else {
     image.src = src;
   }
@@ -104,10 +108,10 @@ function openPhoto(src, title, caption = '') {
   dialog.showModal();
 }
 
-function gallery(photos, title) {
-  const element = node('div', '', 'gallery');
+function gallery(photos, title, editorial = false) {
+  const element = node('div', '', editorial ? 'gallery knowledge-gallery' : 'gallery');
   photos.forEach(src => {
-    const image = previewImage(src,title);
+    const image = previewImage(src,title,undefined,editorial);
     const open = () => openPhoto(src,image.alt);
     image.tabIndex = 0;
     image.onclick = open;
@@ -773,7 +777,7 @@ function packageGallery(id) {
   const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : null;
   const label = id === 'giantFalseMorel' ? t('images.yellowGiant') : t('species.'+id+'.name');
   return [...(id === 'giantFalseMorel' ? [node('p',label)] : []),
-    ...(type ? [node('p',t('images.'+type))] : []),gallery(photos.map(image => image.pfad),label)];
+    ...(type ? [node('p',t('images.'+type))] : []),gallery(photos.map(image => image.pfad),label,true)];
 }
 
 const lexiconSources = {
@@ -796,7 +800,7 @@ function lexiconGallery(photos, name) {
     const label = caption ? name+' · '+caption : name;
     const zoom = button('',() => openPhoto(path,label,caption),'lexicon-zoom');
     zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
-    zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px'));
+    zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px',true));
     figure.append(zoom);
     if (caption) figure.append(node('figcaption',caption));
     grid.append(figure);
@@ -1356,7 +1360,7 @@ function renderChapter([id, count, sources]) {
       const illustrations = packageGallery(group);
       if ((id === 'floodplain' && group !== 'ash') || id === 'cup') {
         const originals = species.find(([,key]) => key === group)[3];
-        illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name')));
+        illustrations.unshift(gallery(originals.slice(0,id === 'cup' ? originals.length : 1).map(photo => 'photos/'+photo+'.jpg'),t('species.'+group+'.name'),true));
       }
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
