@@ -13,7 +13,7 @@ export const languages = Object.freeze({
 });
 
 const preferenceKey = 'morelscout.language';
-const fallback = 'en';
+const fallback = 'de';
 const browser = globalThis.navigator;
 const requestedLanguages = browser?.languages?.length ? browser.languages : [browser?.language].filter(Boolean);
 export const availableLanguages = Object.keys(languages).filter(code => {
