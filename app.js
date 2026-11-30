@@ -249,6 +249,7 @@ function configureMap(key, map, click) {
   syncSearchOverlay(maps[key]);
   renderHabitatMarkers();
   renderPublicMarkers();
+  if(key==='journal')renderJournalPreview();
   if (key === 'journal' && fields.lat.value !== '' && fields.lon.value !== '') renderDraftMarker();
 
 }
@@ -1103,6 +1104,21 @@ function renderEntryMarkers(layers) {
   }
 }
 
+let journalPreview;
+function renderJournalPreview(){
+ if(!window.L || activeMap!=='journal')return;
+ if(!journalPreview){
+ const map=L.map('journal-preview-map',{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
+ map.setView(point,12);
+ const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, Maxar, Earthstar Geographics, GIS User Community'}).addTo(map);
+ let errors=0;imagery.on('tileerror',()=>{if(++errors===6){map.removeLayer(imagery);L.tileLayer(tileUrl,{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);}});
+ journalPreview={map,markers:L.layerGroup().addTo(map)};
+ }
+ const {map,markers}=journalPreview;markers.clearLayers();
+ const finds=entries.filter(e=>visitOutcome(e)==='found');
+ for(const e of finds){const sp=communitySpecies[speciesForName(e.kind)];L.marker([e.lat,e.lon],{interactive:false,keyboard:false,icon:morelPin(L,sp?.color||'#858d89',{kind:sp&&sp!==communitySpecies.other?'morel':'other'})}).addTo(markers);}
+ requestAnimationFrame(()=>{map.invalidateSize();if(finds.length)map.fitBounds(L.latLngBounds(finds.map(e=>[e.lat,e.lon])),{padding:[24,20],maxZoom:13,animate:false});else map.setView(point,12);});
+}
 let journalShowAll=false;
 const jtr=(de,en)=>language==='de'?de:en;
 function journalFilterOptions(id,values,label){const select=$(id),old=select.value;select.replaceChildren(new Option(label,''),...values.map(([value,name])=>new Option(name,value)));if([...select.options].some(o=>o.value===old))select.value=old;}
@@ -1110,6 +1126,7 @@ function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
   if (activeMap !== 'journal') return;
+  renderJournalPreview();
   const finds = entries.filter(entry => visitOutcome(entry) === 'found');
   $('journal-count-finds').textContent = format(finds.length,0);
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
@@ -1201,10 +1218,13 @@ fields.outcome.addEventListener('change', () => {
 });
 $('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
 $('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.hidden)journal.scrollIntoView({block:'start'});};
+$('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
+$('journal-map-close').onclick=()=>$('journal-map-dialog').close();
+$('journal-map-dialog').addEventListener('close',()=>{$('journal-preview-open').focus();});
 $('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?jtr('Karte verkleinern','Shrink map'):jtr('Fundkarte öffnen','Open find map'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
 for(const id of ['journal-filter-kind','journal-filter-year','journal-filter-month'])$(id).onchange=()=>{journalShowAll=false;renderEntries();};
 $('journal-show-all').onclick=()=>{journalShowAll=!journalShowAll;renderEntries();};
-if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':'Search records','journal-new-entry':'+ Record a find','journal-legend-label':'Map legend','journal-list-title':'My finds'}))$(id).textContent=label;}
+if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':'Search records','journal-new-entry':'+ Record a find','journal-legend-label':'Map legend','journal-preview-label':'Open find map','journal-map-close-label':'Back to journal','journal-list-title':'My finds'}))$(id).textContent=label;}
 journal.onsubmit = async event => {
   event.preventDefault();
   const data = new FormData(journal);
