@@ -10,11 +10,11 @@ export function installHistoricalFinds(L,map,button,language) {
   const panel=document.createElement('div'); panel.hidden=true;
   const species=document.createElement('select'), accuracy=document.createElement('select');
   const groups=[['all','Alle Arten','All species'],['yellow','Speisemorcheln','Yellow morels'],['black','Spitzmorcheln','Black morels'],['half','Käppchenmorchel','Half-free morel'],['bohemica','Böhmische Verpel','Wrinkled thimble-cap'],['conica','Fingerhutverpel','Thimble morel'],['cup','Morchelbecherling','Veined cup'],['other','Weitere Morcheln / unbestimmt','Other / unidentified morels']];
-  const colors={yellow:'#ffca55',black:'#e87949',half:'#62d9c8',bohemica:'#f4b52e',conica:'#e05ac7',cup:'#9bb9ff',other:'#c9c9c9'};
+  const colors={yellow:'#ef2020',black:'#245ce5',half:'#20c83a',bohemica:'#f4b52e',conica:'#e05ac7',cup:'#875c38',other:'#858d89'};
   for(const [v,a,b] of groups) species.add(new Option(label(a,b),v));
   for(const [v,a,b] of [['all','Alle Genauigkeiten','All accuracies'],['25','Bis 25 m','Up to 25 m'],['500','Bis 500 m','Up to 500 m']]) accuracy.add(new Option(label(a,b),v));
   species.setAttribute('aria-label',label('Pilzart','Species')); accuracy.setAttribute('aria-label',label('Standortgenauigkeit','Location accuracy'));
-  panel.append(species,accuracy,status); map.getContainer().closest('.radar-map-frame').after(panel);
+  const legend=document.createElement('div'); legend.className='history-legend'; for(const [v,a,b] of groups.slice(1)){const item=document.createElement('span');const dot=document.createElement('i');dot.style.background=colors[v];item.append(dot,document.createTextNode(label(a,b)));legend.append(item);} panel.append(species,accuracy,status,legend); map.getContainer().closest('.radar-map-frame').after(panel);
   const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(n.includes('bohemica'))return 'bohemica';if(n.includes('verpa conica'))return 'conica';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
   const get=async path=>{const response=await fetch(root+path);if(!response.ok)throw Error('GBIF catalog '+response.status);return response.json();};
   function popup(r,g,u,limited){
@@ -56,6 +56,6 @@ export function installHistoricalFinds(L,map,button,language) {
       status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view');
     }catch(e){if(token===revision)status.textContent=label('Funddaten konnten nicht geladen werden.','Could not load records.');}
   }
-  button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;refresh();};
+  button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
   species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{if(enabled)refresh();});
 }
