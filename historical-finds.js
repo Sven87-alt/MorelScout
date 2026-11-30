@@ -1,6 +1,6 @@
 import {morelPin} from './morel-pin.js';
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
-export function installHistoricalFinds(L,map,button,language) {
+export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), cache=new Map();
   let manifest, enabled=false, revision=0;
@@ -57,6 +57,6 @@ export function installHistoricalFinds(L,map,button,language) {
       status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view');
     }catch(e){if(token===revision)status.textContent=label('Funddaten konnten nicht geladen werden.','Could not load records.');}
   }
-  button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
+  button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
   species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{if(enabled)refresh();});
 }
