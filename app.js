@@ -1619,3 +1619,6 @@ if ('serviceWorker' in navigator) {
     else window.addEventListener('load',warmPhotos,{once:true});
   }).catch(error => console.warn('Offline mode unavailable',error));
 }
+
+// Expand the existing map without recreating its layers.
+{const control=$('radar-fullscreen'),frame=control.closest('.radar-map-frame');let previousOverflow='';const setExpanded=expanded=>{if(expanded===frame.classList.contains('radar-fullscreen-active'))return;if(expanded)previousOverflow=document.body.style.overflow;frame.classList.toggle('radar-fullscreen-active',expanded);document.body.style.overflow=expanded?'hidden':previousOverflow;control.setAttribute('aria-pressed',String(expanded));control.setAttribute('aria-label',language==='de'?(expanded?'Vollbild schließen':'Karte vergrößern'):(expanded?'Close fullscreen':'Expand map'));control.innerHTML=expanded?'✕':'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';requestAnimationFrame(()=>maps.radar?.map.invalidateSize());};control.onclick=()=>setExpanded(!frame.classList.contains('radar-fullscreen-active'));document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false);});window.addEventListener('hashchange',()=>setExpanded(false));}
