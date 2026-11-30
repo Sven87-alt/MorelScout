@@ -44,6 +44,7 @@ let habitatResults;
 let habitatsVisible = false;
 function syncHabitatToggle() {
   const control = $('scan');
+  for (const id of ['habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
   control.setAttribute('aria-pressed',String(habitatsVisible));
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
   control.setAttribute('aria-label',label);
