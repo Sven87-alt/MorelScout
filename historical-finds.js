@@ -1,3 +1,4 @@
+import {morelPin} from './morel-pin.js';
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
 export function installHistoricalFinds(L,map,button,language) {
   const root='./morel-occurrences-deutschland/';
@@ -14,7 +15,7 @@ export function installHistoricalFinds(L,map,button,language) {
   for(const [v,a,b] of groups) species.add(new Option(label(a,b),v));
   for(const [v,a,b] of [['all','Alle Genauigkeiten','All accuracies'],['25','Bis 25 m','Up to 25 m'],['500','Bis 500 m','Up to 500 m']]) accuracy.add(new Option(label(a,b),v));
   species.setAttribute('aria-label',label('Pilzart','Species')); accuracy.setAttribute('aria-label',label('Standortgenauigkeit','Location accuracy'));
-  const legend=document.createElement('div'); legend.className='history-legend'; for(const [v,a,b] of groups.slice(1)){const item=document.createElement('span');const dot=document.createElement('i');dot.style.background=colors[v];item.append(dot,document.createTextNode(label(a,b)));legend.append(item);} panel.append(species,accuracy,status,legend); map.getContainer().closest('.radar-map-frame').after(panel);
+  const legend=document.createElement('div'); legend.className='history-legend'; for(const [v,a,b] of groups.slice(1)){const item=document.createElement('span');const dot=document.createElement('i');dot.className='history-pin-preview';dot.innerHTML=morelPin(L,colors[v],{dashed:true}).options.html;item.append(dot,document.createTextNode(label(a,b)));legend.append(item);} panel.append(species,accuracy,status,legend); map.getContainer().closest('.radar-map-frame').after(panel);
   const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(n.includes('bohemica'))return 'bohemica';if(n.includes('verpa conica'))return 'conica';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
   const get=async path=>{const response=await fetch(root+path);if(!response.ok)throw Error('GBIF catalog '+response.status);return response.json();};
   function popup(r,g,u,limited){
@@ -51,7 +52,7 @@ export function installHistoricalFinds(L,map,button,language) {
         seen.add(r.gbifId);count++;
         const color=colors[g],p=[lat,lon];
         if(u!==null)L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);
-        L.circleMarker(p,{radius:5,color:'#fff',weight:1.5,fillColor:color,fillOpacity:limited?.35:.85,dashArray:limited?'2 3':null,bubblingMouseEvents:false}).bindPopup(()=>popup(r,g,u,limited)).addTo(layer);
+        L.marker(p,{icon:morelPin(L,color,{dashed:true}),opacity:limited?.65:1,bubblingMouseEvents:false,riseOnHover:true}).bindPopup(()=>popup(r,g,u,limited)).addTo(layer);
       }
       status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view');
     }catch(e){if(token===revision)status.textContent=label('Funddaten konnten nicht geladen werden.','Could not load records.');}
