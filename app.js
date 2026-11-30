@@ -217,9 +217,9 @@ function configureMap(key, map, click) {
     if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
-  map.on('zoomend',renderHabitatMarkers);
+  map.on('zoomend moveend',renderHabitatMarkers);
   maps[key].zero = L.layerGroup().addTo(map);
-  if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language); }
+  if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled)); }
   if (key === 'journal') {
     L.control.layers({}, {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
@@ -228,12 +228,15 @@ function configureMap(key, map, click) {
   if (communityEnabled) maps[key].publicSites = L.layerGroup().addTo(map);
   maps[key].confirmedSites = L.layerGroup().addTo(map);
   renderConfirmedLocations(maps[key].confirmedSites);
+  if(key==='radar') syncRadarFindLayers(false);
   syncSearchOverlay(maps[key]);
   renderHabitatMarkers();
   renderPublicMarkers();
   if (key === 'journal' && fields.lat.value !== '' && fields.lon.value !== '') renderDraftMarker();
 
 }
+
+function syncRadarFindLayers(enabled){const radar=maps.radar;if(!radar)return;for(const layer of [radar.entries,radar.zero,radar.publicSites,radar.confirmedSites]){if(!layer)continue;if(enabled){if(!radar.map.hasLayer(layer))layer.addTo(radar.map);}else radar.map.removeLayer(layer);}}
 
 function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false, confirmed = false, pinKind = 'morel') {
   const dot = node('span','','find-marker-dot');
@@ -394,6 +397,15 @@ function isOtherOrchard(item) {
 function renderHabitatMarkers() {
   for (const [key,{map,sites,habitatLayers}] of Object.entries(maps)) {
     const displayed = (key === 'radar' && !habitatsVisible ? [] : habitatItems).filter(item => !isOtherOrchard(item) || map.getZoom() >= 11);
+    const clustered=key==='radar' && map.getZoom()<14;
+    if(clustered){
+      sites.clearLayers();habitatLayers.clear();
+      const cells=new Map(), bounds=map.getBounds().pad(.1);
+      for(const item of displayed){if(!bounds.contains(item.point))continue;const p=map.project(item.point,map.getZoom());const cell=Math.floor(p.x/44)+'/'+Math.floor(p.y/44);let c=cells.get(cell);if(!c){c={items:[],lat:0,lng:0};cells.set(cell,c);}const ll=L.latLng(item.point);c.items.push(item);c.lat+=ll.lat;c.lng+=ll.lng;}
+      for(const c of cells.values()){const n=c.items.length;if(n===1){const item=c.items[0],category=habitatCategory(item),color=({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category]||habitatColors[category];L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false}).addTo(sites).bindTooltip(habitatName(item)).on('click',e=>showHabitat(item,e.originalEvent?.target));}else{const center=[c.lat/n,c.lng/n];L.marker(center,{icon:L.divIcon({className:'habitat-cluster',html:'<span>'+n+'</span>',iconSize:[38,38],iconAnchor:[19,19]}),bubblingMouseEvents:false,title:n+' '+(language==='de'?'Habitate':'habitats')}).addTo(sites).on('click',()=>map.setView(center,Math.min(14,map.getZoom()+2)));}}
+      continue;
+    }
+    if(!habitatLayers.size)sites.clearLayers();
     const visible = new Set(displayed.map(item => item.id));
     for (const [id,{layer}] of habitatLayers) {
       if (visible.has(id)) continue;
