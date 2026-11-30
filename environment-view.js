@@ -113,8 +113,7 @@ export function initializeEnvironmentView(getPoint, displayDate) {
     weatherKey = key;
     const request = ++weatherRequest;
     clearTimeout(weatherTimer);
-    const output = $('weather-result');
-    output.textContent = t('weather.loading');
+
     $('radar-quick-metrics').textContent=t('weather.loading');
     $('home-weather').textContent = t('weather.loading');
     $('weather-history').replaceChildren();
@@ -135,12 +134,11 @@ export function initializeEnvironmentView(getPoint, displayDate) {
         const history = document.createElement('div');
         details.append(history);
         details.addEventListener('toggle',()=>{if(details.open && !history.childElementCount) weatherView(history,data,displayDate);});
-        output.replaceChildren(...rows.map(([name,value,unit],index)=>metric(t('environment.'+name),name==='soilMoisture' ? numeric(Number.isFinite(value)?value*100:null)+' % Vol.' : numeric(value)+' '+unit,['♨','♨','♨','◉','☂'][index])));
         $('radar-quick-metrics').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit],index)=>metric(t('environment.'+name),name==='soilMoisture'?numeric(Number.isFinite(value)?value*100:null)+' % Vol.':numeric(value)+' '+unit,['♨','♨','☂','◉'][index])));
         $('home-weather').replaceChildren(...[rows[0],rows[2],rows[4],rows[3]].map(([name,value,unit])=>metric(t('home.metric.'+name),name==='soilMoisture' ? numeric(Number.isFinite(value)?value*100:null)+' %' : numeric(value)+' '+unit,'')));
         $('weather-history').replaceChildren(textElement('p',t('weather.currentModel')),details);
       } catch {
-        if(request===weatherRequest && JSON.stringify(getPoint())===key) {output.textContent=t('weather.failed');$('radar-quick-metrics').textContent=t('weather.failed');$('home-weather').textContent=t('weather.failed');weatherButton.hidden=false;}
+        if(request===weatherRequest && JSON.stringify(getPoint())===key) {$('radar-quick-metrics').textContent=t('weather.failed');$('home-weather').textContent=t('weather.failed');weatherButton.hidden=false;}
       }
     },300);
   }
