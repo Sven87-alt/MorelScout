@@ -209,6 +209,9 @@ function configureMap(key, map, click) {
     }
     toggle.onclick = () => switchBase(!satellite);
     $('radar-center').onclick = () => map.panTo(point);
+    $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
+    $('radar-overview').title = language==='de'?'Suchgebietsübersicht':'Search area overview';
+    $('radar-overview').setAttribute('aria-label',$('radar-overview').title);
     let failures = 0;
     imagery.on('tileload', () => { failures = 0; });
     imagery.on('tileerror', () => { if (satellite && ++failures >= 6) switchBase(false); });
