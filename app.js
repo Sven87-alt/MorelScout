@@ -371,6 +371,7 @@ function habitatLabel(item) {
   return item.tags['name:'+language] || item.tags.name;
 }
 function habitatType(item) {
+  if (habitatCategory(item) === 'birch') return t('habitat.catalog.birchWoodland');
   if (item.catalogKind) return t('habitat.catalog.'+item.catalogKind);
   if (item.kind === 'orchard' && item.tags.orchard === 'meadow_orchard') return t('habitat.catalog.orchard');
   if (habitatCategory(item) === 'floodplain') return t('habitat.catalog.potentialFloodplain');
@@ -378,7 +379,7 @@ function habitatType(item) {
 }
 
 const habitatSpeciesByCategory = {
-  orchard:['yellow','halfFree'],floodplain:['yellow','halfFree'],transition:['black'],
+  orchard:['yellow','halfFree'],floodplain:['yellow','halfFree'],transition:['black'],birch:['black'],
 };
 
 
@@ -403,7 +404,7 @@ function renderHabitatMarkers() {
       const markerMode = overview || !item.geometry;
       if (previous?.geometry === item.geometry && previous?.category === category && previous?.markerMode === markerMode) continue;
       if (previous) sites.removeLayer(previous.layer);
-      const color = ({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff'})[category] || habitatColors[category];
+      const color = ({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category] || habitatColors[category];
       const style = {color,weight:secondary ? 2 : 3,fillColor:color,fillOpacity:secondary ? .48 : .65,opacity:1};
       const layer = (markerMode
         ? L.circleMarker(item.point,{...style,color:'#fff8e7',weight:2,fillOpacity:.95,bubblingMouseEvents:false,radius:secondary ? 5 : 7})
@@ -475,7 +476,7 @@ function clearHabitats() {
 
 function renderHabitatResults() {
   if (!habitatResults) return;
-  habitatItems = habitatResults.items.filter(item => ['orchard','floodplain','transition'].includes(habitatCategory(item))).sort((a,b) => a.km-b.km);
+  habitatItems = habitatResults.items.filter(item => ['orchard','floodplain','transition','birch'].includes(habitatCategory(item))).sort((a,b) => a.km-b.km);
   renderHabitatMarkers();
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
