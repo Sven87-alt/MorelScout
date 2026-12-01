@@ -5,7 +5,17 @@ import {morelPin} from './morel-pin.js';
 export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), cache=new Map();
-  let manifest, enabled=false, revision=0;
+  let manifest, enabled=false, revision=0, importedRecords=null;
+  async function loadImported(){
+    if(importedRecords)return importedRecords;
+    const response=await fetch('./historical-data/morelscout_historical_occurrences.csv');
+    if(!response.ok)throw Error('Historical CSV '+response.status);
+    const csv=await response.text(),rows=[];let fields=[],field='',quoted=false;
+    for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='\"'){if(quoted&&csv[i+1]==='\"'){field+='\"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){fields.push(field);field='';}else if(c==='\n'&&!quoted){fields.push(field.replace(/\r$/,''));rows.push(fields);fields=[];field='';}else field+=c;}
+    if(field||fields.length){fields.push(field);rows.push(fields);}
+    const headers=rows.shift(); importedRecords=rows.filter(a=>a.length===headers.length).map(a=>Object.fromEntries(headers.map((h,i)=>[h,a[i]]))).filter(r=>r.country==='DE'&&['CC0 1.0','CC BY 4.0'].includes(r.license)&&r.source_id&&(r.license==='CC0 1.0'||r.rights_holder));
+    return importedRecords;
+  }
   const de=()=>language()==='de';
   const label=(a,b)=>de()?a:b;
   const status=document.createElement('span');
@@ -64,6 +74,19 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         records.push({r,g,u,limited,p:[lat,lon]});
       }
       const next=L.layerGroup();
+      // Imported GBIF/SwissFungi records use the same markers, filters and accuracy circles.
+      // A GBIF record URL is retained as a verifiable source for attribution.
+      try {const imported=await loadImported();for(const x of imported){
+        const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.contains([lat,lon]))continue;
+        const r={gbifId:x.gbif_id||x.source_id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null,datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u};
+        const g=group(r),limited=u===null||u>500||!!x.generalization;
+        if(species.value!=='all'&&species.value!==g)continue;
+        if(accuracy.value!=='all'&&(limited||u>Number(accuracy.value)))continue;
+        if(seen.has(r.gbifId))continue;seen.add(r.gbifId);count++;
+        records.push({r,g,u,limited,p:[lat,lon]});
+      }}catch(error){failed++;console.warn('Imported historical records unavailable',error);}
+
       function draw(record){
         const {r,g,u,limited,p}=record,color=colors[g];
         const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'morel':'morel',speciesCode:({yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':undefined))}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).addTo(next);
