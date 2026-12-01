@@ -1240,7 +1240,7 @@ function startEditing(entry) {
   journalDirty = false;
   journal.reset();
   for (const key of ['date','count','habitat','plants','notes']) fields[key].value = entry[key];
-  for(const key of ['soilType','aspect','trees','development','moisture','event']) if(fields[key]) fields[key].value=entry.observation?.[key]??'';
+  for(const key of ['soilType','aspect','trees','development','moisture','event']) if(fields[key]) {const f=fields[key],v=entry.observation?.[key]??'';if(f.multiple){for(const o of f.options)o.selected=String(v).split(';').includes(o.value);}else f.value=v;}
   if(fields.trees?.value){fields.plants.value=[fields.plants.value,fields.trees.value].filter(Boolean).join('; ');fields.trees.value='';}
   journal.dispatchEvent(new Event('morel-habitat-refresh'));
   fields.kind.value = speciesForName(entry.kind) ?? 'other';
@@ -1304,7 +1304,7 @@ journal.onsubmit = async event => {
       id:entryId || crypto.randomUUID(),
       date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
       locationEvidence:normalizeLocationEvidence(locationEvidence),
-      outcome:'found', observation:observationData({...previous?.observation,...Object.fromEntries(['soilType','aspect','trees','development','moisture','event'].map(k=>[k,data.get(k)]))}),
+      outcome:'found', observation:observationData({...previous?.observation,...Object.fromEntries(['soilType','aspect','trees','development','moisture','event'].map(k=>[k,['soilType','event'].includes(k)?data.getAll(k).filter(Boolean).join(';'):data.get(k)]))}),
       count:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
       visibility:previous?.visibility ?? 'private',
@@ -1520,7 +1520,7 @@ function initObservationForm() {
   const extra=node('div');extra.style.cssText='display:grid;gap:12px';
   extra.append(heading('Habitat und Entwicklung','Habitat and development','Habitat et développement'),
   field('soilType',tr('Bodenbeschaffenheit','Soil type','Type de sol'),[['calcareous','Kalkhaltig','Calcareous','Calcaire'],['loam','Lehmig','Loamy','Limoneux'],['sand','Sandig','Sandy','Sableux'],['clay','Tonig','Clay','Argileux'],['other','Sonstiges','Other','Autre']]),
-  field('aspect',tr('Hangexposition','Slope aspect','Exposition'),['N','NE','E','SE','S','SW','W','NW'].map(v=>[v,v,v,v]).concat([['flat','Eben','Flat','Plat']])),
+  field('aspect',tr('Hangexposition','Slope aspect','Exposition'),[['N','Norden','North','Nord'],['NE','Nordosten','Northeast','Nord-est'],['E','Osten','East','Est'],['SE','Südosten','Southeast','Sud-est'],['S','Süden','South','Sud'],['SW','Südwesten','Southwest','Sud-ouest'],['W','Westen','West','Ouest'],['NW','Nordwesten','Northwest','Nord-ouest']].concat([['flat','Eben','Flat','Plat']])),
   field('trees',tr('Begleitbäume','Associated trees','Arbres associés')),
   field('development',tr('Entwicklungsstadium','Development stage','Stade de développement'),[['young','Jung','Young','Jeune'],['mature','Ausgewachsen','Mature','Mature'],['old','Überständig','Old','Vieilli']]),
   field('moisture',tr('Beobachtete Bodenfeuchtigkeit','Observed soil moisture','Humidité observée'),[['dry','Trocken','Dry','Sec'],['moist','Feucht','Moist','Humide'],['wet','Nass','Wet','Mouillé']]),
@@ -1549,8 +1549,8 @@ function initObservationForm() {
   const chipStyle='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';
   function chipsFor(select){
     const row=node('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
-    const refresh=()=>{for(const b of row.children){const active=b.dataset.value===select.value;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-    for(const option of select.options){if(!option.value)continue;const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText=chipStyle;b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));};row.append(b);}
+    const refresh=()=>{for(const b of row.children){const active=[...select.selectedOptions].some(o=>o.value===b.dataset.value);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
+    for(const option of select.options){if(!option.value)continue;const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText=chipStyle;b.onclick=()=>{if(multi)option.selected=!option.selected;else select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));};row.append(b);}
     select.hidden=true;select.style.display='none';select.after(row);select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(refresh));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(refresh));refresh();
   }
   // Native select boxes keep single-choice fields compact.
@@ -1581,13 +1581,14 @@ function initObservationForm() {
   unifyPicker(vegPicker,vegRow,vegetation,vegOptions.map(([de,en,fr])=>[de,tr(de,en,fr)]),tr('Begleitvegetation auswählen','Select vegetation','Choisir la végétation'));
   for(const key of ['kind','development','soilType','aspect','moisture','event']){const select=fields[key];if(select){select.style.minHeight='48px';select.style.borderRadius='10px';}}
   for(const select of journal.querySelectorAll('select')){
+    const multi=['soilType','event'].includes(select.name);if(multi){select.multiple=true;for(const o of select.options)if(!o.value)o.remove();}
     const picker=node('details'),summary=node('summary'),row=node('div');
     picker.style.cssText='border:1px solid #526b55;border-radius:10px;background:#11291f;padding:0;overflow:hidden';
     summary.style.cssText='padding:13px 12px;min-height:48px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere';
     row.style.cssText='display:grid;grid-template-columns:1fr;gap:4px;padding:8px;margin:0';
     picker.append(summary,row);select.after(picker);select.style.display='none';
-    const refresh=()=>{summary.textContent=select.selectedOptions[0]?.textContent||'–';for(const b of row.children){const active=b.dataset.value===select.value;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-    for(const option of select.options){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));picker.open=false;refresh();};row.append(b);}
+    const refresh=()=>{summary.textContent=[...select.selectedOptions].map(o=>o.textContent).join(', ')||'–';for(const b of row.children){const active=b.dataset.value===select.value;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
+    for(const option of select.options){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));if(!multi)picker.open=false;refresh();};row.append(b);}
     select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));select.addEventListener('invalid',()=>{picker.open=true;summary.focus();});refresh();
   }
   fields.kind.addEventListener('change',syncOtherKind);
