@@ -904,7 +904,12 @@ main:has(> .founder-card:target) + footer { display: none; }
 #radar .radar-hero:after,#arten .lexicon-hero:after,#wissen .knowledge-hero:after,#fundbuch .journal-new-hero:after,#forum-beta .forum-hero:after{content:'';display:block;width:70px;height:3px;background:#e9c35d;margin-top:9px;flex-shrink:0}
 #radar .radar-hero .page-back,#arten .lexicon-hero .page-back,#wissen .knowledge-hero .page-back{position:absolute;top:8px;right:8px;left:auto;width:24px;height:24px;min-height:0;font-size:16px;padding:0}
 #profil #member-account.profile-hero-active{border:1px solid #819e75;border-radius:14px;margin-bottom:10px!important;padding:14px 12px 16px!important}
-#profil #member-account.profile-hero-active>div:last-child{width:70px!important;height:3px!important;background:#e9c35d!important}
+
 
 /* Match profile hero frame to all section headers, overriding card defaults. */
 #profil > #member-account.profile-hero-active{box-sizing:border-box!important;width:100%!important;max-width:none!important;border:1px solid #819e75!important;border-radius:14px!important;box-shadow:none!important;outline:none!important;margin:0 0 10px!important;padding:14px 12px 16px!important;overflow:hidden!important;}
+
+/* Identical compact banner height; profile controls do not occupy a separate row. */
+#radar .radar-hero,#arten .lexicon-hero,#wissen .knowledge-hero,#fundbuch .journal-new-hero,#forum-beta .forum-hero,#profil > #member-account.profile-hero-active{min-height:110px!important;height:110px!important;box-sizing:border-box!important;}
+#profil > #member-account.profile-hero-active{position:relative;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:10px 12px 12px!important;}
+#profil .profile-hero-toolbar{position:absolute;inset:3px 6px auto;pointer-events:none;z-index:2}#profil .profile-hero-toolbar>a,#profil .profile-hero-toolbar>button{pointer-events:auto;font-size:16px!important;line-height:1!important;min-height:24px!important;padding:3px 6px!important;margin:0!important}#profil .profile-hero-content{gap:10px!important;padding:0 24px 0 12px!important}#profil #member-account.profile-hero-active .member-avatar{width:56px!important;height:56px!important;flex:none!important}#profil .profile-hero-content h1{font-size:clamp(18px,5vw,25px)!important;line-height:1.05!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#profil .profile-hero-content h1+div{margin:3px 0!important;gap:4px!important}#profil .profile-hero-content small{font-size:11px!important;line-height:1.2!important;margin:0!important}#profil .profile-hero-line{width:70px!important;height:3px!important;flex:none;background:#e9c35d!important;margin-top:3px}
