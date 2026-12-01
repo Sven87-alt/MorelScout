@@ -752,10 +752,11 @@ function route() {
   else if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
   if (current === 'wissen') {
     renderKnowledge();
-    const selected = knowledgeGroup ? id : 'wissen-sites';
+    const selected = knowledgeGroup ? id : null;
     for (const [group] of groups) {
       const section = $('wissen-'+group);
       section.hidden = section.id !== selected;
+      if (!section.hidden && !section.dataset.chaptersLoaded) { section.append(...groups.find(([key])=>key===group)[1].map(renderChapter)); section.dataset.chaptersLoaded='true'; }
     }
     for (const link of $('knowledge-contents').querySelectorAll('a')) {
       if (link.hash === '#'+selected) link.setAttribute('aria-current','page');
@@ -1708,8 +1709,9 @@ function renderKnowledge() {
     link.append(node('strong',title),node('small',t('home.knowledge.'+group)));
     link.id = section.id+'-tab';
     link.href = '#' + section.id;
+    link.addEventListener('click',event=>{if(location.hash===link.hash){event.preventDefault();location.hash='wissen';}});
     section.setAttribute('aria-labelledby',link.id);
-    section.append(...items.map(renderChapter));
+    section.hidden = true;
     contents.append(link);
   }
 }
