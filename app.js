@@ -18,7 +18,7 @@ import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
 import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
-import {mergeEntries, readEntries, readPhotos, writeEntries} from './journal.js';
+import {mergeEntries, readEntries, readPhotos, writeEntries, fetchFindEnvironment} from './journal.js';
 
 const $ = id => document.getElementById(id);
 const updateSeason = initializeSeasonView($('season-result'));
@@ -1206,6 +1206,7 @@ function renderEntries() {
       node('p', [displayDate(entry.date), age, quantity('journal.specimens', entry.count), entry.visibility === 'private' ? t('journal.private') : t('journal.localDraft')].join(' · ')),
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
       ...[entry.habitat, entry.plants, entry.notes].filter(Boolean).map(value => node('p', value)),
+      ...(entry.environment?[node('p', (language==='fr'?'Données modélisées':language==='en'?'Modelled environmental data':'Modellierte Umweltdaten')+' · Open-Meteo'),node('p',Object.entries({air:'Air °C',soil:'Soil °C',moisture:'m³/m³',rain7:'7d mm',rain14:'14d mm',rain30:'30d mm',elevation:'m'}).filter(([k])=>Number.isFinite(entry.environment[k])).map(([k,label])=>label+': '+format(entry.environment[k],2)).join(' · '))]:[]),
 
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
@@ -1302,6 +1303,10 @@ journal.onsubmit = async event => {
       if (!entry.kind) throw new Error(t('journal.needKind'));
       if (entry.count < 1) throw new Error(t('outcome.needCount'));
     }
+    if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':language==='en'?'Future find date is invalid':'Funddatum darf nicht in der Zukunft liegen');
+    entry.environment=previous?.date===entry.date&&previous.lat===entry.lat&&previous.lon===entry.lon?previous.environment:null;
+    if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
+    if(entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;}
   } catch (error) {
