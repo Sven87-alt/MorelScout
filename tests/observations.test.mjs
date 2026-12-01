@@ -2,9 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readEntries, mergeEntries} from '../journal.js';
 import {observationData, rainHistory, seasonPhase, summarizeVisits, terrainFromSamples, visitOutcome} from '../observations.js';
-import {availableLanguages, selectLanguage} from '../i18n.js';
+import {availableLanguages, currentLanguage, languages, selectLanguage} from '../i18n.js';
 import de from '../locales/de.js';
-import en from '../locales/en.js';
 
 const point = [49, 8];
 const record = (event, date, extra = {}) => ({
@@ -71,13 +70,43 @@ test('local storage and backup preserve legacy data and validate observation fie
   }
 });
 
-test('complete catalogs share keys and placeholders; unfinished languages stay hidden', () => {
-  assert.deepEqual(Object.keys(de).sort(),Object.keys(en).sort());
-  for (const key of Object.keys(de)) {
-    assert.ok(de[key].trim() && en[key].trim(),key);
-    const tokens = value => [...value.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
-    assert.deepEqual(tokens(de[key]),tokens(en[key]),key);
+test('all supported catalogs have the required messages and keep their placeholders', () => {
+  const tokens = value => [...value.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
+  for (const [code,{messages}] of Object.entries(languages)) {
+    for (const [key,original] of Object.entries(de)) {
+      assert.ok(messages[key]?.trim(),code+' '+key);
+      assert.deepEqual(tokens(messages[key]),tokens(original),code+' '+key);
+    }
+    for (const [key,value] of Object.entries(messages)) {
+      if (!Object.hasOwn(de,key)) {
+        const basePlural = key.replace(/\.(few|many)$/,'.other');
+        assert.ok(Object.hasOwn(de,basePlural),code+' '+key);
+        assert.deepEqual(tokens(value),tokens(de[basePlural]),code+' '+key);
+      }
+    }
   }
-  assert.deepEqual(availableLanguages,['de','en']);
-  assert.equal(selectLanguage('auto',['fr-FR','en-US']),'en');
+});
+
+test('device language follows browser preference order and manual selection wins', () => {
+  assert.deepEqual(availableLanguages,['de','en','fr','nl','pl','cs','da']);
+  for (const [tag, code] of [
+    ['fr-BE','fr'], ['fr-CH','fr'], ['nl-NL','nl'], ['nl-BE','nl'],
+    ['pl-PL','pl'], ['cs_CZ','cs'], ['da-DK','da'], ['de-AT','de'], ['en-US','en']
+  ]) {
+    assert.equal(selectLanguage('auto',['ja-JP',tag,'en-US']),code,tag);
+  }
+  assert.equal(selectLanguage('cs',['fr-FR']),'cs');
+  assert.equal(selectLanguage('auto',['ja-JP']),'de');
+  assert.equal(selectLanguage('invalid',['da-DK']),'da');
+});
+
+test('device language can be read again after a standalone app resumes', () => {
+  const browser = {languages: ['fr-BE'], language: 'fr-BE'};
+  assert.equal(currentLanguage(browser, 'auto'), 'fr');
+  browser.languages = ['ja-JP', 'da-DK'];
+  browser.language = 'ja-JP';
+  assert.equal(currentLanguage(browser, 'auto'), 'da');
+  assert.equal(currentLanguage(browser, 'en'), 'en');
+  assert.equal(currentLanguage({languages: [], language: 'cs-CZ'}, 'auto'), 'cs');
+  assert.equal(currentLanguage({languages: ['ja-JP'], language: 'pl-PL'}, 'auto'), 'pl');
 });

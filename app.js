@@ -16,7 +16,7 @@ import {readLocation, saveLocation, validCoordinates} from './location-state.js'
 import {initializeEnvironmentView} from './environment-view.js';
 import {initializeSeasonView} from './season-view.js';
 import {distanceKm, observationData, observationFields, outcomes, regions, visitOutcome} from './observations.js';
-import {availableLanguages, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
+import {availableLanguages, currentLanguage, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
 import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
@@ -44,8 +44,7 @@ let ownedReports = [];
 let communityBusy = false;
 let editing;
 let locationEvidence=normalizeLocationEvidence(null);
-const locationText=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
-function showLocationEvidence(){const host=$('find-location-quality');if(!host)return;const e=locationEvidence;host.textContent=e.source==='gps'?('GPS · ± '+(e.accuracy===null?'?':Math.round(e.accuracy))+' m · '+(e.accuracy===null||e.accuracy>100?locationText('Erneut versuchen empfohlen','Retry recommended','Nouvel essai conseillé'):e.accuracy<=20?locationText('Sehr gut','Very good','Très bonne'):e.accuracy<=50?locationText('Gut','Good','Bonne'):locationText('Eingeschränkt','Limited','Limitée'))):e.source==='map'?locationText('Kartenposition gewählt','Map location selected','Position sur carte'):e.source==='manual'?locationText('Manuelle Koordinaten','Manual coordinates','Coordonnées manuelles'):locationText('Fundort auswählen','Choose find location','Choisir le lieu');}
+function showLocationEvidence(){const host=$('find-location-quality');if(!host)return;const e=locationEvidence;host.textContent=e.source==='gps'?('GPS · ± '+(e.accuracy===null?'?':Math.round(e.accuracy))+' m · '+(e.accuracy===null||e.accuracy>100?t('ui.app.retryRecommended'):e.accuracy<=20?t('ui.app.veryGood'):e.accuracy<=50?t('ui.app.good'):t('ui.app.limited'))):e.source==='map'?t('ui.app.mapLocationSelected'):e.source==='manual'?t('ui.app.manualCoordinates'):t('ui.app.chooseFindLocation');}
 let entries = [];
 let scanController;
 let detailController;
@@ -66,13 +65,13 @@ function syncHabitatAreaNotice() {
   }
   const outside=habitatsVisible && radar.circle && radar.map.distance(radar.map.getCenter(),radar.circle.getLatLng())>radar.circle.getRadius();
   notice.hidden=!outside;
-  notice.textContent=outside?(language==='de'?'Der Kartenausschnitt liegt mit seinem Mittelpunkt außerhalb des analysierten Suchgebiets. Tippe auf das Fadenkreuz, um dorthin zurückzukehren.':'The map center is outside the analyzed search area. Tap the crosshair to return to it.'):'';
+  notice.textContent=outside?(t('ui.app.theMapCenterIsOutsideTheAnalyzedSearchAreaTapTheCrossha')):'';
 }
 function syncHabitatToggle() {
   const control = $('scan');
   for (const id of ['habitat-panel','habitat-legend','habitat-progress','habitat-status','habitats']) { const el=$(id); if(el) el.hidden=!habitatsVisible; }
   control.setAttribute('aria-pressed',String(habitatsVisible));
-  const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
+  const label = t(habitatsVisible ? 'radar.hideHabitats' : 'radar.showHabitats');
   control.setAttribute('aria-label',label);
   control.title = label;
   syncReportedHabitatVisibility();
@@ -224,7 +223,7 @@ function configureMap(key, map, click) {
     $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords,{source:radarCursorSource});}else map.panTo(point);};
     updateRadarCursorControl();
     $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
-    $('radar-overview').title = language==='de'?'Suchgebietsübersicht':'Search area overview';
+    $('radar-overview').title = t('ui.app.searchAreaOverview');
     $('radar-overview').setAttribute('aria-label',$('radar-overview').title);
     let failures = 0;
     imagery.on('tileload', () => { failures = 0; });
@@ -279,12 +278,12 @@ function mapDot(layer, coords, color, label, content = node('span',label), offse
     html:dot, iconSize:[36,36], iconAnchor:[18-offset[0],18-offset[1]], popupAnchor:[offset[0],offset[1]-12],
   });
   if(pinKind && pinKind!=='none'){
-    const target=L.latLng(coords), link=node('a',language==='de'?'Hierhin navigieren':'Navigate here','find-navigation');
+    const target=L.latLng(coords), link=node('a',t('ui.app.navigateHere'),'find-navigation');
     link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:target.lat+','+target.lng,travelmode:'walking'});
     link.target='_blank';link.rel='noopener noreferrer';
     const wrapper=node('div');wrapper.append(content,link);
-    if(isPublic&&!confirmed)wrapper.append(node('p',language==='de'?'Navigation zur veröffentlichten Rastermitte, nicht zum exakten Fundort.':'Navigation to the published grid center, not the exact find location.'));
-    wrapper.append(node('p',language==='de'?'Fundnachweise sind keine Fundgarantie. Örtliche Betretungs- und Sammelregelungen beachten.':'Find records do not guarantee future finds. Observe local access and collecting rules.'));
+    if(isPublic&&!confirmed)wrapper.append(node('p',t('ui.app.navigationToThePublishedGridCenterNotTheExactFindLocati')));
+    wrapper.append(node('p',t('ui.app.findRecordsDoNotGuaranteeFutureFindsObserveLocalAccessA')));
     content=wrapper;
   }
   return L.marker(coords,{icon,title:label,alt:label,riseOnHover:true})
@@ -406,7 +405,7 @@ function showSearchPoint() {
   Object.values(maps).forEach(syncSearchOverlay);
 }
 
-function updateRadarCursorControl(){const control=$('radar-center');const label=language==='de'?(radarCursor?'Cursor als Suchmittelpunkt bestätigen':'Suchpunkt zentrieren'):(radarCursor?'Confirm cursor as search center':'Center search point');control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-pressed',String(!!radarCursor));}
+function updateRadarCursorControl(){const control=$('radar-center');const label=t(radarCursor ? 'radar.confirmCursor' : 'radar.centerCursor');control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-pressed',String(!!radarCursor));}
 function selectRadarCursor(coords,source='manual'){if(!validCoordinates(coords))return;radarCursor=coords;radarCursorSource=source;maps.radar?.center?.setLatLng(coords);updateRadarCursorControl();}
 function setPoint(coords, {source = 'manual', label = ''} = {}) {
   if (!validCoordinates(coords)) return;
@@ -462,7 +461,7 @@ function renderHabitatMarkers() {
       sites.clearLayers();habitatLayers.clear();
       const cells=new Map(), bounds=map.getBounds().pad(.1);
       for(const item of displayed){if(!bounds.contains(item.point))continue;const p=map.project(item.point,map.getZoom());const cell=Math.floor(p.x/44)+'/'+Math.floor(p.y/44);let c=cells.get(cell);if(!c){c={items:[],lat:0,lng:0};cells.set(cell,c);}const ll=L.latLng(item.point);c.items.push(item);c.lat+=ll.lat;c.lng+=ll.lng;}
-      for(const c of cells.values()){const n=c.items.length;if(n===1){const item=c.items[0],category=habitatCategory(item),color=({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category]||habitatColors[category];L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false}).addTo(sites).bindTooltip(habitatName(item)).on('click',e=>showHabitat(item,e.originalEvent?.target));}else{const center=[c.lat/n,c.lng/n];L.marker(center,{icon:L.divIcon({className:'habitat-cluster',html:'<span>'+n+'</span>',iconSize:[38,38],iconAnchor:[19,19]}),bubblingMouseEvents:false,title:n+' '+(language==='de'?'Habitate':'habitats')}).addTo(sites).on('click',()=>map.setView(center,Math.min(14,map.getZoom()+2)));}}
+      for(const c of cells.values()){const n=c.items.length;if(n===1){const item=c.items[0],category=habitatCategory(item),color=({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category]||habitatColors[category];L.marker(item.point,{icon:L.divIcon({className:'habitat-symbol',html:habitatSymbol(category,color),iconSize:[24,24],iconAnchor:[12,12]}),bubblingMouseEvents:false}).addTo(sites).bindTooltip(habitatName(item)).on('click',e=>showHabitat(item,e.originalEvent?.target));}else{const center=[c.lat/n,c.lng/n];L.marker(center,{icon:L.divIcon({className:'habitat-cluster',html:'<span>'+n+'</span>',iconSize:[38,38],iconAnchor:[19,19]}),bubblingMouseEvents:false,title:n+' '+(t('ui.app.habitats'))}).addTo(sites).on('click',()=>map.setView(center,Math.min(14,map.getZoom()+2)));}}
       continue;
     }
     if(!habitatLayers.size)sites.clearLayers();
@@ -558,9 +557,9 @@ function renderHabitatResults() {
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
-  if (habitatResults.catalogUnavailable) $('habitat-status').textContent = language === 'de' ? 'Für diesen Suchbereich sind keine Habitatkatasterdaten verfügbar oder sie konnten nicht geladen werden.' : 'No habitat catalog data available for this search area, or the data could not be loaded.';
+  if (habitatResults.catalogUnavailable) $('habitat-status').textContent = t('ui.app.noHabitatCatalogDataAvailableForThisSearchAreaOrTheData');
   if (habitatItems.length) {
-    $('habitat-status').textContent = `${format(habitatItems.length,0)} ${language === 'de' ? 'potenzielle Habitate im Suchradius' : 'potential habitats within search radius'}${limited ? (language === 'de' ? ' · Daten unvollständig' : ' · incomplete data') : ''}`;
+    $('habitat-status').textContent = `${format(habitatItems.length,0)} ${t('ui.app.potentialHabitatsWithinSearchRadius')}${limited ? (t('ui.app.ncompleteData')) : ''}`;
     $('habitats').closest('details').open = true;
   }
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
@@ -614,7 +613,7 @@ async function showHabitat(item,trigger) {
   const gpsDistance = node('p');
   gpsDistance.setAttribute('role','status');
   const targetNotice = node('p');
-  const navigate = node('a',language === 'de' ? 'Hierhin navigieren' : 'Navigate here','habitat-navigation-link');
+  const navigate = node('a',t('ui.app.navigateHere'),'habitat-navigation-link');
   navigate.target = '_blank';
   navigate.rel = 'noopener noreferrer';
   let gpsStatus = '';
@@ -805,8 +804,8 @@ function route() {
   }
 }
 
-function gpsNotice(control,message,error=true){const parent=control.closest('dialog[open]')||document.querySelector('dialog[open]')||document.body;document.querySelectorAll('.gps-notice').forEach(n=>n.remove());if(!message)return;const n=node('div',message,'gps-notice');n.setAttribute('role',error?'alert':'status');if(error){const close=node('button','×');close.type='button';close.setAttribute('aria-label',language==='de'?'Schließen':'Close');close.onclick=()=>n.remove();n.append(close);}parent.append(n);}
-function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const de=language==='de';const title=node('h2',de?'Standort freigeben':'Allow location');const copy=node('p',de?'MorelScout benötigt deinen Standort, um dich auf der Karte zu positionieren.':'MorelScout needs your location to position you on the map.');const yes=node('button',de?'Standort freigeben':'Allow location');const no=node('button',de?'Nicht jetzt':'Not now');yes.type=no.type='button';no.className='secondary';d.append(title,copy,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
+function gpsNotice(control,message,error=true){const parent=control.closest('dialog[open]')||document.querySelector('dialog[open]')||document.body;document.querySelectorAll('.gps-notice').forEach(n=>n.remove());if(!message)return;const n=node('div',message,'gps-notice');n.setAttribute('role',error?'alert':'status');if(error){const close=node('button','×');close.type='button';close.setAttribute('aria-label',t('ui.app.close'));close.onclick=()=>n.remove();n.append(close);}parent.append(n);}
+function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const title=node('h2',t('gps.consent'));const copy=node('p',t('gps.consentCopy'));const yes=node('button',t('gps.consent'));const no=node('button',t('gps.notNow'));yes.type=no.type='button';no.className='secondary';d.append(title,copy,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
 document.querySelectorAll('[data-gps]').forEach(control => {
   const request = () => {
     const search = control.dataset.gps !== 'journal';
@@ -817,7 +816,7 @@ document.querySelectorAll('[data-gps]').forEach(control => {
     }
     control.disabled = true;
     control.setAttribute('aria-busy','true');
-    gpsNotice(control,language==='de'?'Standort wird ermittelt …':'Locating …',false);
+    gpsNotice(control,t('ui.app.locating'),false);
     if(control.dataset.gps !== 'radar') status.textContent = t('gps.loading');
     navigator.geolocation.getCurrentPosition(({coords}) => {
       const position = [coords.latitude, coords.longitude];
@@ -843,14 +842,14 @@ document.querySelectorAll('[data-gps]').forEach(control => {
       control.removeAttribute('aria-busy');
     }, error => {
       if(error.code===1){try{localStorage.removeItem('morelscout-gps-consent');}catch{}}
-      const french=String(navigator.language||'').toLowerCase().startsWith('fr');
+      const french=language === 'fr';
       const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-      const message=error.code===1?(apple?(french?'Localisation refusée. Réglages > Confidentialité et sécurité > Service de localisation > Sites web Safari : autoriser pendant l’utilisation. Vérifiez aussi les réglages du site dans Safari. Ouvrez MorelScout dans Safari et réessayez.':language==='de'?'Standort verweigert. iPhone: Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites: Beim Verwenden erlauben. Auch die Website-Einstellungen in Safari prüfen. MorelScout direkt in Safari öffnen und erneut versuchen.':'Location denied. iPhone: Settings → Privacy & Security → Location Services → Safari Websites: While Using. Check Safari website settings too. Open MorelScout in Safari and retry.'):(language==='de'?'Standort verweigert. Android: App-Info des Browsers → Berechtigungen → Standort erlauben. Auch die Website-Berechtigung im Browser prüfen.':'Location denied. Check browser app permissions and website location permissions.')):error.code===3?(language==='de'?'Zeitüberschreitung. Bitte im Freien erneut versuchen.':'Location timed out. Try again outdoors.'):(language==='de'?'Standort derzeit nicht verfügbar. Bitte Ortungsdienste prüfen.':'Location unavailable. Check location services.');
+      const message=error.code===1?(apple?(french?'Localisation refusée. Réglages > Confidentialité et sécurité > Service de localisation > Sites web Safari : autoriser pendant l’utilisation. Vérifiez aussi les réglages du site dans Safari. Ouvrez MorelScout dans Safari et réessayez.':t('ui.app.locationDeniedIphoneSettingsPrivacySecurityLocationServ')):(t('ui.app.locationDeniedCheckBrowserAppPermissionsAndWebsiteLocat'))):error.code===3?(t('ui.app.locationTimedOutTryAgainOutdoors')):(t('ui.app.locationUnavailableCheckLocationServices'));
       gpsNotice(control,message);
       if(status)status.textContent=message;
       control.disabled = false;
       control.removeAttribute('aria-busy');
-      const notice=document.querySelector('.gps-notice');if(notice){const retry=node('button',String(navigator.language||'').startsWith('fr')?'Réessayer':language==='de'?'Erneut versuchen':'Retry');retry.type='button';retry.className='gps-retry';retry.onclick=()=>{notice.remove();request();};notice.append(retry);}
+      const notice=document.querySelector('.gps-notice');if(notice){const retry=node('button',language === 'fr'?'Réessayer':t('ui.app.retry'));retry.type='button';retry.className='gps-retry';retry.onclick=()=>{notice.remove();request();};notice.append(retry);}
     }, {timeout:25000, maximumAge:30000,enableHighAccuracy:false});
   };
   control.onclick=()=>{let accepted=false;try{accepted=localStorage.getItem('morelscout-gps-consent')==='1';}catch{}if(accepted)request();else gpsConsent(request);};
@@ -887,7 +886,7 @@ $('radius').oninput = event => {
 
 };
 
-$('radar-refresh').textContent=language==='de'?'Radar aktualisieren':'Refresh radar';
+$('radar-refresh').textContent=t('ui.app.refreshRadar');
 $('radar-refresh').onclick=()=>scanHabitats(false);
 $('scan').onclick = () => {
   if($('radar-map-modal').open){if(!habitatsVisible && (!habitatResults || habitatResults.catalogUnavailable)){scanHabitats(false);return;}habitatsVisible=!habitatsVisible;syncHabitatToggle();return;}
@@ -917,7 +916,7 @@ async function scanHabitats(fit,retain=false) {
   const progress = $('habitat-progress');
   $('scan').disabled = true;
   $('scan').setAttribute('aria-busy','true');
-  progress.textContent = language === 'de' ? 'Habitate werden analysiert …' : 'Analyzing habitats …';
+  progress.textContent = t('ui.app.analyzingHabitats');
   try {
     if (fit && activeMap === 'radar' && maps.radar?.circle) {
       maps.radar.map.fitBounds(maps.radar.circle.getBounds(),{padding:[14,14],animate:false});
@@ -942,7 +941,7 @@ async function scanHabitats(fit,retain=false) {
     if(!retain) habitatsVisible = false;
     syncHabitatToggle();
     console.warn('Habitat search failed',error.message);
-    status.textContent = language === 'de' ? 'Habitatkataster konnte nicht ausgewertet werden.' : 'Habitat catalog analysis failed.';
+    status.textContent = t('ui.app.habitatCatalogAnalysisFailed');
   } finally {
     if (!scanController) {
       progress.textContent = '';
@@ -1095,7 +1094,7 @@ function renderSpecies(filter = lexiconFilter) {
   }
 
   const choices=speciesForFilter(filter);
-  $('lexicon-count').textContent=choices.length+' '+(language==='de'?'Arten':'species');
+  $('lexicon-count').textContent=choices.length+' '+(t('ui.app.species'));
   $('species').replaceChildren(...choices
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
@@ -1133,7 +1132,7 @@ function renderSpecies(filter = lexiconFilter) {
       detail.hidden = true;
       detail.append(...content);
       toggle.onclick = () => {
-        const back=button('‹ '+(language==='de'?'Artenlexikon':'Species guide'),()=>{renderSpecies(lexiconFilter);$('arten').scrollIntoView({block:'start'});},'lexicon-back');
+        const back=button('‹ '+(t('ui.app.speciesGuide')),()=>{renderSpecies(lexiconFilter);$('arten').scrollIntoView({block:'start'});},'lexicon-back');
         const heading=node('header','','lexicon-detail-heading');heading.append(back,node('h1',name),node('em',latin));
         const galleryEl=detail.querySelector('.lexicon-gallery');
         if(galleryEl){
@@ -1184,19 +1183,18 @@ function renderEntryMarkers(layers) {
 
 function renderJournalPreview(){}
 let journalShowAll=false;
-const jtr=(de,en)=>language==='de'?de:en;
 function journalFilterOptions(id,values,label){const select=$(id),old=select.value;select.replaceChildren(new Option(label,''),...values.map(([value,name])=>new Option(name,value)));if([...select.options].some(o=>o.value===old))select.value=old;}
 function renderJournalSeason(finds){
   const host=$('journal-season-content');if(!host)return;
-  $('journal-season-title').textContent=jtr('Meine Pilzsaison','My mushroom season');
+  $('journal-season-title').textContent=t('ui.app.myMushroomSeason');
   const current=String(new Date().getFullYear()), years=[...new Set([current,...finds.map(e=>e.date.slice(0,4))])].sort().reverse();
   const previous=host.querySelector('select')?.value;
-  const select=node('select');select.setAttribute('aria-label',jtr('Pilzjahr','Year'));for(const y of years)select.add(new Option(y,y));select.value=years.includes(previous)?previous:current;
+  const select=node('select');select.setAttribute('aria-label',t('ui.app.year'));for(const y of years)select.add(new Option(y,y));select.value=years.includes(previous)?previous:current;
   const content=node('div');const draw=()=>{const rows=finds.filter(e=>e.date.startsWith(select.value+'-'));const months=Array(12).fill(0),sites=new Map();for(const e of rows){const m=Number(e.date.slice(5,7))-1;if(m>=0&&m<12)months[m]++;const key=e.lat+','+e.lon;sites.set(key,(sites.get(key)||0)+1);}
-  const metrics=node('div','','journal-season-metrics');for(const [v,l] of [[rows.length,jtr('Funde','Finds')],[new Set(rows.map(e=>speciesForName(e.kind)??e.kind.trim().toLowerCase()).filter(Boolean)).size,jtr('Pilzarten','Species')],[sites.size,jtr('Fundorte','Locations')]]){const tile=node('div');tile.append(node('strong',String(v)),node('small',l));metrics.append(tile);}
+  const metrics=node('div','','journal-season-metrics');for(const [v,l] of [[rows.length,t('ui.app.finds')],[new Set(rows.map(e=>speciesForName(e.kind)??e.kind.trim().toLowerCase()).filter(Boolean)).size,t('ui.app.species2')],[sites.size,t('ui.app.locations')]]){const tile=node('div');tile.append(node('strong',String(v)),node('small',l));metrics.append(tile);}
   const chart=node('div','','journal-month-chart');const max=Math.max(1,...months);months.forEach((v,i)=>{const label=new Intl.DateTimeFormat(locale,{month:'short'}).format(new Date(2026,i,1));const col=node('div');const bar=node('span','','journal-month-bar');bar.style.height=Math.max(2,v/max*100)+'px';if(v===max&&v>0)bar.classList.add('peak');col.title=label+': '+v;col.setAttribute('aria-label',col.title);col.append(node('small',String(v)),bar,node('small',label.slice(0,1)));chart.append(col);});
   const first=rows.filter(e=>['yellow','black','half'].includes(speciesForName(e.kind))||/morchel/i.test(e.kind)&&!/lorchel|becherling/i.test(e.kind)).sort((a,b)=>a.date.localeCompare(b.date))[0];const best=Math.max(...months);const bestMonths=months.map((v,i)=>v===best&&v>0?new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1)):null).filter(Boolean);
-  const highlights=node('div','','journal-season-highlights');for(const [label,value] of [[jtr('Erfolgreichster Monat','Best month'),best?bestMonths.join(', ')+' · '+best:'–'],[jtr('Erster Morchelfund','First morel find'),first?displayDate(first.date):'–'],[jtr('Erfolgreichster Fundort','Best location'),sites.size?Math.max(...sites.values())+' '+jtr('dokumentierte Funde','recorded finds'):'–']]){const line=node('div');const glyph=node('span','','journal-highlight-icon');glyph.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+['<path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>','<path d="M20 9c0 6-8 12-8 12S4 15 4 9a8 8 0 1 1 16 0Z"/><circle cx="12" cy="9" r="3"/>'][highlights.children.length]+'</svg>';const copy=node('div');copy.append(node('strong',label),node('small',value));line.append(glyph,copy);highlights.append(line);}content.replaceChildren(metrics,node('h3',jtr('Funde im Jahresverlauf','Finds by month')),chart,node('h3',jtr('Persönliche Highlights','Personal highlights')),highlights);};select.onchange=draw;host.replaceChildren(select,content);draw();
+  const highlights=node('div','','journal-season-highlights');for(const [label,value] of [[t('ui.app.bestMonth'),best?bestMonths.join(', ')+' · '+best:'–'],[t('ui.app.firstMorelFind'),first?displayDate(first.date):'–'],[t('ui.app.bestLocation'),sites.size?Math.max(...sites.values())+' '+t('ui.app.recordedFinds'):'–']]){const line=node('div');const glyph=node('span','','journal-highlight-icon');glyph.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+['<path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>','<path d="M20 9c0 6-8 12-8 12S4 15 4 9a8 8 0 1 1 16 0Z"/><circle cx="12" cy="9" r="3"/>'][highlights.children.length]+'</svg>';const copy=node('div');copy.append(node('strong',label),node('small',value));line.append(glyph,copy);highlights.append(line);}content.replaceChildren(metrics,node('h3',t('ui.app.findsByMonth')),chart,node('h3',t('ui.app.personalHighlights')),highlights);};select.onchange=draw;host.replaceChildren(select,content);draw();
 }
 function renderEntries() {
   renderEntryMarkers(Object.values(maps));
@@ -1211,12 +1209,12 @@ function renderEntries() {
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
   $('journal-count-visits').textContent=format(finds.reduce((sum,e)=>sum+e.count,0),0);
   try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);}catch(error){console.error('Achievement rendering failed',error);}
-  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),jtr('Alle Arten','All species'));
-  journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),jtr('Alle Jahre','All years'));
-  journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),jtr('Alle Monate','All months'));
+  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),t('ui.app.allSpecies'));
+  journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),t('ui.app.allYears'));
+  journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),t('ui.app.allMonths'));
   const filtered=finds.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
   $('journal-show-all').hidden=filtered.length<=3;
-  $('journal-show-all').textContent=journalShowAll?jtr('Weniger anzeigen','Show less'):jtr('Alle Funde anzeigen','Show all finds');
+  $('journal-show-all').textContent=journalShowAll?t('ui.app.showLess'):t('ui.app.showAllFinds');
   $('entries').replaceChildren(...(journalShowAll?filtered:filtered.slice(0,3)).map(entry => {
     const actions = node('div', '', 'actions');
     if(!entry.communityOwner&&entry.visibility==='private')actions.append(button(t('journal.edit'), () => startEditing(entry)),button(t('journal.delete'), () => deleteEntry(entry)));
@@ -1230,7 +1228,7 @@ function renderEntries() {
       node('p', [displayDate(entry.date), age, quantity('journal.specimens', entry.count), entry.visibility === 'private' ? t('journal.private') : t('journal.localDraft')].join(' · ')),
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
       ...[entry.habitat, entry.plants, entry.notes].filter(Boolean).map(value => node('p', value)),
-      ...(entry.environment?[node('p', (language==='fr'?'Données modélisées':language==='en'?'Modelled environmental data':'Modellierte Umweltdaten')+' · Open-Meteo'),node('p',Object.entries({air:'Air °C',soil:'Soil °C',moisture:'m³/m³',rain7:'7d mm',rain14:'14d mm',rain30:'30d mm',elevation:'m'}).filter(([k])=>Number.isFinite(entry.environment[k])).map(([k,label])=>label+': '+format(entry.environment[k],2)).join(' · '))]:[]),
+      ...(entry.environment?[node('p', (language==='fr'?'Données modélisées':t('ui.app.modelledEnvironmentalData'))+' · Open-Meteo'),node('p',Object.entries({air:'Air °C',soil:'Soil °C',moisture:'m³/m³',rain7:'7d mm',rain14:'14d mm',rain30:'30d mm',elevation:'m'}).filter(([k])=>Number.isFinite(entry.environment[k])).map(([k,label])=>label+': '+format(entry.environment[k],2)).join(' · '))]:[]),
 
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
@@ -1304,10 +1302,14 @@ $('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.h
 $('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
 $('journal-map-close').onclick=()=>$('journal-map-dialog').close();
 $('journal-map-dialog').addEventListener('close',()=>{$('journal-preview-open').focus();});
-$('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?jtr('Karte verkleinern','Shrink map'):jtr('Fundkarte öffnen','Open find map'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
+$('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?t('ui.app.shrinkMap'):t('ui.app.openFindMap'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
 for(const id of ['journal-filter-kind','journal-filter-year','journal-filter-month'])$(id).onchange=()=>{journalShowAll=false;renderEntries();};
 $('journal-show-all').onclick=()=>{journalShowAll=!journalShowAll;renderEntries();};
-if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':language==='fr'?'Sporophores':'Fruit bodies','journal-new-entry':'+ Record a find','journal-legend-label':'Map legend','journal-preview-label':'Open find map','journal-map-close-label':'Back to journal','journal-list-title':'My finds'}))$(id).textContent=label;}
+if (language !== 'de') {
+  for (const id of ['new-title', 'new-subtitle', 'new-tagline', 'label-finds', 'label-sites', 'label-species', 'label-visits', 'new-entry', 'legend-label', 'preview-label', 'map-close-label', 'list-title']) {
+    $('journal-'+id).textContent = t('journal.dashboard.'+id);
+  }
+}
 journal.onsubmit = async event => {
   event.preventDefault();
   const data = new FormData(journal);
@@ -1333,15 +1335,15 @@ journal.onsubmit = async event => {
       if (!entry.kind) throw new Error(t('journal.needKind'));
       if (entry.count < 1) throw new Error(t('outcome.needCount'));
     }
-    if(!validCoordinates([(fields.lat.value===''?NaN:Number(fields.lat.value)),(fields.lon.value===''?NaN:Number(fields.lon.value))]))throw Error(locationText('Ungültiger Fundort','Invalid location','Lieu invalide'));
-    const quality=findLocationQuality(entry,entries);if(quality.flags.length&&!await appConfirm(locationText('Standort prüfen: mögliche Doppelmeldung, ungenaues GPS, historischer GPS-Punkt oder geänderter Fundort. Trotzdem privat speichern?','Check location: possible duplicate, inaccurate GPS, historical GPS or changed location. Save anyway?','Vérifiez le lieu : doublon possible, GPS imprécis, historique ou modifié. Enregistrer quand même ?')))return;
-    if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':language==='en'?'Future find date is invalid':'Funddatum darf nicht in der Zukunft liegen');
+    if(!validCoordinates([(fields.lat.value===''?NaN:Number(fields.lat.value)),(fields.lon.value===''?NaN:Number(fields.lon.value))]))throw Error(t('ui.app.invalidLocation'));
+    const quality=findLocationQuality(entry,entries);if(quality.flags.length&&!await appConfirm(t('ui.app.checkLocationPossibleDuplicateInaccurateGpsHistoricalGp')))return;
+    if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':t('ui.app.futureFindDateIsInvalid'));
     entry.environment=previous?.date===entry.date&&previous.lat===entry.lat&&previous.lon===entry.lon?previous.environment:null;
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
     if(entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     const wantsPublic=data.get('publishChoice')==='public';
-    if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(locationText('Öffentliche Meldungen sind derzeit nicht verfügbar. Bitte privat speichern.','Public reporting is currently unavailable. Save privately.','Publication indisponible. Enregistrez en privé.'));if(!speciesForName(entry.kind))throw Error(locationText('Diese Pilzart kann noch nicht veröffentlicht werden.','This species cannot yet be published.','Cette espèce ne peut pas encore être publiée.'));}
+    if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(t('ui.app.publicReportingIsCurrentlyUnavailableSavePrivately'));if(!speciesForName(entry.kind))throw Error(t('ui.app.thisSpeciesCannotYetBePublished'));}
     if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;if(wantsPublic)await shareEntry(entry.id,speciesForName(entry.kind));}
   } catch (error) {
     $('journal-status').textContent = error.message;
@@ -1395,7 +1397,7 @@ function sharingControls(entry) {
   }
   const label = node('label',t('community.pickSpecies'));
   const species = node('select');
-  for (const [code,variant] of Object.entries(communitySpecies)) species.add(new Option((variant.label==='Gemeldetes Habitat'?locationText('Gemeldetes Habitat','Reported habitat','Habitat signalé'):t(variant.label)),code));
+  for (const [code,variant] of Object.entries(communitySpecies)) species.add(new Option((variant.label==='Gemeldetes Habitat'?t('ui.app.reportedHabitat'):t(variant.label)),code));
   species.value = speciesForName(entry.kind) ?? '';
   label.append(species);
   const share = button(t(entry.communityOwner ? 'community.update' : 'community.share'),() => shareEntry(entry.id,species.value));
@@ -1441,7 +1443,7 @@ async function shareEntry(id, code) {
 
 async function deleteEntry(entry) {
   if(entry.communityOwner||entry.visibility!=='private')return;
-  if (!await appConfirm(locationText('Dieser Fund wird dauerhaft aus deinem Fundbuch entfernt.','This find will be permanently removed from your journal.','Cette trouvaille sera définitivement supprimée de votre carnet.'),true)) return;
+  if (!await appConfirm(t('ui.app.thisFindWillBePermanentlyRemovedFromYourJournal'),true)) return;
   if (entry.communityOwner) {
     if (!communitySession || entry.communityOwner !== communitySession.userId) {
       $('journal-status').textContent = t('community.deleteNeedsOwner');
@@ -1490,12 +1492,12 @@ function initializeCommunity() {
   }
   const status = $('community-account-status');
   const habitatStatus=node('p','','habitat-report-status');habitatStatus.setAttribute('role','status');
-  const habitatButton=button(locationText('Habitat am Suchpunkt melden','Report habitat at search point','Signaler un habitat au point de recherche'),async()=>{
+  const habitatButton=button(t('ui.app.reportHabitatAtSearchPoint'),async()=>{
     habitatButton.disabled=true;
     try{
       const account=await habitatAccount();
       const session=account?{token:account.token,userId:account.id}:communitySession;
-      if(!session){habitatStatus.textContent=locationText('Bitte zuerst im Profil anmelden.','Please sign in via your profile.','Connectez-vous dans votre profil.');return;}
+      if(!session){habitatStatus.textContent=t('ui.app.pleaseSignInViaYourProfile');return;}
       const coords=[...(radarCursor||point)];
       const details=await new Promise(resolve=>{
         const dialog=node('dialog');dialog.className='habitat-report-dialog';dialog.setAttribute('aria-label','Habitat kartieren');dialog.style.cssText='position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:20px;padding:18px;z-index:9999;box-shadow:0 20px 70px #0009;';
@@ -1510,11 +1512,11 @@ function initializeCommunity() {
         form.onsubmit=e=>{e.preventDefault();const selected=types.filter(x=>x.checked).map(x=>x.value);if(!selected.length){message.textContent='Bitte mindestens einen Habitattyp auswählen.';return;}result={types:selected,groups:groups.filter(x=>x.checked).map(x=>x.value),observation:notes.value.trim()};dialog.close();};
         dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});dialog.showModal();
       });if(!details)return;
-      habitatStatus.textContent=locationText('Habitat wird gespeichert …','Saving habitat …','Enregistrement …');
+      habitatStatus.textContent=t('ui.app.savingHabitat');
       await habitatApi('/rest/v1/rpc/publish_habitat_precise',{token:session.token,body:{report_ref:crypto.randomUUID(),latitude:Number(coords[0].toFixed(4)),longitude:Number(coords[1].toFixed(4)),find_date:clock(),...details}});
-      habitatStatus.textContent=locationText('Habitat erfolgreich gemeldet.','Habitat reported.','Habitat signalé.');
+      habitatStatus.textContent=t('ui.app.habitatReported');
       const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));await refreshPublicFindings(radar);}
-    }catch(error){habitatStatus.textContent=locationText('Meldung fehlgeschlagen: ','Report failed: ','Échec : ')+error.message;}
+    }catch(error){habitatStatus.textContent=t('ui.app.reportFailed')+error.message;}
     finally{habitatButton.disabled=false;}
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
   if (!communityEnabled) status.textContent = t('community.disabled');
@@ -1550,31 +1552,30 @@ function initializeCommunity() {
 
 function syncOtherKind(){const show=fields.kind.value==='other';$('other-kind-label').hidden=!show;fields.otherKind.disabled=!show;}
 function initObservationForm() {
-  const tr=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
-  const heading=(de,en,fr)=>node('h3',tr(de,en,fr));
-  const field=(key,label,options)=>{const wrap=node('label');wrap.append(node('span',label));const input=node(options?'select':'input');input.name=key;if(options){input.add(new Option('–',''));for(const [v,de,en,fr] of options)input.add(new Option(tr(de,en,fr),v));}wrap.append(input);return wrap;};
+  const optionLabel = value => t('journal.option.'+value);
+  const field=(key,label,options)=>{const wrap=node('label');wrap.append(node('span',label));const input=node(options?'select':'input');input.name=key;if(options){input.add(new Option('–',''));for(const value of options)input.add(new Option(optionLabel(value),value));}wrap.append(input);return wrap;};
   const extra=node('div');extra.style.cssText='display:grid;gap:12px';
-  extra.append(heading('Habitat und Entwicklung','Habitat and development','Habitat et développement'),
-  field('soilType',tr('Bodenbeschaffenheit','Soil type','Type de sol'),[['calcareous','Kalkhaltig','Calcareous','Calcaire'],['loam','Lehmig','Loamy','Limoneux'],['sand','Sandig','Sandy','Sableux'],['clay','Tonig','Clay','Argileux'],['other','Sonstiges','Other','Autre']]),
-  field('aspect',tr('Hangexposition','Slope aspect','Exposition'),[['N','Norden','North','Nord'],['NE','Nordosten','Northeast','Nord-est'],['E','Osten','East','Est'],['SE','Südosten','Southeast','Sud-est'],['S','Süden','South','Sud'],['SW','Südwesten','Southwest','Sud-ouest'],['W','Westen','West','Ouest'],['NW','Nordwesten','Northwest','Nord-ouest']].concat([['flat','Eben','Flat','Plat']])),
-  field('trees',tr('Begleitbäume','Associated trees','Arbres associés')),
-  field('development',tr('Entwicklungsstadium','Development stage','Stade de développement'),[['young','Jung','Young','Jeune'],['mature','Ausgewachsen','Mature','Mature'],['old','Überständig','Old','Vieilli']]),
-  field('moisture',tr('Beobachtete Bodenfeuchtigkeit','Observed soil moisture','Humidité observée'),[['dry','Trocken','Dry','Sec'],['moist','Feucht','Moist','Humide'],['wet','Nass','Wet','Mouillé']]),
-  field('event',tr('Blühstadium / Saisonanzeiger','Phenological indicator','Indicateur phénologique'),[['sloeBloom','Schlehenblüte','Blackthorn bloom','Floraison du prunellier'],['stoneBloom','Kirschblüte','Cherry bloom','Floraison du cerisier'],['pearBloom','Birnenblüte','Pear bloom','Floraison du poirier'],['appleStart','Beginn Apfelblüte','Apple bloom begins','Début floraison du pommier'],['appleFull','Apfelvollblüte','Full apple bloom','Pleine floraison du pommier'],['appleEnd','Ende Apfelblüte','End apple bloom','Fin floraison du pommier'],['garlicBloom','Bärlauchblüte','Wild garlic bloom','Floraison ail des ours'],['ashLeaves','Eschenblätter','Ash leaves','Feuilles de frêne']]));
+  extra.append(
+  field('soilType',t('ui.app.soilType'),['calcareous','loam','sand','clay','other']),
+  field('aspect',t('ui.app.slopeAspect'),['N','NE','E','SE','S','SW','W','NW'].concat(['flat'])),
+  field('trees',t('ui.app.associatedTrees')),
+  field('development',t('ui.app.developmentStage'),'young'),
+  field('moisture',t('ui.app.observedSoilMoisture'),'dry'),
+  field('event',t('ui.app.phenologicalIndicator'),['sloeBloom','stoneBloom','pearBloom','appleStart','appleFull','appleEnd','garlicBloom','ashLeaves']));
   const development=extra.querySelector('[name="development"]').closest('label');
   const habitat=fields.habitat;
   const habitatLabel=habitat.closest('label');
   const choices=node('div');choices.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
-  const habitatOptions=[['orchard','Streuobstwiese','Orchard','Verger'],['floodplain','Auwald','Floodplain forest','Forêt alluviale'],['deciduous','Laubwald','Deciduous forest','Forêt feuillue'],['mixed','Mischwald','Mixed forest','Forêt mixte'],['edge','Waldrand','Forest edge','Lisière'],['path','Wegrand','Path edge','Bord de chemin'],['gravel','Kalkschotterweg','Limestone gravel path','Chemin calcaire'],['birch','Birkenbestand','Birch stand','Bouleaux'],['poplar','Pappelbestand','Poplar stand','Peupleraie'],['ditch','Waldgraben','Forest ditch','Fossé forestier'],['meadow','Wiese','Meadow','Prairie'],['garden','Garten / Park','Garden / park','Jardin / parc']];
+  const habitatOptions=['orchard','floodplain','deciduous','mixed','edge','path','gravel','birch','poplar','ditch','meadow','garden'];
   const syncHabitat=()=>{const values=habitat.value.split(';').map(v=>v.trim());for(const b of choices.querySelectorAll('button')){const active=values.includes(b.dataset.habitat);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-  for(const [id,de,en,fr] of habitatOptions){const b=node('button',tr(de,en,fr));b.type='button';b.dataset.habitat=id;b.style.cssText='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';b.onclick=()=>{const values=habitat.value.split(';').map(v=>v.trim()).filter(Boolean);habitat.value=(values.includes(id)?values.filter(v=>v!==id):[...values,id]).join('; ');habitat.dispatchEvent(new Event('input',{bubbles:true}));};choices.append(b);}
+  for(const id of habitatOptions){const b=node('button',optionLabel(id));b.type='button';b.dataset.habitat=id;b.style.cssText='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';b.onclick=()=>{const values=habitat.value.split(';').map(v=>v.trim()).filter(Boolean);habitat.value=(values.includes(id)?values.filter(v=>v!==id):[...values,id]).join('; ');habitat.dispatchEvent(new Event('input',{bubbles:true}));};choices.append(b);}
   habitat.before(choices);habitatLabel.after(development);
-  habitat.placeholder=tr('Sonstiges Habitat (optional)','Other habitat (optional)','Autre habitat (facultatif)');
-  const habitatPicker=node('details');habitatPicker.style.cssText='border:1px solid #526b55;border-radius:10px;padding:10px';const habitatSummary=node('summary',tr('Habitate auswählen','Select habitats','Choisir les habitats'));habitatPicker.append(habitatSummary);choices.before(habitatPicker);habitatPicker.append(choices);habitat.addEventListener('input',()=>{habitatSummary.textContent=habitat.value?habitatOptions.filter(o=>habitat.value.split(';').map(v=>v.trim()).includes(o[0])).map(o=>tr(o[1],o[2],o[3])).join(', ')||tr('Habitate auswählen','Select habitats','Choisir les habitats'):tr('Habitate auswählen','Select habitats','Choisir les habitats');});habitat.addEventListener('input',syncHabitat);journal.addEventListener('reset',()=>queueMicrotask(syncHabitat));journal.addEventListener('morel-habitat-refresh',syncHabitat);syncHabitat();
-  const optional=node('details');optional.style.cssText='border:1px solid #526b55;border-radius:12px;padding:12px;margin:8px 0';optional.append(node('summary',tr('Freiwillige Zusatzangaben','Optional details','Informations facultatives')));
-  extra.querySelector('h3')?.remove();optional.append(fields.plants.closest('label'),extra,fields.notes.closest('label'));development.after(optional);
+  habitat.placeholder=t('ui.app.otherHabitatOptional');
+  const habitatPicker=node('details');habitatPicker.style.cssText='border:1px solid #526b55;border-radius:10px;padding:10px';const habitatSummary=node('summary',t('ui.app.selectHabitats'));habitatPicker.append(habitatSummary);choices.before(habitatPicker);habitatPicker.append(choices);habitat.addEventListener('input',()=>{habitatSummary.textContent=habitat.value?habitatOptions.filter(o=>habitat.value.split(';').map(v=>v.trim()).includes(o)).map(optionLabel).join(', ')||t('ui.app.selectHabitats'):t('ui.app.selectHabitats');});habitat.addEventListener('input',syncHabitat);journal.addEventListener('reset',()=>queueMicrotask(syncHabitat));journal.addEventListener('morel-habitat-refresh',syncHabitat);syncHabitat();
+  const optional=node('details');optional.style.cssText='border:1px solid #526b55;border-radius:12px;padding:12px;margin:8px 0';optional.append(node('summary',t('ui.app.optionalDetails')));
+  optional.append(fields.plants.closest('label'),extra,fields.notes.closest('label'));development.after(optional);
   const coordinateFields=fields.lat.closest('.fields');const manual=coordinateFields;for(const input of [fields.lat,fields.lon]){input.closest('label').hidden=true;input.closest('label').style.display='none';input.type='hidden';}const locationStatus=node('p');locationStatus.id='find-location-quality';locationStatus.setAttribute('role','status');manual.before(locationStatus);showLocationEvidence();
-  const mapButton=node('button',tr('Fundort auf Karte wählen','Choose location on map','Choisir sur la carte'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();manual.before(mapButton);
+  const mapButton=node('button',t('ui.app.chooseLocationOnMap'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();manual.before(mapButton);
   fields.count.min='1';
   const photo=fields.photos.closest('label');journal.querySelector('h2').after(photo);
 
@@ -1590,16 +1591,16 @@ function initObservationForm() {
     select.hidden=true;select.style.display='none';select.after(row);select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(refresh));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(refresh));refresh();
   }
   // Native select boxes keep single-choice fields compact.
-  fields.kind.insertBefore(new Option(tr('Pilzart auswählen','Select species','Choisir une espèce'),''),fields.kind.firstChild);fields.kind.required=true;fields.kind.value='';
+  fields.kind.insertBefore(new Option(t('ui.app.selectSpecies'),''),fields.kind.firstChild);fields.kind.required=true;fields.kind.value='';
   const vegetation=fields.plants, tree=fields.trees;
   vegetation.closest('label').querySelector('span').removeAttribute('data-i18n');
-  vegetation.closest('label').querySelector('span').textContent=tr('Begleitvegetation','Associated vegetation','Végétation associée');
+  vegetation.closest('label').querySelector('span').textContent=t('ui.app.associatedVegetation');
   tree.closest('label').hidden=true;tree.closest('label').style.display='none';
   const vegRow=node('div');vegRow.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
-  const vegOptions=[['Esche','Ash','Frêne'],['Apfelbaum','Apple tree','Pommier'],['Pappel','Poplar','Peuplier'],['Wildkirsche','Wild cherry','Merisier'],['Birke','Birch','Bouleau'],['Schlehe','Blackthorn','Prunellier'],['Bärlauch','Wild garlic','Ail des ours'],['Schlüsselblume','Primrose','Primevère'],['Scharbockskraut','Lesser celandine','Ficaire'],['Buschwindröschen','Wood anemone','Anémone des bois'],['Knabenkraut','Orchid','Orchis'],['Löwenzahn','Dandelion','Pissenlit']];
+  const vegOptions=['Esche','Apfelbaum','Pappel','Wildkirsche','Birke','Schlehe','Bärlauch','Schlüsselblume','Scharbockskraut','Buschwindröschen','Knabenkraut','Löwenzahn'];
   const refreshVeg=()=>{const values=vegetation.value.split(';').map(v=>v.trim());for(const b of vegRow.children){const active=values.includes(b.dataset.value);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-  for(const [de,en,fr] of vegOptions){const b=node('button',tr(de,en,fr));b.type='button';b.dataset.value=de;b.style.cssText=chipStyle;b.onclick=()=>{const values=vegetation.value.split(';').map(v=>v.trim()).filter(Boolean);vegetation.value=(values.includes(de)?values.filter(v=>v!==de):[...values,de]).join('; ');vegetation.dispatchEvent(new Event('input',{bubbles:true}));};vegRow.append(b);}
-  vegetation.before(vegRow);const vegPicker=node('details');vegPicker.style.cssText='border:1px solid #526b55;border-radius:10px;padding:10px';vegPicker.append(node('summary',tr('Begleitvegetation auswählen','Select vegetation','Choisir la végétation')));vegRow.before(vegPicker);vegPicker.append(vegRow);vegetation.addEventListener('input',refreshVeg);journal.addEventListener('reset',()=>queueMicrotask(refreshVeg));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(refreshVeg));refreshVeg();
+  for(const de of vegOptions){const b=node('button',optionLabel(de));b.type='button';b.dataset.value=de;b.style.cssText=chipStyle;b.onclick=()=>{const values=vegetation.value.split(';').map(v=>v.trim()).filter(Boolean);vegetation.value=(values.includes(de)?values.filter(v=>v!==de):[...values,de]).join('; ');vegetation.dispatchEvent(new Event('input',{bubbles:true}));};vegRow.append(b);}
+  vegetation.before(vegRow);const vegPicker=node('details');vegPicker.style.cssText='border:1px solid #526b55;border-radius:10px;padding:10px';vegPicker.append(node('summary',t('ui.app.selectVegetation')));vegRow.before(vegPicker);vegPicker.append(vegRow);vegetation.addEventListener('input',refreshVeg);journal.addEventListener('reset',()=>queueMicrotask(refreshVeg));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(refreshVeg));refreshVeg();
   // Uniform expandable selection controls; keep canonical values in the original inputs.
   function unifyPicker(picker,row,input,options,placeholder){
     const summary=picker.querySelector('summary');
@@ -1607,14 +1608,14 @@ function initObservationForm() {
     summary.style.cssText='padding:13px 12px;min-height:48px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere';
     row.style.cssText='display:grid;grid-template-columns:1fr;gap:4px;padding:8px;margin:0';
     for(const b of row.querySelectorAll('button')){b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';}
-    const custom=node('input');custom.type='text';custom.placeholder=tr('Sonstiges (optional)','Other (optional)','Autre (facultatif)');custom.style.cssText='margin:8px;width:calc(100% - 16px)';
+    const custom=node('input');custom.type='text';custom.placeholder=t('ui.app.otherOptional');custom.style.cssText='margin:8px;width:calc(100% - 16px)';
     input.hidden=true;input.style.display='none';picker.append(custom);
     const refresh=()=>{const values=input.value.split(';').map(v=>v.trim()).filter(Boolean);summary.textContent=values.map(v=>options.find(o=>o[0]===v)?.[1]||v).join(', ')||placeholder;custom.value=values.filter(v=>!options.some(o=>o[0]===v)).join('; ');};
     custom.addEventListener('change',()=>{input.value=[...input.value.split(';').map(v=>v.trim()).filter(v=>options.some(o=>o[0]===v)),...custom.value.split(';').map(v=>v.trim()).filter(Boolean)].join('; ');input.dispatchEvent(new Event('input',{bubbles:true}));});
     input.addEventListener('input',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));refresh();
   }
-  unifyPicker(habitatPicker,choices,habitat,habitatOptions.map(([id,de,en,fr])=>[id,tr(de,en,fr)]),tr('Habitate auswählen','Select habitats','Choisir les habitats'));
-  unifyPicker(vegPicker,vegRow,vegetation,vegOptions.map(([de,en,fr])=>[de,tr(de,en,fr)]),tr('Begleitvegetation auswählen','Select vegetation','Choisir la végétation'));
+  unifyPicker(habitatPicker,choices,habitat,habitatOptions.map(value=>[value,optionLabel(value)]),t('ui.app.selectHabitats'));
+  unifyPicker(vegPicker,vegRow,vegetation,vegOptions.map(value=>[value,optionLabel(value)]),t('ui.app.selectVegetation'));
   for(const key of ['kind','development','soilType','aspect','moisture','event']){const select=fields[key];if(select){select.style.minHeight='48px';select.style.borderRadius='10px';}}
   for(const select of journal.querySelectorAll('select')){
     const multi=['soilType','event'].includes(select.name);if(multi){select.multiple=true;for(const o of select.options)if(!o.value)o.remove();}
@@ -1627,17 +1628,17 @@ function initObservationForm() {
     for(const option of select.options){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{if(multi)option.selected=!option.selected;else select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));if(!multi)picker.open=false;refresh();};row.append(b);}
     select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));select.addEventListener('invalid',()=>{picker.open=true;summary.focus();});refresh();
   }
-  const visibility=field('publishChoice',tr('Sichtbarkeit des Fundes','Find visibility','Visibilité de la trouvaille'));
+  const visibility=field('publishChoice',t('ui.app.findVisibility'));
   visibility.querySelector('input').remove();
   const choicesVisibility=node('div');choicesVisibility.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
   const hint=node('p');hint.style.fontSize='.85rem';
-  for(const [value,label] of [['private',tr('Privat','Private','Privé')],['public',tr('Öffentlich','Public','Public')]]){
+  for(const [value,label] of [['private',t('ui.app.private')],['public',t('ui.app.public')]]){
     const l=node('label');l.style.cssText='display:flex;align-items:center;gap:8px;border:1px solid #526b55;border-radius:10px;padding:12px';
     const radio=node('input');radio.type='radio';radio.name='publishChoice';radio.value=value;radio.defaultChecked=value==='private';l.append(radio,node('span',label));choicesVisibility.append(l);
   }
   visibility.append(choicesVisibility,hint);
   const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
-  const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?tr('Öffentliche Meldungen sind freiwillig, gerastert und können nicht regulär zurückgezogen werden.','Public reports are optional, gridded and cannot normally be withdrawn.','Les signalements sont facultatifs et approximatifs. Le retrait ordinaire est indisponible.'):tr('Der Pilzfund bleibt privat.','The find remains private.','La trouvaille reste privée.');submit.textContent=pub?tr('Fund veröffentlichen','Publish find','Publier la trouvaille'):tr('Fund speichern','Save find','Enregistrer');};
+  const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?t('ui.app.publicReportsAreOptionalGriddedAndCannotNormallyBeWithd'):t('ui.app.theFindRemainsPrivate');submit.textContent=pub?t('ui.app.publishFind'):t('ui.app.saveFind');};
   choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
   fields.kind.addEventListener('change',syncOtherKind);
   syncOtherKind();
@@ -1659,11 +1660,10 @@ $('radius').value = searchLocation.radius;
 initObservationForm();
 {
  const page=$('profil'), account=$('member-account'), awards=$('profile-achievements');
- const trp=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
  const settings=[...page.querySelectorAll(':scope > article')].filter(a=>a!==account&&a!==awards);
  const wrap=(article,label)=>{const d=node('details');d.className='card';d.style.cssText='margin:10px 0;padding:16px;background:#142e23';const title=node('summary');title.style.cssText='color:#e5c373;font-weight:700;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:12px;list-style:none';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',article===awards?'M7 3h10v7a5 5 0 0 1-10 0Z M7 5H3v3a4 4 0 0 0 4 4 M17 5h4v3a4 4 0 0 1-4 4 M12 15v5 M7 21h10':article.querySelector('#language')?'M3 5h12 M9 2v3 M5 5q1 7 9 10 M13 5Q12 12 3 16 M14 21l4-10 4 10 M16 17h4':article.classList.contains('community-panel')?'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M1 21v-3q7-8 14 0v3 M17 4a4 4 0 0 1 0 8 M17 15q6 0 6 6':'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6Z M8 12l3 3 5-6');svg.append(path);const caption=node('span',label);caption.style.flex='1';const arrow=node('span','›');arrow.style.cssText='font-size:1.5rem;line-height:1';d.addEventListener('toggle',()=>arrow.textContent=d.open?'⌄':'›');title.append(svg,caption,arrow);article.before(d);d.append(title,article);article.style.cssText='border:0;background:transparent;padding:14px 0 0;margin:0;box-shadow:none';return d;};
- wrap(awards,trp('Meine Erfolge','My achievements','Mes réussites'));
- for(const a of settings){const lang=a.querySelector('#language');const d=wrap(a,lang?trp('Sprache','Language','Langue'):a.classList.contains('community-panel')?trp('Community-Einstellungen','Community settings','Paramètres communautaires'):trp('Datenschutz & Daten','Privacy & data','Confidentialité et données'));if(lang){const value=node('span',trp('Deutsch','English','Français'));value.style.cssText='color:#b4c6b8;font-size:.8rem;font-weight:400';d.firstChild.insertBefore(value,d.firstChild.lastChild);}}
+ wrap(awards,t('ui.app.myAchievements'));
+ for(const a of settings){const lang=a.querySelector('#language');const d=wrap(a,lang?t('ui.app.language'):a.classList.contains('community-panel')?t('ui.app.communitySettings'):t('ui.app.privacyData'));if(lang){const value=node('span',languages[language].name);value.style.cssText='color:#b4c6b8;font-size:.8rem;font-weight:400';d.firstChild.insertBefore(value,d.firstChild.lastChild);}}
 
 }
 
@@ -1696,6 +1696,22 @@ languagePicker.onchange = async () => {
     $('language-status').hidden = false;
   }
 };
+
+const standalone = matchMedia('(display-mode: standalone)');
+let enteredTextThisVisit = false;
+document.addEventListener('input', event => {
+  if (event.target.matches?.('textarea, [contenteditable], input:not([type="range"])')) enteredTextThisVisit = true;
+});
+
+function refreshStandaloneLanguage() {
+  if (document.hidden || !(standalone.matches || navigator.standalone)) return;
+  // Defer a language change to the next launch if the user may have a draft open.
+  if (!journalDirty && !enteredTextThisVisit && currentLanguage() !== language) location.reload();
+}
+
+window.addEventListener('languagechange', refreshStandaloneLanguage);
+document.addEventListener('visibilitychange', refreshStandaloneLanguage);
+window.addEventListener('pageshow', refreshStandaloneLanguage);
 
 try { entries = readEntries(); }
 catch {
@@ -1806,7 +1822,16 @@ window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
 route();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(() => {
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration => {
+    let lastUpdate = 0;
+    const updateOnResume = () => {
+      if (document.hidden || Date.now() - lastUpdate < 60000) return;
+      lastUpdate = Date.now();
+      registration.update().catch(() => { /* Keep using the offline shell. */ });
+    };
+    if (standalone.matches || navigator.standalone) {
+      document.addEventListener('visibilitychange',updateOnResume);
+    }
     const warmPhotos = () => setTimeout(async () => {
       const registration = await navigator.serviceWorker.ready;
       registration.active?.postMessage('cache-original-photos');
@@ -1817,7 +1842,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Move the same live map and its controls into a top-layer dialog.
-{const control=$('radar-fullscreen'),frame=control.closest('.radar-map-frame'),dialog=$('radar-map-modal'),radar=$('radar'),radius=$('radius').closest('.radar-radius-overlay');const nodes=[frame,radius,$('habitat-panel'),$('radar').querySelector('.radar-search-card'),$('habitat-detail')];let slots=[];let previousOverflow='';const resize=(focusSearch=false)=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{const radarMap=maps.radar,map=radarMap?.map;if(!map)return;map.invalidateSize({pan:false});if(focusSearch&&dialog.open)map.setView(point,16,{animate:false});}));};const restore=()=>{if(!slots.length)return;for(const [el,slot] of slots)slot.replaceWith(el);slots=[];document.body.style.overflow=previousOverflow;control.setAttribute('aria-pressed','false');control.setAttribute('aria-label',language==='de'?'Karte vergrößern':'Expand map');control.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';resize();};control.onclick=()=>{if(dialog.open){dialog.close();return;}previousOverflow=document.body.style.overflow;slots=nodes.map(el=>{const slot=document.createComment('radar fullscreen slot');el.before(slot);return [el,slot];});dialog.append(frame);frame.append(radius);for(const el of nodes.slice(2))dialog.append(el);dialog.showModal();document.body.style.overflow='hidden';control.setAttribute('aria-pressed','true');control.setAttribute('aria-label',language==='de'?'Vollbild schließen':'Close fullscreen');control.textContent='✕';dialog.scrollTop=0;resize(true);};dialog.addEventListener('close',restore);window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});}
+{const control=$('radar-fullscreen'),frame=control.closest('.radar-map-frame'),dialog=$('radar-map-modal'),radar=$('radar'),radius=$('radius').closest('.radar-radius-overlay');const nodes=[frame,radius,$('habitat-panel'),$('radar').querySelector('.radar-search-card'),$('habitat-detail')];let slots=[];let previousOverflow='';const resize=(focusSearch=false)=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{const radarMap=maps.radar,map=radarMap?.map;if(!map)return;map.invalidateSize({pan:false});if(focusSearch&&dialog.open)map.setView(point,16,{animate:false});}));};const restore=()=>{if(!slots.length)return;for(const [el,slot] of slots)slot.replaceWith(el);slots=[];document.body.style.overflow=previousOverflow;control.setAttribute('aria-pressed','false');control.setAttribute('aria-label',t('ui.app.expandMap'));control.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';resize();};control.onclick=()=>{if(dialog.open){dialog.close();return;}previousOverflow=document.body.style.overflow;slots=nodes.map(el=>{const slot=document.createComment('radar fullscreen slot');el.before(slot);return [el,slot];});dialog.append(frame);frame.append(radius);for(const el of nodes.slice(2))dialog.append(el);dialog.showModal();document.body.style.overflow='hidden';control.setAttribute('aria-pressed','true');control.setAttribute('aria-label',t('ui.app.closeFullscreen'));control.textContent='✕';dialog.scrollTop=0;resize(true);};dialog.addEventListener('close',restore);window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});}
 
 // Viewport-based habitat browsing; coarse catalog cells avoid nationwide geometry downloads.
 var wideTimer,wideAbort,wideLayer,wideMap,wideManifests,wideOverview;
@@ -1838,22 +1863,21 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
  let pendingInstall=null,installedThisVisit=false;
  const installButton=node('button','MorelScout installieren');installButton.id='beta-install-button';installButton.type='button';
  installButton.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:12px 0;padding:12px 16px;border:1px solid #e8bc60;border-radius:14px;background:#e8bc60;color:#142a20;font-size:16px;font-weight:700;box-sizing:border-box;';
- const copy=language==='fr'?['Installer MorelScout','Installation','Fermer']:language==='en'?['Install MorelScout','Installation','Close']:['MorelScout installieren','Installation','Schließen'];
- installButton.textContent='↓  '+copy[0];
+ installButton.textContent='↓  '+t('install.button');
  const sync=()=>{installButton.hidden=installedThisVisit;installButton.style.display=installButton.hidden?'none':'flex';};
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstall=event;sync();});
  window.addEventListener('appinstalled',()=>{pendingInstall=null;installedThisVisit=true;sync();});
  media.addEventListener?.('change',sync);
  installButton.onclick=async()=>{
-   if(installed()){const d=node('dialog');d.style.cssText='background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:16px;padding:20px;max-width:85vw;';d.append(node('p',language==='fr'?'MorelScout est déjà installé.':language==='en'?'MorelScout is already installed.':'MorelScout ist bereits installiert.'),button(copy[2],()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return;}
+   if(installed()){const d=node('dialog');d.style.cssText='background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:16px;padding:20px;max-width:85vw;';d.append(node('p',t('install.alreadyInstalled')),button(t('common.close'),()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return;}
    if(pendingInstall){const prompt=pendingInstall;pendingInstall=null;try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted'){installedThisVisit=true;sync();}return;}catch(error){console.warn('Install prompt unavailable',error);}}
    const ua=navigator.userAgent;const ios=/iPad|iPhone|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const android=/Android/i.test(ua);const mac=/Macintosh|Mac OS X/i.test(ua);const safari=/Safari/i.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
-   const instructions=ios?['Öffne MorelScout in Safari.','Tippe auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).','Wähle „Zum Home-Bildschirm“ und bestätige mit „Hinzufügen“.']:android?['Öffne das Browser-Menü (⋮).','Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.','Bestätige die Installation.']:mac&&safari?['Öffne das Menü „Ablage“.','Wähle „Zum Dock hinzufügen“, sofern verfügbar.']:['Öffne das Browser-Menü oder suche das Installationssymbol in der Adressleiste.','Wähle „MorelScout installieren“ oder „Diese Website als App installieren“.','Falls diese Option fehlt, verwende einen Browser mit PWA-Unterstützung, beispielsweise Chrome oder Edge.'];
-   const english=ios?['Open MorelScout in Safari.','Tap Share (square with upward arrow).','Choose Add to Home Screen and confirm.']:android?['Open the browser menu (⋮).','Choose Install app or Add to Home screen.','Confirm.']:mac&&safari?['Open File.','Choose Add to Dock if available.']:['Open the browser menu or look for the install icon in the address bar.','Choose Install MorelScout or Install this site as an app.','If unavailable, try Chrome or Edge.'];
-   const french=ios?['Ouvrez MorelScout dans Safari.','Touchez Partager (carré avec flèche).','Choisissez Sur l’écran d’accueil et confirmez.']:android?['Ouvrez le menu du navigateur (⋮).','Choisissez Installer ou Ajouter à l’écran d’accueil.','Confirmez.']:mac&&safari?['Ouvrez le menu Fichier.','Choisissez Ajouter au Dock si disponible.']:['Ouvrez le menu du navigateur ou cherchez l’icône d’installation.','Choisissez Installer MorelScout.','Si indisponible, essayez Chrome ou Edge.'];
+   const instructions=ios?['iosOpen','iosShare','iosAdd']
+     :android?['androidMenu','androidAdd','androidConfirm']
+     :mac&&safari?['macMenu','macAdd']:['desktopMenu','desktopAdd','desktopFallback'];
    const dialog=node('dialog');dialog.style.cssText='width:min(90vw,420px);box-sizing:border-box;max-height:85dvh;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:18px;padding:22px;';
-   const heading=node('h2',copy[1]);heading.style.color='#e8bc60';const steps=node('ol');for(const line of language==='fr'?french:language==='en'?english:instructions){const li=node('li',line);li.style.margin='12px 0';steps.append(li);}
-   const close=button(copy[2],()=>dialog.close());close.style.cssText='width:100%;min-height:44px;background:#e8bc60;color:#142a20;border-radius:10px;font-weight:700;';dialog.append(heading,steps,close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+   const heading=node('h2',t('install.title'));heading.style.color='#e8bc60';const steps=node('ol');for(const step of instructions){const li=node('li',t('install.'+step));li.style.margin='12px 0';steps.append(li);}
+   const close=button(t('common.close'),()=>dialog.close());close.style.cssText='width:100%;min-height:44px;background:#e8bc60;color:#142a20;border-radius:10px;font-weight:700;';dialog.append(heading,steps,close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
  };
  document.querySelector('#start .home-hero')?.after(installButton);sync();
 }

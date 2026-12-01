@@ -1,3 +1,4 @@
+import {t as translateUi} from './i18n.js';
 import {morelPin} from './morel-pin.js';
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
 export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
@@ -8,19 +9,19 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
   const label=(a,b)=>de()?a:b;
   const status=document.createElement('span');
   status.setAttribute('role','status'); status.style.cssText='display:block;font-size:.8rem;margin:.35rem 0';
-  const panel=document.createElement('div'); panel.hidden=true; panel.className='radar-layer-panel'; const heading=document.createElement('h3');heading.className='radar-layer-title';const glyph=document.createElement('i');glyph.innerHTML=button.querySelector('svg').outerHTML;heading.append(glyph,document.createTextNode(label('Historische Fundnachweise','Historical records'))); status.className='radar-layer-count';
+  const panel=document.createElement('div'); panel.hidden=true; panel.className='radar-layer-panel'; const heading=document.createElement('h3');heading.className='radar-layer-title';const glyph=document.createElement('i');glyph.innerHTML=button.querySelector('svg').outerHTML;heading.append(glyph,document.createTextNode(translateUi('ui.historical-finds.historicalRecords'))); status.className='radar-layer-count';
   const species=document.createElement('select'), accuracy=document.createElement('select');
   const groups=[['all','Alle Arten','All species'],['yellow','Speisemorcheln','Yellow morels'],['black','Spitzmorcheln','Black morels'],['half','Käppchenmorchel','Half-free morel'],['bohemica','Böhmische Verpel','Wrinkled thimble-cap'],['conica','Fingerhutverpel','Thimble morel'],['cup','Morchelbecherling','Veined cup'],['other','Weitere Morcheln / unbestimmt','Other / unidentified morels']];
   const colors={yellow:'#ef2020',black:'#245ce5',half:'#20c83a',bohemica:'#f4b52e',conica:'#e05ac7',cup:'#875c38',other:'#858d89'};
   for(const [v,a,b] of groups) species.add(new Option(label(a,b),v));
   for(const [v,a,b] of [['all','Alle Genauigkeiten','All accuracies'],['25','Bis 25 m','Up to 25 m'],['500','Bis 500 m','Up to 500 m']]) accuracy.add(new Option(label(a,b),v));
-  species.setAttribute('aria-label',label('Pilzart','Species')); accuracy.setAttribute('aria-label',label('Standortgenauigkeit','Location accuracy'));
+  species.setAttribute('aria-label',translateUi('ui.forum-beta.species')); accuracy.setAttribute('aria-label',translateUi('ui.historical-finds.locationAccuracy'));
   const legend=document.createElement('div'); legend.className='history-legend'; for(const [v,a,b] of groups.slice(1)){const item=document.createElement('span');const dot=document.createElement('i');dot.className='history-pin-preview';dot.innerHTML=morelPin(L,colors[v],{dashed:true,kind:v==='other'?'other':'morel'}).options.html;item.append(dot,document.createTextNode(label(a,b)));legend.append(item);} const info=document.createElement('details');info.className='history-accuracy-info';
-  const summary=document.createElement('summary');summary.textContent=label('Was bedeuten die Genauigkeitskreise?','What do the uncertainty circles mean?');info.append(summary);
+  const summary=document.createElement('summary');summary.textContent=translateUi('ui.historical-finds.whatDoTheUncertaintyCirclesMean');info.append(summary);
   const illustration=document.createElement('div');illustration.className='history-accuracy-illustration';
-  illustration.innerHTML='<svg viewBox="0 0 300 135" role="img" aria-label="'+label('Schematischer Vergleich zweier Genauigkeitsradien','Schematic comparison of two uncertainty radii')+'"><rect width="300" height="135" rx="8" fill="#354a30"/><path d="M0 0H90L125 65 40 95 0 65Z M190 0H300V75L230 100Z M0 110L100 80 160 135H0Z" fill="#596b40"/><path d="M0 80Q100 30 180 75T300 45" stroke="#b3ac8d" stroke-width="2" fill="none"/><circle cx="75" cy="58" r="13" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/><circle cx="220" cy="58" r="49" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/>'+[75,220].map(x=>'<g transform="translate('+(x-12)+',29) scale(.8)">'+morelPin(L,'#ef2020',{dashed:true}).options.html+'</g>').join('')+'<rect x="24" y="111" width="102" height="19" rx="5" fill="#142a20"/><rect x="169" y="111" width="102" height="19" rx="5" fill="#142a20"/><text x="75" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 25 m</text><text x="220" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 500 m</text></svg>';
+  illustration.innerHTML='<svg viewBox="0 0 300 135" role="img" aria-label="'+translateUi('ui.historical-finds.schematicComparisonOfTwoUncertaintyRadii')+'"><rect width="300" height="135" rx="8" fill="#354a30"/><path d="M0 0H90L125 65 40 95 0 65Z M190 0H300V75L230 100Z M0 110L100 80 160 135H0Z" fill="#596b40"/><path d="M0 80Q100 30 180 75T300 45" stroke="#b3ac8d" stroke-width="2" fill="none"/><circle cx="75" cy="58" r="13" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/><circle cx="220" cy="58" r="49" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/>'+[75,220].map(x=>'<g transform="translate('+(x-12)+',29) scale(.8)">'+morelPin(L,'#ef2020',{dashed:true}).options.html+'</g>').join('')+'<rect x="24" y="111" width="102" height="19" rx="5" fill="#142a20"/><rect x="169" y="111" width="102" height="19" rx="5" fill="#142a20"/><text x="75" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 25 m</text><text x="220" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 500 m</text></svg>';
   info.append(illustration);
-  for(const value of [label('Schematische Darstellung (nicht maßstabsgetreu).','Schematic illustration (not to scale).'),label('Die Genauigkeitskreise zeigen die angegebene räumliche Unsicherheit historischer Fundnachweise. Je größer der Kreis, desto ungenauer ist die Standortangabe.','The circles show the reported spatial uncertainty of historical records. Larger circles indicate less precise locations.'),label('Die Kreise erscheinen beim Antippen eines Fundmarkers, sofern eine Standortunsicherheit angegeben ist. Sie kennzeichnen keine Wachstumsgebiete oder potenziellen Habitate.','Circles appear when a record is selected, if location uncertainty is available. They do not indicate growth areas or potential habitats.')]){const p=document.createElement('p');p.textContent=value;info.append(p);}
+  for(const value of [translateUi('ui.historical-finds.schematicIllustrationNotToScale'),translateUi('ui.historical-finds.theCirclesShowTheReportedSpatialUncertaintyOfHistorical'),translateUi('ui.historical-finds.circlesAppearWhenARecordIsSelectedIfLocationUncertainty')]){const p=document.createElement('p');p.textContent=value;info.append(p);}
   panel.append(heading,species,accuracy,legend,info,status); document.getElementById('habitat-panel').after(panel);
   const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(n.includes('bohemica'))return 'bohemica';if(n.includes('verpa conica'))return 'conica';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
   const get=async path=>{const response=await fetch(root+path);if(!response.ok)throw Error('GBIF catalog '+response.status);return response.json();};
@@ -28,23 +29,23 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
     const box=document.createElement('div');
     const line=(s,tag='div')=>{const e=document.createElement(tag);e.textContent=s;box.append(e);};
     line(r.acceptedScientificName||r.scientificName||r.species||'Morchella','strong');
-    line(label('Historischer GBIF-Nachweis','Historical GBIF record'));
-    line(label('Funddatum: ','Date: ')+(r.eventDate||r.year||'–'));
-    line(label('Standortunsicherheit: ','Location uncertainty: ')+(u===null?label('unbekannt','unknown'):u+' m'));
-    if(limited)line(label('Koordinatenqualität eingeschränkt; kein exakter Fundpunkt.','Limited coordinate quality; not an exact find location.'));
+    line(translateUi('ui.historical-finds.historicalGbifRecord'));
+    line(translateUi('ui.historical-finds.date')+(r.eventDate||r.year||'–'));
+    line(translateUi('ui.historical-finds.locationUncertainty')+(u===null?translateUi('ui.historical-finds.unknown'):u+' m'));
+    if(limited)line(translateUi('ui.historical-finds.limitedCoordinateQualityNotAnExactFindLocation'));
     const ds=manifest.datasets[r.datasetKey];line(ds?.citation?.text||ds?.title||r.datasetKey||'GBIF');
-    if(r.attribution?.recordedBy)line(label('Gemeldet von: ','Recorded by: ')+r.attribution.recordedBy);
+    if(r.attribution?.recordedBy)line(translateUi('ui.historical-finds.recordedBy')+r.attribution.recordedBy);
     line(r.license);
-    for(const [url,name] of [[r.licenseUrl,label('Lizenz','License')],[r.gbifUrl,label('Originalnachweis','Original record')]]){if(typeof url==='string'&&url.startsWith('https://')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;box.append(a,document.createElement('br'));}}
-    const navigate=document.createElement('a');navigate.className='find-navigation';navigate.textContent=label('Hierhin navigieren','Navigate here');navigate.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:Number(r.decimalLatitude)+','+Number(r.decimalLongitude),travelmode:'walking'});navigate.target='_blank';navigate.rel='noopener noreferrer';box.append(navigate);
-    line(label('Navigation zur gemeldeten Koordinate, nicht zwingend zum tatsächlichen Fundort.','Navigation to the reported coordinate, not necessarily the actual find location.'));
-    line(label('Fundnachweise sind keine Fundgarantie. Örtliche Betretungs- und Sammelregelungen beachten.','Find records do not guarantee future finds. Observe local access and collecting rules.'));
+    for(const [url,name] of [[r.licenseUrl,translateUi('ui.historical-finds.license')],[r.gbifUrl,translateUi('ui.historical-finds.originalRecord')]]){if(typeof url==='string'&&url.startsWith('https://')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;box.append(a,document.createElement('br'));}}
+    const navigate=document.createElement('a');navigate.className='find-navigation';navigate.textContent=translateUi('ui.app.navigateHere');navigate.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:Number(r.decimalLatitude)+','+Number(r.decimalLongitude),travelmode:'walking'});navigate.target='_blank';navigate.rel='noopener noreferrer';box.append(navigate);
+    line(translateUi('ui.historical-finds.navigationToTheReportedCoordinateNotNecessarilyTheActua'));
+    line(translateUi('ui.app.findRecordsDoNotGuaranteeFutureFindsObserveLocalAccessA'));
     return box;
   }
   async function refresh(){
     const token=++revision;if(!enabled){layer.clearLayers();return;}
 
-    status.textContent=label('Fundnachweise werden geladen …','Loading records …');
+    status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
       manifest ||= await get('manifest.json');
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
@@ -75,12 +76,12 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         if(items.length===1||map.getZoom()>=17){items.forEach(draw);continue;}
         const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
-        L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+label('Fundnachweise','records')}).addTo(next).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
+        L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
       }
       if(token!==revision||!enabled)return;
       layer.clearLayers();next.eachLayer(marker=>layer.addLayer(marker));
-      status.textContent=count+' '+label('historische Nachweise im Kartenausschnitt','historical records in map view')+(failed?label(' · Daten teilweise nicht geladen',' · some data unavailable'):'');
-    }catch(e){if(token===revision)status.textContent=label('Funddaten konnten nicht geladen werden.','Could not load records.');}
+      status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'');
+    }catch(e){if(token===revision)status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}
   }
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
   species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{if(enabled)refresh();});

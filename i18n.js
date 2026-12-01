@@ -1,21 +1,23 @@
 import de from './locales/de.js';
 import en from './locales/en.js';
+import fr from './locales/fr.js';
+import nl from './locales/nl.js';
+import pl from './locales/pl.js';
+import cs from './locales/cs.js';
+import da from './locales/da.js';
 
 export const languages = Object.freeze({
   de: {name:'Deutsch', locale:'de-DE', messages:de},
   en: {name:'English', locale:'en-GB', messages:en},
-  // Register a completed, reviewed catalog in each entry before enabling it.
-  fr: {name:'Français', locale:'fr-FR'},
-  it: {name:'Italiano', locale:'it-IT'},
-  pl: {name:'Polski', locale:'pl-PL'},
-  cs: {name:'Čeština', locale:'cs-CZ'},
-  es: {name:'Español', locale:'es-ES'},
+  fr: {name:'Français', locale:'fr-FR', messages:fr},
+  nl: {name:'Nederlands', locale:'nl-NL', messages:nl},
+  pl: {name:'Polski', locale:'pl-PL', messages:pl},
+  cs: {name:'Čeština', locale:'cs-CZ', messages:cs},
+  da: {name:'Dansk', locale:'da-DK', messages:da},
 });
 
 const preferenceKey = 'morelscout.language';
 const fallback = 'de';
-const browser = globalThis.navigator;
-const requestedLanguages = browser?.languages?.length ? browser.languages : [browser?.language].filter(Boolean);
 export const availableLanguages = Object.keys(languages).filter(code => {
   const catalog = languages[code].messages;
   return catalog && Object.keys(de).every(key => typeof catalog[key] === 'string' && catalog[key].trim());
@@ -32,8 +34,13 @@ function readPreference() {
   catch { return null; }
 }
 
+export function currentLanguage(browser = globalThis.navigator, storedPreference = readPreference()) {
+  const requested = [...(browser?.languages ?? []), browser?.language].filter(Boolean);
+  return selectLanguage(storedPreference, requested);
+}
+
 export const preference = readPreference();
-export const language = selectLanguage(preference, requestedLanguages);
+export const language = currentLanguage(globalThis.navigator, preference);
 export const locale = languages[language].locale;
 
 export function savePreference(code) {
