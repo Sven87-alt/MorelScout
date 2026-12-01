@@ -24,6 +24,21 @@ export async function fetchFindEnvironment(entry){
  const rain=n=>{const values=d?.precipitation_sum?.slice(-n)||[];return values.length===n&&values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0):null;};
  return normalizeEnvironment({source:'open-meteo',date,air:d?.temperature_2m_mean?.at(-1),soil:avg(hours.map(i=>(h.soil_temperature_0cm||h.soil_temperature_0_to_7cm||[])[i])),moisture:avg(hours.map(i=>(h.soil_moisture_0_to_1cm||h.soil_moisture_0_to_7cm||[])[i])),rain7:rain(7),rain14:rain(14),rain30:rain(30),elevation:data.elevation});
 }
+export function normalizeLocationEvidence(value){
+ const source=['gps','map','manual'].includes(value?.source)?value.source:'unknown';
+ return {source,accuracy:source==='gps'&&Number.isFinite(value?.accuracy)&&value.accuracy>=0?value.accuracy:null,capturedAt:typeof value?.capturedAt==='string'?value.capturedAt:null,changed:Boolean(value?.changed)};
+}
+export function findLocationQuality(entry,entries=[]){
+ const e=normalizeLocationEvidence(entry.locationEvidence),flags=[];
+ const duplicate=entries.some(x=>x.id!==entry.id&&x.date===entry.date&&x.kind===entry.kind&&Math.hypot((x.lat-entry.lat)*111000,(x.lon-entry.lon)*111000*Math.cos(entry.lat*Math.PI/180))<30);
+ if(duplicate)flags.push('possibleDuplicate');
+ if(e.changed)flags.push('locationChanged');
+ if(e.source==='gps'&&(!e.capturedAt||e.capturedAt.slice(0,10)!==entry.date))flags.push('historicalGps');
+ if(e.source==='gps'&&(e.accuracy===null||e.accuracy>100))flags.push('lowAccuracy');
+ let weight=e.source==='gps'&&e.accuracy!==null&&e.accuracy<=50&&!flags.includes('historicalGps')?(entry.photos?.length?0.8:0.6):e.source==='map'?(entry.photos?.length?0.5:0.3):0.2;
+ if(flags.length)weight=Math.min(weight,0.2);
+ return {weight,flags};
+}
 function normalize(entry) {
   if (!entry || !Number.isFinite(entry.lat) || !Number.isFinite(entry.lon)
     || Math.abs(entry.lat) > 90 || Math.abs(entry.lon) > 180 || typeof entry.kind !== 'string') {
@@ -34,6 +49,7 @@ function normalize(entry) {
     lat:entry.lat, lon:entry.lon, kind:entry.kind,
     outcome:visitOutcome(entry), observation:observationData(entry.observation),
     environment:normalizeEnvironment(entry.environment),
+    locationEvidence:normalizeLocationEvidence(entry.locationEvidence),
     date:typeof entry.date === 'string' ? entry.date : '',
     count:Number.isFinite(entry.count) ? Math.max(0, Math.floor(entry.count)) : 0,
     habitat:String(entry.habitat ?? ''), plants:String(entry.plants ?? ''), notes:String(entry.notes ?? ''),
