@@ -1201,7 +1201,7 @@ function renderEntries() {
   $('journal-show-all').textContent=journalShowAll?jtr('Weniger anzeigen','Show less'):jtr('Alle Funde anzeigen','Show all finds');
   $('entries').replaceChildren(...(journalShowAll?filtered:filtered.slice(0,3)).map(entry => {
     const actions = node('div', '', 'actions');
-    actions.append(button(t('journal.edit'), () => startEditing(entry)), button(t('journal.delete'), () => deleteEntry(entry)));
+    if(!entry.communityOwner&&entry.visibility==='private')actions.append(button(t('journal.edit'), () => startEditing(entry)),button(t('journal.delete'), () => deleteEntry(entry)));
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - 30);
     const age = entry.date < cutoff.toLocaleDateString('sv-SE') ? t('journal.historical') : t('public.current');
@@ -1322,7 +1322,9 @@ journal.onsubmit = async event => {
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
     if(entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
-    if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;}
+    const wantsPublic=data.get('publishChoice')==='public';
+    if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(locationText('Öffentliche Meldungen sind derzeit nicht verfügbar. Bitte privat speichern.','Public reporting is currently unavailable. Save privately.','Publication indisponible. Enregistrez en privé.'));if(!entry.photos.length)throw Error(locationText('Für öffentliche Meldungen ist ein Foto erforderlich.','A photo is required.','Une photo est requise.'));if(!speciesForName(entry.kind))throw Error(locationText('Diese Pilzart kann noch nicht veröffentlicht werden.','This species cannot yet be published.','Cette espèce ne peut pas encore être publiée.'));}
+    if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;if(wantsPublic)await shareEntry(entry.id,speciesForName(entry.kind));}
   } catch (error) {
     $('journal-status').textContent = error.message;
   } finally {
@@ -1362,6 +1364,7 @@ function addOptions(select, variants, prefix, empty = false) {
 
 function sharingControls(entry) {
   const wrapper = node('div');
+  if(entry.communityOwner||entry.visibility!=='private')return wrapper;
   if (!communitySession) {
     const link = node('a',t('community.signInHint'));
     link.href = '#profil';
@@ -1405,11 +1408,13 @@ async function shareEntry(id, code) {
   await runCommunityAction('journal-status',async session => {
     const entry = entries.find(item => item.id === id);
     if (!entry || visitOutcome(entry) !== 'found' || (entry.communityOwner && entry.communityOwner !== session.userId)) return;
+    if(!entry.photos.length)throw Error('Photo required');
     const ref = await reportReference(id,session.userId);
     // Preserve the account association before attempting the remote write. A
     // timeout can follow a committed release, so a retry uses the same reference.
     if (!commitEntries(entries.map(item => item.id === id ? {...item, communityOwner:session.userId} : item),'')) return;
     await publishReport(session.token,ref,code,entry.lat,entry.lon);
+    commitEntries(entries.map(item=>item.id===id?{...item,visibility:'approximate'}:item),'');
     refreshVisibleCommunity();
     $('journal-status').textContent = t('community.saved');
     await loadOwnedReports();
@@ -1417,6 +1422,7 @@ async function shareEntry(id, code) {
 }
 
 async function deleteEntry(entry) {
+  if(entry.communityOwner||entry.visibility!=='private')return;
   if (!confirm(t('journal.confirmDelete'))) return;
   if (entry.communityOwner) {
     if (!communitySession || entry.communityOwner !== communitySession.userId) {
@@ -1443,23 +1449,7 @@ function renderCommunityAccount() {
   if (!ownedReports.length) list.append(node('p',t('community.none')));
   for (const report of ownedReports) {
     const title = [report.german_name,report.scientific_name,t('community.grid',{region:report.region})].join(' · ');
-    list.append(node('p',title),button(t('community.withdraw'),async () => {
-      if (!confirm(t('community.confirmWithdraw'))) return;
-      await runCommunityAction('community-account-status',async session => {
-        await withdrawReport(session.token,report.entry_ref);
-        ownedReports = ownedReports.filter(item => item.entry_ref !== report.entry_ref);
-        const ownerEntries = entries.filter(item => item.communityOwner === session.userId);
-        for (const entry of ownerEntries) {
-          if (await reportReference(entry.id,session.userId) !== report.entry_ref) continue;
-          const next = entries.map(item => item.id === entry.id ? {...item,communityOwner:undefined} : item);
-          commitEntries(next,'');
-          break;
-        }
-        renderCommunityAccount();
-        refreshVisibleCommunity();
-        $('community-account-status').textContent = t('community.withdrawn');
-      });
-    }));
+    list.append(node('p',title));
   }
 }
 
@@ -1591,6 +1581,18 @@ function initObservationForm() {
     for(const option of select.options){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));if(!multi)picker.open=false;refresh();};row.append(b);}
     select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));select.addEventListener('invalid',()=>{picker.open=true;summary.focus();});refresh();
   }
+  const visibility=field('publishChoice',tr('Sichtbarkeit des Fundes','Find visibility','Visibilité de la trouvaille'));
+  visibility.querySelector('input').remove();
+  const choicesVisibility=node('div');choicesVisibility.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  const hint=node('p');hint.style.fontSize='.85rem';
+  for(const [value,label] of [['private',tr('Privat','Private','Privé')],['public',tr('Öffentlich','Public','Public')]]){
+    const l=node('label');l.style.cssText='display:flex;align-items:center;gap:8px;border:1px solid #526b55;border-radius:10px;padding:12px';
+    const radio=node('input');radio.type='radio';radio.name='publishChoice';radio.value=value;radio.defaultChecked=value==='private';l.append(radio,node('span',label));choicesVisibility.append(l);
+  }
+  visibility.append(choicesVisibility,hint);
+  const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
+  const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?tr('Öffentliche Meldungen benötigen ein Foto und können nicht regulär zurückgezogen werden.','Public reports require a photo and cannot normally be withdrawn.','Une photo est requise. Le retrait ordinaire est indisponible.'):tr('Der Pilzfund bleibt privat.','The find remains private.','La trouvaille reste privée.');submit.textContent=pub?tr('Fund veröffentlichen','Publish find','Publier la trouvaille'):tr('Fund speichern','Save find','Enregistrer');};
+  choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
   fields.kind.addEventListener('change',syncOtherKind);
   syncOtherKind();
 }
