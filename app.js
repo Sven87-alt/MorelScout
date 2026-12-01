@@ -1137,12 +1137,12 @@ function renderEntryMarkers(layers) {
     layer.entries.clearLayers();
     layer.zero?.clearLayers();
     const places = new Map();
-    for (const entry of entries) {
+    for (const entry of entries.filter(e=>visitOutcome(e)==='found')) {
       const key = entry.lat + '/' + entry.lon;
       if (!places.has(key)) places.set(key,[]);
       places.get(key).push(entry.id);
     }
-    entries.forEach(entry => {
+    entries.filter(e=>visitOutcome(e)==='found').forEach(entry => {
       const outcome = visitOutcome(entry);
       if (outcome === 'none' && !layer.zero) return;
       const species = communitySpecies[speciesForName(entry.kind)];
@@ -1185,12 +1185,12 @@ function renderEntries() {
   $('journal-count-finds').textContent = format(finds.length,0);
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
-  $('journal-count-visits').textContent=format(entries.filter(e=>visitOutcome(e)!=='unvisited').length,0);
+  $('journal-count-visits').textContent=format(finds.reduce((sum,e)=>sum+e.count,0),0);
   try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);}catch(error){console.error('Achievement rendering failed',error);}
   journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),jtr('Alle Arten','All species'));
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),jtr('Alle Jahre','All years'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),jtr('Alle Monate','All months'));
-  const filtered=entries.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
+  const filtered=finds.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
   $('journal-show-all').hidden=filtered.length<=3;
   $('journal-show-all').textContent=journalShowAll?jtr('Weniger anzeigen','Show less'):jtr('Alle Funde anzeigen','Show all finds');
   $('entries').replaceChildren(...(journalShowAll?filtered:filtered.slice(0,3)).map(entry => {
@@ -1233,6 +1233,7 @@ function startEditing(entry) {
   journalDirty = false;
   journal.reset();
   for (const key of ['date','count','habitat','plants','notes']) fields[key].value = entry[key];
+  for(const key of ['soilType','aspect','trees','development','moisture','event']) if(fields[key]) fields[key].value=entry.observation?.[key]??'';
   fields.kind.value = speciesForName(entry.kind) ?? 'other';
   fields.otherKind.value = speciesForName(entry.kind) ? '' : entry.kind;
   syncOtherKind();
@@ -1276,7 +1277,7 @@ $('journal-map-dialog').addEventListener('close',()=>{$('journal-preview-open').
 $('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?jtr('Karte verkleinern','Shrink map'):jtr('Fundkarte öffnen','Open find map'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
 for(const id of ['journal-filter-kind','journal-filter-year','journal-filter-month'])$(id).onchange=()=>{journalShowAll=false;renderEntries();};
 $('journal-show-all').onclick=()=>{journalShowAll=!journalShowAll;renderEntries();};
-if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':'Search records','journal-new-entry':'+ Record a find','journal-legend-label':'Map legend','journal-preview-label':'Open find map','journal-map-close-label':'Back to journal','journal-list-title':'My finds'}))$(id).textContent=label;}
+if(language!=='de'){for(const [id,label] of Object.entries({'journal-new-title':'My journal','journal-new-subtitle':'Your personal mushroom journal.','journal-new-tagline':'Record, analyse and rediscover finds.','journal-label-finds':'Finds','journal-label-sites':'Sites','journal-label-species':'Species','journal-label-visits':language==='fr'?'Sporophores':'Fruit bodies','journal-new-entry':'+ Record a find','journal-legend-label':'Map legend','journal-preview-label':'Open find map','journal-map-close-label':'Back to journal','journal-list-title':'My finds'}))$(id).textContent=label;}
 journal.onsubmit = async event => {
   event.preventDefault();
   const data = new FormData(journal);
@@ -1290,7 +1291,7 @@ journal.onsubmit = async event => {
     const entry = {
       id:entryId || crypto.randomUUID(),
       date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
-      outcome:previous && visitOutcome(previous)!=='found' && Number(data.get('count'))===0 ? visitOutcome(previous) : 'found', observation:previous?.observation ?? {},
+      outcome:'found', observation:observationData({...previous?.observation,...Object.fromEntries(['soilType','aspect','trees','development','moisture','event'].map(k=>[k,data.get(k)]))}),
       count:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
       visibility:previous?.visibility ?? 'private',
@@ -1494,6 +1495,22 @@ function initializeCommunity() {
 
 function syncOtherKind(){const show=fields.kind.value==='other';$('other-kind-label').hidden=!show;fields.otherKind.disabled=!show;}
 function initObservationForm() {
+  const tr=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
+  const heading=(de,en,fr)=>node('h3',tr(de,en,fr));
+  const field=(key,label,options)=>{const wrap=node('label');wrap.append(node('span',label));const input=node(options?'select':'input');input.name=key;if(options){input.add(new Option('–',''));for(const [v,de,en,fr] of options)input.add(new Option(tr(de,en,fr),v));}wrap.append(input);return wrap;};
+  const extra=node('div');extra.style.cssText='display:grid;gap:12px';
+  extra.append(heading('Habitat und Entwicklung','Habitat and development','Habitat et développement'),
+  field('soilType',tr('Bodenbeschaffenheit','Soil type','Type de sol'),[['calcareous','Kalkhaltig','Calcareous','Calcaire'],['loam','Lehmig','Loamy','Limoneux'],['sand','Sandig','Sandy','Sableux'],['clay','Tonig','Clay','Argileux'],['other','Sonstiges','Other','Autre']]),
+  field('aspect',tr('Hangexposition','Slope aspect','Exposition'),['N','NE','E','SE','S','SW','W','NW'].map(v=>[v,v,v,v]).concat([['flat','Eben','Flat','Plat']])),
+  field('trees',tr('Begleitbäume','Associated trees','Arbres associés')),
+  field('development',tr('Entwicklungsstadium','Development stage','Stade de développement'),[['young','Jung','Young','Jeune'],['mature','Ausgewachsen','Mature','Mature'],['old','Überständig','Old','Vieilli']]),
+  field('moisture',tr('Beobachtete Bodenfeuchtigkeit','Observed soil moisture','Humidité observée'),[['dry','Trocken','Dry','Sec'],['moist','Feucht','Moist','Humide'],['wet','Nass','Wet','Mouillé']]),
+  field('event',tr('Blühstadium / Saisonanzeiger','Phenological indicator','Indicateur phénologique'),[['sloeBloom','Schlehenblüte','Blackthorn bloom','Floraison du prunellier'],['stoneBloom','Kirschblüte','Cherry bloom','Floraison du cerisier'],['pearBloom','Birnenblüte','Pear bloom','Floraison du poirier'],['appleStart','Beginn Apfelblüte','Apple bloom begins','Début floraison du pommier'],['appleFull','Apfelvollblüte','Full apple bloom','Pleine floraison du pommier'],['appleEnd','Ende Apfelblüte','End apple bloom','Fin floraison du pommier'],['garlicBloom','Bärlauchblüte','Wild garlic bloom','Floraison ail des ours'],['ashLeaves','Eschenblätter','Ash leaves','Feuilles de frêne']]));
+  fields.notes.closest('label').before(extra);
+  const mapButton=node('button',tr('Fundort auf Karte wählen','Choose location on map','Choisir sur la carte'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();fields.lat.closest('.fields').after(mapButton);
+  fields.count.min='1';
+  const photo=fields.photos.closest('label');journal.querySelector('h2').after(photo);
+
 
   
   for(const [code,variant] of Object.entries(communitySpecies)) fields.kind.add(new Option(t(variant.label),code));
@@ -1503,7 +1520,7 @@ function initObservationForm() {
 }
 
 function refreshSeason() {
-  updateSeason({point,finds:entries,radius:searchLocation.radius,visible:activeMap === 'radar'});
+  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,visible:activeMap === 'radar'});
 }
 
 function renderLocalRadar() {
