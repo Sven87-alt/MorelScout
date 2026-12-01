@@ -620,12 +620,12 @@ async function showHabitat(item,trigger) {
   status.setAttribute('role','status');
   const type = node('p');
   const explanation = node('p');
-  const interested = node('p');
+  const interested = node('p','','habitat-species-value');const speciesLabel=node('p',language==='de'?'Potenzielle Morchelvorkommen':language==='fr'?'Morilles potentielles':'Potential morels','habitat-species-label');
   const distance = node('p');
-  const gpsDistance = node('p');
+  const gpsDistance = node('p','','habitat-distance-value');
   gpsDistance.setAttribute('role','status');
   const targetNotice = node('p');
-  const navigate = node('a',t('ui.app.navigateHere'),'habitat-navigation-link');
+  const navigate = node('a',language==='de'?'➤  Navigation starten':language==='fr'?'➤  Démarrer la navigation':'➤  Start navigation','habitat-navigation-link');
   navigate.target = '_blank';
   navigate.rel = 'noopener noreferrer';
   let gpsStatus = '';
@@ -654,9 +654,7 @@ async function showHabitat(item,trigger) {
     updateGpsDistance();
   };
   const updateGpsDistance = () => {
-    gpsDistance.textContent = gpsStatus || (currentGps
-      ? format(distanceKm(currentGps,item.point))+' km '+(language==='de'?'entfernt':language==='fr'?'de distance':'away')
-      : t('habitat.navigationGps'));
+    const km=currentGps?distanceKm(currentGps,item.point):null;gpsDistance.hidden=km===null;gpsDistance.textContent=km===null?'':(km<1?Math.round(km*1000)+' m':format(km)+' km')+' '+(language==='de'?'entfernt':language==='fr'?'de distance':'away');if(gpsStatus)status.textContent=gpsStatus;
   };
   const updateDetails = () => {
     const category = habitatCategory(item);
@@ -666,7 +664,7 @@ async function showHabitat(item,trigger) {
     explanation.textContent = t('habitat.guide.'+reason);
     const species = habitatSpeciesByCategory[category];
     interested.hidden = !species;
-    interested.textContent = species ? (language==='de'?'Potenzielle Morchelvorkommen: ':language==='fr'?'Morilles potentielles : ':'Potential morels: ')+species.map(code=>t(communitySpecies[code].label)).join(' · ') : '';
+    speciesLabel.hidden=!species;interested.textContent = species ? species.map(code=>t(communitySpecies[code].label)).join(' · ') : '';
     distance.textContent = t('habitat.searchDistance',{distance:format(item.km)});
   };
   const source = item.catalogSource;
@@ -697,7 +695,7 @@ async function showHabitat(item,trigger) {
   const header = node('header','','habitat-detail-header');
   const glyph=node('span');const category=habitatCategory(item);glyph.innerHTML=habitatSymbol(category,({orchard:'#ff9b43',floodplain:'#25d9ca',transition:'#c19aff',birch:'#b9e65b'})[category]||habitatColors[category]);const heading=node('div');heading.append(title);if(habitatLabel(item))heading.append(node('small',habitatLabel(item)));header.append(glyph,heading,close);
   const panel = node('article','','card');
-  const extra=node('details');extra.append(node('summary','Weitere Informationen'),type,explanation,distance,targetNotice,sourceLabel,status,locate,save);actions.replaceChildren(navigate);panel.append(header,interested,gpsDistance,extra,actions);
+  const extra=node('details');extra.append(node('summary','Weitere Informationen'),type,explanation,distance,targetNotice,sourceLabel,status,locate,save);actions.replaceChildren(navigate);panel.append(header,speciesLabel,interested,gpsDistance,extra,actions);
   updateDetails();
   updateNavigation();
   detail.replaceChildren(panel);
