@@ -1615,8 +1615,8 @@ initObservationForm();
  const page=$('profil'), account=$('member-account'), awards=$('profile-achievements');
  const trp=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
  const settings=[...page.querySelectorAll(':scope > article')].filter(a=>a!==account&&a!==awards);
- const wrap=(article,label)=>{const d=node('details');d.className='card';d.style.cssText='margin:10px 0;padding:16px;background:#142e23';const title=node('summary',label);title.style.cssText='color:#e5c373;font-weight:700;cursor:pointer';article.before(d);d.append(title,article);article.style.cssText='border:0;background:transparent;padding:14px 0 0;margin:0;box-shadow:none';return d;};
- wrap(awards,trp('Erfolge & Profilabzeichen','Achievements & badges','Succès et badges'));
+ const wrap=(article,label)=>{const d=node('details');d.className='card';d.style.cssText='margin:10px 0;padding:16px;background:#142e23';const title=node('summary',label);title.style.cssText='color:#e5c373;font-weight:700;cursor:pointer;padding:4px 0';article.before(d);d.append(title,article);article.style.cssText='border:0;background:transparent;padding:14px 0 0;margin:0;box-shadow:none';return d;};
+ wrap(awards,trp('Meine Erfolge','My achievements','Mes réussites'));
  for(const a of settings){wrap(a,a.querySelector('h2,label')?.textContent||trp('Einstellungen','Settings','Paramètres'));}
 
 }
