@@ -326,9 +326,9 @@ function renderPublicMarkers() {
     publicSites.clearLayers();reportedHabitats?.clearLayers();
     for(const row of publicHabitats){
       const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
-      const popup=node('div','','find-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Rastermeldung – kein bestätigter Fund.'));
+      const popup=node('div','','find-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Habitatmeldung – kein bestätigter Fund.'));
       const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
-      L.marker(cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).bindPopup(popup);
+      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).bindPopup(popup);
     }
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
@@ -361,7 +361,7 @@ async function refreshPublicFindings(map) {
     return;
   }
   try {
-    const habitats=await habitatApi('/rest/v1/rpc/community_habitat_feed',{body:habitatBounds(map.getBounds())});if(run!==publicRun)return;publicHabitats=habitats;renderPublicMarkers();renderReportedHabitatLegend();const rows=await getCommunity(map.getBounds()).catch(()=>[]);
+    const habitats=await habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:habitatBounds(map.getBounds())});if(run!==publicRun)return;publicHabitats=habitats;renderPublicMarkers();renderReportedHabitatLegend();const rows=await getCommunity(map.getBounds()).catch(()=>[]);
     if (run !== publicRun) return;
     publicRows=rows;publicHabitats=habitats;renderPublicMarkers();renderReportedHabitatLegend();
     communityStatus(rows.length === 200 ? t('public.limit',{count:format(rows.length,0)}) : '');
@@ -1502,16 +1502,16 @@ function initializeCommunity() {
         const makeChoices=(heading,values)=>{form.append(node('h3',heading));const group=node('div');group.style.cssText='display:grid;grid-template-columns:1fr;gap:6px;';form.append(group);return values.map(value=>{const label=node('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #526b58;border-radius:10px;background:#193327;margin:0;';const input=node('input');input.type='checkbox';input.value=value;label.append(input,document.createTextNode(value));group.append(label);return input;});};
         const types=makeChoices('Habitattyp (Mehrfachauswahl)',['Streuobstwiese','Eschenbestand','Auwald','Pappelbestand','Birkenwald','Nadelwald-Wiesen-Übergang','Kalkschotterweg','Sonstiges Habitat']);
         const groups=makeChoices('Vermutete Morchelgruppe (freiwillig)',['Speisemorchel-Gruppe','Spitzmorchel-Gruppe','Käppchenmorchel','Unbekannt']);
-        const notes=node('textarea');notes.maxLength=500;notes.placeholder='Ergänzende Beobachtungen (freiwillig)';notes.style.cssText='width:100%;box-sizing:border-box;min-height:90px;margin-top:16px;background:#10271d;color:#e5eee7;border:1px solid #728575;border-radius:10px;padding:12px;';form.append(notes,node('p','Öffentliche Rastermeldung, kein bestätigter Morchelfund.'));
+        const notes=node('textarea');notes.maxLength=500;notes.placeholder='Ergänzende Beobachtungen (freiwillig)';notes.style.cssText='width:100%;box-sizing:border-box;min-height:90px;margin-top:16px;background:#10271d;color:#e5eee7;border:1px solid #728575;border-radius:10px;padding:12px;';form.append(notes,node('p','Öffentliche Standortmeldung (auf ca. 10 m gerundet), kein bestätigter Morchelfund.'));
         const message=node('p');form.append(message);
         let result=null;const submit=node('button','Habitat veröffentlichen');submit.type='submit';submit.style.cssText='width:100%;min-height:48px;background:#e8bc60;color:#142a20;border:0;border-radius:12px;font-weight:700;margin:8px 0;';const cancel=button('Abbrechen',()=>dialog.close());cancel.style.cssText='width:100%;min-height:44px;border-radius:12px;';form.append(submit,cancel);
         form.onsubmit=e=>{e.preventDefault();const selected=types.filter(x=>x.checked).map(x=>x.value);if(!selected.length){message.textContent='Bitte mindestens einen Habitattyp auswählen.';return;}result={types:selected,groups:groups.filter(x=>x.checked).map(x=>x.value),observation:notes.value.trim()};dialog.close();};
         dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});dialog.showModal();
       });if(!details)return;
       habitatStatus.textContent=locationText('Habitat wird gespeichert …','Saving habitat …','Enregistrement …');
-      await habitatApi('/rest/v1/rpc/publish_habitat_report',{token:session.token,body:{report_ref:crypto.randomUUID(),...habitatCell(coords[0],coords[1]),find_date:clock(),...details}});
+      await habitatApi('/rest/v1/rpc/publish_habitat_precise',{token:session.token,body:{report_ref:crypto.randomUUID(),latitude:Number(coords[0].toFixed(4)),longitude:Number(coords[1].toFixed(4)),find_date:clock(),...details}});
       habitatStatus.textContent=locationText('Habitat erfolgreich gemeldet.','Habitat reported.','Habitat signalé.');
-      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(cellCenter(grid.grid_lat,grid.grid_lon),Math.max(10,radar.getZoom()));await refreshPublicFindings(radar);}
+      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));await refreshPublicFindings(radar);}
     }catch(error){habitatStatus.textContent=locationText('Meldung fehlgeschlagen: ','Report failed: ','Échec : ')+error.message;}
     finally{habitatButton.disabled=false;}
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
