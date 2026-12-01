@@ -27,27 +27,34 @@ export function achievements(entries, now=new Date()){
  add('legend','👑',['Morchellegende','Morel legend','Légende des morilles'],['5 Fundjahre','5 years with finds','5 années de découvertes'],years.length,5);
  return result;
 }
-export function renderAchievements(host,entries,language=document.documentElement.lang){
- const l=language.startsWith('fr')?2:language.startsWith('en')?1:0;
- const t=(a)=>a[l];const make=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
- const badges=achievements(entries);host.replaceChildren();
- host.append(make('h2',t(['Meine Erfolge','My achievements','Mes réussites'])),make('p',t(['Private Fundbuch-Abzeichen · selbst dokumentiert','Private journal badges · self-recorded','Badges privés du carnet · autodéclarés'])));
- const grid=make('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px';
- for(const b of badges){const tile=make('div');tile.style.cssText='border:1px solid '+(b.earned?'#b99b52':'#a0a49b')+';border-radius:12px;padding:12px;display:grid;gap:6px;'+(b.earned?'':'filter:grayscale(1);opacity:.75');const icon=make('span',b.icon);icon.style.fontSize='28px';const progress=make('progress');progress.max=b.target;progress.value=Math.min(b.target,b.value);progress.style.width='100%';tile.append(icon,make('strong',t(b.names)+(b.year?' '+b.year:'')),make('small',t(b.descs)),progress,make('small',b.pending?t(['Bestätigung noch nicht verfügbar','Verification not yet available','Validation pas encore disponible']):b.earned?t(['Freigeschaltet','Unlocked','Débloqué']):Math.min(b.target,b.value)+' / '+b.target));grid.append(tile);}
- host.append(grid);
- renderShowcase(host,entries,language).catch(()=>{});
+export function badgeSymbol(id,earned=true,size=56){
+ const paths={first:'M32 43V23 M32 33Q12 33 16 17Q32 17 32 33 M32 26Q33 12 48 15Q49 29 32 30',tracker:'M39 39L49 49 M41 28A13 13 0 1 1 15 28A13 13 0 1 1 41 28',habitat:'M32 12L45 45L32 39L19 45Z M32 12V39',expert:'M22 14L32 29L42 14 M32 29A11 11 0 1 0 32 51A11 11 0 1 0 32 29',master:'M22 15H42V29Q42 40 32 40Q22 40 22 29Z M22 19H15V25Q15 34 24 34 M42 19H49V25Q49 34 40 34 M32 40V49 M23 49H41',early:'M32 14V50 M16 23L48 41 M16 41L48 23',pioneer:'M13 43H51 M20 39A12 12 0 0 1 44 39 M32 13V22 M15 23L21 29 M49 23L43 29',late:'M13 43H51 M20 39A12 12 0 0 1 44 39 M32 14V26 M26 20L32 26L38 20',endurance:'M17 20H47V48H17Z M17 28H47 M24 15V24 M40 15V24 M24 37L30 43L41 32',veteran:'M32 13L46 19V33Q46 43 32 51Q18 43 18 33V19Z M24 32L30 38L41 25',legend:'M15 22L24 33L32 17L40 33L49 22L44 46H20Z'};
+ const color=!earned?'#77857d':['first','tracker'].includes(id)?'#c28b61':['habitat','expert','endurance'].includes(id)?'#c0c9cc':'#e5c373';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('width',size);svg.setAttribute('height',size);svg.setAttribute('aria-hidden','true');
+ for(const [d,fill,w] of [['M32 2L59 17V47L32 62L5 47V17Z','#19372a',2],['M32 7L54 20V44L32 57L10 44V20Z','none',.7],[paths[id]||paths.first,'none',2]]){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('fill',fill);p.setAttribute('stroke',color);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');svg.append(p);}return svg;
 }
-
-export async function renderShowcase(host,entries,language){
- const l=language.startsWith('fr')?2:language.startsWith('en')?1:0;
- const t=a=>a[l];const account=await forumAccount();if(!account||!host.isConnected)return;
- const endpoint=services.memberUrl+'/rest/v1/member_achievement_showcase';
- const headers={apikey:services.memberKey,Authorization:'Bearer '+account.token,'Content-Type':'application/json'};
+export function renderAchievements(host,entries,language=document.documentElement.lang){
+ const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l],make=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
+ const badges=achievements(entries),earned=badges.filter(b=>b.earned),profile=host.id==='profile-achievements';host.replaceChildren();
+ const panel=make('details');panel.open=profile;panel.append(make('summary',t(['Meine Erfolge','My achievements','Mes réussites'])+' · '+earned.length+'/'+badges.length));
+ const grid=make('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0';
+ const detail=make('p');detail.setAttribute('role','status');
+ for(const b of badges){const tile=make('button');tile.type='button';tile.style.cssText='min-width:0;padding:5px 2px;background:transparent;border:0;display:grid;justify-items:center;gap:4px;color:'+(b.earned?'#e5c373':'#a1afa5');const name=make('span',t(b.names)+(b.year?' '+b.year:''));name.style.cssText='font-size:.72rem;overflow-wrap:anywhere;text-align:center';tile.append(badgeSymbol(b.id,b.earned),name,make('small',Math.min(b.target,b.value)+' / '+b.target));tile.onclick=()=>{detail.textContent=t(b.names)+': '+t(b.descs);};grid.append(tile);}
+ panel.append(grid,detail);host.append(panel);
+ renderShowcase(panel,entries,language,profile).catch(error=>{console.warn(error);if(profile)panel.append(make('small',t(['Abzeichensynchronisierung fehlgeschlagen','Badge sync failed','Échec de synchronisation'])));});
+}
+export async function renderShowcase(host,entries,language,profile){
+ const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l];const account=await forumAccount();if(!account||!host.isConnected)return;
+ const endpoint=services.memberUrl+'/rest/v1/member_achievement_showcase',headers={apikey:services.memberKey,Authorization:'Bearer '+account.token,'Content-Type':'application/json'};
  const response=await fetch(endpoint+'?select=badges&user_id=eq.'+encodeURIComponent(account.id),{headers});if(!response.ok)throw Error('HTTP '+response.status);
- const selected=new Set((await response.json())[0]?.badges||[]);
- const allowed=achievements(entries).filter(b=>!b.year&&(b.earned||selected.has(b.id)));
- const section=document.createElement('section');const title=document.createElement('h3');title.textContent=t(['Meine öffentlichen Abzeichen','My public badges','Mes badges publics']);section.append(title);
- const note=document.createElement('p');note.textContent=t(['Bis zu drei selbst dokumentierte Abzeichen freiwillig im Forum anzeigen. Keine Fundorte werden übertragen.','Choose up to three self-recorded badges for the forum. No locations are shared.','Choisissez trois badges autodéclarés au maximum. Aucun lieu partagé.']);section.append(note);
- for(const b of allowed){const label=document.createElement('label');label.style.display='block';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(b.id);input.onchange=()=>{if(input.checked&&selected.size>=3){input.checked=false;return;}if(input.checked)selected.add(b.id);else selected.delete(b.id);};label.append(input,document.createTextNode(' '+b.icon+' '+b.names[l]));section.append(label);}
- const save=document.createElement('button');save.type='button';save.textContent=t(['Auswahl veröffentlichen','Publish selection','Publier la sélection']);const status=document.createElement('p');status.setAttribute('role','status');save.onclick=async()=>{save.disabled=true;try{const res=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:account.id,badges:[...selected]})});if(!res.ok)throw Error('HTTP '+res.status);status.textContent=t(['Gespeichert','Saved','Enregistré']);window.dispatchEvent(new Event('morelscout-achievements-changed'));}catch(e){status.textContent=e.message;}finally{save.disabled=false;}};section.append(save,status);host.append(section);
+ const previous=(await response.json())[0]?.badges||[];
+ const allowed=achievements(entries).filter(b=>!b.year&&(b.earned||previous.includes(b.id)));
+ const ids=allowed.map(b=>b.id),selected=new Set(ids.length<=3?ids:[...previous.filter(id=>ids.includes(id)),...ids.filter(id=>!previous.includes(id))].slice(0,3));
+ async function save(){const next=[...selected];const res=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:account.id,badges:next})});if(!res.ok)throw Error('HTTP '+res.status);window.dispatchEvent(new Event('morelscout-achievements-changed'));}
+ if(JSON.stringify(previous)!==JSON.stringify([...selected]))await save();
+ if(!profile||!host.isConnected)return;
+ const section=document.createElement('section'),title=document.createElement('h3');title.textContent=t(['Profilabzeichen','Profile badges','Badges du profil']);section.append(title);
+ const note=document.createElement('p');note.textContent=t(['Bis zu drei Abzeichen werden automatisch angezeigt.','Up to three badges are displayed automatically.','Trois badges au maximum sont affichés automatiquement.']);section.append(note);
+ for(const b of allowed){const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(b.id);input.disabled=ids.length<=3;input.onchange=()=>{if(input.checked&&selected.size>=3){input.checked=false;return;}if(input.checked)selected.add(b.id);else selected.delete(b.id);};label.append(input,badgeSymbol(b.id,true,30),document.createTextNode(b.names[l]));section.append(label);}
+ if(ids.length>3){const button=document.createElement('button');button.type='button';button.textContent=t(['Profilabzeichen speichern','Save profile badges','Enregistrer les badges']);button.onclick=async()=>{if(selected.size!==3)return;button.disabled=true;try{await save();button.textContent=t(['Gespeichert','Saved','Enregistré']);}catch(e){button.textContent=e.message;}finally{button.disabled=false;}};section.append(button);}host.append(section);
 }
