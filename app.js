@@ -203,8 +203,17 @@ function initMap(key, click) {
 function configureMap(key, map, click) {
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   map.on('popupopen', ({popup}) => {
-    popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', t('map.closePopup'));
+    const element=popup.getElement();
+    element.querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', t('map.closePopup'));
+    const frame=map.getContainer().closest('.radar-map-frame');frame?.classList.add('morel-popup-open');
+    const wrapper=element.querySelector('.leaflet-popup-content-wrapper');
+    if(wrapper)wrapper.style.cssText='background:#142a20!important;color:#f5f4e8!important;border:1px solid #728575;border-radius:14px;';
+    const content=element.querySelector('.leaflet-popup-content');
+    if(content){content.style.cssText='color:#f5f4e8!important;font-size:14px;line-height:1.5;max-width: min(240px,calc(100vw - 90px));max-height:40vh;overflow:auto;';for(const child of content.querySelectorAll('p,span,small,div,li,strong,b,h2,h3'))child.style.setProperty('color',child.matches('strong,b,h2,h3')?'#e8bc60':'#f5f4e8','important');}
+    element.querySelector('.leaflet-popup-tip')?.style.setProperty('background','#142a20','important');
+    element.querySelector('.leaflet-popup-close-button')?.style.setProperty('color','#e8bc60','important');
   });
+  map.on('popupclose',()=>map.getContainer().closest('.radar-map-frame')?.classList.remove('morel-popup-open'));
   L.control.zoom({position:key === 'radar' ? 'bottomright' : 'topleft',zoomInTitle:t('map.zoomIn'), zoomOutTitle:t('map.zoomOut')}).addTo(map);
   const tiles = L.tileLayer(tileUrl, {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -287,7 +296,7 @@ function mapDot(layer, coords, color, label, content = node('span',label), offse
     content=wrapper;
   }
   return L.marker(coords,{icon,title:label,alt:label,riseOnHover:true})
-    .addTo(layer).bindPopup(content,{autoPan:!isPublic});
+    .addTo(layer).bindPopup(content,{className:'morel-habitat-popup',autoPan:!isPublic,maxWidth:240,minWidth:150,autoPanPadding:[35,35]});
 }
 
 // Explicitly released operator locations; no journal metadata.
@@ -1881,3 +1890,5 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
  };
  document.querySelector('#start .home-hero')?.after(installButton);sync();
 }
+
+const popupControlStyle=document.createElement('style');popupControlStyle.textContent='#radar .morel-popup-open :is(.radar-map-actions,.radar-radius-overlay,#radar-fullscreen,.radar-compass){visibility:hidden!important}#radar .morel-popup-open #map{position:relative;z-index:1200!important}';document.head.append(popupControlStyle);
