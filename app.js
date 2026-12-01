@@ -1324,7 +1324,7 @@ journal.onsubmit = async event => {
     if(entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     const wantsPublic=data.get('publishChoice')==='public';
-    if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(locationText('Öffentliche Meldungen sind derzeit nicht verfügbar. Bitte privat speichern.','Public reporting is currently unavailable. Save privately.','Publication indisponible. Enregistrez en privé.'));if(!entry.photos.length)throw Error(locationText('Für öffentliche Meldungen ist ein Foto erforderlich.','A photo is required.','Une photo est requise.'));if(!speciesForName(entry.kind))throw Error(locationText('Diese Pilzart kann noch nicht veröffentlicht werden.','This species cannot yet be published.','Cette espèce ne peut pas encore être publiée.'));}
+    if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(locationText('Öffentliche Meldungen sind derzeit nicht verfügbar. Bitte privat speichern.','Public reporting is currently unavailable. Save privately.','Publication indisponible. Enregistrez en privé.'));if(!speciesForName(entry.kind))throw Error(locationText('Diese Pilzart kann noch nicht veröffentlicht werden.','This species cannot yet be published.','Cette espèce ne peut pas encore être publiée.'));}
     if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;if(wantsPublic)await shareEntry(entry.id,speciesForName(entry.kind));}
   } catch (error) {
     $('journal-status').textContent = error.message;
@@ -1378,7 +1378,7 @@ function sharingControls(entry) {
   }
   const label = node('label',t('community.pickSpecies'));
   const species = node('select');
-  for (const [code,variant] of Object.entries(communitySpecies)) species.add(new Option(t(variant.label),code));
+  for (const [code,variant] of Object.entries(communitySpecies)) species.add(new Option((variant.label==='Gemeldetes Habitat'?locationText('Gemeldetes Habitat','Reported habitat','Habitat signalé'):t(variant.label)),code));
   species.value = speciesForName(entry.kind) ?? '';
   label.append(species);
   const share = button(t(entry.communityOwner ? 'community.update' : 'community.share'),() => shareEntry(entry.id,species.value));
@@ -1409,12 +1409,12 @@ async function shareEntry(id, code) {
   await runCommunityAction('journal-status',async session => {
     const entry = entries.find(item => item.id === id);
     if (!entry || visitOutcome(entry) !== 'found' || (entry.communityOwner && entry.communityOwner !== session.userId)) return;
-    if(!entry.photos.length)throw Error('Photo required');
+    
     const ref = await reportReference(id,session.userId);
     // Preserve the account association before attempting the remote write. A
     // timeout can follow a committed release, so a retry uses the same reference.
     if (!commitEntries(entries.map(item => item.id === id ? {...item, communityOwner:session.userId} : item),'')) return;
-    await publishReport(session.token,ref,code,entry.lat,entry.lon);
+    await publishReport(session.token,ref,code,entry.lat,entry.lon,entry.date);
     commitEntries(entries.map(item=>item.id===id?{...item,visibility:'approximate'}:item),'');
     refreshVisibleCommunity();
     $('journal-status').textContent = t('community.saved');
@@ -1472,6 +1472,7 @@ function initializeCommunity() {
     if (communityEnabled) legend.append(node('p',t('community.unverified')),button(t('community.refresh'),refreshVisibleCommunity));
   }
   const status = $('community-account-status');
+  const habitatButton=button(locationText('Habitat am Suchpunkt melden','Report habitat at search point','Signaler un habitat au point de recherche'),async()=>{if(!communitySession){status.textContent=locationText('Bitte zuerst anmelden.','Please sign in first.','Connectez-vous.');return;}if(!await appConfirm(locationText('Habitat am aktuellen Suchpunkt öffentlich gerastert melden? Kein Fundnachweis.','Report habitat at current search point? Not a find record.','Signaler cet habitat approximatif ? Pas une preuve de trouvaille.')))return;await runCommunityAction('community-account-status',async session=>{await publishReport(session.token,crypto.randomUUID(),'habitat',point[0],point[1],clock());status.textContent=locationText('Habitat gemeldet.','Habitat reported.','Habitat signalé.');refreshVisibleCommunity();await loadOwnedReports();});});status.after(habitatButton);
   if (!communityEnabled) status.textContent = t('community.disabled');
   renderCommunityAccount();
   $('community-login').onsubmit = async event => {
@@ -1592,7 +1593,7 @@ function initObservationForm() {
   }
   visibility.append(choicesVisibility,hint);
   const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
-  const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?tr('Öffentliche Meldungen benötigen ein Foto und können nicht regulär zurückgezogen werden.','Public reports require a photo and cannot normally be withdrawn.','Une photo est requise. Le retrait ordinaire est indisponible.'):tr('Der Pilzfund bleibt privat.','The find remains private.','La trouvaille reste privée.');submit.textContent=pub?tr('Fund veröffentlichen','Publish find','Publier la trouvaille'):tr('Fund speichern','Save find','Enregistrer');};
+  const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?tr('Öffentliche Meldungen sind freiwillig, gerastert und können nicht regulär zurückgezogen werden.','Public reports are optional, gridded and cannot normally be withdrawn.','Les signalements sont facultatifs et approximatifs. Le retrait ordinaire est indisponible.'):tr('Der Pilzfund bleibt privat.','The find remains private.','La trouvaille reste privée.');submit.textContent=pub?tr('Fund veröffentlichen','Publish find','Publier la trouvaille'):tr('Fund speichern','Save find','Enregistrer');};
   choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
   fields.kind.addEventListener('change',syncOtherKind);
   syncOtherKind();
