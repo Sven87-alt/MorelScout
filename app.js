@@ -1,3 +1,4 @@
+import {communityBounds as habitatBounds} from './community.js';
 import {api as habitatApi,communityCell as habitatCell} from './community.js';
 import {forumAccount as habitatAccount} from './member-account.js';
 import {appConfirm} from './app-dialogs.js';
@@ -309,10 +310,12 @@ function renderConfirmedLocations(layer) {
   }
 }
 
+let publicHabitats=[];
+const reportedHabitatColors={'Streuobstwiese':'#ff9b43','Auwald':'#25d9ca','Nadelwald-Wiesen-Übergang':'#c19aff','Birkenwald':'#b9e65b','Eschenbestand':'#e8bc60','Pappelbestand':'#80c6a0','Kalkschotterweg':'#d6d1bc','Sonstiges Habitat':'#a879cf'};
 function renderPublicMarkers() {
   const groups = new Map();
   for (const row of publicRows) {
-    if (!Object.hasOwn(communitySpecies,row.species_code)) continue;
+    if (row.species_code==='habitat'||!Object.hasOwn(communitySpecies,row.species_code)) continue;
     const key = row.cell_lat + '/' + row.cell_lon;
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(row);
@@ -320,6 +323,12 @@ function renderPublicMarkers() {
   Object.values(maps).forEach(({publicSites}) => {
     if (!publicSites) return;
     publicSites.clearLayers();
+    for(const row of publicHabitats){
+      const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
+      const popup=node('div','','find-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Rastermeldung – kein bestätigter Fund.'));
+      const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
+      L.marker(cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat'}).addTo(publicSites).bindPopup(popup);
+    }
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
       popup.append(node('strong',row.german_name),node('p',row.scientific_name),
@@ -331,6 +340,12 @@ function renderPublicMarkers() {
   });
 }
 
+function renderReportedHabitatLegend(){
+ const base=$('habitat-legend');if(!base)return;
+ let legend=$('reported-habitat-legend');if(!legend){legend=node('div');legend.id='reported-habitat-legend';base.after(legend);}
+ legend.replaceChildren();const types=[...new Set(publicHabitats.flatMap(row=>row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat']))];legend.hidden=!types.length;
+ if(types.length){legend.append(node('h3','Gemeldete Habitate'));for(const type of types){const item=node('div');item.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;';const dot=node('span');dot.style.cssText='width:18px;height:18px;border:2px dashed white;border-radius:4px;background:'+reportedHabitatColors[type];item.append(dot,node('span',type));legend.append(item);}}
+}
 function communityStatus(message) {
   document.querySelectorAll('.community-status').forEach(status => { status.textContent = message; });
 }
@@ -339,18 +354,15 @@ let publicRun = 0;
 async function refreshPublicFindings(map) {
   const run = ++publicRun;
   if (map.getZoom() < 8) {
-    publicRows = [];
-    renderPublicMarkers();
+    publicRows = [];publicHabitats=[];
+    renderPublicMarkers();renderReportedHabitatLegend();
     communityStatus(t('public.zoom'));
     return;
   }
   try {
-    const rows = await getCommunity(map.getBounds());
+    const [rows,habitats]=await Promise.all([getCommunity(map.getBounds()),habitatApi('/rest/v1/rpc/community_habitat_feed',{body:habitatBounds(map.getBounds())})]);
     if (run !== publicRun) return;
-    if (JSON.stringify(rows) !== JSON.stringify(publicRows)) {
-      publicRows = rows;
-      renderPublicMarkers();
-    }
+    publicRows=rows;publicHabitats=habitats;renderPublicMarkers();renderReportedHabitatLegend();
     communityStatus(rows.length === 200 ? t('public.limit',{count:format(rows.length,0)}) : '');
   } catch {
     if (run === publicRun) communityStatus(t('public.unavailable'));
