@@ -1,6 +1,6 @@
 const base = new URL('./', import.meta.url);
 let indexPromise, geoPromise;
-export const loadRegions = () => indexPromise ??= fetch(new URL('regions.json',base)).then(r=>{if(!r.ok)throw Error('Regionsliste nicht verfügbar');return r.json()});
+export const loadRegions = () => indexPromise ??= Promise.all(['regions.json','gn250-regionen.json'].map(async file=>{const r=await fetch(new URL(file,base));if(!r.ok)throw Error('Regionsliste nicht verfügbar: '+file);return r.json()})).then(([bfn,gn])=>{const seen=new Set(bfn.map(r=>normalize(r.name)));return [...bfn,...gn.filter(r=>{const k=normalize(r.name);if(seen.has(k))return false;seen.add(k);return true}).map(r=>({...r,group:r.category}))].sort((a,b)=>a.name.localeCompare(b.name,'de'))});
 export const loadBoundaries = () => geoPromise ??= fetch(new URL('landschaften.geojson',base)).then(r=>{if(!r.ok)throw Error('Regionsgrenzen nicht verfügbar');return r.json()});
 const normalize = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/ß/g,'ss');
 export async function searchRegions(q){const s=normalize(q.trim());return (await loadRegions()).filter(r=>normalize(r.name).includes(s)||normalize(r.group).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'de'));}
