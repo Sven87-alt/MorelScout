@@ -43,7 +43,7 @@ export function badgeSymbol(id,earned=true,size=56){
 export function renderAchievements(host,entries,language=document.documentElement.lang){
  const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l],make=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
  const badges=achievements(entries),earned=badges.filter(b=>b.earned),profile=host.id==='profile-achievements';host.replaceChildren();
- const panel=make('details');panel.open=true;panel.append(make('summary',t(['Meine Erfolge','My achievements','Mes réussites'])+' · '+earned.length+'/'+badges.length));
+ const panel=make('details');panel.open=profile;panel.append(make('summary',t(['Meine Erfolge','My achievements','Mes réussites'])+' · '+earned.length+'/'+badges.length));
  const grid=make('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0';
  const detail=make('p');detail.setAttribute('role','status');
  for(const b of badges){const tile=make('button');tile.type='button';tile.style.cssText='min-width:0;padding:5px 2px;background:transparent;border:0;display:grid;justify-items:center;gap:4px;color:'+(b.earned?'#e5c373':'#a1afa5');const name=make('span',t(b.names)+(b.year?' '+b.year:''));name.style.cssText='font-size:.72rem;overflow-wrap:anywhere;text-align:center';tile.append(badgeSymbol(b.id,b.earned),name,make('small',Math.min(b.target,b.value)+' / '+b.target));tile.onclick=()=>{detail.textContent=t(b.names)+': '+t(b.descs)+(b.pending?' · '+t(['Bestätigung ausstehend','Verification pending','Validation en attente']):'');};grid.append(tile);}
