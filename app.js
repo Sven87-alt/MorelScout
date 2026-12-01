@@ -327,9 +327,9 @@ function renderPublicMarkers() {
     publicSites.clearLayers();reportedHabitats?.clearLayers();
     for(const row of publicHabitats){
       const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
-      const popup=node('div','','find-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Habitatmeldung – kein bestätigter Fund.'));
+      const popup=node('div','','find-popup reported-habitat-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Habitatmeldung – kein bestätigter Fund.'));
       const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
-      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).bindPopup(popup);
+      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).bindPopup(popup,{className:'morel-habitat-popup',maxWidth:240,minWidth:160,autoPan:true,autoPanPaddingTopLeft:[65,45],autoPanPaddingBottomRight:[65,45]});
     }
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
@@ -1828,3 +1828,5 @@ $('radar-map-modal').addEventListener('close',()=>{scheduleWideHabitats();render
 $('radar-fullscreen').addEventListener('click',()=>{if($('radar-map-modal').open)scheduleWideHabitats();});
 
  document.getElementById('startup-splash')?.classList.add('startup-ready');
+
+const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-habitat-popup .leaflet-popup-content-wrapper,.morel-habitat-popup .leaflet-popup-tip{background:#142a20!important;color:#e5eee7!important;border:1px solid #728575;box-shadow:0 6px 24px #0008}.morel-habitat-popup .leaflet-popup-content{margin:16px 22px 16px 16px;line-height:1.45;font-size:14px}.morel-habitat-popup .reported-habitat-popup strong{color:#e8bc60!important;font-size:16px}.morel-habitat-popup .reported-habitat-popup p{color:#e5eee7!important;margin:8px 0!important;overflow-wrap:anywhere}.morel-habitat-popup .leaflet-popup-close-button{color:#e8bc60!important;font-size:22px!important}.leaflet-popup-pane:has(.morel-habitat-popup){z-index:1100!important}`;document.head.append(reportedPopupStyle);
