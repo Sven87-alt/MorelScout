@@ -259,7 +259,7 @@ function configureMap(key, map, click) {
   map.on('zoomend moveend',renderHabitatMarkers);
   if(key==='radar')map.on('moveend',syncHabitatAreaNotice);
   maps[key].zero = L.layerGroup().addTo(map);
-  if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled)); }
+  if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled),()=>[maps.radar.entries,maps.radar.publicSites,maps.radar.confirmedSites].filter(Boolean)); }
   if (key === 'journal') {
     L.control.layers({}, {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
@@ -814,7 +814,7 @@ function route() {
 }
 
 function gpsNotice(control,message,error=true){const parent=control.closest('dialog[open]')||document.querySelector('dialog[open]')||document.body;document.querySelectorAll('.gps-notice').forEach(n=>n.remove());if(!message)return;const n=node('div',message,'gps-notice');n.setAttribute('role',error?'alert':'status');if(error){const close=node('button','×');close.type='button';close.setAttribute('aria-label',t('ui.app.close'));close.onclick=()=>n.remove();n.append(close);}parent.append(n);}
-function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const title=node('h2',t('gps.consent'));const copy=node('p',t('gps.consentCopy'));const yes=node('button',t('gps.consent'));const no=node('button',t('gps.notNow'));yes.type=no.type='button';no.className='secondary';d.append(title,copy,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
+function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const title=node('h2','MorelScout · '+t('gps.consent'));const copy=node('p',t('gps.consentCopy'));const hosting=node('p',language==='de'?'Im nächsten Systemfenster erscheint '+location.hostname+' statt MorelScout. Das ist die offizielle Webadresse dieser App.':language==='fr'?'La prochaine fenêtre système affiche '+location.hostname+' : c’est l’adresse officielle de MorelScout.':'The next system prompt displays '+location.hostname+' instead of MorelScout. This is the official web address of this app.');const yes=node('button',t('gps.consent'));const no=node('button',t('gps.notNow'));yes.type=no.type='button';no.className='secondary';d.append(title,copy,hosting,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
 document.querySelectorAll('[data-gps]').forEach(control => {
   const request = () => {
     const search = control.dataset.gps !== 'journal';
