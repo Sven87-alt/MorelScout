@@ -255,7 +255,7 @@ function configureMap(key, map, click) {
       [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
     }).addTo(map);
   }
-  if (communityEnabled) maps[key].publicSites = L.layerGroup().addTo(map);
+  if (communityEnabled) {maps[key].publicSites = L.layerGroup().addTo(map);maps[key].reportedHabitats=L.layerGroup().addTo(map);}
   maps[key].confirmedSites = L.layerGroup().addTo(map);
   renderConfirmedLocations(maps[key].confirmedSites);
   if(key==='radar') syncRadarFindLayers(false);
@@ -320,14 +320,14 @@ function renderPublicMarkers() {
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(row);
   }
-  Object.values(maps).forEach(({publicSites}) => {
+  Object.values(maps).forEach(({publicSites,reportedHabitats}) => {
     if (!publicSites) return;
-    publicSites.clearLayers();
+    publicSites.clearLayers();reportedHabitats?.clearLayers();
     for(const row of publicHabitats){
       const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
       const popup=node('div','','find-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Rastermeldung – kein bestätigter Fund.'));
       const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
-      L.marker(cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat'}).addTo(publicSites).bindPopup(popup);
+      L.marker(cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat'}).addTo(reportedHabitats||publicSites).bindPopup(popup);
     }
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
@@ -1486,14 +1486,14 @@ function initializeCommunity() {
     if (communityEnabled) legend.append(node('p',t('community.unverified')),button(t('community.refresh'),refreshVisibleCommunity));
   }
   const status = $('community-account-status');
-  const habitatStatus=node('p','','community-status');habitatStatus.setAttribute('role','status');
+  const habitatStatus=node('p','','habitat-report-status');habitatStatus.setAttribute('role','status');
   const habitatButton=button(locationText('Habitat am Suchpunkt melden','Report habitat at search point','Signaler un habitat au point de recherche'),async()=>{
     habitatButton.disabled=true;
     try{
       const account=await habitatAccount();
       const session=account?{token:account.token,userId:account.id}:communitySession;
       if(!session){habitatStatus.textContent=locationText('Bitte zuerst im Profil anmelden.','Please sign in via your profile.','Connectez-vous dans votre profil.');return;}
-      const coords=[...point];
+      const coords=[...(radarCursor||point)];
       const details=await new Promise(resolve=>{
         const dialog=node('dialog');dialog.className='habitat-report-dialog';dialog.setAttribute('aria-label','Habitat kartieren');dialog.style.cssText='position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:20px;padding:18px;z-index:9999;box-shadow:0 20px 70px #0009;';
         const style=node('style');style.textContent='.habitat-report-dialog::backdrop{background:rgba(5,15,10,.78);backdrop-filter:blur(4px)} .habitat-report-dialog input[type=checkbox]{accent-color:#e8bc60;width:20px;height:20px;flex:none} .habitat-report-dialog h3{color:#e8bc60;font-size:1rem;margin:16px 0 8px}';dialog.append(style);
@@ -1510,7 +1510,7 @@ function initializeCommunity() {
       habitatStatus.textContent=locationText('Habitat wird gespeichert …','Saving habitat …','Enregistrement …');
       await habitatApi('/rest/v1/rpc/publish_habitat_report',{token:session.token,body:{report_ref:crypto.randomUUID(),...habitatCell(coords[0],coords[1]),find_date:clock(),...details}});
       habitatStatus.textContent=locationText('Habitat erfolgreich gemeldet.','Habitat reported.','Habitat signalé.');
-      refreshVisibleCommunity();
+      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(cellCenter(grid.grid_lat,grid.grid_lon),Math.max(10,radar.getZoom()));await refreshPublicFindings(radar);}
     }catch(error){habitatStatus.textContent=locationText('Meldung fehlgeschlagen: ','Report failed: ','Échec : ')+error.message;}
     finally{habitatButton.disabled=false;}
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
