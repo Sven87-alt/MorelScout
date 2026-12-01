@@ -44,7 +44,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
     line(translateUi('ui.historical-finds.date')+(r.eventDate||r.year||'–'));
     line(translateUi('ui.historical-finds.locationUncertainty')+(u===null?translateUi('ui.historical-finds.unknown'):u+' m'));
     if(limited)line(translateUi('ui.historical-finds.limitedCoordinateQualityNotAnExactFindLocation'));
-    const ds=manifest.datasets[r.datasetKey];line(ds?.citation?.text||ds?.title||r.datasetKey||'GBIF');
+    const ds=manifest?.datasets?.[r.datasetKey];line(r.citation||ds?.citation?.text||ds?.title||r.datasetKey||'GBIF');
     if(r.attribution?.recordedBy)line(translateUi('ui.historical-finds.recordedBy')+r.attribution.recordedBy);
     line(r.license);
     for(const [url,name] of [[r.licenseUrl,translateUi('ui.historical-finds.license')],[r.gbifUrl,translateUi('ui.historical-finds.originalRecord')]]){if(typeof url==='string'&&url.startsWith('https://')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;box.append(a,document.createElement('br'));}}
@@ -58,7 +58,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
-      manifest ||= await get('manifest.json');
+      if(!manifest){try{manifest=await get('manifest.json');}catch(e){manifest={tiles:{},datasets:{}};console.warn('Original GBIF catalog unavailable; loading imported records',e);}}
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
       const batches=[];let failed=0;for(let i=0;i<entries.length;i+=12){if(token!==revision||!enabled)return;const batch=await Promise.allSettled(entries.slice(i,i+12).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,await get(t.file));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
       if(token!==revision||!enabled)return;
@@ -79,7 +79,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
       try {const imported=await loadImported();for(const x of imported){
         const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);
         if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.contains([lat,lon]))continue;
-        const r={gbifId:x.gbif_id||x.source_id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null,datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u};
+        const r={citation:x.citation||[x.dataset,x.rights_holder].filter(Boolean).join(' · '),gbifId:x.gbif_id||x.source_id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null,datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u};
         const g=group(r),limited=u===null||u>500||!!x.generalization;
         if(species.value!=='all'&&species.value!==g)continue;
         if(accuracy.value!=='all'&&(limited||u>Number(accuracy.value)))continue;
