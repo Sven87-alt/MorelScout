@@ -51,16 +51,18 @@ export function renderAchievements(host,entries,language=document.documentElemen
  renderShowcase(panel,entries,language,profile).catch(error=>{console.warn(error);if(profile)panel.append(make('small',t(['Abzeichensynchronisierung fehlgeschlagen','Badge sync failed','Échec de synchronisation'])));});
 }
 export async function renderShowcase(host,entries,language,profile){
- const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l];const account=await forumAccount();if(!account||!host.isConnected){if(profile)document.getElementById('profile-badge-preview')?.remove();return;}
+ const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l];const account=await forumAccount().catch(()=>null);if(!account||!host.isConnected){if(profile)document.getElementById('profile-badge-preview')?.remove();return;}
  const endpoint=services.memberUrl+'/rest/v1/member_achievement_showcase',headers={apikey:services.memberKey,Authorization:'Bearer '+account.token,'Content-Type':'application/json'};
- const response=await fetch(endpoint+'?select=badges&user_id=eq.'+encodeURIComponent(account.id),{headers});if(!response.ok)throw Error('HTTP '+response.status);
- const previous=(await response.json())[0]?.badges||[];
+ let previous=[];try{const response=await fetch(endpoint+'?select=badges&user_id=eq.'+encodeURIComponent(account.id),{headers});if(!response.ok)throw Error('HTTP '+response.status);
+ previous=(await response.json())[0]?.badges||[];}catch(error){console.warn(error);}
  const allowed=achievements(entries).filter(b=>!b.year&&(b.earned||previous.includes(b.id)));
  const ids=allowed.map(b=>b.id),selected=new Set(ids.length<=3?ids:[...previous.filter(id=>ids.includes(id)),...ids.filter(id=>!previous.includes(id))].slice(0,3));
  async function save(){const next=[...selected];const res=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:account.id,badges:next})});if(!res.ok)throw Error('HTTP '+res.status);window.dispatchEvent(new Event('morelscout-achievements-changed'));}
- if(JSON.stringify(previous)!==JSON.stringify([...selected]))await save();
- if(!profile||!host.isConnected)return;
+ if(!profile||!host.isConnected){if(JSON.stringify(previous)!==JSON.stringify([...selected]))await save();return;}
  const previewId='profile-badge-preview';document.getElementById(previewId)?.remove();const preview=document.createElement('article');preview.id=previewId;preview.className='card';const heading=document.createElement('h3');heading.textContent=t(['Meine Profilabzeichen','My profile badges','Mes badges de profil']);heading.style.color='#e5c373';const strip=document.createElement('div');strip.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center';function paint(){strip.replaceChildren();for(let i=0;i<3;i++){const id=[...selected][i],b=allowed.find(x=>x.id===id),tile=document.createElement('div');tile.style.cssText='display:grid;justify-items:center;gap:4px';const label=document.createElement('small');label.textContent=b?t(b.names):t(['Freier Platz','Empty slot','Emplacement libre']);if(b)tile.append(badgeSymbol(b.id,true,52));else{const empty=document.createElement('span');empty.textContent='+';empty.style.cssText='display:grid;place-items:center;width:52px;height:52px;border:1px dashed #526b55;border-radius:12px;color:#879e8e';tile.append(empty);}tile.append(label);strip.append(tile);}}paint();preview.append(heading,strip);document.getElementById('member-account')?.after(preview);
+
+ if(JSON.stringify(previous)!==JSON.stringify([...selected]))try{await save();}catch(error){console.warn(error);}
+
  const section=document.createElement('section'),title=document.createElement('h3');title.textContent=t(['Profilabzeichen','Profile badges','Badges du profil']);section.append(title);
  const note=document.createElement('p');note.textContent=t(['Bis zu drei Abzeichen werden automatisch angezeigt.','Up to three badges are displayed automatically.','Trois badges au maximum sont affichés automatiquement.']);section.append(note);
  for(const b of allowed){const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(b.id);input.disabled=ids.length<=3;input.onchange=()=>{if(input.checked&&selected.size>=3){input.checked=false;return;}if(input.checked)selected.add(b.id);else selected.delete(b.id);};label.append(input,badgeSymbol(b.id,true,30),document.createTextNode(b.names[l]));section.append(label);}
