@@ -283,7 +283,7 @@ function syncRadarFindLayers(enabled){const radar=maps.radar;if(!radar)return;fo
 function mapDot(layer, coords, color, label, content = node('span',label), offset = [0,0], isPublic = false, confirmed = false, pinKind = 'morel', speciesCode, latin) {
   const dot = node('span','','find-marker-dot');
   dot.style.setProperty('--marker-color',color);
-  const icon = pinKind ? morelPin(L,color,{dashed:isPublic&&!confirmed,offset,kind:pinKind}) : L.divIcon({
+  const icon = pinKind ? morelPin(L,color,{dashed:isPublic&&!confirmed,offset,kind:pinKind,speciesCode}) : L.divIcon({
     className:'find-marker' + (isPublic ? ' public-find' : ''),
     html:dot, iconSize:[36,36], iconAnchor:[18-offset[0],18-offset[1]], popupAnchor:[offset[0],offset[1]-12],
   });
