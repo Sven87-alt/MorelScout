@@ -1,3 +1,4 @@
+import {showMushroom,closeMapInfo} from './map-info.js';
 import {t as translateUi} from './i18n.js';
 import {morelPin} from './morel-pin.js';
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
@@ -65,10 +66,12 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
       const next=L.layerGroup();
       function draw(record){
         const {r,g,u,limited,p}=record,color=colors[g];
-        const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'other':'morel'}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).bindPopup(()=>popup(r,g,u,limited)).addTo(next);
+        const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'other':'morel'}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).addTo(next);
         let circle;
-        marker.on('popupopen',()=>{if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});
-        marker.on('popupclose',()=>{if(circle){layer.removeLayer(circle);circle=null;}});
+        const code={yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':null);
+        const removeCircle=()=>{if(circle){layer.removeLayer(circle);circle=null;}};
+        if(code)marker.on('click',()=>{showMushroom(map,code,r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});
+        else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});marker.on('popupclose',removeCircle);}
       }
       const cells=new Map(), spacing=map.getZoom()<10?120:map.getZoom()<13?85:56;
       for(const record of records){const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
