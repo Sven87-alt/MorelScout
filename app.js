@@ -1,3 +1,14 @@
+function appConfirm(message, destructive=false){
+ return new Promise(resolve=>{
+ const d=document.createElement('dialog');d.setAttribute('aria-label',message);d.style.cssText='position:fixed;inset:0;margin:auto;width:min(90vw,420px);max-width:90vw;box-sizing:border-box;background:#17382a;color:#eee8d8;border:1px solid #536e54;border-radius:20px;padding:24px;box-shadow:0 12px 50px #0009';
+ const h=document.createElement('h2');h.textContent=destructive?locationText('Fund löschen?','Delete find?','Supprimer la trouvaille ?'):locationText('Bitte bestätigen','Please confirm','Veuillez confirmer');h.style.cssText='color:#e5c373;margin:0 0 14px;font-size:1.25rem';
+ const p=document.createElement('p');p.textContent=message;p.style.cssText='line-height:1.5;margin:0 0 20px';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap';
+ const finish=value=>{d.close();d.remove();resolve(value);};
+ for(const [label,value] of [[locationText('Abbrechen','Cancel','Annuler'),false],[destructive?locationText('Fund löschen','Delete find','Supprimer'):locationText('Bestätigen','Confirm','Confirmer'),true]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='flex:1;padding:12px;border-radius:10px;border:1px solid #536e54;background:'+(value?(destructive?'#923e36':'#e5c373'):'#203d2e')+';color:'+(value&&!destructive?'#11291f':'#fff');b.onclick=()=>finish(value);row.append(b);}
+ d.append(h,p,row);document.body.append(d);d.addEventListener('cancel',e=>{e.preventDefault();finish(false);});d.showModal();row.firstChild.focus();
+ });
+}
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
@@ -1316,7 +1327,7 @@ journal.onsubmit = async event => {
       if (entry.count < 1) throw new Error(t('outcome.needCount'));
     }
     if(!validCoordinates([(fields.lat.value===''?NaN:Number(fields.lat.value)),(fields.lon.value===''?NaN:Number(fields.lon.value))]))throw Error(locationText('Ungültiger Fundort','Invalid location','Lieu invalide'));
-    const quality=findLocationQuality(entry,entries);if(quality.flags.length&&!confirm(locationText('Standort prüfen: mögliche Doppelmeldung, ungenaues GPS, historischer GPS-Punkt oder geänderter Fundort. Trotzdem privat speichern?','Check location: possible duplicate, inaccurate GPS, historical GPS or changed location. Save anyway?','Vérifiez le lieu : doublon possible, GPS imprécis, historique ou modifié. Enregistrer quand même ?')))return;
+    const quality=findLocationQuality(entry,entries);if(quality.flags.length&&!await appConfirm(locationText('Standort prüfen: mögliche Doppelmeldung, ungenaues GPS, historischer GPS-Punkt oder geänderter Fundort. Trotzdem privat speichern?','Check location: possible duplicate, inaccurate GPS, historical GPS or changed location. Save anyway?','Vérifiez le lieu : doublon possible, GPS imprécis, historique ou modifié. Enregistrer quand même ?')))return;
     if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':language==='en'?'Future find date is invalid':'Funddatum darf nicht in der Zukunft liegen');
     entry.environment=previous?.date===entry.date&&previous.lat===entry.lat&&previous.lon===entry.lon?previous.environment:null;
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
@@ -1404,7 +1415,7 @@ async function runCommunityAction(status, action) {
 }
 
 async function shareEntry(id, code) {
-  if (!Object.hasOwn(communitySpecies,code) || !confirm(t('community.confirmShare'))) return;
+  if (!Object.hasOwn(communitySpecies,code) || !await appConfirm(t('community.confirmShare'))) return;
   await runCommunityAction('journal-status',async session => {
     const entry = entries.find(item => item.id === id);
     if (!entry || visitOutcome(entry) !== 'found' || (entry.communityOwner && entry.communityOwner !== session.userId)) return;
@@ -1423,7 +1434,7 @@ async function shareEntry(id, code) {
 
 async function deleteEntry(entry) {
   if(entry.communityOwner||entry.visibility!=='private')return;
-  if (!confirm(t('journal.confirmDelete'))) return;
+  if (!await appConfirm(locationText('Dieser Fund wird dauerhaft aus deinem Fundbuch entfernt.','This find will be permanently removed from your journal.','Cette trouvaille sera définitivement supprimée de votre carnet.'),true)) return;
   if (entry.communityOwner) {
     if (!communitySession || entry.communityOwner !== communitySession.userId) {
       $('journal-status').textContent = t('community.deleteNeedsOwner');
@@ -1634,9 +1645,9 @@ const options = availableLanguages.map(code => {
 languagePicker.append(automatic, ...options);
 let selectedPreference = availableLanguages.includes(preference) ? preference : 'auto';
 languagePicker.value = selectedPreference;
-languagePicker.onchange = () => {
+languagePicker.onchange = async () => {
   const code = languagePicker.value;
-  if (journalDirty && !confirm(t('profile.unsaved'))) {
+  if (journalDirty && !await appConfirm(t('profile.unsaved'))) {
     languagePicker.value = selectedPreference;
     return;
   }
