@@ -1,3 +1,4 @@
+import {forumAccount as habitatAccount} from './member-account.js';
 import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
@@ -1472,7 +1473,21 @@ function initializeCommunity() {
     if (communityEnabled) legend.append(node('p',t('community.unverified')),button(t('community.refresh'),refreshVisibleCommunity));
   }
   const status = $('community-account-status');
-  const habitatButton=button(locationText('Habitat am Suchpunkt melden','Report habitat at search point','Signaler un habitat au point de recherche'),async()=>{if(!communitySession){status.textContent=locationText('Bitte zuerst anmelden.','Please sign in first.','Connectez-vous.');return;}if(!await appConfirm(locationText('Habitat am aktuellen Suchpunkt öffentlich gerastert melden? Kein Fundnachweis.','Report habitat at current search point? Not a find record.','Signaler cet habitat approximatif ? Pas une preuve de trouvaille.')))return;await runCommunityAction('community-account-status',async session=>{await publishReport(session.token,crypto.randomUUID(),'habitat',point[0],point[1],clock());status.textContent=locationText('Habitat gemeldet.','Habitat reported.','Habitat signalé.');refreshVisibleCommunity();await loadOwnedReports();});});document.querySelector('.radar-map-frame').after(habitatButton);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
+  const habitatStatus=node('p','','community-status');habitatStatus.setAttribute('role','status');
+  const habitatButton=button(locationText('Habitat am Suchpunkt melden','Report habitat at search point','Signaler un habitat au point de recherche'),async()=>{
+    habitatButton.disabled=true;
+    try{
+      const account=await habitatAccount();
+      const session=account?{token:account.token,userId:account.id}:communitySession;
+      if(!session){habitatStatus.textContent=locationText('Bitte zuerst im Profil anmelden.','Please sign in via your profile.','Connectez-vous dans votre profil.');return;}
+      if(!await appConfirm(locationText('Habitat am aktuellen Suchpunkt öffentlich gerastert melden? Kein Fundnachweis.','Report habitat at current search point? Not a find record.','Signaler cet habitat approximatif ?')))return;
+      habitatStatus.textContent=locationText('Habitat wird gespeichert …','Saving habitat …','Enregistrement …');
+      await publishReport(session.token,crypto.randomUUID(),'habitat',point[0],point[1],clock());
+      habitatStatus.textContent=locationText('Habitat erfolgreich gemeldet.','Habitat reported.','Habitat signalé.');
+      refreshVisibleCommunity();
+    }catch(error){habitatStatus.textContent=locationText('Meldung fehlgeschlagen: ','Report failed: ','Échec : ')+error.message;}
+    finally{habitatButton.disabled=false;}
+  });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
   if (!communityEnabled) status.textContent = t('community.disabled');
   renderCommunityAccount();
   $('community-login').onsubmit = async event => {
