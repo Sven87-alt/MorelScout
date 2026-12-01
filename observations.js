@@ -7,6 +7,9 @@ export const phases = {
 export const regions = ['kraichgau','other'];
 
 export const observationFields = {
+  soilType:'text',
+  aspect:['N','NE','E','SE','S','SW','W','NW','flat'],
+  trees:'text',
   time:'time',
   region:regions,
   event:Object.keys(phases),
