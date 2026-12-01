@@ -8,6 +8,6 @@ export const services = Object.freeze({
   nominatimUrl: 'https://nominatim.openstreetmap.org/',
   memberUrl: 'https://hbcdgabbaglawrurzbwg.supabase.co',
   memberKey: 'sb_publishable_OMq75wjp05xXna5LjgwlCA_WfPkUnP2',
-  supabaseUrl: '',
-  supabasePublishableKey: '',
+  supabaseUrl: 'https://hbcdgabbaglawrurzbwg.supabase.co',
+  supabasePublishableKey: 'sb_publishable_OMq75wjp05xXna5LjgwlCA_WfPkUnP2',
 });
