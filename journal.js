@@ -4,6 +4,26 @@ import {t} from './i18n.js';
 const key = 'morelscout.journal.v1';
 const allowedPhoto = /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i;
 
+function normalizeEnvironment(value){
+ if(!value||value.source!=='open-meteo')return null;
+ const result={source:'open-meteo',date:String(value.date||''),modelled:true};
+ for(const k of ['air','soil','moisture','rain7','rain14','rain30','elevation'])if(Number.isFinite(value[k]))result[k]=value[k];
+ return result;
+}
+export async function fetchFindEnvironment(entry){
+ const date=entry.date, today=new Date().toISOString().slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today)return null;
+ const start=new Date(date+'T00:00:00Z');start.setUTCDate(start.getUTCDate()-29);
+ const recent=(Date.parse(today)-Date.parse(date))/86400000<6;
+ const url=new URL(recent?'https://api.open-meteo.com/v1/forecast':'https://archive-api.open-meteo.com/v1/archive');
+ url.search=new URLSearchParams({latitude:entry.lat.toFixed(2),longitude:entry.lon.toFixed(2),start_date:start.toISOString().slice(0,10),end_date:date,timezone:'auto',daily:'temperature_2m_mean,precipitation_sum',hourly:recent?'soil_temperature_0cm,soil_moisture_0_to_1cm':'soil_temperature_0_to_7cm,soil_moisture_0_to_7cm'});
+ const response=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('Weather HTTP '+response.status);
+ const data=await response.json(),d=data.daily,h=data.hourly;
+ const avg=values=>values.length&&values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0)/values.length:null;
+ const hours=(h?.time||[]).map((v,i)=>v.startsWith(date+'T')?i:-1).filter(i=>i>=0);
+ const rain=n=>{const values=d?.precipitation_sum?.slice(-n)||[];return values.length===n&&values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0):null;};
+ return normalizeEnvironment({source:'open-meteo',date,air:d?.temperature_2m_mean?.at(-1),soil:avg(hours.map(i=>(h.soil_temperature_0cm||h.soil_temperature_0_to_7cm||[])[i])),moisture:avg(hours.map(i=>(h.soil_moisture_0_to_1cm||h.soil_moisture_0_to_7cm||[])[i])),rain7:rain(7),rain14:rain(14),rain30:rain(30),elevation:data.elevation});
+}
 function normalize(entry) {
   if (!entry || !Number.isFinite(entry.lat) || !Number.isFinite(entry.lon)
     || Math.abs(entry.lat) > 90 || Math.abs(entry.lon) > 180 || typeof entry.kind !== 'string') {
@@ -13,6 +33,7 @@ function normalize(entry) {
     id: typeof entry.id === 'string' && entry.id ? entry.id : crypto.randomUUID(),
     lat:entry.lat, lon:entry.lon, kind:entry.kind,
     outcome:visitOutcome(entry), observation:observationData(entry.observation),
+    environment:normalizeEnvironment(entry.environment),
     date:typeof entry.date === 'string' ? entry.date : '',
     count:Number.isFinite(entry.count) ? Math.max(0, Math.floor(entry.count)) : 0,
     habitat:String(entry.habitat ?? ''), plants:String(entry.plants ?? ''), notes:String(entry.notes ?? ''),
