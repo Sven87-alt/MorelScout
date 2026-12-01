@@ -2,10 +2,10 @@ import {showMushroom,closeMapInfo} from './map-info.js';
 import {t as translateUi} from './i18n.js';
 import {morelPin} from './morel-pin.js';
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
-export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
+export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},extraLayers=()=>[]) {
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), cache=new Map();
-  let manifest, enabled=false, revision=0, importedRecords=null;
+  let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
   async function loadImported(){
     if(importedRecords)return importedRecords;
     const response=await fetch('./historical-data/morelscout_historical_occurrences.csv');
@@ -54,7 +54,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
     return box;
   }
   async function refresh(){
-    const token=++revision;if(!enabled){layer.clearLayers();return;}
+    const token=++revision;if(!enabled){restore();layer.clearLayers();return;}
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
@@ -96,18 +96,18 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{}) {
         if(code)marker.on('click',()=>{sourceContent.replaceChildren(popup(r,g,u,limited));showMushroom(map,code,code==='unknown'?'Morchella sp.':r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});
         else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});marker.on('popupclose',removeCircle);}
       }
-      const cells=new Map(), spacing=map.getZoom()<10?120:map.getZoom()<13?85:56;
+      restore(); for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const cells=new Map(), spacing=map.getZoom()<10?120:map.getZoom()<13?85:56;
       for(const record of records){const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
       for(const items of cells.values()){
-        if(items.length===1||map.getZoom()>=17){items.forEach(draw);continue;}
-        const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
+        if(items.length===1||map.getZoom()>=17){items.forEach(item=>{if(!item.external)draw(item);});continue;}
+        for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
       }
       if(token!==revision||!enabled)return;
       layer.clearLayers();next.eachLayer(marker=>layer.addLayer(marker));
       status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'');
-    }catch(e){if(token===revision)status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}
+    }catch(e){if(token===revision){restore();status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}}
   }
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
   species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{if(enabled)refresh();});
