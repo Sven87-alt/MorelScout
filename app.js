@@ -1235,6 +1235,7 @@ function startEditing(entry) {
   journal.reset();
   for (const key of ['date','count','habitat','plants','notes']) fields[key].value = entry[key];
   for(const key of ['soilType','aspect','trees','development','moisture','event']) if(fields[key]) fields[key].value=entry.observation?.[key]??'';
+  journal.dispatchEvent(new Event('morel-habitat-refresh'));
   fields.kind.value = speciesForName(entry.kind) ?? 'other';
   fields.otherKind.value = speciesForName(entry.kind) ? '' : entry.kind;
   syncOtherKind();
@@ -1511,7 +1512,18 @@ function initObservationForm() {
   field('development',tr('Entwicklungsstadium','Development stage','Stade de développement'),[['young','Jung','Young','Jeune'],['mature','Ausgewachsen','Mature','Mature'],['old','Überständig','Old','Vieilli']]),
   field('moisture',tr('Beobachtete Bodenfeuchtigkeit','Observed soil moisture','Humidité observée'),[['dry','Trocken','Dry','Sec'],['moist','Feucht','Moist','Humide'],['wet','Nass','Wet','Mouillé']]),
   field('event',tr('Blühstadium / Saisonanzeiger','Phenological indicator','Indicateur phénologique'),[['sloeBloom','Schlehenblüte','Blackthorn bloom','Floraison du prunellier'],['stoneBloom','Kirschblüte','Cherry bloom','Floraison du cerisier'],['pearBloom','Birnenblüte','Pear bloom','Floraison du poirier'],['appleStart','Beginn Apfelblüte','Apple bloom begins','Début floraison du pommier'],['appleFull','Apfelvollblüte','Full apple bloom','Pleine floraison du pommier'],['appleEnd','Ende Apfelblüte','End apple bloom','Fin floraison du pommier'],['garlicBloom','Bärlauchblüte','Wild garlic bloom','Floraison ail des ours'],['ashLeaves','Eschenblätter','Ash leaves','Feuilles de frêne']]));
-  fields.notes.closest('label').before(extra);
+  const development=extra.querySelector('[name="development"]').closest('label');
+  const habitat=fields.habitat;
+  const habitatLabel=habitat.closest('label');
+  const choices=node('div');choices.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
+  const habitatOptions=[['orchard','Streuobstwiese','Orchard','Verger'],['floodplain','Auwald','Floodplain forest','Forêt alluviale'],['deciduous','Laubwald','Deciduous forest','Forêt feuillue'],['mixed','Mischwald','Mixed forest','Forêt mixte'],['edge','Waldrand','Forest edge','Lisière'],['path','Wegrand','Path edge','Bord de chemin'],['gravel','Kalkschotterweg','Limestone gravel path','Chemin calcaire'],['birch','Birkenbestand','Birch stand','Bouleaux'],['poplar','Pappelbestand','Poplar stand','Peupleraie'],['ditch','Waldgraben','Forest ditch','Fossé forestier'],['meadow','Wiese','Meadow','Prairie'],['garden','Garten / Park','Garden / park','Jardin / parc']];
+  const syncHabitat=()=>{const values=habitat.value.split(';').map(v=>v.trim());for(const b of choices.querySelectorAll('button')){const active=values.includes(b.dataset.habitat);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
+  for(const [id,de,en,fr] of habitatOptions){const b=node('button',tr(de,en,fr));b.type='button';b.dataset.habitat=id;b.style.cssText='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';b.onclick=()=>{const values=habitat.value.split(';').map(v=>v.trim()).filter(Boolean);habitat.value=(values.includes(id)?values.filter(v=>v!==id):[...values,id]).join('; ');habitat.dispatchEvent(new Event('input',{bubbles:true}));};choices.append(b);}
+  habitatLabel.after(choices,development);
+  habitat.placeholder=tr('Sonstiges Habitat (optional)','Other habitat (optional)','Autre habitat (facultatif)');
+  habitat.addEventListener('input',syncHabitat);journal.addEventListener('reset',()=>queueMicrotask(syncHabitat));journal.addEventListener('morel-habitat-refresh',syncHabitat);syncHabitat();
+  const optional=node('details');optional.style.cssText='border:1px solid #526b55;border-radius:12px;padding:12px;margin:8px 0';optional.append(node('summary',tr('Freiwillige Zusatzangaben','Optional details','Informations facultatives')));
+  extra.querySelector('h3')?.remove();optional.append(fields.plants.closest('label'),extra,fields.notes.closest('label'));choices.nextElementSibling.after(optional);
   const mapButton=node('button',tr('Fundort auf Karte wählen','Choose location on map','Choisir sur la carte'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();fields.lat.closest('.fields').after(mapButton);
   fields.count.min='1';
   const photo=fields.photos.closest('label');journal.querySelector('h2').after(photo);
