@@ -18,7 +18,7 @@ import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
 import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
-import {mergeEntries, readEntries, readPhotos, writeEntries, fetchFindEnvironment} from './journal.js';
+import {mergeEntries, readEntries, readPhotos, writeEntries, fetchFindEnvironment, normalizeLocationEvidence, findLocationQuality} from './journal.js';
 
 const $ = id => document.getElementById(id);
 const updateSeason = initializeSeasonView($('season-result'));
@@ -39,6 +39,9 @@ let refreshExperiences;
 let ownedReports = [];
 let communityBusy = false;
 let editing;
+let locationEvidence=normalizeLocationEvidence(null);
+const locationText=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
+function showLocationEvidence(){const host=$('find-location-quality');if(!host)return;const e=locationEvidence;host.textContent=e.source==='gps'?('GPS · ± '+(e.accuracy===null?'?':Math.round(e.accuracy))+' m · '+(e.accuracy===null||e.accuracy>100?locationText('Erneut versuchen empfohlen','Retry recommended','Nouvel essai conseillé'):e.accuracy<=20?locationText('Sehr gut','Very good','Très bonne'):e.accuracy<=50?locationText('Gut','Good','Bonne'):locationText('Eingeschränkt','Limited','Limitée'))):e.source==='map'?locationText('Kartenposition gewählt','Map location selected','Position sur carte'):e.source==='manual'?locationText('Manuelle Koordinaten','Manual coordinates','Coordonnées manuelles'):locationText('Fundort auswählen','Choose find location','Choisir le lieu');}
 let entries = [];
 let scanController;
 let detailController;
@@ -728,7 +731,9 @@ function renderDraftMarker() {
   target.draft.setLatLng(coords);
 }
 
-function setJournalPoint(coords) {
+function setJournalPoint(coords,source='map',accuracy=null) {
+  if(!validCoordinates(coords))return;
+  locationEvidence=normalizeLocationEvidence({source,accuracy,capturedAt:source==='gps'?new Date().toISOString():null,changed:!!editing});showLocationEvidence();
   
   fields.lat.value = coords[0].toFixed(5);
   fields.lon.value = coords[1].toFixed(5);
@@ -811,7 +816,7 @@ document.querySelectorAll('[data-gps]').forEach(control => {
         } else setPoint(position, {source:'gps'});
       }
       else {
-        setJournalPoint(position);
+        setJournalPoint(position,'gps',coords.accuracy);
 
       }
       if(control.dataset.gps !== 'radar') status.textContent = t('gps.success');
@@ -1243,6 +1248,7 @@ function startEditing(entry) {
   setJournalPoint([entry.lat,entry.lon]);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
+  locationEvidence=normalizeLocationEvidence(entry.locationEvidence);showLocationEvidence();
   renderDraftMarker();
 
 
@@ -1254,6 +1260,7 @@ function startEditing(entry) {
 
 function resetForm() {
   editing = undefined;
+  locationEvidence=normalizeLocationEvidence(null);showLocationEvidence();
   journalDirty = false;
   journal.reset();
   fields.date.value = clock();
@@ -1267,6 +1274,7 @@ function resetForm() {
 journal.addEventListener('input', event => {
   journalDirty = true;
   if (['lat','lon'].includes(event.target.name)) {
+    locationEvidence=normalizeLocationEvidence({source:'manual',changed:!!editing});showLocationEvidence();
     
     renderDraftMarker();
   }
@@ -1294,6 +1302,7 @@ journal.onsubmit = async event => {
     const entry = {
       id:entryId || crypto.randomUUID(),
       date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
+      locationEvidence:normalizeLocationEvidence(locationEvidence),
       outcome:'found', observation:observationData({...previous?.observation,...Object.fromEntries(['soilType','aspect','trees','development','moisture','event'].map(k=>[k,data.get(k)]))}),
       count:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
@@ -1305,6 +1314,8 @@ journal.onsubmit = async event => {
       if (!entry.kind) throw new Error(t('journal.needKind'));
       if (entry.count < 1) throw new Error(t('outcome.needCount'));
     }
+    if(!validCoordinates([fields.lat.valueAsNumber,fields.lon.valueAsNumber]))throw Error(locationText('Ungültiger Fundort','Invalid location','Lieu invalide'));
+    const quality=findLocationQuality(entry,entries);if(quality.flags.length&&!confirm(locationText('Standort prüfen: mögliche Doppelmeldung, ungenaues GPS, historischer GPS-Punkt oder geänderter Fundort. Trotzdem privat speichern?','Check location: possible duplicate, inaccurate GPS, historical GPS or changed location. Save anyway?','Vérifiez le lieu : doublon possible, GPS imprécis, historique ou modifié. Enregistrer quand même ?')))return;
     if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':language==='en'?'Future find date is invalid':'Funddatum darf nicht in der Zukunft liegen');
     entry.environment=previous?.date===entry.date&&previous.lat===entry.lat&&previous.lon===entry.lon?previous.environment:null;
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
@@ -1525,7 +1536,8 @@ function initObservationForm() {
   habitat.addEventListener('input',syncHabitat);journal.addEventListener('reset',()=>queueMicrotask(syncHabitat));journal.addEventListener('morel-habitat-refresh',syncHabitat);syncHabitat();
   const optional=node('details');optional.style.cssText='border:1px solid #526b55;border-radius:12px;padding:12px;margin:8px 0';optional.append(node('summary',tr('Freiwillige Zusatzangaben','Optional details','Informations facultatives')));
   extra.querySelector('h3')?.remove();optional.append(fields.plants.closest('label'),extra,fields.notes.closest('label'));development.after(optional);
-  const mapButton=node('button',tr('Fundort auf Karte wählen','Choose location on map','Choisir sur la carte'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();fields.lat.closest('.fields').after(mapButton);
+  const manual=node('details');manual.append(node('summary',tr('Koordinaten manuell eingeben','Enter coordinates manually','Saisir les coordonnées')));const coordinateFields=fields.lat.closest('.fields');coordinateFields.before(manual);manual.append(coordinateFields);const locationStatus=node('p');locationStatus.id='find-location-quality';locationStatus.setAttribute('role','status');manual.before(locationStatus);showLocationEvidence();
+  const mapButton=node('button',tr('Fundort auf Karte wählen','Choose location on map','Choisir sur la carte'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();manual.before(mapButton);
   fields.count.min='1';
   const photo=fields.photos.closest('label');journal.querySelector('h2').after(photo);
 
