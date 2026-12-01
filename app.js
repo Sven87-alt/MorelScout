@@ -1564,6 +1564,22 @@ function initObservationForm() {
   const refreshVeg=()=>{const values=vegetation.value.split(';').map(v=>v.trim());for(const b of vegRow.children){const active=values.includes(b.dataset.value);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
   for(const [de,en,fr] of vegOptions){const b=node('button',tr(de,en,fr));b.type='button';b.dataset.value=de;b.style.cssText=chipStyle;b.onclick=()=>{const values=vegetation.value.split(';').map(v=>v.trim()).filter(Boolean);vegetation.value=(values.includes(de)?values.filter(v=>v!==de):[...values,de]).join('; ');vegetation.dispatchEvent(new Event('input',{bubbles:true}));};vegRow.append(b);}
   vegetation.before(vegRow);const vegPicker=node('details');vegPicker.style.cssText='border:1px solid #526b55;border-radius:10px;padding:10px';vegPicker.append(node('summary',tr('Begleitvegetation auswählen','Select vegetation','Choisir la végétation')));vegRow.before(vegPicker);vegPicker.append(vegRow);vegetation.addEventListener('input',refreshVeg);journal.addEventListener('reset',()=>queueMicrotask(refreshVeg));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(refreshVeg));refreshVeg();
+  // Uniform expandable selection controls; keep canonical values in the original inputs.
+  function unifyPicker(picker,row,input,options,placeholder){
+    const summary=picker.querySelector('summary');
+    picker.style.cssText='border:1px solid #526b55;border-radius:10px;background:#11291f;padding:0;overflow:hidden';
+    summary.style.cssText='padding:13px 12px;min-height:48px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere';
+    row.style.cssText='display:grid;grid-template-columns:1fr;gap:4px;padding:8px;margin:0';
+    for(const b of row.querySelectorAll('button')){b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';}
+    const custom=node('input');custom.type='text';custom.placeholder=tr('Sonstiges (optional)','Other (optional)','Autre (facultatif)');custom.style.cssText='margin:8px;width:calc(100% - 16px)';
+    input.hidden=true;input.style.display='none';picker.append(custom);
+    const refresh=()=>{const values=input.value.split(';').map(v=>v.trim()).filter(Boolean);summary.textContent=values.map(v=>options.find(o=>o[0]===v)?.[1]||v).join(', ')||placeholder;custom.value=values.filter(v=>!options.some(o=>o[0]===v)).join('; ');};
+    custom.addEventListener('change',()=>{input.value=[...input.value.split(';').map(v=>v.trim()).filter(v=>options.some(o=>o[0]===v)),...custom.value.split(';').map(v=>v.trim()).filter(Boolean)].join('; ');input.dispatchEvent(new Event('input',{bubbles:true}));});
+    input.addEventListener('input',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));refresh();
+  }
+  unifyPicker(habitatPicker,choices,habitat,habitatOptions.map(([id,de,en,fr])=>[id,tr(de,en,fr)]),tr('Habitate auswählen','Select habitats','Choisir les habitats'));
+  unifyPicker(vegPicker,vegRow,vegetation,vegOptions.map(([de,en,fr])=>[de,tr(de,en,fr)]),tr('Begleitvegetation auswählen','Select vegetation','Choisir la végétation'));
+  for(const key of ['kind','development','soilType','aspect','moisture','event']){const select=fields[key];if(select){select.style.minHeight='48px';select.style.borderRadius='10px';}}
   fields.kind.addEventListener('change',syncOtherKind);
   syncOtherKind();
 }
