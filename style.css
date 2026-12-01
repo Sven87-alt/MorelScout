@@ -884,3 +884,5 @@ main:has(> .founder-card:target) + footer { display: none; }
 #profil > #member-account{min-height:0!important;gap:8px!important;margin-bottom:12px!important;padding:14px!important}#profil #member-account .member-avatar{margin:0!important}#profil > details.card{padding:12px!important;margin:8px 0!important;min-height:0!important}#profil > details.card > summary{display:flex!important;align-items:center;gap:10px;list-style:none!important;font-size:1rem}#profil > details.card > summary::-webkit-details-marker{display:none}#profil > details.card > summary::before,#profil > details.card > summary::after{content:none!important}#profil #profile-badge-preview{margin:0 0 12px;padding:12px;background:#11291f}#profil #profile-badge-heading{color:#e5c373;margin:12px 0 8px;font-size:1.05rem}#profil #profile-account-footer{margin:8px 0!important}
 
 #profil #member-account{background:linear-gradient(135deg,#11291f,#203d2e)!important;background-image:linear-gradient(135deg,#11291f,#203d2e)!important}#profil #profile-edit-menu{width:100%!important;box-sizing:border-box;min-height:52px;margin:0;align-self:stretch}
+
+#profil #profile-edit-menu{display:none!important}
