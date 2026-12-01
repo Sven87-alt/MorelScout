@@ -888,3 +888,20 @@ main:has(> .founder-card:target) + footer { display: none; }
 #profil #profile-edit-menu{display:none!important}
 
 #profil #member-account.profile-hero-active{background:linear-gradient(90deg,rgba(17,41,31,.65),rgba(17,41,31,.42) 60%,rgba(17,41,31,.12)),url('assets/file_00000000dd8881f4b4c6d6308274f6b9.png') right center/cover no-repeat!important;}
+
+/* Shared MorelScout section header design */
+#radar .radar-hero,#arten .lexicon-hero,#wissen .knowledge-hero,#fundbuch .journal-new-hero,#forum-beta .forum-hero{
+ position:relative;box-sizing:border-box;min-height:110px;padding:14px 12px 16px;margin:0 0 10px;border:1px solid #819e75;border-radius:14px;
+ background:linear-gradient(90deg,#092719f5,#092719a0 55%,#09271920),url('assets/woodland-morels.webp') center/cover no-repeat;color:#f1f3e8;
+ display:flex;flex-direction:column;justify-content:center;gap:0;overflow:hidden;
+}
+#radar .radar-hero h2,#arten .lexicon-hero h1,#wissen .knowledge-hero h1,#fundbuch .journal-new-hero h1,#forum-beta .forum-hero .forum-heading{
+ font-size:clamp(22px,5.6vw,32px);line-height:1.15;font-weight:700;margin:0 0 5px;color:#edc563;
+}
+#fundbuch .journal-new-hero h1 span,#forum-beta .forum-heading span{color:inherit}
+#radar .radar-hero .radar-subtitle,#arten .lexicon-hero p,#wissen .knowledge-hero p,#fundbuch .journal-new-hero p,#forum-beta .forum-hero .forum-tagline{font-size:12px;line-height:1.4;max-width:85%;margin:0;color:#f1f3e8}
+#arten .lexicon-hero div:after,#wissen .knowledge-hero div:after,#forum-beta .forum-tagline:after{content:none}
+#radar .radar-hero:after,#arten .lexicon-hero:after,#wissen .knowledge-hero:after,#fundbuch .journal-new-hero:after,#forum-beta .forum-hero:after{content:'';display:block;width:70px;height:3px;background:#e9c35d;margin-top:9px;flex-shrink:0}
+#radar .radar-hero .page-back,#arten .lexicon-hero .page-back,#wissen .knowledge-hero .page-back{position:absolute;top:8px;right:8px;left:auto;width:24px;height:24px;min-height:0;font-size:16px;padding:0}
+#profil #member-account.profile-hero-active{border:1px solid #819e75;border-radius:14px;margin-bottom:10px!important;padding:14px 12px 16px!important}
+#profil #member-account.profile-hero-active>div:last-child{width:70px!important;height:3px!important;background:#e9c35d!important}
