@@ -1608,6 +1608,18 @@ renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;
 initObservationForm();
+{
+ const page=$('profil'), account=$('member-account'), awards=$('profile-achievements');
+ const trp=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
+ const settings=[...page.querySelectorAll(':scope > article')].filter(a=>a!==account&&a!==awards);
+ const wrap=(article,label)=>{const d=node('details');d.className='card';d.style.cssText='margin:10px 0;padding:16px;background:#142e23';const title=node('summary',label);title.style.cssText='color:#e5c373;font-weight:700;cursor:pointer';article.before(d);d.append(title,article);article.style.cssText='border:0;background:transparent;padding:14px 0 0;margin:0;box-shadow:none';return d;};
+ wrap(awards,trp('Erfolge & Profilabzeichen','Achievements & badges','Succès et badges'));
+ for(const a of settings){wrap(a,a.querySelector('h2,label')?.textContent||trp('Einstellungen','Settings','Paramètres'));}
+ const stats=node('div');stats.id='profile-quick-stats';stats.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0';account.after(stats);
+ const update=()=>{const found=entries.filter(e=>visitOutcome(e)==='found');stats.replaceChildren();for(const [v,label] of [[found.length,trp('Funde','Finds','Trouvailles')],[new Set(found.map(e=>e.kind)).size,trp('Pilzarten','Species','Espèces')],[new Set(found.map(e=>e.date?.slice(0,4)).filter(Boolean)).size,trp('Fundjahre','Years','Années')]]){const tile=node('div');tile.style.cssText='border:1px solid #526b55;border-radius:12px;padding:12px 4px;text-align:center;background:#11291f';const n=node('strong',String(v));n.style.cssText='display:block;color:#e5c373;font-size:1.5rem';tile.append(n,node('small',label));stats.append(tile);}};
+ window.addEventListener('hashchange',()=>{if(location.hash==='#profil')update();});queueMicrotask(update);
+}
+
 const updateTerrain = initializeEnvironmentView(() => point,displayDate);
 $('radius-value').textContent = t('unit.distance', {value:format(Number($('radius').value), 0)});
 
