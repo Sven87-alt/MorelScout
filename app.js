@@ -1,3 +1,4 @@
+import {api as habitatApi,communityCell as habitatCell} from './community.js';
 import {forumAccount as habitatAccount} from './member-account.js';
 import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
@@ -1480,9 +1481,21 @@ function initializeCommunity() {
       const account=await habitatAccount();
       const session=account?{token:account.token,userId:account.id}:communitySession;
       if(!session){habitatStatus.textContent=locationText('Bitte zuerst im Profil anmelden.','Please sign in via your profile.','Connectez-vous dans votre profil.');return;}
-      if(!await appConfirm(locationText('Habitat am aktuellen Suchpunkt öffentlich gerastert melden? Kein Fundnachweis.','Report habitat at current search point? Not a find record.','Signaler cet habitat approximatif ?')))return;
+      const coords=[...point];
+      const details=await new Promise(resolve=>{
+        const dialog=node('dialog');dialog.style.cssText='max-width:min(90vw,440px);max-height:85dvh;overflow:auto;background:#142a20;color:#fff;border:1px solid #728575;border-radius:16px;padding:20px;';
+        const form=node('form');form.append(node('h2','Habitat kartieren'));
+        const makeChoices=(heading,values)=>{form.append(node('h3',heading));return values.map(value=>{const label=node('label');label.style.cssText='display:flex;align-items:center;gap:10px;margin:9px 0;';const input=node('input');input.type='checkbox';input.value=value;input.style.width='auto';label.append(input,document.createTextNode(value));form.append(label);return input;});};
+        const types=makeChoices('Habitattyp (Mehrfachauswahl)',['Streuobstwiese','Eschenbestand','Auwald','Pappelbestand','Birkenwald','Nadelwald-Wiesen-Übergang','Kalkschotterweg','Sonstiges Habitat']);
+        const groups=makeChoices('Vermutete Morchelgruppe (freiwillig)',['Speisemorchel-Gruppe','Spitzmorchel-Gruppe','Käppchenmorchel','Unbekannt']);
+        const notes=node('textarea');notes.maxLength=500;notes.placeholder='Ergänzende Beobachtungen (freiwillig)';notes.style.width='100%';form.append(notes,node('p','Öffentliche Rastermeldung, kein bestätigter Morchelfund.'));
+        const message=node('p');form.append(message);
+        let result=null;const submit=node('button','Habitat veröffentlichen');submit.type='submit';form.append(submit,button('Abbrechen',()=>dialog.close()));
+        form.onsubmit=e=>{e.preventDefault();const selected=types.filter(x=>x.checked).map(x=>x.value);if(!selected.length){message.textContent='Bitte mindestens einen Habitattyp auswählen.';return;}result={types:selected,groups:groups.filter(x=>x.checked).map(x=>x.value),observation:notes.value.trim()};dialog.close();};
+        dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});dialog.showModal();
+      });if(!details)return;
       habitatStatus.textContent=locationText('Habitat wird gespeichert …','Saving habitat …','Enregistrement …');
-      await publishReport(session.token,crypto.randomUUID(),'habitat',point[0],point[1],clock());
+      await habitatApi('/rest/v1/rpc/publish_habitat_report',{token:session.token,body:{report_ref:crypto.randomUUID(),...habitatCell(coords[0],coords[1]),find_date:clock(),...details}});
       habitatStatus.textContent=locationText('Habitat erfolgreich gemeldet.','Habitat reported.','Habitat signalé.');
       refreshVisibleCommunity();
     }catch(error){habitatStatus.textContent=locationText('Meldung fehlgeschlagen: ','Report failed: ','Échec : ')+error.message;}
