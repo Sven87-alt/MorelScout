@@ -1,4 +1,4 @@
-const cacheName = 'morelscout-shell-160-forum-storage';
+const cacheName = 'morelscout-shell-161-forum-likes';
 const scope = self.registration.scope;
 const shell = ['./assets/file_00000000dd8881f4b4c6d6308274f6b9.png','./achievements.js','./assets/avatar-male.webp','./assets/avatar-female.webp','./assets/avatar-morel.webp', './member-account.js', './morel-pin.js', './historical-finds.js', './forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './plant-images.js', './fungi-images.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
