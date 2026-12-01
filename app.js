@@ -339,7 +339,7 @@ function renderPublicMarkers() {
       const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
       const popup=node('div','','find-popup reported-habitat-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Habitatmeldung – kein bestätigter Fund.'));
       const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
-      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).on('click',e=>{const marker=e.target,map=marker._map;if(!map)return;const body=node('div');body.append(node('p','Potenzielle Morchelvorkommen: '+(row.morel_groups?.join(' · ')||'Unbekannt')));if(currentGps)body.append(node('p',format(distanceKm(currentGps,marker.getLatLng()))+' km entfernt'));const link=node('a','Navigation starten','habitat-navigation-link');const ll=marker.getLatLng();link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:ll.lat+','+ll.lng,travelmode:'walking'});link.target='_blank';link.rel='noopener noreferrer';body.append(link);openMapInfo(map,{title:types.join(' · '),icon:symbol.cloneNode(true),body,details:node('p','Habitatmeldung – kein bestätigter Fund.')});});
+      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).on('click',e=>{const marker=e.target,map=marker._map;if(!map)return;const body=node('div');body.append(node('p','Potenzielle Morchelvorkommen: '+(row.morel_groups?.join(' · ')||'Unbekannt')));if(currentGps)body.append(node('p',format(distanceKm(currentGps,[marker.getLatLng().lat,marker.getLatLng().lng]))+' km entfernt'));const link=node('a','Navigation starten','habitat-navigation-link');const ll=marker.getLatLng();link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:ll.lat+','+ll.lng,travelmode:'walking'});link.target='_blank';link.rel='noopener noreferrer';body.append(link);openMapInfo(map,{title:types.join(' · '),icon:symbol.cloneNode(true),body,details:node('p','Habitatmeldung – kein bestätigter Fund.')});});
     }
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
@@ -655,7 +655,7 @@ async function showHabitat(item,trigger) {
   };
   const updateGpsDistance = () => {
     gpsDistance.textContent = gpsStatus || (currentGps
-      ? t('habitat.navigationDistance',{distance:format(distanceKm(currentGps,item.point))})
+      ? format(distanceKm(currentGps,item.point))+' km '+(language==='de'?'entfernt':language==='fr'?'de distance':'away')
       : t('habitat.navigationGps'));
   };
   const updateDetails = () => {
@@ -666,9 +666,7 @@ async function showHabitat(item,trigger) {
     explanation.textContent = t('habitat.guide.'+reason);
     const species = habitatSpeciesByCategory[category];
     interested.hidden = !species;
-    interested.textContent = species ? t('habitat.interestingSpecies',{
-      species:species.map(code => t(communitySpecies[code].label)).join(' · '),
-    }) : '';
+    interested.textContent = species ? (language==='de'?'Potenzielle Morchelvorkommen: ':language==='fr'?'Morilles potentielles : ':'Potential morels: ')+species.map(code=>t(communitySpecies[code].label)).join(' · ') : '';
     distance.textContent = t('habitat.searchDistance',{distance:format(item.km)});
   };
   const source = item.catalogSource;
@@ -689,7 +687,7 @@ async function showHabitat(item,trigger) {
     const targets = readTargets().filter(target => target.id !== item.id);
     if (writeTargets([...targets,{id:item.id,point:item.point,label:habitatName(item)}])) save.textContent = t('habitat.targetSaved');
   });
-  const close = button(t('habitat.closeDetail'),() => clearHabitatDetail(true));
+  const close = button('×',() => clearHabitatDetail(true));close.setAttribute('aria-label',t('habitat.closeDetail'));
   const actions = node('div','','actions');
   actions.append(navigate,locate,save);
   close.classList.add('habitat-detail-close');
@@ -703,6 +701,7 @@ async function showHabitat(item,trigger) {
   updateDetails();
   updateNavigation();
   detail.replaceChildren(panel);
+  const frame=maps.radar?.map.getContainer().closest('.radar-map-frame');if(frame)frame.after(detail);
   detail.hidden = false;
   detail.onkeydown = event => {
     if (event.key === 'Escape') clearHabitatDetail(true);
