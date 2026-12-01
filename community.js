@@ -1,6 +1,7 @@
 import {services} from './config.js';
 
 export const communitySpecies = Object.freeze({
+  habitat:{label:'Gemeldetes Habitat',color:'#a879cf',names:['habitat']},
   cup:{label:'public.confirmedCup',color:'#875c38',names:['cup','morchelbecherling','morchelbecherlinge','aderiger morchelbecherling','disciotis venosa','veined cup fungus']},
   yellow:{label:'species.yellowMorel.name', color:'#ef2020', names:['yellow','seisemorchel','speisemorchel','speisemorchel-gruppe','yellow morel','yellow morel group','morchella esculenta agg.']},
   black:{label:'species.blackMorel.name', color:'#245ce5', names:['black','spitzmorchel','spitzmorchel-gruppe','black morel','black morel group','morchella sect. distantes']},
@@ -75,10 +76,10 @@ export async function signIn(email, password) {
 
 export const getReports = token => api('/rest/v1/rpc/my_community_reports',{token});
 export const getCommunity = bounds => api('/rest/v1/rpc/community_feed',{body:communityBounds(bounds)});
-export function publishReport(token, reference, species, lat, lon) {
+export function publishReport(token, reference, species, lat, lon, date) {
   if (!Object.hasOwn(communitySpecies,species)) throw new TypeError('Unknown community species');
   return api('/rest/v1/rpc/publish_community_report',{token,body:{
-    report_ref:reference, species_id:species, ...communityCell(lat,lon),
+    report_ref:reference, species_id:species, find_date:date, ...communityCell(lat,lon),
   }});
 }
 export const withdrawReport = (token,reference) => api('/rest/v1/rpc/withdraw_community_report',{token,body:{report_ref:reference}});
