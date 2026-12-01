@@ -1830,3 +1830,29 @@ $('radar-fullscreen').addEventListener('click',()=>{if($('radar-map-modal').open
  document.getElementById('startup-splash')?.classList.add('startup-ready');
 
 const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-habitat-popup .leaflet-popup-content-wrapper,.morel-habitat-popup .leaflet-popup-tip{background:#142a20!important;color:#e5eee7!important;border:1px solid #728575;box-shadow:0 6px 24px #0008}.morel-habitat-popup .leaflet-popup-content{margin:16px 22px 16px 16px;line-height:1.45;font-size:14px}.morel-habitat-popup .reported-habitat-popup strong{color:#e8bc60!important;font-size:16px}.morel-habitat-popup .reported-habitat-popup p{color:#e5eee7!important;margin:8px 0!important;overflow-wrap:anywhere}.morel-habitat-popup .leaflet-popup-close-button{color:#e8bc60!important;font-size:22px!important}.leaflet-popup-pane:has(.morel-habitat-popup){z-index:1100!important}`;document.head.append(reportedPopupStyle);
+
+/* Temporary beta installation entry; remove this block after beta. */
+{
+ const media=window.matchMedia('(display-mode: standalone)');
+ const installed=()=>media.matches||navigator.standalone===true||window.matchMedia('(display-mode: window-controls-overlay)').matches;
+ let pendingInstall=null,installedThisVisit=false;
+ const installButton=node('button','MorelScout installieren');installButton.id='beta-install-button';installButton.type='button';
+ installButton.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:12px 0;padding:12px 16px;border:1px solid #e8bc60;border-radius:14px;background:#e8bc60;color:#142a20;font-size:16px;font-weight:700;box-sizing:border-box;';
+ const copy=language==='fr'?['Installer MorelScout','Installation','Fermer']:language==='en'?['Install MorelScout','Installation','Close']:['MorelScout installieren','Installation','Schließen'];
+ installButton.textContent='↓  '+copy[0];
+ const sync=()=>{installButton.hidden=installed()||installedThisVisit;installButton.style.display=installButton.hidden?'none':'flex';};
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstall=event;sync();});
+ window.addEventListener('appinstalled',()=>{pendingInstall=null;installedThisVisit=true;sync();});
+ media.addEventListener?.('change',sync);
+ installButton.onclick=async()=>{
+   if(pendingInstall){const prompt=pendingInstall;pendingInstall=null;try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted'){installedThisVisit=true;sync();}return;}catch(error){console.warn('Install prompt unavailable',error);}}
+   const ua=navigator.userAgent;const ios=/iPad|iPhone|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const android=/Android/i.test(ua);const mac=/Macintosh|Mac OS X/i.test(ua);const safari=/Safari/i.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
+   const instructions=ios?['Öffne MorelScout in Safari.','Tippe auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).','Wähle „Zum Home-Bildschirm“ und bestätige mit „Hinzufügen“.']:android?['Öffne das Browser-Menü (⋮).','Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.','Bestätige die Installation.']:mac&&safari?['Öffne das Menü „Ablage“.','Wähle „Zum Dock hinzufügen“, sofern verfügbar.']:['Öffne das Browser-Menü oder suche das Installationssymbol in der Adressleiste.','Wähle „MorelScout installieren“ oder „Diese Website als App installieren“.','Falls diese Option fehlt, verwende einen Browser mit PWA-Unterstützung, beispielsweise Chrome oder Edge.'];
+   const english=ios?['Open MorelScout in Safari.','Tap Share (square with upward arrow).','Choose Add to Home Screen and confirm.']:android?['Open the browser menu (⋮).','Choose Install app or Add to Home screen.','Confirm.']:mac&&safari?['Open File.','Choose Add to Dock if available.']:['Open the browser menu or look for the install icon in the address bar.','Choose Install MorelScout or Install this site as an app.','If unavailable, try Chrome or Edge.'];
+   const french=ios?['Ouvrez MorelScout dans Safari.','Touchez Partager (carré avec flèche).','Choisissez Sur l’écran d’accueil et confirmez.']:android?['Ouvrez le menu du navigateur (⋮).','Choisissez Installer ou Ajouter à l’écran d’accueil.','Confirmez.']:mac&&safari?['Ouvrez le menu Fichier.','Choisissez Ajouter au Dock si disponible.']:['Ouvrez le menu du navigateur ou cherchez l’icône d’installation.','Choisissez Installer MorelScout.','Si indisponible, essayez Chrome ou Edge.'];
+   const dialog=node('dialog');dialog.style.cssText='width:min(90vw,420px);box-sizing:border-box;max-height:85dvh;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:18px;padding:22px;';
+   const heading=node('h2',copy[1]);heading.style.color='#e8bc60';const steps=node('ol');for(const line of language==='fr'?french:language==='en'?english:instructions){const li=node('li',line);li.style.margin='12px 0';steps.append(li);}
+   const close=button(copy[2],()=>dialog.close());close.style.cssText='width:100%;min-height:44px;background:#e8bc60;color:#142a20;border-radius:10px;font-weight:700;';dialog.append(heading,steps,close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+ };
+ document.querySelector('#start .home-hero')?.after(installButton);sync();
+}
