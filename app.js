@@ -75,6 +75,7 @@ function syncHabitatToggle() {
   const label = language === 'de' ? (habitatsVisible ? 'Habitate ausblenden' : 'Habitate einblenden') : (habitatsVisible ? 'Hide habitats' : 'Show habitats');
   control.setAttribute('aria-label',label);
   control.title = label;
+  syncReportedHabitatVisibility();
   syncHabitatAreaNotice();
   if($('radar-map-modal')?.open) scheduleWideHabitats();
 
@@ -258,7 +259,7 @@ function configureMap(key, map, click) {
   if (communityEnabled) {maps[key].publicSites = L.layerGroup().addTo(map);maps[key].reportedHabitats=L.layerGroup().addTo(map);}
   maps[key].confirmedSites = L.layerGroup().addTo(map);
   renderConfirmedLocations(maps[key].confirmedSites);
-  if(key==='radar') syncRadarFindLayers(false);
+  if(key==='radar'){syncRadarFindLayers(false);syncReportedHabitatVisibility();}
   syncSearchOverlay(maps[key]);
   renderHabitatMarkers();
   renderPublicMarkers();
@@ -341,10 +342,11 @@ function renderPublicMarkers() {
   });
 }
 
+function syncReportedHabitatVisibility(){const radar=maps.radar;const layer=radar?.reportedHabitats;if(layer){if(habitatsVisible&&!radar.map.hasLayer(layer))layer.addTo(radar.map);else if(!habitatsVisible&&radar.map.hasLayer(layer))radar.map.removeLayer(layer);}const legend=$('reported-habitat-legend');if(legend)legend.hidden=!habitatsVisible||!publicHabitats.length;}
 function renderReportedHabitatLegend(){
  const base=$('habitat-legend');if(!base)return;
  let legend=$('reported-habitat-legend');if(!legend){legend=node('div');legend.id='reported-habitat-legend';base.after(legend);}
- legend.replaceChildren();const types=[...new Set(publicHabitats.flatMap(row=>row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat']))];legend.hidden=!types.length;
+ legend.replaceChildren();const types=[...new Set(publicHabitats.flatMap(row=>row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat']))];legend.hidden=!habitatsVisible||!types.length;
  if(types.length){legend.append(node('h3','Gemeldete Habitate'));for(const type of types){const item=node('div');item.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;';const dot=node('span');dot.style.cssText='width:18px;height:18px;border:2px dashed white;border-radius:4px;background:'+reportedHabitatColors[type];item.append(dot,node('span',type));legend.append(item);}}
 }
 function communityStatus(message) {
