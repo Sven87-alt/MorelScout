@@ -886,3 +886,5 @@ main:has(> .founder-card:target) + footer { display: none; }
 #profil #member-account{background:linear-gradient(135deg,#11291f,#203d2e)!important;background-image:linear-gradient(135deg,#11291f,#203d2e)!important}#profil #profile-edit-menu{width:100%!important;box-sizing:border-box;min-height:52px;margin:0;align-self:stretch}
 
 #profil #profile-edit-menu{display:none!important}
+
+#profil #member-account.profile-hero-active{background:linear-gradient(90deg,rgba(17,41,31,.65),rgba(17,41,31,.42) 60%,rgba(17,41,31,.12)),url('assets/file_00000000dd8881f4b4c6d6308274f6b9.png') right center/cover no-repeat!important;}
