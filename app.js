@@ -1580,6 +1580,16 @@ function initObservationForm() {
   unifyPicker(habitatPicker,choices,habitat,habitatOptions.map(([id,de,en,fr])=>[id,tr(de,en,fr)]),tr('Habitate auswählen','Select habitats','Choisir les habitats'));
   unifyPicker(vegPicker,vegRow,vegetation,vegOptions.map(([de,en,fr])=>[de,tr(de,en,fr)]),tr('Begleitvegetation auswählen','Select vegetation','Choisir la végétation'));
   for(const key of ['kind','development','soilType','aspect','moisture','event']){const select=fields[key];if(select){select.style.minHeight='48px';select.style.borderRadius='10px';}}
+  for(const select of journal.querySelectorAll('select')){
+    const picker=node('details'),summary=node('summary'),row=node('div');
+    picker.style.cssText='border:1px solid #526b55;border-radius:10px;background:#11291f;padding:0;overflow:hidden';
+    summary.style.cssText='padding:13px 12px;min-height:48px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere';
+    row.style.cssText='display:grid;grid-template-columns:1fr;gap:4px;padding:8px;margin:0';
+    picker.append(summary,row);select.after(picker);select.style.display='none';
+    const refresh=()=>{summary.textContent=select.selectedOptions[0]?.textContent||'–';for(const b of row.children){const active=b.dataset.value===select.value;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
+    for(const option of select.options){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));picker.open=false;refresh();};row.append(b);}
+    select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));select.addEventListener('invalid',()=>{picker.open=true;summary.focus();});refresh();
+  }
   fields.kind.addEventListener('change',syncOtherKind);
   syncOtherKind();
 }
