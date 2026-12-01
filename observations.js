@@ -45,6 +45,7 @@ export function observationData(input) {
   return Object.fromEntries(Object.entries(observationFields).flatMap(([key,type]) => {
     const value = input?.[key];
     if (value == null || value === '') return [];
+    if(key==='event'){const values=(Array.isArray(value)?value:String(value).split(';')).filter(v=>Object.hasOwn(phases,v));return values.length?[[key,[...new Set(values)].join(';')]]:[];}
     if (Array.isArray(type)) return type.includes(value) ? [[key,value]] : [];
     if (type === 'number' || type === 'elevation') {
       const number = typeof value === 'string' && value.trim() ? Number(value) : value;
@@ -93,7 +94,7 @@ export function seasonPhase(entries, region, today, point, radius) {
   const latest = entries.filter(entry => {
     const data = entry.observation;
     const age = dateValue(today) - dateValue(entry.date);
-    return data?.region === region && Object.hasOwn(phases, data.event) && age >= 0
+    return data?.region === region && String(data.event??'').split(';').some(v=>Object.hasOwn(phases,v)) && age >= 0
       && distanceKm(point, [entry.lat,entry.lon]) <= radius;
   }).sort((a,b) => b.date.localeCompare(a.date));
   if (!latest.length) return {phase:'unknown', reason:'missing'};
@@ -101,8 +102,9 @@ export function seasonPhase(entries, region, today, point, radius) {
   const age = (dateValue(today) - dateValue(sample.date)) / 86400000;
   if (age > phenologyMaxAge) return {phase:'unknown', reason:'stale', sample};
   const sameDay = latest.filter(entry => entry.date === sample.date);
-  const candidate = phases[sample.observation.event];
-  if (sameDay.some(entry => phases[entry.observation.event] !== candidate)) {
+  const candidates=new Set(sameDay.flatMap(entry=>String(entry.observation.event).split(';').map(v=>phases[v]).filter(Boolean)));
+  const candidate=[...candidates][0];
+  if (candidates.size!==1) {
     return {phase:'unknown', reason:'conflict', sample};
   }
   return {phase:candidate, reason:'personal', sample};
