@@ -814,6 +814,7 @@ async function route() {
     if (link.hash === '#' + current) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
+  if(current==='ueber-morelscout') refreshAboutCounts();
   if (current === 'community') refreshExperiences();
   if (current === 'profil') {const host=$('profile-achievements');if(host)try{renderAchievements(host,entries,language);}catch(error){console.error(error);host.textContent='Abzeichen konnten nicht geladen werden / Achievements unavailable';}}
   if (activeMap === 'radar' && current !== 'radar') maps.radar?.compass?.disable();
@@ -1931,3 +1932,5 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
 }
 
 const popupControlStyle=document.createElement('style');popupControlStyle.textContent='#radar .morel-popup-open :is(.radar-map-actions,.radar-radius-overlay,#radar-fullscreen,.radar-compass){visibility:hidden!important}#radar .morel-popup-open #map{position:relative;z-index:1200!important}';document.head.append(popupControlStyle);
+
+async function refreshAboutCounts(){const fmt=n=>new Intl.NumberFormat(document.documentElement.lang||'de').format(n>=100?Math.floor(n/100)*100:n)+(n>=100?'+':'');try{const m=await fetch('./habitat-data-deutschland/manifest.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();});$('about-habitat-count').textContent=fmt(Object.values(m.counts).reduce((a,b)=>a+Number(b),0));}catch(e){console.warn('About habitat count unavailable',e);}try{const paths=['./historical-data/morelscout_historical_occurrences.csv','./historical-data/inaturalist_candidates.csv'];const unique=new Set();for(const path of paths){const csv=await fetch(path).then(r=>{if(!r.ok)throw Error(r.status);return r.text();});const rows=[];let row=[],field='',quoted=false;for(let i=0;i<csv.length;i++){const ch=csv[i];if(ch==='"'){if(quoted&&csv[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(ch===','&&!quoted){row.push(field);field='';}else if(ch==='\n'&&!quoted){row.push(field.replace(/\r$/,''));rows.push(row);row=[];field='';}else field+=ch;}if(field||row.length){row.push(field);rows.push(row);}const headers=rows.shift();for(const values of rows){const x=Object.fromEntries(headers.map((h,i)=>[h,values[i]]));if(!x.source_id||!['CC0 1.0','CC BY 4.0'].includes(x.license)||(x.license==='CC BY 4.0'&&!x.rights_holder)||!x.latitude||!x.longitude)continue;const lat=Number(x.latitude),lon=Number(x.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;unique.add([lat.toFixed(5),lon.toFixed(5),(x.event_date||'').slice(0,10),(x.scientific_name||'').toLowerCase()].join('|'));}}$('about-record-count').textContent=fmt(unique.size);}catch(e){console.warn('About record count unavailable',e);}}
