@@ -227,8 +227,8 @@ function configureMap(key, map, click) {
       baseMode=mode;
       map.removeLayer(tiles);map.removeLayer(imagery);
       if(mode===0)imagery.addTo(map);
-      if(mode===1)tiles.addTo(map);
-      map.getContainer().style.background=mode===2?'#e7e9e1':'';
+      if(mode===1||mode===2)tiles.addTo(map);
+      map.getContainer().style.background='';
       const label=mode===0?'Satellitenkarte':mode===1?'Straßenkarte':'Morchelregionen';
       toggle.title=label;toggle.setAttribute('aria-label',label);
       toggle.setAttribute('aria-pressed',String(mode!==1));
