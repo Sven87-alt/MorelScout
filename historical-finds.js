@@ -161,5 +161,5 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}return [...out.values()].sort((a,b)=>a.km-b.km);
   };
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
-  species.onchange=accuracy.onchange=refresh;map.on('moveend',refresh);map.on('morelregionsmode',e=>{button.disabled=e.only;if(e.only&&enabled)button.onclick();});refresh();
+  species.onchange=accuracy.onchange=refresh;map.on('moveend',refresh);map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
 }
