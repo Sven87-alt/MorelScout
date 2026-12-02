@@ -35,6 +35,7 @@ def main():
             if (d.get('occurrenceStatus') or 'present').lower() in ('absent','absence'):continue
             license=(d.get('license') or '').lower()
             if license and not ('by/4.0' in license or 'by 4.0' in license or 'creativecommons.org/publicdomain/zero' in license):continue
+            # The dataset itself is CC BY 4.0; blank record-level license inherits it.
             try:lat=float(d.get('decimalLatitude',''));lon=float(d.get('decimalLongitude',''))
             except ValueError:continue
             if not (45.7<=lat<=47.9 and 5.9<=lon<=10.6):continue
