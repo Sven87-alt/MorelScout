@@ -389,7 +389,8 @@ function refreshVisibleCommunity() {
 
 function syncSearchOverlay(target) {
   if (!target.center) {
-    target.center = L.marker(point, {title:t('map.marker'), alt:t('map.marker'), interactive:false}).addTo(target.map);
+    target.center = L.marker(point, {title:t('map.marker'), alt:t('map.marker'), interactive:target.map === maps.radar?.map,bubblingMouseEvents:false}).addTo(target.map);
+    if(target.map === maps.radar?.map) target.center.on('click',()=>{const ll=target.center.getLatLng();const link=node('a',t('ui.app.navigateHere'),'habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:ll.lat+','+ll.lng});link.target='_blank';link.rel='noopener noreferrer';const body=node('div');body.append(node('p',ll.lat.toFixed(5)+', '+ll.lng.toFixed(5)),link);target.center.bindPopup(body).openPopup();});
     target.circle = L.circle(point, {color:target.map === maps.radar?.map ? '#ffffff' : '#517e52', weight:2, fillOpacity:.04, interactive:false}).addTo(target.map);
   }
   target.center.setLatLng(target.map === maps.radar?.map && radarCursor ? radarCursor : point);
