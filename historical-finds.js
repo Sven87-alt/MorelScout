@@ -5,7 +5,7 @@ import {morelPin} from './morel-pin.js';
 export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},extraLayers=()=>[]) {
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), cache=new Map();
-  let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
+  let regionalRecords=null; let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
   async function loadImported(){
     if(importedRecords)return importedRecords;
     const response=await fetch('./historical-data/morelscout_historical_occurrences.csv');
@@ -44,7 +44,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   illustration.innerHTML='<svg viewBox="0 0 300 135" role="img" aria-label="'+translateUi('ui.historical-finds.schematicComparisonOfTwoUncertaintyRadii')+'"><rect width="300" height="135" rx="8" fill="#354a30"/><path d="M0 0H90L125 65 40 95 0 65Z M190 0H300V75L230 100Z M0 110L100 80 160 135H0Z" fill="#596b40"/><path d="M0 80Q100 30 180 75T300 45" stroke="#b3ac8d" stroke-width="2" fill="none"/><circle cx="75" cy="58" r="13" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/><circle cx="220" cy="58" r="49" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/>'+[75,220].map(x=>'<g transform="translate('+(x-12)+',29) scale(.8)">'+morelPin(L,'#ef2020',{dashed:true}).options.html+'</g>').join('')+'<rect x="24" y="111" width="102" height="19" rx="5" fill="#142a20"/><rect x="169" y="111" width="102" height="19" rx="5" fill="#142a20"/><text x="75" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 25 m</text><text x="220" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 500 m</text></svg>';
   info.append(illustration);
   for(const value of [translateUi('ui.historical-finds.schematicIllustrationNotToScale'),translateUi('ui.historical-finds.theCirclesShowTheReportedSpatialUncertaintyOfHistorical'),translateUi('ui.historical-finds.circlesAppearWhenARecordIsSelectedIfLocationUncertainty')]){const p=document.createElement('p');p.textContent=value;info.append(p);}
-  const sources=document.createElement('details');sources.className='history-accuracy-info';const sourceSummary=document.createElement('summary');sourceSummary.textContent='GBIF · '+translateUi('ui.historical-finds.originalRecord');const sourceContent=document.createElement('div');sources.append(sourceSummary,sourceContent);panel.append(heading,species,accuracy,legend,info,sources,status); document.getElementById('habitat-panel').after(panel);
+  const sources=document.createElement('details');sources.className='history-accuracy-info';const sourceSummary=document.createElement('summary');sourceSummary.textContent='GBIF · '+translateUi('ui.historical-finds.originalRecord');const sourceContent=document.createElement('div');sources.append(sourceSummary,sourceContent);const regionalLegend=document.createElement('p');regionalLegend.textContent=label('Violett gestrichelt: ungefähre SwissFungi-Fundgebiete (10 km Darstellungsradius; nicht in Fundzahlen enthalten).','Purple dashed: approximate SwissFungi regions (10 km display radius; excluded from record counts).');regionalLegend.style.fontSize='.8rem';panel.append(heading,species,accuracy,legend,regionalLegend,info,sources,status); document.getElementById('habitat-panel').after(panel);
   const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(n.includes('bohemica'))return 'bohemica';if(n.includes('verpa conica'))return 'conica';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
   const get=async path=>{const response=await fetch(root+path);if(!response.ok)throw Error('GBIF catalog '+response.status);return response.json();};
   function popup(r,g,u,limited){
@@ -114,6 +114,22 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
+      }
+      // SwissFungi aggregates are regional evidence, not individual finds.
+      // Do not add their counts to historical totals: overlap with GBIF is unresolved.
+      if(species.value==='all'&&accuracy.value==='all'){
+        try{
+          if(!regionalRecords)regionalRecords=await fetch('./historical-data/swissfungi_regions.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();});
+          for(const cell of regionalRecords){
+            const lat=Number(cell.latitude),lon=Number(cell.longitude);
+            if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.pad(.2).contains([lat,lon])||cell.count<3)continue;
+            const area=L.circle([lat,lon],{radius:10000,color:'#7965a5',weight:1,dashArray:'5 5',fillOpacity:.07}).addTo(next);
+            const content=document.createElement('div');
+            content.textContent=label('SwissFungi – historisches Fundgebiet (ungefähr, keine exakte Fundstelle; Überschneidungen mit GBIF möglich).','SwissFungi – approximate historical region, not an exact find; possible GBIF overlap.');
+            const credit=document.createElement('a');credit.href='https://doi.org/10.16904/envidat.136';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='SwissFungi · CC BY 4.0';content.append(document.createElement('br'),credit);
+            area.bindPopup(content);
+          }
+        }catch(e){console.warn('SwissFungi regions unavailable',e);}
       }
       if(token!==revision||!enabled)return;
       layer.clearLayers();next.eachLayer(marker=>layer.addLayer(marker));
