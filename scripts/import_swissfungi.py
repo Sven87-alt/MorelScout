@@ -23,32 +23,40 @@ def main():
     fields={int(f.get('index')):f.get('term','').split('/')[-1] for f in core.findall('a:field',ns)}
     idfield=core.find('a:id',ns)
     if idfield is not None:fields[int(idfield.get('index'))]='core_id'
-    rows=[];seen=set()
+    rows=[];seen=set(); stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0}
     with archive.open(loc) as raw:
         reader=csv.reader(io.TextIOWrapper(raw,encoding=core.get('encoding','UTF-8'),errors='replace',newline=''),delimiter=delimiter,quotechar=quote if len(quote)==1 else '"')
         for _ in range(skip):next(reader,None)
         for values in reader:
+            stats['total']+=1
             d={name:values[i] for i,name in fields.items() if i<len(values)}
             taxon=(d.get('scientificName') or d.get('acceptedNameUsage') or '').strip()
             genus=(d.get('genus') or taxon.split(' ')[0]).strip()
             if genus.lower()!='morchella':continue
+            stats['morchella']+=1
             if (d.get('occurrenceStatus') or 'present').lower() in ('absent','absence'):continue
             license=(d.get('license') or '').lower()
             if license and not ('by/4.0' in license or 'by 4.0' in license or 'creativecommons.org/publicdomain/zero' in license):continue
             # The dataset itself is CC BY 4.0; blank record-level license inherits it.
+            stats['licensed']+=1
             try:lat=float(d.get('decimalLatitude',''));lon=float(d.get('decimalLongitude',''))
             except ValueError:continue
             if not (45.7<=lat<=47.9 and 5.9<=lon<=10.6):continue
+            stats['with_coordinates']+=1
             if d.get('informationWithheld') or d.get('dataGeneralizations'):continue
             try:uncertainty=float(d.get('coordinateUncertaintyInMeters',''))
             except ValueError:continue
             if not 0<uncertainty<=1000:continue
+            stats['with_accuracy']+=1
             sid=d.get('occurrenceID') or d.get('core_id') or ''
             if not sid or sid in seen:continue
             seen.add(sid)
             event=d.get('eventDate') or ''
             if len(event)<10 or not event[:10].replace('-','').isdigit():continue
             rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty,'event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY','source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
+    print('SwissFungi filter diagnostics:',stats,flush=True)
+    if not rows:
+        raise RuntimeError('No eligible records; refusing to overwrite the staging file with an empty dataset')
     output=pathlib.Path('historical-data/swissfungi_candidates.csv');output.parent.mkdir(exist_ok=True)
     with output.open('w',encoding='utf-8',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=FIELDS);writer.writeheader();writer.writerows(rows)
