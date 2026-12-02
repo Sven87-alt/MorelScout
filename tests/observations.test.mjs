@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readEntries, mergeEntries} from '../journal.js';
+import {readEntries, writeEntries, mergeEntries} from '../journal.js';
 import {observationData, rainHistory, seasonPhase, summarizeVisits, terrainFromSamples, visitOutcome} from '../observations.js';
 import {availableLanguages, currentLanguage, languages, selectLanguage} from '../i18n.js';
 import de from '../locales/de.js';
@@ -47,14 +47,21 @@ test('rain aggregates only complete series', () => {
 });
 
 test('local storage and backup preserve legacy data and validate observation fields', () => {
-  const stored = new Map([['mr03',JSON.stringify([{id:'legacy',lat:49,lon:8,count:2,kind:'Morchella',notes:'private note'}])]]);
+  const stored = new Map([['mr03',JSON.stringify([{id:'legacy',lat:49,lon:8,count:2,kind:'Morchella',notes:'private note',communityOwner:'alice'}])]]);
   const existing = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
     getItem:key => stored.get(key) ?? null,
     setItem:(key,value) => stored.set(key,value),
   }});
   try {
-    const [legacy] = readEntries();
+    assert.throws(() => readEntries(), /requires an account/);
+    assert.deepEqual(readEntries('bob'), []);
+    const [legacy] = readEntries('alice');
+    writeEntries('bob', [{...legacy,id:'bobs',communityOwner:undefined,notes:'Bob only'}]);
+    assert.equal(readEntries('bob')[0].notes,'Bob only');
+    assert.equal(readEntries('alice')[0].notes,'private note');
+    writeEntries('alice', []);
+    assert.deepEqual(readEntries('alice'), []);
     const [result] = mergeEntries([legacy],{version:1,entries:[{
       ...legacy, outcome:'none', count:0, kind:'', observation:{region:'kraichgau',event:'pearBloom', gpsAccuracy:0, disturbedPercent:101},
     }]});

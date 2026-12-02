@@ -3,9 +3,65 @@ import {locale,t as translateUi} from './i18n.js';
 const root=document.getElementById('member-account');
 let session=null,photoUrl=null,mode='login',editing=false;
 const sessionKey='morelscout-member-refresh';
-function remember(value){session=value;if(value?.refresh_token)localStorage.setItem(sessionKey,value.refresh_token);else localStorage.removeItem(sessionKey);}
-async function restore(){const token=localStorage.getItem(sessionKey);if(token){try{remember(await json('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:token}}));}catch(e){if(/HTTP (400|401|403)/.test(e.message))remember(null);}}await render();}
-async function refresh(){if(session?.expires_at && session.expires_at*1000-Date.now()<60000)remember(await json('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:session.refresh_token}}));}
+const accountKey = 'morelscout-member-id';
+export function memberSession() {
+  return session?.user?.id ? {userId:session.user.id,token:session.access_token} : null;
+}
+
+function announceIdentity(previous) {
+  if (previous !== memberSession()?.userId) window.dispatchEvent(new Event('morelscout-member-identity'));
+}
+
+function remember(value) {
+  const previous = memberSession()?.userId;
+  session = value;
+  try {
+    if (value?.refresh_token && value.user?.id) {
+      localStorage.setItem(sessionKey,value.refresh_token);
+      localStorage.setItem(accountKey,value.user.id);
+    } else {
+      localStorage.removeItem(accountKey);
+      localStorage.removeItem(sessionKey);
+    }
+  } finally {
+    announceIdentity(previous);
+  }
+}
+
+window.addEventListener('storage',event => {
+  const previous = memberSession()?.userId;
+  if (event.key !== accountKey || !previous || previous === event.newValue) return;
+  session = null;
+  announceIdentity(previous);
+  render().catch(() => {});
+});
+
+async function restore() {
+  const token = localStorage.getItem(sessionKey);
+  if (token) {
+    try {
+      const result = await json('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:token}});
+      if (localStorage.getItem(sessionKey) === token) remember(result);
+    } catch (error) {
+      if (/HTTP (400|401|403)/.test(error.message) && localStorage.getItem(sessionKey) === token) remember(null);
+    }
+  }
+  await render();
+}
+
+let refreshing;
+async function refresh() {
+  const current = session;
+  if (!current?.expires_at || current.expires_at*1000-Date.now() >= 60000) return;
+  if (refreshing?.session !== current) {
+    const attempt = {session:current};
+    refreshing = attempt;
+    attempt.result = json('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:current.refresh_token}})
+      .then(result => { if (session === current) remember(result); })
+      .finally(() => { if (refreshing === attempt) refreshing = undefined; });
+  }
+  await refreshing.result;
+}
 const redirect=location.origin+location.pathname;
 const avatarImages={default:'./morelscout-icon-192.png',male:'./assets/avatar-male.webp',female:'./assets/avatar-female.webp',morel:'./assets/avatar-morel.webp'};
 function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n;}
@@ -22,7 +78,7 @@ function run(button,fn){return async()=>{button.disabled=true;try{await fn();}ca
 async function profile(){await refresh();const token=session.access_token;const rows=await json('/rest/v1/member_profiles?select=username,avatar,created_at&user_id=eq.'+encodeURIComponent(session.user.id),{method:'GET',token});return rows[0];}
 async function saveProfile(username,avatar){await req('/rest/v1/member_profiles?on_conflict=user_id',{token:session.access_token,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,username,avatar}});}
 async function resize(file){if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15000000)throw Error(translateUi('ui.member-account.invalidImage'));const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const size=Math.min(img.width,img.height);canvas.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,256,256);return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Image')),'image/jpeg',.85));}finally{URL.revokeObjectURL(url);}}
-async function logout(){try{await req('/auth/v1/logout',{token:session.access_token});}finally{remember(null);editing=false;mode='login';await render();}}
+export async function logout(){const token=session?.access_token;remember(null);editing=false;mode='login';try{if(token)await req('/auth/v1/logout',{token});}finally{await render();}}
 async function adminRequest(body){await refresh();return json('/functions/v1/member-admin',{token:session.access_token,body});}
 async function adminRpc(name,body={}){await refresh();return json('/rest/v1/rpc/'+name,{token:session.access_token,body});}
 function openAdmin(){const d=el('dialog');d.style.cssText='width:min(94vw,560px);max-height:85vh;overflow:auto;padding:16px;border:1px solid #cba65b;border-radius:16px;background:#11291f;color:#eee';const heading=el('h2','Benutzerverwaltung'),summary=el('p'),message=el('p'),search=el('input'),filter=el('select'),list=el('div');search.placeholder='Benutzer suchen';search.type='search';search.style.width='100%';for(const [v,label] of [['all','Alle Konten'],['active','Aktiv'],['banned','Gesperrt'],['unconfirmed','Unbestätigt']]){const o=el('option',label);o.value=v;filter.append(o);}let offset=0,revision=0,timer;const prev=btn('Zurück',()=>{offset=Math.max(0,offset-25);load();}),next=btn('Weiter',()=>{offset+=25;load();}),close=btn('Schließen',()=>d.close());close.autofocus=true;const nav=el('div');nav.style.cssText='display:flex;gap:8px;flex-wrap:wrap';nav.append(prev,next,close);d.append(heading,summary,search,filter,message,list,nav);document.body.append(d);d.addEventListener('close',()=>{clearTimeout(timer);revision++;d.remove();});d.showModal();async function stats(){try{const x=await adminRpc('admin_member_stats');summary.textContent=x.total+' registrierte Nutzer · +'+x.week+' (7 Tage) · +'+x.month+' (30 Tage)';}catch(e){summary.textContent='Statistik nicht verfügbar: '+e.message;}}async function load(){const token=++revision;prev.disabled=next.disabled=true;message.textContent='Lade Benutzer …';try{const users=await adminRpc('admin_member_page',{search_text:search.value.trim(),status_filter:filter.value,page_offset:offset});if(token!==revision)return;list.replaceChildren();message.textContent=users.length?'Seite '+(offset/25+1):'Keine Nutzer gefunden';prev.disabled=offset===0;next.disabled=users.length<=25;for(const u of users.slice(0,25)){const row=el('div');row.style.cssText='border-bottom:1px solid #52695a;padding:12px 0;display:grid;gap:6px';row.append(el('strong',u.name),el('small',new Date(u.created).toLocaleDateString(locale)+' · '+(u.admin?'Administrator':u.banned?'Gesperrt':u.confirmed?'Aktiv':'Unbestätigt')));if(!u.admin){const actions=el('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';for(const [action,label] of [[u.banned?'unban':'ban',u.banned?'Freigeben':'Sperren'],['delete','Konto löschen']]){const b=btn(label,async()=>{if(!confirm(action==='delete'?'Konto '+u.name+' dauerhaft löschen?':'Konto '+u.name+' '+label.toLowerCase()+'?'))return;b.disabled=true;try{await adminRequest({action,id:u.id,confirm:action==='delete'?u.id:undefined});await Promise.all([load(),stats()]);}catch(e){message.textContent='Aktion fehlgeschlagen: '+e.message;}finally{b.disabled=false;}});actions.append(b);}row.append(actions);}list.append(row);}}catch(e){if(token===revision)message.textContent='Benutzerverwaltung nicht verfügbar: '+e.message;}}search.oninput=()=>{clearTimeout(timer);revision++;offset=0;timer=setTimeout(load,300);};filter.onchange=()=>{offset=0;load();};stats();load();}
@@ -48,4 +104,4 @@ const accountReady=restore().catch(()=>status(translateUi('ui.member-account.acc
 export async function requireMember(){await accountReady;try{return await forumAccount();}catch{return null;}}
 export function openMemberMode(signup=false){mode=signup?'signup':'login';location.hash='profil';render();}
 
-export async function forumAccount(){if(!session)return null;await refresh();const p=await profile();return p?{id:session.user.id,name:p.username,avatar:p.avatar,createdAt:p.created_at,token:session.access_token}:null;}
+export async function forumAccount(){const userId=memberSession()?.userId;if(!userId)return null;await refresh();if(memberSession()?.userId!==userId)return null;const p=await profile();const current=memberSession();return p&&current?.userId===userId?{id:userId,name:p.username,avatar:p.avatar,createdAt:p.created_at,token:current.token}:null;}

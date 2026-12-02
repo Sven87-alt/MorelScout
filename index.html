@@ -109,11 +109,7 @@
 <section id="profil"><header class="intro"><a href="#start" class="page-back" aria-label="Zur Startseite" data-i18n-label="about.back">←</a><div><h1 data-i18n="nav.profile">Profil</h1></div></header><article class="card" id="member-account"></article><article class="card" id="profile-achievements"></article><article class="card"><label for="language" data-i18n="profile.language">Sprache</label><select id="language"></select><p data-i18n="profile.languageReload">Beim Sprachwechsel wird die Ansicht neu geladen.</p><p id="language-status" role="status" hidden></p></article><article class="card"><h2 data-i18n="profile.data">Deine Daten</h2><p data-i18n="profile.storage">Funddaten und Fotos bleiben im Speicher dieses Browsers. Sichere sie regelmäßig im Fundbuch. Eine Community-Freigabe veröffentlicht ausschließlich Art und ungefähre Rasterregion.</p><p data-i18n="profile.services">Karten-, Such-, Habitat- und Wetteranfragen gehen an externe Dienste. GPS wird nur auf Knopfdruck abgefragt.</p><a href="#fundbuch" data-i18n="profile.openJournal">Zum Fundbuch</a></article><article class="card community-panel">
   <h2 data-i18n="community.title">Community-Meldungen</h2>
   <p data-i18n="community.explain">Erst eine ausdrückliche Freigabe veröffentlicht Art und Rasterregion. Das Raster misst 0,1° je Richtung. Private Fundbuchdaten bleiben auf diesem Gerät.</p><p id="community-account-status" role="status"></p>
-  <form id="community-login" hidden>
-    <label><span data-i18n="community.email">E-Mail</span><input name="email" type="email" autocomplete="username" required></label>
-    <label><span data-i18n="community.password">Passwort</span><input name="password" type="password" autocomplete="current-password" required></label>
-    <button data-i18n="community.login">Anmelden</button>
-  </form>
+  <button type="button" class="secondary" id="community-login" data-i18n="ui.member-account.signIn" hidden>Anmelden</button>
   <button type="button" class="secondary" id="community-logout" data-i18n="community.logout" hidden>Abmelden</button>
   <div id="community-mine" hidden></div>
 </article>

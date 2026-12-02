@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Publiczne obserwacje smardzów w promieniu wyszukiwania",
+  "season.publicMethod": "Każda para komórki siatki i grupy smardzów liczy się raz w roku. Liczy się środek komórki. Zgłoszenia są niepotwierdzone.",
+  "season.publicEmpty": "Brak publicznych obserwacji smardzów na wczytanym obszarze.",
+  "season.publicLimited": "Źródło ogranicza wyniki. Zestawienie może być niepełne.",
+  "season.public.loading": "Wczytywanie publicznych obserwacji…",
+  "season.public.failed": "Nie udało się wczytać publicznych obserwacji.",
+
   "about.vision3": "MorelScout ciągle się rozwija i powinien pozostać praktycznym towarzyszem, którego lubię używać podczas moich wycieczek w naturę.",
   "about.vision2": "W perspektywie długoterminowej MorelScout ma na celu połączenie miłośników grzybów, którzy dzielą się wiedzą i doświadczeniem oraz szanują naturę.",
   "about.vision1": "Z MorelScout chcę podzielić się moim doświadczeniem i entuzjazmem w łowiectwie morel.",

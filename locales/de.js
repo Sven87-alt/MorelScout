@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Öffentliche Morchelfunde im Suchradius",
+  "season.publicMethod": "Je Jahr zählt jede Kombination aus Rasterzelle und Morchelgruppe einmal. Maßgeblich ist die Rastermitte. Meldungen sind unbestätigt.",
+  "season.publicEmpty": "Keine öffentlichen Morchelfunde im geladenen Ausschnitt.",
+  "season.publicLimited": "Die Quelle begrenzt die Abfrage. Die Auswertung kann unvollständig sein.",
+  "season.public.loading": "Öffentliche Funde werden geladen …",
+  "season.public.failed": "Öffentliche Funde konnten nicht geladen werden.",
+
   "about.vision3": "MorelScout wird kontinuierlich weiterentwickelt und soll vor allem eines bleiben: ein praktischer Begleiter, den ich selbst gerne bei meinen Streifzügen durch die Natur nutze.",
   "about.vision2": "Langfristig soll MorelScout eine Gemeinschaft von Pilzbegeisterten zusammenbringen, die ihr Wissen und ihre Erfahrungen miteinander teilen und respektvoll mit der Natur umgehen.",
   "about.vision1": "Mit MorelScout möchte ich meine Erfahrungen und meine Begeisterung für die Morchelsuche mit anderen teilen. Dabei geht es nicht nur darum, neue Fundstellen zu entdecken, sondern auch darum, natürliche Zusammenhänge besser zu verstehen und die eigenen Beobachtungen über Jahre hinweg festzuhalten.",

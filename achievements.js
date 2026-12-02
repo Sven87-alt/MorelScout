@@ -1,5 +1,5 @@
 import {services} from './config.js';
-import {forumAccount} from './member-account.js';
+import {forumAccount, memberSession} from './member-account.js';
 // Private, derived achievements. No coordinates or journal data leave the device.
 import {speciesForName} from './community.js';
 import {visitOutcome} from './observations.js';
@@ -53,17 +53,19 @@ export function renderAchievements(host,entries,language=document.documentElemen
  renderShowcase(panel,entries,language,profile).catch(error=>{console.warn(error);if(profile)panel.append(make('small',t(['Abzeichensynchronisierung fehlgeschlagen','Badge sync failed','Échec de synchronisation'])));});
 }
 export async function renderShowcase(host,entries,language,profile){
- const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l];const account=await forumAccount().catch(()=>null);if(!host.isConnected||(!account&&!profile))return;
+ const l=language.startsWith('fr')?2:language.startsWith('en')?1:0,t=a=>a[l];const owner=memberSession()?.userId;if(!owner)return;const account=await forumAccount().catch(()=>null);const active=()=>host.isConnected&&account?.id===owner&&memberSession()?.userId===owner;if(!active())return;
  const endpoint=services.memberUrl+'/rest/v1/member_achievement_showcase',headers={apikey:services.memberKey,Authorization:'Bearer '+account?.token||'','Content-Type':'application/json'};
  let previous=[];try{if(!account)throw Error('Offline');const response=await fetch(endpoint+'?select=badges&user_id=eq.'+encodeURIComponent(account.id),{headers});if(!response.ok)throw Error('HTTP '+response.status);
  previous=(await response.json())[0]?.badges||[];}catch(error){console.warn(error);}
+ if(!active())return;
  const allowed=achievements(entries).filter(b=>!b.year&&(b.earned||previous.includes(b.id)));
  const ids=allowed.map(b=>b.id),selected=new Set(ids.length<=3?ids:[...previous.filter(id=>ids.includes(id)),...ids.filter(id=>!previous.includes(id))].slice(0,3));
- async function save(){if(!account)return;const next=[...selected];const res=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:account.id,badges:next})});if(!res.ok)throw Error('HTTP '+res.status);window.dispatchEvent(new Event('morelscout-achievements-changed'));}
+ async function save(){if(!active())return;const next=[...selected];const res=await fetch(endpoint+'?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:account.id,badges:next})});if(!res.ok)throw Error('HTTP '+res.status);window.dispatchEvent(new Event('morelscout-achievements-changed'));}
  if(!profile||!host.isConnected){if(JSON.stringify(previous)!==JSON.stringify([...selected]))await save();return;}
  const previewId='profile-badge-preview';document.getElementById(previewId)?.remove();document.getElementById('profile-badge-heading')?.remove();const preview=document.createElement('article');preview.id=previewId;preview.className='card';const heading=document.createElement('h3');heading.textContent=t(['Meine Profilabzeichen','My profile badges','Mes badges de profil']);heading.id='profile-badge-heading';heading.textContent='♧  '+heading.textContent;const strip=document.createElement('div');strip.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center';function paint(){strip.replaceChildren();for(let i=0;i<3;i++){const id=[...selected][i],b=allowed.find(x=>x.id===id),tile=document.createElement('div');tile.style.cssText='display:grid;justify-items:center;gap:4px';const label=document.createElement('small');label.textContent=b?t(b.names):t(['Freier Platz','Empty slot','Emplacement libre']);if(b)tile.append(badgeSymbol(b.id,true,52));else{const empty=document.createElement('span');empty.textContent='+';empty.style.cssText='display:grid;place-items:center;width:52px;height:52px;background:#526b55;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);color:#11291f';tile.append(empty);}tile.append(label);strip.append(tile);}}paint();preview.append(strip);document.getElementById('member-account')?.after(heading,preview);
 
  if(JSON.stringify(previous)!==JSON.stringify([...selected]))try{await save();}catch(error){console.warn(error);}
+ if(!active())return;
 
  const section=document.createElement('section'),title=document.createElement('h3');title.textContent=t(['Profilabzeichen','Profile badges','Badges du profil']);section.append(title);
  const note=document.createElement('p');note.textContent=t(['Bis zu drei Abzeichen werden automatisch angezeigt.','Up to three badges are displayed automatically.','Trois badges au maximum sont affichés automatiquement.']);section.append(note);

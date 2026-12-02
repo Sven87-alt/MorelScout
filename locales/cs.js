@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Veřejné nálezy smržů v okruhu hledání",
+  "season.publicMethod": "Každá kombinace buňky a skupiny smržů se počítá jednou za rok podle středu buňky. Hlášení nejsou ověřena.",
+  "season.publicEmpty": "V načtené oblasti nejsou žádné veřejné nálezy smržů.",
+  "season.publicLimited": "Zdroj omezuje počet výsledků. Přehled může být neúplný.",
+  "season.public.loading": "Načítání veřejných nálezů…",
+  "season.public.failed": "Veřejné nálezy se nepodařilo načíst.",
+
   "about.vision3": "MorelScout se neustále vyvíjí a měl by zůstat praktickým společníkem, který rád používám na svých výletech do přírody.",
   "about.vision2": "Dlouhodobě se MorelScout snaží spojit nadšence houby, kteří si sdílejí znalosti a zkušenosti a respektují přírodu.",
   "about.vision1": "S MorelScout chci sdílet své zkušenosti a nadšení z lovu morelů.",

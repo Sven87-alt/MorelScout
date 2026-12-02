@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Public morel records within the search radius",
+  "season.publicMethod": "Each grid cell and morel group counts once per year, based on the centre of the cell. Reports are unverified.",
+  "season.publicEmpty": "No public morel records in the loaded area.",
+  "season.publicLimited": "The source limits the number of records returned. This summary may be incomplete.",
+  "season.public.loading": "Loading public records…",
+  "season.public.failed": "Public records could not be loaded.",
+
   "about.vision3": "MorelScout is continually evolving and should remain a practical companion that I enjoy using on my own trips into nature.",
   "about.vision2": "In the long term, MorelScout aims to bring together mushroom enthusiasts who share knowledge and experience and respect nature.",
   "about.vision1": "With MorelScout I want to share my experience and enthusiasm for morel hunting. It is not just about discovering new sites, but also understanding nature and recording observations over the years.",

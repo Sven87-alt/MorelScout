@@ -1,3 +1,4 @@
+import {distanceKm} from './observations.js';
 import {services} from './config.js';
 
 export const communitySpecies = Object.freeze({
@@ -76,6 +77,33 @@ export async function signIn(email, password) {
 
 export const getReports = token => api('/rest/v1/rpc/my_community_reports',{token});
 export const getCommunity = bounds => api('/rest/v1/rpc/community_feed',{body:communityBounds(bounds)});
+export function summarizePublicFinds(rows, point, radius) {
+  const cellsByYear = new Map(), seen = new Set();
+  for (const {cell_lat:lat,cell_lon:lon,species_code:species,region} of rows) {
+    if (!Number.isInteger(lat) || lat < -900 || lat >= 900
+        || !Number.isInteger(lon) || lon < -1800 || lon >= 1800
+        || !['yellow','black','halfFree'].includes(species) || !/^\d{4}$/.test(region)) continue;
+    if (distanceKm(point,cellCenter(lat,lon)) > radius) continue;
+    const key = [lat,lon,species,region].join('/');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cellsByYear.set(region,(cellsByYear.get(region) ?? 0)+1);
+  }
+  return {years:[...cellsByYear].sort(([a],[b]) => b.localeCompare(a)),limited:rows.length >= 200};
+}
+
+export async function publicFindAnalysis(point, radius) {
+  const [lat,lon] = point;
+  const delta = radius / 110;
+  const latitudeLimit = Math.abs(lat) + delta;
+  const longitudeDelta = latitudeLimit >= 90 ? 180 : Math.min(180,delta / Math.cos(latitudeLimit * Math.PI/180));
+  const rows = await getCommunity({
+    getSouth:() => lat-delta, getNorth:() => lat+delta,
+    getWest:() => lon-longitudeDelta, getEast:() => lon+longitudeDelta,
+  });
+  return summarizePublicFinds(rows,point,radius);
+}
+
 export function publishReport(token, reference, species, lat, lon, date) {
   if (!Object.hasOwn(communitySpecies,species)) throw new TypeError('Unknown community species');
   return api('/rest/v1/rpc/publish_community_report',{token,body:{

@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Observations publiques de morilles dans le rayon de recherche",
+  "season.publicMethod": "Chaque combinaison de maille et de groupe de morilles est comptée une fois par an, selon le centre de la maille. Les signalements restent à vérifier.",
+  "season.publicEmpty": "Aucune observation publique de morilles dans la zone chargée.",
+  "season.publicLimited": "La source limite les résultats. Le bilan peut être incomplet.",
+  "season.public.loading": "Chargement des observations publiques…",
+  "season.public.failed": "Impossible de charger les observations publiques.",
+
   "about.vision3": "MorelScout est en constante évolution et devrait rester un compagnon pratique que j'aime utiliser lors de mes propres voyages dans la nature.",
   "about.vision2": "À long terme, MorelScout vise à rassembler des passionnés de champignons qui partagent leurs connaissances et leur expérience et respectent la nature.",
   "about.vision1": "Avec MorelScout, je veux partager mon expérience et mon enthousiasme pour la chasse aux morilles. Il ne s'agit pas seulement de découvrir de nouveaux sites, mais aussi de comprendre la nature et d'enregistrer les observations au fil des ans.",
