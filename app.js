@@ -1,3 +1,5 @@
+import {contactMailto} from './legal-contact.js';
+import {esriImageryApproved,isEditorialImageShown} from './release-rights.js';
 import {services} from './config.js';
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
 import {communityBounds as habitatBounds} from './community.js';
@@ -223,7 +225,7 @@ function configureMap(key, map, click) {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
   if (key === 'radar') {
-    const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    const imagery = esriImageryApproved ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'}) : null;
     const regionalTiles=L.tileLayer(tileUrl,{maxZoom:19,opacity:.65,attribution:'&copy; OpenStreetMap contributors',className:'morel-region-basemap'});
     const regionStyle=document.createElement('style');regionStyle.textContent='.morel-region-basemap{filter:grayscale(.85) saturate(.35) contrast(.8) brightness(1.15)}';document.head.append(regionStyle);
     let baseMode=0;
@@ -231,8 +233,8 @@ function configureMap(key, map, click) {
     function switchBase(mode) {
       baseMode=mode;
       map.getContainer().style.setProperty('--cluster-opacity', ['0.80','1','1'][mode]);
-      map.removeLayer(tiles);map.removeLayer(imagery);map.removeLayer(regionalTiles);
-      if(mode===0)imagery.addTo(map);
+      map.removeLayer(tiles);if(imagery)map.removeLayer(imagery);map.removeLayer(regionalTiles);
+      if(mode===0)imagery?.addTo(map);
       if(mode===1)tiles.addTo(map);
       if(mode===2)regionalTiles.addTo(map);
       map.getContainer().style.background='';
@@ -241,16 +243,16 @@ function configureMap(key, map, click) {
       toggle.setAttribute('aria-pressed',String(mode!==1));
       map.fire('morelregionsmode',{only:mode===2});
     }
-    toggle.onclick = () => switchBase((baseMode+1)%3);
+    toggle.onclick = () => switchBase(imagery ? (baseMode+1)%3 : baseMode===1 ? 2 : 1);
     $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords,{source:radarCursorSource});}else map.panTo(point);};
     updateRadarCursorControl();
     $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
     $('radar-overview').title = t('ui.app.searchAreaOverview');
     $('radar-overview').setAttribute('aria-label',$('radar-overview').title);
     let failures = 0;
-    imagery.on('tileload', () => { failures = 0; });
-    imagery.on('tileerror', () => { if (baseMode===0 && ++failures >= 6) switchBase(1); });
-    switchBase(0);
+    imagery?.on('tileload', () => { failures = 0; });
+    imagery?.on('tileerror', () => { if (baseMode===0 && ++failures >= 6) switchBase(1); });
+    switchBase(imagery ? 0 : 1);
   } else tiles.addTo(map);
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
@@ -1017,7 +1019,7 @@ function packageGallery(id) {
   if (fungiImages[id]) {
     return [lexiconGallery(lexiconPhotos(id),t('species.'+id+'.name'))];
   }
-  const photos = imagesFor(id);
+  const photos = imagesFor(id).filter(image => isEditorialImageShown(image.pfad));
   if (!photos.length) return [];
   const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : null;
   const label = t('species.'+id+'.name');
@@ -1111,7 +1113,7 @@ function lexiconCredits(id, latin, photos) {
 
 function lexiconPhotos(id, originals = []) {
   const existing = [
-    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,reviewRequired:image.reviewRequired,
+    ...imagesFor(id).filter(image => isEditorialImageShown(image.pfad) && !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,reviewRequired:image.reviewRequired,
       caption:image.captionKey ? t(image.captionKey) : image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
         : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
     ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
@@ -1776,8 +1778,9 @@ function renderPhenologyPhase({id,paragraphs,cues,photos}) {
     section.append(node('p',t(key+'.p'+i)));
   }
   if (photos?.length) {
-    const images = photos.map(([caption,path]) => ({path,caption:t('knowledge.phenology.photo.'+caption)}));
-    section.append(lexiconGallery(images,title.textContent));
+    const images = photos.filter(([,path]) => isEditorialImageShown(path))
+      .map(([caption,path]) => ({path,caption:t('knowledge.phenology.photo.'+caption)}));
+    if (images.length) section.append(lexiconGallery(images,title.textContent));
   }
   return section;
 }
@@ -1993,5 +1996,9 @@ async function refreshAboutCounts() {
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
 }
 
-// Contact form: user-controlled email submission, no server-side storage.
-$('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault();const f=new FormData(event.currentTarget);const subject=String(f.get('subject')||'').replace(/[\r\n]/g,' ');const body=['Name: '+String(f.get('name')||''),'E-Mail: '+String(f.get('email')||''),'',String(f.get('message')||'')].join('\n');location.href='mailto:mail.sven87@gmx.de?subject='+encodeURIComponent('MorelScout: '+subject)+'&body='+encodeURIComponent(body);});
+const contactForm = $('legal-contact-form');
+contactForm?.addEventListener('submit',event => {
+  event.preventDefault();
+  const recipient = contactForm.querySelector('a[href^="mailto:"]').getAttribute('href');
+  location.href = contactMailto(recipient,new FormData(contactForm));
+});

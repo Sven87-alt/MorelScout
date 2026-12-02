@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Usuń konto",
+  "accountDelete.submit": "Usuń moje konto na stałe",
+  "accountDelete.description": "Podaj aktualne hasło. Profil i zdjęcia zostaną usunięte. Publiczne zgłoszenia pozostaną jako dane siatki bez powiązania z kontem. Dziennik w tej przeglądarce zostanie usunięty. Wyeksportuj go wcześniej, jeśli chcesz go zachować.",
+  "accountDelete.done": "Konto zostało usunięte.",
+  "accountDelete.localFailed": "Konto zostało usunięte. Nie udało się całkowicie usunąć lokalnego dziennika.",
+  "accountDelete.passwordFailed": "Hasło jest nieprawidłowe lub sesja wygasła.",
+  "accountDelete.failed": "Nie udało się potwierdzić usunięcia. Zaloguj się ponownie, aby sprawdzić konto.",
+
   "season.publicTitle": "Publiczne obserwacje smardzów w promieniu wyszukiwania",
   "season.publicMethod": "Każda para komórki siatki i grupy smardzów liczy się raz w roku. Liczy się środek komórki. Zgłoszenia są niepotwierdzone.",
   "season.publicEmpty": "Brak publicznych obserwacji smardzów na wczytanym obszarze.",

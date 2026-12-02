@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Konto löschen",
+  "accountDelete.submit": "Mein Konto endgültig löschen",
+  "accountDelete.description": "Bestätige mit deinem aktuellen Passwort. Profil und eigene Fotos werden gelöscht. Öffentliche Kartenmeldungen bleiben ohne Kontobezug im groben Raster erhalten. Das lokale Fundbuch in diesem Browser wird entfernt. Sichere es vorher, wenn du es behalten möchtest.",
+  "accountDelete.done": "Dein Konto wurde gelöscht.",
+  "accountDelete.localFailed": "Das Konto wurde gelöscht. Das lokale Fundbuch konnte in diesem Browser nicht vollständig entfernt werden.",
+  "accountDelete.passwordFailed": "Das Passwort stimmt nicht oder die Sitzung ist abgelaufen.",
+  "accountDelete.failed": "Die Löschung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Kontostatus.",
+
   "season.publicTitle": "Öffentliche Morchelfunde im Suchradius",
   "season.publicMethod": "Je Jahr zählt jede Kombination aus Rasterzelle und Morchelgruppe einmal. Maßgeblich ist die Rastermitte. Meldungen sind unbestätigt.",
   "season.publicEmpty": "Keine öffentlichen Morchelfunde im geladenen Ausschnitt.",

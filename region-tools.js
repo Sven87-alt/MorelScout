@@ -1,7 +1,29 @@
+import {bfnLandscapesApproved} from './release-rights.js';
 const base = new URL('./', import.meta.url);
 let indexPromise, geoPromise;
-export const loadRegions = () => indexPromise ??= Promise.all(['regions.json','gn250-regionen.json'].map(async file=>{const r=await fetch(new URL(file+'?v=20261201-2',base),{cache:'no-cache'});if(!r.ok)throw Error('Regionsliste nicht verfügbar: '+file);return r.json()})).then(([bfn,gn])=>{const seen=new Set(bfn.map(r=>normalize(r.name)));return [...bfn,...gn.filter(r=>{const k=normalize(r.name);if(seen.has(k))return false;seen.add(k);return true}).map(r=>({...r,group:r.category}))].sort((a,b)=>a.name.localeCompare(b.name,'de'))});
-export const loadBoundaries = () => geoPromise ??= fetch(new URL('landschaften.geojson',base)).then(r=>{if(!r.ok)throw Error('Regionsgrenzen nicht verfügbar');return r.json()}).then(data=>{if(!Array.isArray(data.features)||!data.features.length)throw Error('Ungültige Regionsgrenzen');return data;}).catch(e=>{geoPromise=undefined;throw e;});
+async function loadRegionList(file) {
+  const response = await fetch(new URL(file+'?v=20261201-2',base),{cache:'no-cache'});
+  if (!response.ok) throw Error('Regionsliste nicht verfügbar: '+file);
+  return response.json();
+}
+
+export const loadRegions = () => indexPromise ??= Promise.all([
+  bfnLandscapesApproved ? loadRegionList('regions.json') : [],
+  loadRegionList('gn250-regionen.json'),
+]).then(([bfn,gn]) => {
+  const seen = new Set(bfn.map(row => normalize(row.name)));
+  return [...bfn,...gn.filter(row => !seen.has(normalize(row.name))).map(row => ({...row,group:row.category}))]
+    .sort((a,b) => a.name.localeCompare(b.name,'de'));
+}).catch(error => { indexPromise = undefined; throw error; });
+
+export const loadBoundaries = () => !bfnLandscapesApproved ? Promise.resolve({features:[]}) :
+  (geoPromise ??= fetch(new URL('landschaften.geojson',base)).then(response => {
+    if (!response.ok) throw Error('Regionsgrenzen nicht verfügbar');
+    return response.json();
+  }).then(data => {
+    if (!Array.isArray(data.features) || !data.features.length) throw Error('Ungültige Regionsgrenzen');
+    return data;
+  }).catch(error => { geoPromise = undefined; throw error; }));
 const normalize = s => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/ß/g,'ss');
 export async function searchRegions(q){const s=normalize(q.trim());return (await loadRegions()).filter(r=>normalize(r.name).includes(s)||normalize(r.group).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'de'));}
 function inRing(x,y,r){let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,d]=r[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;}return inside;}
