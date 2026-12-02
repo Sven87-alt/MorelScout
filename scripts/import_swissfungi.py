@@ -28,7 +28,7 @@ def main():
     idfield=core.find('a:id',ns)
     if idfield is not None:fields[int(idfield.get('index'))]='core_id'
     print('Darwin Core core:',loc,'mapped fields:',list(fields.values())[:60],flush=True)
-    rows=[];seen=set(); sample_taxa=[]; stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0}
+    rows=[];seen=set(); sample_taxa=[]; stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0,'generalized':0,'missing_id':0,'bad_date':0,'eligible':0}
     with archive.open(loc) as raw:
         reader=csv.reader(io.TextIOWrapper(raw,encoding=core.get('encoding','UTF-8'),errors='replace',newline=''),delimiter=delimiter,quotechar=quote if len(quote)==1 else '"')
         for _ in range(skip):next(reader,None)
@@ -49,17 +49,24 @@ def main():
             except ValueError:continue
             if not (45.7<=lat<=47.9 and 5.9<=lon<=10.6):continue
             stats['with_coordinates']+=1
-            if d.get('informationWithheld') or d.get('dataGeneralizations'):continue
+            if d.get('informationWithheld') or d.get('dataGeneralizations'):
+                stats['generalized']+=1
+                continue
             raw_accuracy=(d.get('coordinateUncertaintyInMeters') or '').strip()
             try:uncertainty=float(raw_accuracy)
             except ValueError:uncertainty=None
             if uncertainty is not None and not 0<uncertainty<=1000:continue
             if uncertainty is not None:stats['with_accuracy']+=1
             sid=d.get('occurrenceID') or d.get('core_id') or ''
-            if not sid or sid in seen:continue
+            if not sid or sid in seen:
+                stats['missing_id']+=1
+                continue
             seen.add(sid)
             event=d.get('eventDate') or ''
-            if len(event)<10 or not event[:10].replace('-','').isdigit():continue
+            if len(event)<10 or not event[:10].replace('-','').isdigit():
+                stats['bad_date']+=1
+                continue
+            stats['eligible']+=1
             rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty if uncertainty is not None else '','event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY' + (';UNKNOWN_COORDINATE_ACCURACY' if uncertainty is None else ''),'source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
     print('SwissFungi sample:',sample_taxa,flush=True)
     print('SwissFungi filter diagnostics:',stats,flush=True)
