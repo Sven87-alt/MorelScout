@@ -6,7 +6,7 @@ import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds} from './historical-finds.js';
+import {installHistoricalFinds} from './historical-finds.js?v=175';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -403,7 +403,7 @@ function syncSearchOverlay(target) {
     target.circle = L.circle(point, {color:target.map === maps.radar?.map ? '#ffffff' : '#517e52', weight:2, fillOpacity:.04, interactive:false}).addTo(target.map);
   }
   target.center.setLatLng(target.map === maps.radar?.map && radarCursor ? radarCursor : point);
-  target.circle.setLatLng(point).setRadius(searchLocation.radius * 1000);
+  target.circle.setLatLng(target.map === maps.radar?.map && radarCursor ? radarCursor : point).setRadius(searchLocation.radius * 1000);
 }
 
 function syncViewport() {
@@ -427,7 +427,7 @@ function showSearchPoint() {
 }
 
 function updateRadarCursorControl(){const control=$('radar-center');const label=t(radarCursor ? 'radar.confirmCursor' : 'radar.centerCursor');control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-pressed',String(!!radarCursor));}
-function selectRadarCursor(coords,source='manual'){if(!validCoordinates(coords))return;radarCursor=coords;radarCursorSource=source;maps.radar?.center?.setLatLng(coords);updateRadarCursorControl();renderHabitatMarkers();renderPublicMarkers();scheduleWideHabitats();}
+function selectRadarCursor(coords,source='manual'){if(!validCoordinates(coords))return;radarCursor=coords;radarCursorSource=source;if(maps.radar)syncSearchOverlay(maps.radar);updateRadarCursorControl();renderHabitatMarkers();renderPublicMarkers();scheduleWideHabitats();}
 function setPoint(coords, {source = 'manual', label = ''} = {}) {
   if (!validCoordinates(coords)) return;
   radarCursor=null;updateRadarCursorControl();
