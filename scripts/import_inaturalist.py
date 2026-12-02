@@ -22,7 +22,7 @@ ALLOWED = {"cc0": "CC0 1.0", "cc-by": "CC BY 4.0"}
 
 
 def get(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "MorelScout-research/0.1 (noncommercial staging; source attribution preserved)", "Accept": "application/json"})
+    request = urllib.request.Request(url, headers={"User-Agent": "MorelScout-research/0.1 (open observation metadata; source attribution preserved)", "Accept": "application/json"})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=35) as response:
@@ -51,7 +51,7 @@ def main():
                       "geo": "true", "per_page": 200, "page": page,
                       "swlat": bounds[0], "swlng": bounds[1],
                       "nelat": bounds[2], "nelng": bounds[3],
-                      "order_by": "id", "order": "asc"}
+                      "order_by": "id", "order": "desc"}
             data = get(API + "?" + urllib.parse.urlencode(params))
             for obs in data.get("results", []):
                 oid = str(obs.get("id", ""))
