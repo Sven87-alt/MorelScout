@@ -265,6 +265,7 @@ function configureMap(key, map, click) {
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
   map.on('zoomend moveend',renderHabitatMarkers);
+  if(key==='radar')map.on('zoomend',renderPublicMarkers);
   if(key==='radar')map.on('moveend',syncHabitatAreaNotice);
   maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled),()=>[maps.radar.entries,maps.radar.publicSites,maps.radar.confirmedSites].filter(Boolean)); }
@@ -340,10 +341,13 @@ function renderPublicMarkers() {
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(row);
   }
-  Object.values(maps).forEach(({publicSites,reportedHabitats}) => {
+  Object.entries(maps).forEach(([key,{map,publicSites,reportedHabitats}]) => {
     if (!publicSites) return;
     publicSites.clearLayers();reportedHabitats?.clearLayers();
     for(const row of publicHabitats){
+      const coords=row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon);
+      if(key==='radar'&&(map.getZoom()<10||!withinRadarHabitatRadius(coords)))continue;
+      if(key==='radar'&&map.getZoom()<15){L.marker(coords,{icon:L.divIcon({className:'habitat-cluster',html:'',iconSize:[30,30],iconAnchor:[15,15]}),title:t('ui.app.habitats')}).addTo(reportedHabitats||publicSites).on('click',()=>map.setView(coords,Math.min(15,map.getZoom()+2)));continue;}
       const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
       const popup=node('div','','find-popup reported-habitat-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Habitatmeldung – kein bestätigter Fund.'));
       const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
