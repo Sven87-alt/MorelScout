@@ -65,14 +65,14 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     return box;
   }
   async function refresh(){
-    const token=++revision;if(!enabled){restore();layer.clearLayers();selectionLayer.clearLayers();selectedId=null;}
+    const token=++revision, zoom=map.getZoom();if(!enabled){restore();layer.clearLayers();selectionLayer.clearLayers();selectedId=null;}
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
       if(!manifest){try{manifest=await get('manifest.json');}catch(e){manifest={tiles:{},datasets:{}};console.warn('Original GBIF catalog unavailable; loading imported records',e);}}
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
       const batches=[];let failed=0;for(let i=0;i<entries.length;i+=12){if(token!==revision)return;const batch=await Promise.allSettled(entries.slice(i,i+12).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,await get(t.file));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
-      if(token!==revision)return;
+      if(token!==revision||map.getZoom()!==zoom)return;
       let count=0;const seen=new Set(), records=[];
       for(const r of batches.flat()){
         if(seen.has(r.gbifId)||!['CC0_1_0','CC_BY_4_0'].includes(r.license)||r.countryCode!=='DE'||(r.gbifIssues||[]).includes('COUNTRY_COORDINATE_MISMATCH')||!['HUMAN_OBSERVATION','OBSERVATION','PRESERVED_SPECIMEN','MATERIAL_SAMPLE'].includes(r.basisOfRecord)||r.basisOfRecord==='MATERIAL_SAMPLE'||/spore sampling|environmental sample/i.test(manifest.datasets[r.datasetKey]?.title||''))continue;
@@ -117,21 +117,22 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         if(code)marker.on('click',()=>{sourceContent.replaceChildren(popup(r,g,u,limited));showMushroom(map,code,code==='unknown'?'Morchella sp.':r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);selectionLayer.clearLayers();selectedId=r.gbifId;if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);});
         else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});marker.on('popupclose',removeCircle);}
       }
-      restore(); if(enabled)for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const cells=new Map(), spacing=map.getZoom()<10?120:map.getZoom()<13?85:56;
+      if(token!==revision||map.getZoom()!==zoom)return;
+      restore(); if(enabled)for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const cells=new Map(), spacing=zoom<10?120:zoom<13?85:56;
       for(const record of records){if(!record.external&&record.u!==null&&record.u>=0&&record.u<=2000&&!record.r.generalized&&!(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))){
         const step=.05,lat=Math.round(record.p[0]/step)*step,lon=Math.round(record.p[1]/step)*step,g=record.g==='black'?'black':record.g==='other'?'other':'yellow',key=[g,step,lat,lon].join('|');
         if(!regionalCells.has(key))regionalCells.set(key,{lat,lon,radius:4000,color:g==='other'?'#7965a5':colors[g]});
-      }if(!enabled){if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))))draw(record);continue;}if(map.getZoom()>=15&&!record.external&&selectedId!==null&&record.r.gbifId===selectedId){draw(record);continue;}if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x)))){draw(record);continue;}const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
+      }if(!enabled){if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))))draw(record);continue;}if(zoom>=15&&!record.external&&selectedId!==null&&record.r.gbifId===selectedId){draw(record);continue;}if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x)))){draw(record);continue;}const p=map.project(record.p,zoom);const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
       for(const items of cells.values()){
-        if(map.getZoom()>=15){items.forEach(item=>{if(!item.external)draw(item);});continue;}
+        if(zoom>=15){items.forEach(item=>{if(!item.external)draw(item);});continue;}
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
-        L.marker(center,{icon,bubblingMouseEvents:false,title:translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(15,map.getZoom()+2)));
+        L.marker(center,{icon,bubblingMouseEvents:false,title:translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(15,zoom+2)));
       }
       for(const cell of regionalCells.values()){
         const center=L.latLng(cell.lat,cell.lon), delta=cell.radius/111320;
-        const width=Math.max(2,Math.abs(map.project([cell.lat,cell.lon+delta/Math.max(.2,Math.cos(cell.lat*Math.PI/180))],map.getZoom()).x-map.project(center,map.getZoom()).x)*2);
-        const height=Math.max(2,Math.abs(map.project([cell.lat+delta,cell.lon],map.getZoom()).y-map.project(center,map.getZoom()).y)*2);
+        const width=Math.max(2,Math.abs(map.project([cell.lat,cell.lon+delta/Math.max(.2,Math.cos(cell.lat*Math.PI/180))],zoom).x-map.project(center,zoom).x)*2);
+        const height=Math.max(2,Math.abs(map.project([cell.lat+delta,cell.lon],zoom).y-map.project(center,zoom).y)*2);
         L.marker(center,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'historical-soft-region',iconSize:[width,height],html:'<div style="width:100%;height:100%;pointer-events:none;opacity:.22;background:radial-gradient(ellipse at center,'+cell.color+' 0%,transparent 72%)"></div>'})}).addTo(nextRegions);
       }
       // SwissFungi aggregates are regional evidence, not individual finds.
@@ -143,7 +144,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
             const lat=Number(cell.latitude),lon=Number(cell.longitude);
             if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.intersects(L.latLngBounds([lat-.05,lon-.05],[lat+.05,lon+.05]))||cell.count<3)continue;
             // Soft radial shading, with no hard boundary or implied exact location.
-            const area=L.marker([lat,lon],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'swissfungi-soft-region',html:'<div style="width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(121,101,165,.23) 0%,rgba(121,101,165,.14) 35%,rgba(121,101,165,.05) 65%,rgba(121,101,165,0) 100%);"></div>',iconSize:[Math.max(1,map.project([lat,lon+.05],map.getZoom()).x-map.project([lat,lon-.05],map.getZoom()).x),Math.max(1,map.project([lat-.05,lon],map.getZoom()).y-map.project([lat+.05,lon],map.getZoom()).y)]})}).addTo(nextRegions);
+            const area=L.marker([lat,lon],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'swissfungi-soft-region',html:'<div style="width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(121,101,165,.23) 0%,rgba(121,101,165,.14) 35%,rgba(121,101,165,.05) 65%,rgba(121,101,165,0) 100%);"></div>',iconSize:[Math.max(1,map.project([lat,lon+.05],zoom).x-map.project([lat,lon-.05],zoom).x),Math.max(1,map.project([lat-.05,lon],zoom).y-map.project([lat+.05,lon],zoom).y)]})}).addTo(nextRegions);
             const content=document.createElement('div');
             content.textContent=label('SwissFungi – historisches Fundgebiet (ungefähr, keine exakte Fundstelle; Überschneidungen mit GBIF möglich).','SwissFungi – approximate historical region, not an exact find; possible GBIF overlap.');
             const credit=document.createElement('a');credit.href='https://doi.org/10.16904/envidat.136';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='SwissFungi · CC BY 4.0';content.append(document.createElement('br'),credit);
@@ -151,7 +152,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
           }
         }catch(e){console.warn('SwissFungi regions unavailable',e);}
       }
-      if(token!==revision)return;
+      if(token!==revision||map.getZoom()!==zoom){restore();return;}
       layer.clearLayers();if(enabled)next.eachLayer(marker=>layer.addLayer(marker));regionLayer.clearLayers();nextRegions.eachLayer(marker=>regionLayer.addLayer(marker));
       status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'');
     }catch(e){if(token===revision){restore();status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}}
@@ -161,5 +162,5 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}return [...out.values()].sort((a,b)=>a.km-b.km);
   };
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
-  species.onchange=accuracy.onchange=refresh;map.on('moveend',refresh);map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
+  species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{clearTimeout(regroupTimer);regroupTimer=setTimeout(refresh,180);});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
 }
