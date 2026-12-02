@@ -1,6 +1,8 @@
 name: Application checks
 on:
   pull_request:
+  push:
+    branches: [main, "audit/**"]
   workflow_dispatch:
 permissions:
   contents: read
