@@ -904,8 +904,12 @@ $('radius').oninput = event => {
   $('radius-value').textContent = t('unit.distance', {value:format(radius, 0)});
   searchLocation.radius = radius;
   saveLocation(searchLocation);
+  const keepHabitats = habitatsVisible;
   showSearchPoint();
-  clearHabitats();
+  if (keepHabitats) {
+    renderHabitatMarkers();
+    scanHabitats(false,true);
+  } else clearHabitats();
   renderLocalRadar();
 
 };
