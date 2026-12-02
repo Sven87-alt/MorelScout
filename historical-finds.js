@@ -14,6 +14,17 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='\"'){if(quoted&&csv[i+1]==='\"'){field+='\"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){fields.push(field);field='';}else if(c==='\n'&&!quoted){fields.push(field.replace(/\r$/,''));rows.push(fields);fields=[];field='';}else field+=c;}
     if(field||fields.length){fields.push(field);rows.push(fields);}
     const headers=rows.shift(); importedRecords=rows.filter(a=>a.length===headers.length).map(a=>Object.fromEntries(headers.map((h,i)=>[h,a[i]]))).filter(r=>['CC0 1.0','CC BY 4.0'].includes(r.license)&&r.source_id&&(r.license==='CC0 1.0'||r.rights_holder));
+    // De-duplicate records mirrored between GBIF and iNaturalist using
+    // exact published coordinates, observation date and taxon.
+    const unique=new Map();
+    for(const record of importedRecords){
+      const lat=Number(record.latitude),lon=Number(record.longitude);
+      if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+      const key=[lat.toFixed(5),lon.toFixed(5),(record.event_date||'').slice(0,10),(record.scientific_name||'').toLowerCase()].join('|');
+      const previous=unique.get(key);
+      if(!previous||(previous.source!=='iNaturalist'&&record.source==='iNaturalist'))unique.set(key,record);
+    }
+    importedRecords=[...unique.values()];
     return importedRecords;
   }
   const de=()=>language()==='de';
