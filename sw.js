@@ -1,6 +1,6 @@
-const cacheName = 'morelscout-shell-175-radius-sync';
+const cacheName = 'morelscout-shell-176-stable-map';
 const scope = self.registration.scope;
-const shell = ['./assets/file_00000000dd8881f4b4c6d6308274f6b9.png','./achievements.js','./assets/avatar-male.webp','./assets/avatar-female.webp','./assets/avatar-morel.webp', './member-account.js', './morel-pin.js', './map-info.js', './historical-finds.js', './forum-beta.js', './', './index.html', './style.css', './style.css?v=175', './app.js', './app.js?v=175', './historical-finds.js?v=175', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './plant-images.js', './fungi-images.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
+const shell = ['./assets/file_00000000dd8881f4b4c6d6308274f6b9.png','./achievements.js','./assets/avatar-male.webp','./assets/avatar-female.webp','./assets/avatar-morel.webp', './member-account.js', './morel-pin.js', './map-info.js', './historical-finds.js', './forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './plant-images.js', './fungi-images.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js',
   './i18n.js', './locales/de.js', './locales/en.js', './locales/fr.js', './locales/nl.js', './locales/pl.js', './locales/cs.js', './locales/da.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
   './assets/founder-sven.webp', './assets/founder-sven-panorama.jpg', './morelscout-logo-144.webp', './morelscout-logo-288.webp',
   ...['morels','habitats','terrain','season','field'].map(name => './assets/woodland-'+name+'.webp'),
@@ -42,7 +42,7 @@ async function cachedFetch(request, {preview,photo,navigation}) {
     if (hit) return hit;
   }
   try {
-    const response = await fetch(request, navigation || mutable.has(request.url.split('?')[0]) ? {cache:'no-cache'} : undefined);
+    const response = await fetch(request, navigation || mutable.has(request.url) ? {cache:'no-cache'} : undefined);
     if ((preview || photo) && response.ok) {
       try { await cache.put(request,response.clone()); }
       catch (error) { console.warn('Image cache write failed',error); }
