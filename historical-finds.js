@@ -5,7 +5,7 @@ import {morelPin} from './morel-pin.js';
 export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},extraLayers=()=>[]) {
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), selectionLayer=L.layerGroup().addTo(map), regionLayer=L.layerGroup().addTo(map), cache=new Map(); let selectedId=null;
-  let regionalRecords=null; let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
+  let regionalRecords=null, manifestPromise=null, regionalPromise=null; let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
   let importedPromise;
   function loadImported(){return importedRecords?Promise.resolve(importedRecords):(importedPromise ||= fetchImported().catch(e=>{importedPromise=null;throw e;}));}
   async function fetchImported(){
@@ -71,9 +71,9 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
-      if(!manifest){try{manifest=await get('manifest.json');}catch(e){manifest={tiles:{},datasets:{}};console.warn('Original GBIF catalog unavailable; loading imported records',e);}}
+      if(!manifest){manifest=await (manifestPromise ||= get('manifest.json').catch(()=>({tiles:{},datasets:{}})));}
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
-      const batches=[];let failed=0;for(let i=0;i<entries.length;i+=32){if(token!==revision)return;const batch=await Promise.allSettled(entries.slice(i,i+32).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
+      const batches=[];let failed=0;const missing=entries.filter(([key])=>!cache.has(key));for(const [key] of entries){if(cache.has(key)){try{batches.push(await cache.get(key));}catch{failed++;}}}for(let i=0;i<missing.length;i+=32){if(token!==revision)return;const batch=await Promise.allSettled(missing.slice(i,i+32).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
       if(token!==revision||map.getZoom()!==zoom)return;
       let count=0;const seen=new Set(), records=[];
       for(const r of batches.flat()){
@@ -141,15 +141,13 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       // Do not add their counts to historical totals: overlap with GBIF is unresolved.
       if(species.value==='all'&&accuracy.value==='all'){
         try{
-          if(!regionalRecords)regionalRecords=await fetch('./historical-data/swissfungi_regions.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();});
+          if(!regionalRecords)regionalRecords=await (regionalPromise ||= fetch('./historical-data/swissfungi_regions.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).catch(e=>{regionalPromise=null;throw e;}));
           for(const cell of regionalRecords){
             const lat=Number(cell.latitude),lon=Number(cell.longitude);
             if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.intersects(L.latLngBounds([lat-.05,lon-.05],[lat+.05,lon+.05]))||cell.count<3)continue;
             // Soft radial shading, with no hard boundary or implied exact location.
             const area=L.marker([lat,lon],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'swissfungi-soft-region',html:'<div style="width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(121,101,165,.23) 0%,rgba(121,101,165,.14) 35%,rgba(121,101,165,.05) 65%,rgba(121,101,165,0) 100%);"></div>',iconSize:[Math.max(1,map.project([lat,lon+.05],zoom).x-map.project([lat,lon-.05],zoom).x),Math.max(1,map.project([lat-.05,lon],zoom).y-map.project([lat+.05,lon],zoom).y)]})}).addTo(nextRegions);
-            const content=document.createElement('div');
-            content.textContent=label('SwissFungi – historisches Fundgebiet (ungefähr, keine exakte Fundstelle; Überschneidungen mit GBIF möglich).','SwissFungi – approximate historical region, not an exact find; possible GBIF overlap.');
-            const credit=document.createElement('a');credit.href='https://doi.org/10.16904/envidat.136';credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='SwissFungi · CC BY 4.0';content.append(document.createElement('br'),credit);
+            
             // Attribution remains visible in the layer legend; shading does not intercept map taps.
           }
         }catch(e){console.warn('SwissFungi regions unavailable',e);}
