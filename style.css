@@ -959,3 +959,7 @@ main:has(> .founder-card:target) + footer { display: none; }
 .reported-habitat-card{display:flex;flex-direction:column;gap:12px}.reported-habitat-card>header{border-bottom:1px solid #425a49;padding-bottom:14px}.reported-habitat-card .habitat-species-label{color:#b4c6b8;font-size:.9rem}.reported-habitat-card .habitat-species-value{color:#f5f4e8}.reported-habitat-card .habitat-distance-value{font-weight:700}.reported-habitat-card .habitat-distance-value::before{content:'◎';color:#e8bc60;margin-right:8px}.reported-habitat-card summary{color:#b4c6b8!important;display:flex;justify-content:space-between;list-style:none}.reported-habitat-card summary::after{content:'⌄';color:#e8bc60}.reported-habitat-card summary::-webkit-details-marker{display:none}
 
 #radar .habitat-cluster,#radar .compact-habitat-cluster{box-sizing:border-box;border-width:1px;font-size:10px;width:30px;height:30px;}
+
+/* Translucent cluster fills; keep labels and outlines opaque. */
+#radar .habitat-cluster,#radar .compact-habitat-cluster{background:rgba(20,42,32,.5);}
+#radar .history-cluster{background:rgba(238,231,212,.5);}
