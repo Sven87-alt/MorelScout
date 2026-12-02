@@ -6,11 +6,13 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), selectionLayer=L.layerGroup().addTo(map), regionLayer=L.layerGroup().addTo(map), cache=new Map(); let selectedId=null;
   let regionalRecords=null; let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
-  async function loadImported(){
+  let importedPromise;
+  function loadImported(){return importedRecords?Promise.resolve(importedRecords):(importedPromise ||= fetchImported().catch(e=>{importedPromise=null;throw e;}));}
+  async function fetchImported(){
     if(importedRecords)return importedRecords;
-    const response=await fetch('./historical-data/morelscout_historical_occurrences.csv');
+    const [response,extra]=await Promise.all([fetch('./historical-data/morelscout_historical_occurrences.csv'),fetch('./historical-data/inaturalist_candidates.csv').then(r=>r.ok?r.text():'').catch(()=>'')]);
     if(!response.ok)throw Error('Historical CSV '+response.status);
-    const mainCsv=await response.text(); const extra=await fetch('./historical-data/inaturalist_candidates.csv').then(r=>r.ok?r.text():'').catch(()=>''); const csv=mainCsv+(extra?'\n'+extra.split(/\r?\n/).slice(1).join('\n'):''); const rows=[];let fields=[],field='',quoted=false;
+    const mainCsv=await response.text(); const csv=mainCsv+(extra?'\n'+extra.split(/\r?\n/).slice(1).join('\n'):''); const rows=[];let fields=[],field='',quoted=false;
     for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='\"'){if(quoted&&csv[i+1]==='\"'){field+='\"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){fields.push(field);field='';}else if(c==='\n'&&!quoted){fields.push(field.replace(/\r$/,''));rows.push(fields);fields=[];field='';}else field+=c;}
     if(field||fields.length){fields.push(field);rows.push(fields);}
     const headers=rows.shift(); importedRecords=rows.filter(a=>a.length===headers.length).map(a=>Object.fromEntries(headers.map((h,i)=>[h,a[i]]))).filter(r=>['CC0 1.0','CC BY 4.0'].includes(r.license)&&r.source_id&&(r.license==='CC0 1.0'||r.rights_holder));
@@ -71,7 +73,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     try{
       if(!manifest){try{manifest=await get('manifest.json');}catch(e){manifest={tiles:{},datasets:{}};console.warn('Original GBIF catalog unavailable; loading imported records',e);}}
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
-      const batches=[];let failed=0;for(let i=0;i<entries.length;i+=12){if(token!==revision)return;const batch=await Promise.allSettled(entries.slice(i,i+12).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,await get(t.file));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
+      const batches=[];let failed=0;for(let i=0;i<entries.length;i+=32){if(token!==revision)return;const batch=await Promise.allSettled(entries.slice(i,i+32).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
       if(token!==revision||map.getZoom()!==zoom)return;
       let count=0;const seen=new Set(), records=[];
       for(const r of batches.flat()){
@@ -152,7 +154,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
           }
         }catch(e){console.warn('SwissFungi regions unavailable',e);}
       }
-      if(token!==revision||map.getZoom()!==zoom){restore();return;}
+      if(token!==revision||map.getZoom()!==zoom)return;
       layer.clearLayers();if(enabled)next.eachLayer(marker=>layer.addLayer(marker));regionLayer.clearLayers();nextRegions.eachLayer(marker=>regionLayer.addLayer(marker));
       status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'');
     }catch(e){if(token===revision){restore();status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}}
@@ -162,5 +164,5 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}return [...out.values()].sort((a,b)=>a.km-b.km);
   };
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
-  species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{clearTimeout(regroupTimer);regroupTimer=setTimeout(refresh,180);});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
+  species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{clearTimeout(regroupTimer);refresh();});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
 }
