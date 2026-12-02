@@ -355,7 +355,7 @@ input::placeholder,textarea::placeholder{color:#a7b6a7}
 dialog{background:#172b1e;color:var(--ink)}
 @media(max-width:760px){.top nav{background:#102319;border-top:1px solid #526b50;border-radius:18px 18px 0 0}.top nav a[href="#profil"]{background:#102319}.top nav a.nav-primary,.top nav a.nav-secondary{color:#d8e2d4}.top nav a[aria-current].nav-primary,.top nav a[aria-current].nav-secondary{color:#ffcf69;background:#3a4226}.top nav svg{width:23px;height:23px}#radar #map{height:clamp(340px,53vh,560px)}#knowledge-contents a{flex-basis:100%}}
 
-/* MorelScout 0.6.1 */
+/* MorelScout 0.7.0 */
 body {
   background: radial-gradient(ellipse at 80% 0%, #203e29 0, transparent 48rem), #0e1e15;
 }

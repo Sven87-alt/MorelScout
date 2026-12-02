@@ -166,7 +166,7 @@ export default {
   "profile.languageReload": "De pagina wordt opnieuw geladen als je de taal wijzigt.",
   "profile.unsaved": "Als je de taal verandert, worden de niet opgeslagen wijzigingen in je vondst weggegooid.",
   "profile.languageError": "De taalvoorkeur kon niet worden opgeslagen.",
-  "footer.notice": "MorelScout 0.6.1 Beta",
+  "footer.notice": "MorelScout 0.7.0 Beta",
   "common.close": "- Sluit .",
   "map.unavailable": "De kaart is momenteel niet beschikbaar.",
   "map.partial": "Kaart: sommige kaarttegels zijn niet beschikbaar",

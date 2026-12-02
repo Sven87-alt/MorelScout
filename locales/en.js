@@ -164,7 +164,7 @@ export default {
   "profile.languageReload": "Changing the language reloads the page.",
   "profile.unsaved": "Changing the language will discard unsaved changes to your find. Change language?",
   "profile.languageError": "The language preference could not be saved.",
-  "footer.notice": "MorelScout 0.6.1 Beta",
+  "footer.notice": "MorelScout 0.7.0 Beta",
   "common.close": "Close",
   "map.unavailable": "The map is currently unavailable. GPS and coordinate entry are still available.",
   "map.partial": "Map: some map tiles are unavailable",

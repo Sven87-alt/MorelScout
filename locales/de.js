@@ -164,7 +164,7 @@ export default {
   "profile.languageReload": "Beim Sprachwechsel wird die Ansicht neu geladen.",
   "profile.unsaved": "Beim Sprachwechsel gehen ungespeicherte Änderungen am Fund verloren. Sprache wechseln?",
   "profile.languageError": "Die Spracheinstellung konnte nicht gespeichert werden.",
-  "footer.notice": "MorelScout 0.6.1 Beta",
+  "footer.notice": "MorelScout 0.7.0 Beta",
   "common.close": "Schließen",
   "map.unavailable": "Karte derzeit nicht erreichbar. GPS und Koordinateneingabe sind weiterhin verfügbar.",
   "map.partial": "Karte: Kartenkacheln teilweise nicht verfügbar",

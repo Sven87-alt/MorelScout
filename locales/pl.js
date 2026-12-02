@@ -166,7 +166,7 @@ export default {
   "profile.languageReload": "Po zmianie języka strona zostanie ponownie wczytana.",
   "profile.unsaved": "Zmiana języka pozbawi niezapisane zmiany.",
   "profile.languageError": "Nie można zapisać preferencji języka.",
-  "footer.notice": "MorelScout 0.6.1 Beta",
+  "footer.notice": "MorelScout 0.7.0 Beta",
   "common.close": "/Blisko",
   "map.unavailable": "Mapa jest niedostępna, ale GPS i współrzędne są dostępne.",
   "map.partial": "Mapa: niektóre płytki mapy nie są dostępne",
