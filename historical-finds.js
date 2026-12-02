@@ -10,7 +10,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     if(importedRecords)return importedRecords;
     const response=await fetch('./historical-data/morelscout_historical_occurrences.csv');
     if(!response.ok)throw Error('Historical CSV '+response.status);
-    const csv=await response.text(),rows=[];let fields=[],field='',quoted=false;
+    const mainCsv=await response.text(); const extra=await fetch('./historical-data/inaturalist_candidates.csv').then(r=>r.ok?r.text():'').catch(()=>''); const csv=mainCsv+(extra?'\n'+extra.split(/\r?\n/).slice(1).join('\n'):''); const rows=[];let fields=[],field='',quoted=false;
     for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='\"'){if(quoted&&csv[i+1]==='\"'){field+='\"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){fields.push(field);field='';}else if(c==='\n'&&!quoted){fields.push(field.replace(/\r$/,''));rows.push(fields);fields=[];field='';}else field+=c;}
     if(field||fields.length){fields.push(field);rows.push(fields);}
     const headers=rows.shift(); importedRecords=rows.filter(a=>a.length===headers.length).map(a=>Object.fromEntries(headers.map((h,i)=>[h,a[i]]))).filter(r=>['CC0 1.0','CC BY 4.0'].includes(r.license)&&r.source_id&&(r.license==='CC0 1.0'||r.rights_holder));
@@ -79,7 +79,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       try {const imported=await loadImported();for(const x of imported){
         const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);
         if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.contains([lat,lon]))continue;
-        const r={citation:x.citation||[x.dataset,x.rights_holder].filter(Boolean).join(' · '),gbifId:x.gbif_id||x.source_id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null,datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u};
+        const r={citation:x.citation||[x.dataset,x.rights_holder].filter(Boolean).join(' · '),gbifId:x.gbif_id||x.source+':'+x.source_id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.source==='iNaturalist'?'https://www.inaturalist.org/observations/'+encodeURIComponent(x.source_id):(x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null),datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u};
         const g=group(r),limited=u===null||u>500||!!x.generalization;
         if(species.value!=='all'&&species.value!==g)continue;
         if(accuracy.value!=='all'&&(limited||u>Number(accuracy.value)))continue;
