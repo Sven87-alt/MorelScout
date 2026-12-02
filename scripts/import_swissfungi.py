@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Stage CC BY SwissFungi Morchella occurrences from the official Darwin Core archive.
+No private, generalized, or low-precision coordinates are published.
+"""
+import csv, io, pathlib, urllib.request, zipfile, xml.etree.ElementTree as ET
+URL='https://ipt.gbif.ch/archive.do?r=swissfungi-ch'
+FIELDS=['source','source_id','scientific_name','country','latitude','longitude','uncertainty_m','event_date','license','rights_holder','citation','generalization','issues','source_url']
+DW='http://rs.tdwg.org/dwc/terms/'
+def download():
+    req=urllib.request.Request(URL,headers={'User-Agent':'MorelScout open-data importer/1.0'})
+    with urllib.request.urlopen(req,timeout=180) as res:return res.read()
+def main():
+    archive=zipfile.ZipFile(io.BytesIO(download()))
+    meta=ET.fromstring(archive.read('meta.xml'))
+    ns={'a':'http://rs.tdwg.org/dwc/text/'}
+    core=meta.find('a:core',ns)
+    if core is None:raise ValueError('Missing Darwin Core core')
+    loc=core.find('a:files/a:location',ns).text
+    delimiter=core.get('fieldsTerminatedBy','\\t')
+    delimiter=bytes(delimiter,'utf-8').decode('unicode_escape')
+    quote=core.get('fieldsEnclosedBy','"')
+    skip=int(core.get('ignoreHeaderLines','0'))
+    fields={int(f.get('index')):f.get('term','').split('/')[-1] for f in core.findall('a:field',ns)}
+    idfield=core.find('a:id',ns)
+    if idfield is not None:fields[int(idfield.get('index'))]='core_id'
+    rows=[];seen=set()
+    with archive.open(loc) as raw:
+        reader=csv.reader(io.TextIOWrapper(raw,encoding=core.get('encoding','UTF-8'),errors='replace',newline=''),delimiter=delimiter,quotechar=quote if len(quote)==1 else '"')
+        for _ in range(skip):next(reader,None)
+        for values in reader:
+            d={name:values[i] for i,name in fields.items() if i<len(values)}
+            taxon=(d.get('scientificName') or d.get('acceptedNameUsage') or '').strip()
+            genus=(d.get('genus') or taxon.split(' ')[0]).strip()
+            if genus.lower()!='morchella':continue
+            if (d.get('occurrenceStatus') or 'present').lower() in ('absent','absence'):continue
+            license=(d.get('license') or '').lower()
+            if license and not ('by/4.0' in license or 'by 4.0' in license or 'creativecommons.org/publicdomain/zero' in license):continue
+            try:lat=float(d.get('decimalLatitude',''));lon=float(d.get('decimalLongitude',''))
+            except ValueError:continue
+            if not (45.7<=lat<=47.9 and 5.9<=lon<=10.6):continue
+            if d.get('informationWithheld') or d.get('dataGeneralizations'):continue
+            try:uncertainty=float(d.get('coordinateUncertaintyInMeters',''))
+            except ValueError:continue
+            if not 0<uncertainty<=1000:continue
+            sid=d.get('occurrenceID') or d.get('core_id') or ''
+            if not sid or sid in seen:continue
+            seen.add(sid)
+            event=d.get('eventDate') or ''
+            if len(event)<10 or not event[:10].replace('-','').isdigit():continue
+            rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty,'event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY','source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
+    output=pathlib.Path('historical-data/swissfungi_candidates.csv');output.parent.mkdir(exist_ok=True)
+    with output.open('w',encoding='utf-8',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=FIELDS);writer.writeheader();writer.writerows(rows)
+    print('SwissFungi Morchella candidate rows:',len(rows))
+if __name__=='__main__':main()
