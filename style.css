@@ -963,3 +963,10 @@ main:has(> .founder-card:target) + footer { display: none; }
 /* Translucent cluster fills; keep labels and outlines opaque. */
 #radar .habitat-cluster,#radar .compact-habitat-cluster{background:rgba(20,42,32,.5);}
 #radar .history-cluster{background:rgba(238,231,212,.5);}
+
+/* Map cluster pictograms, no enclosing badge. */
+.habitat-cluster,.compact-habitat-cluster,.history-cluster,#radar .habitat-cluster,#radar .compact-habitat-cluster,#radar .history-cluster{position:relative;display:flex!important;flex-direction:column-reverse;align-items:center;justify-content:center;gap:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:0!important;}
+.habitat-cluster svg,.compact-habitat-cluster svg,.history-cluster svg,#radar .history-cluster svg{width:30px!important;height:25px!important;opacity:.5;flex:none;}
+.habitat-cluster span,.compact-habitat-cluster span,.history-cluster span{font-size:17px!important;font-weight:800;line-height:1;color:white;text-shadow:-1px -1px 1px #142a20,1px -1px 1px #142a20,-1px 1px 1px #142a20,1px 1px 1px #142a20;white-space:nowrap;}
+.history-cluster span{color:#ffdf90;}
+.history-cluster svg,#radar .history-cluster svg{width:24px!important;height:30px!important;}
