@@ -125,7 +125,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       for(const items of cells.values()){
         if(items.length===1||map.getZoom()>=17){items.forEach(item=>{if(!item.external)draw(item);});continue;}
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
-        const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
+        const icon=L.divIcon({className:'history-cluster',html:"<svg viewBox=\"0 0 32 40\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#edc36a\" stroke-width=\"2.3\" stroke-linejoin=\"round\"><path d=\"M16 2C10 2 3 14 3 23Q3 30 12 31L12 38H20V31Q29 30 29 23C29 14 22 2 16 2Z\"/><path d=\"M16 3L11 10L16 16L22 10L16 3M11 10L5 17L10 23L16 16L23 23L28 17L22 10M10 23L7 28M23 23L25 28M10 23L16 30L23 23M16 16L16 30\"/></g></svg><span>"+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:items.length+' '+translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(17,map.getZoom()+2)));
       }
       for(const cell of regionalCells.values()){
