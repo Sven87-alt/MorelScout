@@ -221,13 +221,15 @@ function configureMap(key, map, click) {
   });
   if (key === 'radar') {
     const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    const regionalTiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',{maxNativeZoom:10,maxZoom:19,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
     let baseMode=0;
     const toggle = $('radar-basemap');
     function switchBase(mode) {
       baseMode=mode;
-      map.removeLayer(tiles);map.removeLayer(imagery);
+      map.removeLayer(tiles);map.removeLayer(imagery);map.removeLayer(regionalTiles);
       if(mode===0)imagery.addTo(map);
-      if(mode===1||mode===2)tiles.addTo(map);
+      if(mode===1)tiles.addTo(map);
+      if(mode===2)regionalTiles.addTo(map);
       map.getContainer().style.background='';
       const label=mode===0?'Satellitenkarte':mode===1?'Straßenkarte':'Morchelregionen';
       toggle.title=label;toggle.setAttribute('aria-label',label);
