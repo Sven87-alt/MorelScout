@@ -34,7 +34,7 @@ test('both shipped regional catalogs return stored habitat outlines when Overpas
     for (const [index,radius] of [5,10,25].entries()) {
       const label = name+' '+radius+' km';
       const before = overpass;
-      const result = await findHabitats(point,radius);
+      const result = await findHabitats(point,radius,{catalogUrl:services.habitatCatalogRegions[0].url});
       const partial = partialRadii.includes(radius);
       assert.match(result.catalogVersion,/^brandenburg-/);
       assert.equal(Boolean(result.catalogPartial),partial,label);
@@ -58,7 +58,7 @@ test('both shipped regional catalogs return stored habitat outlines when Overpas
   assert.equal(manifest.sources['lfu-bb'].license,'DL-DE-BY 2.0');
 
   const before = fetchSource.mock.callCount();
-  const karlsruhe = await findHabitats([49.0434861,8.7029697],10);
+  const karlsruhe = await findHabitats([49.0434861,8.7029697],10,{catalogUrl:services.habitatCatalogUrl});
   assert.match(karlsruhe.catalogVersion,/^karlsruhe-/);
   assert.equal(karlsruhe.items.length,260);
   assert.equal(karlsruhe.incomplete,false);

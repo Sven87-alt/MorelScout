@@ -267,7 +267,7 @@ export default {
   "species.finds.name": "Trouvailles documentées",
   "species.finds.description": "Des photographies originales de découvertes. Les identifications ne sont pas confirmées. Ne vous fiez pas aux photos pour décider si un champignon est sans danger.",
   "species.alder.name": "Aulne",
-  "species.alder.description": "Les algues poussent souvent près de l'eau et dans les bois humides. Les peuplements d'algue ouverts peuvent être des habitats potentiels de morilles.",
+  "species.alder.description": "Les aulnes poussent souvent près de l’eau et dans les bois humides. Les peuplements clairsemés d’aulnes peuvent constituer des habitats potentiels pour les morilles.",
   "species.elm.name": "Orme",
   "species.elm.description": "Les ormes sont des arbres qui se trouvent dans les forêts de plaines inondables et les forêts à feuilles larges riches en nutriments, entre autres habitats.",
   "species.oak.name": "Chêne",
