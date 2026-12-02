@@ -15,14 +15,16 @@ export function achievements(entries, now=new Date()){
  add('habitat','🧭',['Habitatkundiger','Habitat explorer','Explorateur des habitats'],['10 Fundorte (ca. 100-m-Raster)','10 sites (approx. 100 m grid)','10 sites (grille d’environ 100 m)'],sites.size,10);
  add('expert','🥈',['Morchelkenner','Morel expert','Connaisseur de morilles'],['25 Fundereignisse','25 find events','25 découvertes'],finds.length,25);
  add('master','🏆',['Morchelmeister','Morel master','Maître des morilles'],['100 Fundereignisse','100 find events','100 découvertes'],finds.length,100);
- for(const year of [...new Set([String(now.getFullYear()),...years])]){
- const dates=finds.filter(e=>e.date.startsWith(year+'-')).map(e=>e.date).sort();
- const span=dates.length?Math.round((Date.parse(dates.at(-1))-Date.parse(dates[0]))/86400000):0;
- add('early','❄️',['Frühstarter','Early bird','Précoce'],['Vor 15. März; Bestätigung erforderlich','Before March 15; verification required','Avant le 15 mars ; validation requise'],Number(publicFinds.some(e=>e.date.startsWith(year+'-')&&e.date.slice(5)<'03-15')),1,year,true);
- add('pioneer','🌅',['Frühlingspionier','Spring pioneer','Pionnier du printemps'],['Erster bestätigter Regionalfund','First verified regional find','Première découverte régionale validée'],0,1,year,true);
- add('late','🌇',['Spätzünder','Late bloomer','Tardif'],['Nach 15. Mai; Bestätigung erforderlich','After May 15; verification required','Après le 15 mai ; validation requise'],Number(publicFinds.some(e=>e.date.startsWith(year+'-')&&e.date.slice(5)>'05-15')),1,year,true);
- add('endurance','📅',['Ausdauernder Sammler','Persistent forager','Cueilleur persévérant'],['60 Tage zwischen erstem und letztem Fund','60 days between first and last find','60 jours entre la première et la dernière découverte'],span,60,year);
- }
+ // Permanent achievements: historical entries count across all seasons, without year duplicates.
+ const spans=years.map(year=>{
+  const dates=finds.filter(e=>e.date.startsWith(year+'-')).map(e=>e.date).sort();
+  return dates.length?Math.round((Date.parse(dates.at(-1))-Date.parse(dates[0]))/86400000):0;
+ });
+ const maxSeasonSpan=Math.max(0,...spans);
+ add('early','❄️',['Frühstarter','Early bird','Précoce'],['Vor 15. März; Bestätigung erforderlich','Before March 15; verification required','Avant le 15 mars ; validation requise'],Number(publicFinds.some(e=>e.date.slice(5)<'03-15')),1,null,true);
+ add('pioneer','🌅',['Frühlingspionier','Spring pioneer','Pionnier du printemps'],['Erster bestätigter Regionalfund','First verified regional find','Première découverte régionale validée'],0,1,null,true);
+ add('late','🌇',['Spätzünder','Late bloomer','Tardif'],['Nach 15. Mai; Bestätigung erforderlich','After May 15; verification required','Après le 15 mai ; validation requise'],Number(publicFinds.some(e=>e.date.slice(5)>'05-15')),1,null,true);
+ add('endurance','📅',['Ausdauernder Sammler','Persistent forager','Cueilleur persévérant'],['60 Tage zwischen erstem und letztem Fund einer Saison','60 days between first and last find in one season','60 jours entre la première et la dernière découverte d’une saison'],maxSeasonSpan,60);
  add('veteran','🛡️',['Saisonveteran','Season veteran','Vétéran des saisons'],['3 Fundjahre','3 years with finds','3 années de découvertes'],years.length,3);
  add('legend','👑',['Morchellegende','Morel legend','Légende des morilles'],['5 Fundjahre','5 years with finds','5 années de découvertes'],years.length,5);
  const community=[
