@@ -10,7 +10,11 @@ def download():
     req=urllib.request.Request(URL,headers={'User-Agent':'MorelScout open-data importer/1.0'})
     with urllib.request.urlopen(req,timeout=180) as res:return res.read()
 def main():
-    archive=zipfile.ZipFile(io.BytesIO(download()))
+    print('Downloading SwissFungi Darwin Core archive...',flush=True)
+    payload=download()
+    print('Downloaded bytes:',len(payload),flush=True)
+    archive=zipfile.ZipFile(io.BytesIO(payload))
+    print('Archive entries:',archive.namelist()[:12],flush=True)
     meta=ET.fromstring(archive.read('meta.xml'))
     ns={'a':'http://rs.tdwg.org/dwc/text/'}
     core=meta.find('a:core',ns)
@@ -23,7 +27,8 @@ def main():
     fields={int(f.get('index')):f.get('term','').split('/')[-1] for f in core.findall('a:field',ns)}
     idfield=core.find('a:id',ns)
     if idfield is not None:fields[int(idfield.get('index'))]='core_id'
-    rows=[];seen=set(); stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0}
+    print('Darwin Core core:',loc,'mapped fields:',list(fields.values())[:60],flush=True)
+    rows=[];seen=set(); sample_taxa=[]; stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0}
     with archive.open(loc) as raw:
         reader=csv.reader(io.TextIOWrapper(raw,encoding=core.get('encoding','UTF-8'),errors='replace',newline=''),delimiter=delimiter,quotechar=quote if len(quote)==1 else '"')
         for _ in range(skip):next(reader,None)
@@ -32,6 +37,7 @@ def main():
             d={name:values[i] for i,name in fields.items() if i<len(values)}
             taxon=(d.get('scientificName') or d.get('acceptedNameUsage') or '').strip()
             genus=(d.get('genus') or taxon.split(' ')[0]).strip()
+            if len(sample_taxa)<5:sample_taxa.append((taxon,genus,d.get('decimalLatitude'),d.get('eventDate')))
             if genus.lower()!='morchella':continue
             stats['morchella']+=1
             if (d.get('occurrenceStatus') or 'present').lower() in ('absent','absence'):continue
@@ -55,6 +61,7 @@ def main():
             event=d.get('eventDate') or ''
             if len(event)<10 or not event[:10].replace('-','').isdigit():continue
             rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty if uncertainty is not None else '','event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY' + (';UNKNOWN_COORDINATE_ACCURACY' if uncertainty is None else ''),'source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
+    print('SwissFungi sample:',sample_taxa,flush=True)
     print('SwissFungi filter diagnostics:',stats,flush=True)
     print('SwissFungi validation run: importer execution triggered by GitHub push',flush=True)
     if not rows:
