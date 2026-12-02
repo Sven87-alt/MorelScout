@@ -28,7 +28,7 @@ def main():
     idfield=core.find('a:id',ns)
     if idfield is not None:fields[int(idfield.get('index'))]='core_id'
     print('Darwin Core core:',loc,'mapped fields:',list(fields.values())[:60],flush=True)
-    rows=[];seen=set(); sample_taxa=[]; stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0,'generalized':0,'missing_id':0,'bad_date':0,'eligible':0,'accuracy_rejected':0}
+    rows=[];seen=set(); regional={}; sample_taxa=[]; stats={'total':0,'morchella':0,'licensed':0,'with_coordinates':0,'with_accuracy':0,'generalized':0,'missing_id':0,'bad_date':0,'eligible':0,'accuracy_rejected':0}
     with archive.open(loc) as raw:
         reader=csv.reader(io.TextIOWrapper(raw,encoding=core.get('encoding','UTF-8'),errors='replace',newline=''),delimiter=delimiter,quotechar=quote if len(quote)==1 else '"')
         for _ in range(skip):next(reader,None)
@@ -51,6 +51,10 @@ def main():
             stats['with_coordinates']+=1
             if d.get('informationWithheld') or d.get('dataGeneralizations'):
                 stats['generalized']+=1
+                if not d.get('informationWithheld'):
+                    # Aggregate to a coarse 0.1-degree grid; never export original coordinates.
+                    key=(round(lat,1),round(lon,1))
+                    regional[key]=regional.get(key,0)+1
                 continue
             raw_accuracy=(d.get('coordinateUncertaintyInMeters') or '').strip()
             try:uncertainty=float(raw_accuracy)
@@ -73,8 +77,12 @@ def main():
     print('SwissFungi sample:',sample_taxa,flush=True)
     print('SwissFungi filter diagnostics:',stats,flush=True)
     print('SwissFungi validation run: importer execution triggered by GitHub push',flush=True)
-    if not rows:
-        raise RuntimeError('No eligible records; refusing to overwrite the staging file with an empty dataset')
+    import json
+    regional_output=pathlib.Path('historical-data/swissfungi_regions.json')
+    regional_output.write_text(json.dumps([{'latitude':a,'longitude':b,'count':n,'radius_m':10000,'source':'SwissFungi','license':'CC BY 4.0'} for (a,b),n in sorted(regional.items()) if n>=3]),encoding='utf-8')
+    print('Regional cells with at least three observations:',sum(n>=3 for n in regional.values()),flush=True)
+    if not rows and not regional:
+        raise RuntimeError('No eligible records or regional aggregates')
     output=pathlib.Path('historical-data/swissfungi_candidates.csv');output.parent.mkdir(exist_ok=True)
     with output.open('w',encoding='utf-8',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=FIELDS);writer.writeheader();writer.writerows(rows)
