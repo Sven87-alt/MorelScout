@@ -1903,8 +1903,11 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
  let pendingInstall=null,installedThisVisit=false;
  const installButton=node('button','MorelScout installieren');installButton.id='beta-install-button';installButton.type='button';
  installButton.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:12px 0;padding:12px 16px;border:1px solid #e8bc60;border-radius:14px;background:#e8bc60;color:#142a20;font-size:16px;font-weight:700;box-sizing:border-box;';
- installButton.textContent='↓  '+t('install.button');
- const sync=()=>{installButton.hidden=installedThisVisit;installButton.style.display=installButton.hidden?'none':'flex';};
+ const betaLang=document.documentElement.lang.split('-')[0];
+ const betaCopy=({de:['Beta-Version installieren','Teste MorelScout bereits vor der offiziellen Veröffentlichung.'],fr:['Installer la version bêta','Testez MorelScout avant sa sortie officielle.'],en:['Install beta version','Try MorelScout before its official release.']})[betaLang]||['Install beta version','Try MorelScout before its official release.'];
+ const betaPanel=node('div');betaPanel.id='beta-install-panel';betaPanel.style.cssText='margin:10px 0 16px;padding:12px 14px;border:1px solid #e8bc60;border-radius:14px;background:#203d2e;text-align:center;';
+ installButton.textContent='↓  '+betaCopy[0];installButton.style.margin='0 0 8px';const betaHint=node('p',betaCopy[1]);betaHint.style.cssText='margin:0;color:#e5eee7;font-size:.85rem;line-height:1.4';betaPanel.append(installButton,betaHint);
+ const sync=()=>{betaPanel.hidden=installed()||installedThisVisit;betaPanel.style.display=betaPanel.hidden?'none':'block';};
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstall=event;sync();});
  window.addEventListener('appinstalled',()=>{pendingInstall=null;installedThisVisit=true;sync();});
  media.addEventListener?.('change',sync);
@@ -1919,7 +1922,7 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
    const heading=node('h2',t('install.title'));heading.style.color='#e8bc60';const steps=node('ol');for(const step of instructions){const li=node('li',t('install.'+step));li.style.margin='12px 0';steps.append(li);}
    const close=button(t('common.close'),()=>dialog.close());close.style.cssText='width:100%;min-height:44px;background:#e8bc60;color:#142a20;border-radius:10px;font-weight:700;';dialog.append(heading,steps,close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
  };
- document.querySelector('#start .home-hero')?.after(installButton);sync();
+ document.querySelector('#start .home-hero')?.before(betaPanel);sync();
 }
 
 const popupControlStyle=document.createElement('style');popupControlStyle.textContent='#radar .morel-popup-open :is(.radar-map-actions,.radar-radius-overlay,#radar-fullscreen,.radar-compass){visibility:hidden!important}#radar .morel-popup-open #map{position:relative;z-index:1200!important}';document.head.append(popupControlStyle);
