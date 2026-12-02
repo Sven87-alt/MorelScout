@@ -56,6 +56,7 @@ def main():
             if len(event)<10 or not event[:10].replace('-','').isdigit():continue
             rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty if uncertainty is not None else '','event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY' + (';UNKNOWN_COORDINATE_ACCURACY' if uncertainty is None else ''),'source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
     print('SwissFungi filter diagnostics:',stats,flush=True)
+    print('SwissFungi validation run: importer execution triggered by GitHub push',flush=True)
     if not rows:
         raise RuntimeError('No eligible records; refusing to overwrite the staging file with an empty dataset')
     output=pathlib.Path('historical-data/swissfungi_candidates.csv');output.parent.mkdir(exist_ok=True)
