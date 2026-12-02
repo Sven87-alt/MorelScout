@@ -1,7 +1,7 @@
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
 import {communityBounds as habitatBounds} from './community.js';
 import {api as habitatApi,communityCell as habitatCell} from './community.js';
-import {forumAccount as habitatAccount} from './member-account.js';
+import {forumAccount as habitatAccount, requireMember, openMemberMode} from './member-account.js';
 import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
@@ -782,8 +782,12 @@ function setJournalPoint(coords,source='map',accuracy=null) {
   renderDraftMarker();
 }
 
-function route() {
+let routeRevision=0;
+function memberPrompt(){if(document.getElementById('member-required-dialog'))return;const d=node('dialog');d.id='member-required-dialog';d.style.cssText='width:min(90vw,400px);background:#142a20;color:#e5eee7;border:1px solid #e8bc60;border-radius:16px;padding:20px;';d.append(node('h2','MorelScout'),node('p',language==='de'?'Für diese Funktion benötigst du ein kostenloses MorelScout-Profil.':language==='fr'?'Un compte MorelScout gratuit est nécessaire.':'A free MorelScout account is required.'),button(t('ui.member-account.register'),()=>{d.close();openMemberMode(true);}),button(t('ui.member-account.signIn'),()=>{d.close();openMemberMode(false);}),button(t('common.close'),()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}
+async function route() {
+  const revision=++routeRevision;
   const id = location.hash.slice(1);
+  if(['fundbuch','community'].includes(id)){document.querySelectorAll('main > section').forEach(section=>{section.hidden=section.id!=='start';});const member=await requireMember();if(revision!==routeRevision)return;if(!member){location.hash='start';memberPrompt();return;}}
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
   const companion = id === 'arten-begleitpilze';
@@ -1535,9 +1539,9 @@ function initializeCommunity() {
   const habitatButton=button(t('ui.app.reportHabitatAtSearchPoint'),async()=>{
     habitatButton.disabled=true;
     try{
-      const account=await habitatAccount();
-      const session=account?{token:account.token,userId:account.id}:communitySession;
-      if(!session){habitatStatus.textContent=t('ui.app.pleaseSignInViaYourProfile');return;}
+      const account=await requireMember();
+      const session=account?{token:account.token,userId:account.id}:null;
+      if(!session){memberPrompt();return;}
       const coords=[...(radarCursor||point)];
       const details=await new Promise(resolve=>{
         const dialog=node('dialog');dialog.className='habitat-report-dialog';dialog.setAttribute('aria-label','Habitat kartieren');dialog.style.cssText='position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:20px;padding:18px;z-index:9999;box-shadow:0 20px 70px #0009;';
@@ -1858,6 +1862,7 @@ function renderKnowledge() {
 }
 refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:() => communitySession});
 window.addEventListener('hashchange', route);
+window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
 route();
