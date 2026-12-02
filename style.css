@@ -959,16 +959,3 @@ main:has(> .founder-card:target) + footer { display: none; }
 .reported-habitat-card{display:flex;flex-direction:column;gap:12px}.reported-habitat-card>header{border-bottom:1px solid #425a49;padding-bottom:14px}.reported-habitat-card .habitat-species-label{color:#b4c6b8;font-size:.9rem}.reported-habitat-card .habitat-species-value{color:#f5f4e8}.reported-habitat-card .habitat-distance-value{font-weight:700}.reported-habitat-card .habitat-distance-value::before{content:'◎';color:#e8bc60;margin-right:8px}.reported-habitat-card summary{color:#b4c6b8!important;display:flex;justify-content:space-between;list-style:none}.reported-habitat-card summary::after{content:'⌄';color:#e8bc60}.reported-habitat-card summary::-webkit-details-marker{display:none}
 
 #radar .habitat-cluster,#radar .compact-habitat-cluster{box-sizing:border-box;border-width:1px;font-size:10px;width:30px;height:30px;}
-
-/* Translucent cluster fills; keep labels and outlines opaque. */
-#radar .habitat-cluster,#radar .compact-habitat-cluster{background:rgba(20,42,32,.5);}
-#radar .history-cluster{background:rgba(238,231,212,.5);}
-
-/* Map cluster pictograms, no enclosing badge. */
-.habitat-cluster,.compact-habitat-cluster,.history-cluster,#radar .habitat-cluster,#radar .compact-habitat-cluster,#radar .history-cluster{position:relative;display:flex!important;flex-direction:column-reverse;align-items:center;justify-content:center;gap:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:0!important;}
-.habitat-cluster svg,.compact-habitat-cluster svg,.history-cluster svg,#radar .history-cluster svg{width:30px!important;height:25px!important;opacity:.5;flex:none;}
-.habitat-cluster span,.compact-habitat-cluster span,.history-cluster span{font-size:17px!important;font-weight:800;line-height:1;color:white;text-shadow:-1px -1px 1px #142a20,1px -1px 1px #142a20,-1px 1px 1px #142a20,1px 1px 1px #142a20;white-space:nowrap;}
-.history-cluster span{color:#ffdf90;}
-.history-cluster svg,#radar .history-cluster svg{width:24px!important;height:30px!important;}
-
-.habitat-cluster span,.compact-habitat-cluster span,.history-cluster span{display:none!important;}
