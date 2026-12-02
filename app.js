@@ -227,7 +227,7 @@ function configureMap(key, map, click) {
     const toggle = $('radar-basemap');
     function switchBase(mode) {
       baseMode=mode;
-      map.getContainer().style.setProperty('--cluster-opacity', ['0.65','0.80','0.90'][mode]);
+      map.getContainer().style.setProperty('--cluster-opacity', ['0.80','1','1'][mode]);
       map.removeLayer(tiles);map.removeLayer(imagery);map.removeLayer(regionalTiles);
       if(mode===0)imagery.addTo(map);
       if(mode===1)tiles.addTo(map);
