@@ -44,16 +44,17 @@ def main():
             if not (45.7<=lat<=47.9 and 5.9<=lon<=10.6):continue
             stats['with_coordinates']+=1
             if d.get('informationWithheld') or d.get('dataGeneralizations'):continue
-            try:uncertainty=float(d.get('coordinateUncertaintyInMeters',''))
-            except ValueError:continue
-            if not 0<uncertainty<=1000:continue
-            stats['with_accuracy']+=1
+            raw_accuracy=(d.get('coordinateUncertaintyInMeters') or '').strip()
+            try:uncertainty=float(raw_accuracy)
+            except ValueError:uncertainty=None
+            if uncertainty is not None and not 0<uncertainty<=1000:continue
+            if uncertainty is not None:stats['with_accuracy']+=1
             sid=d.get('occurrenceID') or d.get('core_id') or ''
             if not sid or sid in seen:continue
             seen.add(sid)
             event=d.get('eventDate') or ''
             if len(event)<10 or not event[:10].replace('-','').isdigit():continue
-            rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty,'event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY','source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
+            rows.append({'source':'SwissFungi','source_id':sid,'scientific_name':taxon,'country':'CH','latitude':lat,'longitude':lon,'uncertainty_m':uncertainty if uncertainty is not None else '','event_date':event[:10],'license':'CC BY 4.0','rights_holder':'Swiss National Biodiversity Data and Information Centres – InfoSpecies','citation':'Gross A, Blaser S, Senn-Irlet B (2026). Swiss National Fungi Databank. DOI: 10.16904/envidat.136','generalization':'','issues':'STAGING_ONLY;CHECK_GBIF_DUPLICATE;CHECK_COUNTRY_BOUNDARY' + (';UNKNOWN_COORDINATE_ACCURACY' if uncertainty is None else ''),'source_url':'https://www.gbif.org/dataset/c0633ec5-19cd-4a58-b84c-ca55c2e7ae64'})
     print('SwissFungi filter diagnostics:',stats,flush=True)
     if not rows:
         raise RuntimeError('No eligible records; refusing to overwrite the staging file with an empty dataset')
