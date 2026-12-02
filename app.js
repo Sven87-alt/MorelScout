@@ -221,15 +221,20 @@ function configureMap(key, map, click) {
   });
   if (key === 'radar') {
     const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
-    let satellite = true;
+    let baseMode=0;
     const toggle = $('radar-basemap');
-    function switchBase(useSatellite) {
-      satellite = useSatellite;
-      map.removeLayer(useSatellite ? tiles : imagery);
-      (useSatellite ? imagery : tiles).addTo(map);
-      toggle.setAttribute('aria-pressed',String(useSatellite));
+    function switchBase(mode) {
+      baseMode=mode;
+      map.removeLayer(tiles);map.removeLayer(imagery);
+      if(mode===0)imagery.addTo(map);
+      if(mode===1)tiles.addTo(map);
+      map.getContainer().style.background=mode===2?'#e7e9e1':'';
+      const label=mode===0?'Satellitenkarte':mode===1?'Straßenkarte':'Morchelregionen';
+      toggle.title=label;toggle.setAttribute('aria-label',label);
+      toggle.setAttribute('aria-pressed',String(mode!==1));
+      map.fire('morelregionsmode',{only:mode===2});
     }
-    toggle.onclick = () => switchBase(!satellite);
+    toggle.onclick = () => switchBase((baseMode+1)%3);
     $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords,{source:radarCursorSource});}else map.panTo(point);};
     updateRadarCursorControl();
     $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
@@ -237,8 +242,8 @@ function configureMap(key, map, click) {
     $('radar-overview').setAttribute('aria-label',$('radar-overview').title);
     let failures = 0;
     imagery.on('tileload', () => { failures = 0; });
-    imagery.on('tileerror', () => { if (satellite && ++failures >= 6) switchBase(false); });
-    switchBase(true);
+    imagery.on('tileerror', () => { if (baseMode===0 && ++failures >= 6) switchBase(1); });
+    switchBase(0);
   } else tiles.addTo(map);
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
