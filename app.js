@@ -1992,3 +1992,6 @@ async function refreshAboutCounts() {
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
 }
+
+// Contact form: user-controlled email submission, no server-side storage.
+$('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault();const f=new FormData(event.currentTarget);const subject=String(f.get('subject')||'').replace(/[\r\n]/g,' ');const body=['Name: '+String(f.get('name')||''),'E-Mail: '+String(f.get('email')||''),'',String(f.get('message')||'')].join('\n');location.href='mailto:mail.sven87@gmx.de?subject='+encodeURIComponent('MorelScout: '+subject)+'&body='+encodeURIComponent(body);});
