@@ -787,7 +787,7 @@ function memberPrompt(){if(document.getElementById('member-required-dialog'))ret
 async function route() {
   const revision=++routeRevision;
   const id = location.hash.slice(1);
-  if(['fundbuch','community'].includes(id)){document.querySelectorAll('main > section').forEach(section=>{section.hidden=section.id!=='start';});const member=await requireMember();if(revision!==routeRevision)return;if(!member){location.hash='start';memberPrompt();return;}}
+  if(id==='fundbuch'){const host=$('fundbuch');const member=await requireMember();if(revision!==routeRevision)return;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
   const companion = id === 'arten-begleitpilze';
