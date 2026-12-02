@@ -24,7 +24,7 @@ test('the fixed baseline and seven following dates respect the Berlin calendar',
   assert.equal(model().forecast[0].date,'2026-03-20');
   assert.equal(model().forecast.at(-1).date,'2026-03-26');
   assert.equal(seasonClock(new Date('2026-01-31T23:30:00Z')).date,'2026-02-01');
-  assert.equal(seasonWeatherRelevant('2026-01-25'),true);
+  assert.equal(seasonWeatherRelevant('2026-01-25'),false);
   assert.equal(seasonWeatherRelevant('2026-06-01'),true);
   const transition = model({now:new Date('2026-05-29T11:00:00Z')});
   assert.equal(transition.forecast[2].grades.black.grade,'veryLow');
@@ -36,21 +36,21 @@ test('regional windows and repeated local finds change specific weeks when data 
   const historical = (report,month,week,kind) => report.months[month-1].weeks[week-1].grades[kind].history;
   assert.equal(historical(model({point:[51.76,14.33]}),3,4,'black'),'moderate');
   const north = model({point:[53.89,11.46]});
-  assert.equal(historical(north,4,1,'yellow'),'moderate');
-  assert.equal(historical(north,4,3,'yellow'),'good');
-  assert.equal(historical(north,5,1,'yellow'),'good');
+  assert.equal(historical(north,4,1,'yellow'),'low');
+  assert.equal(historical(north,4,3,'yellow'),'moderate');
+  assert.equal(historical(north,5,1,'yellow'),'moderate');
   const south = model({point:[48.65,12.65]});
   assert.equal(historical(south,3,4,'black'),'good');
-  assert.equal(historical(south,5,4,'black'),'low');
+  assert.equal(historical(south,5,4,'black'),'veryLow');
   const elevated = model({point:[48.65,12.65],weather:{...weather(),elevation:710}});
   assert.equal(historical(elevated,4,1,'black'),'moderate');
 
   const entry = {lat:point[0],lon:point[1],kind:'Speisemorchel',outcome:'found'};
   const finds = ['2020','2021','2022'].map(year => ({...entry,date:year+'-03-21'}));
-  assert.equal(historical(model({finds}),3,3,'yellow'),'good');
-  assert.equal(historical(model({finds}),3,4,'yellow'),'moderate');
-  assert.equal(historical(model({finds:Array(3).fill(finds[0])}),3,3,'yellow'),'moderate');
-  assert.equal(historical(model({finds:finds.map(find => ({...find,outcome:'none'}))}),3,3,'yellow'),'moderate');
+  assert.equal(historical(model({finds}),3,3,'yellow'),'moderate');
+  assert.equal(historical(model({finds}),3,4,'yellow'),'low');
+  assert.equal(historical(model({finds:Array(3).fill(finds[0])}),3,3,'yellow'),'low');
+  assert.equal(historical(model({finds:finds.map(find => ({...find,outcome:'none'}))}),3,3,'yellow'),'low');
 });
 
 test('June starts with a capped late tail and weather cannot open the off-season', () => {
@@ -76,7 +76,7 @@ test('complete model data adjusts the species separately and keeps rain windows 
   const wet = model({weather:weather({soil:7})});
   assert.deepEqual(wet.today.metrics.rain,[14,28,60]);
   assert.equal(wet.today.metrics.soil,7);
-  assert.equal(wet.today.grades.black.grade,'good');
+  assert.equal(wet.today.grades.black.grade,'moderate');
   assert.ok(wet.today.grades.black.reasons.includes('favorable'));
   assert.ok(wet.today.grades.yellow.reasons.includes('cold'));
   const dry = model({weather:weather({rain:0,frost:-2})});

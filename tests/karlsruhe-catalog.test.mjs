@@ -39,7 +39,7 @@ test('the shipped Karlsruhe data covers the expected radii and retains outlines 
     for (const [index,radius] of [5,10,25,50].entries()) {
       const label = name+' '+radius+' km';
       const start = overpass.length;
-      const result = await findHabitats(point,radius);
+      const result = await findHabitats(point,radius,{catalogUrl:services.habitatCatalogUrl});
       const complete = fullyCovered.includes(radius);
       assert.equal(Boolean(result.catalogPartial),!complete,label);
       assert.equal(result.incomplete,!complete,label);

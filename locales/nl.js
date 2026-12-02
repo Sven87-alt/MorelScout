@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Openbare morieljewaarnemingen binnen de zoekstraal",
+  "season.publicMethod": "Elke combinatie van rastercel en morieljegroep telt eenmaal per jaar op basis van het celmidden. Meldingen zijn onbevestigd.",
+  "season.publicEmpty": "Geen openbare morieljewaarnemingen in het geladen gebied.",
+  "season.publicLimited": "De bron beperkt het aantal resultaten. Het overzicht kan onvolledig zijn.",
+  "season.public.loading": "Openbare waarnemingen laden…",
+  "season.public.failed": "Openbare waarnemingen konden niet worden geladen.",
+
   "about.vision3": "MorelScout evolueert voortdurend en moet een praktische metgezel blijven die ik graag gebruik op mijn eigen reizen in de natuur.",
   "about.vision2": "Op lange termijn wil MorelScout champignonliefhebbers samenbrengen die kennis en ervaring delen en de natuur respecteren.",
   "about.vision1": "Met MorelScout wil ik mijn ervaring en enthousiasme voor de moreljacht delen. Het gaat niet alleen om het ontdekken van nieuwe locaties, maar ook om het begrijpen van de natuur en het vastleggen van waarnemingen door de jaren heen.",
@@ -159,7 +166,7 @@ export default {
   "profile.languageReload": "De pagina wordt opnieuw geladen als je de taal wijzigt.",
   "profile.unsaved": "Als je de taal verandert, worden de niet opgeslagen wijzigingen in je vondst weggegooid.",
   "profile.languageError": "De taalvoorkeur kon niet worden opgeslagen.",
-  "footer.notice": "MorelScout 0.6.1 Beta",
+  "footer.notice": "MorelScout 0.7.0 Beta",
   "common.close": "- Sluit .",
   "map.unavailable": "De kaart is momenteel niet beschikbaar.",
   "map.partial": "Kaart: sommige kaarttegels zijn niet beschikbaar",

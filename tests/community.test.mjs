@@ -23,3 +23,19 @@ test('the same legacy journal ID has unrelated references in two accounts', asyn
   assert.equal(speciesForName(' Morchella semilibera '),'halfFree');
   assert.equal(speciesForName('Some custom entry'),undefined);
 });
+
+
+test('public analytics use only deduplicated coarse morel cells, groups and years', async () => {
+  const {summarizePublicFinds} = await import('../community.js');
+  const row = {cell_lat:491,cell_lon:88,species_code:'yellow',region:'2026'};
+  assert.deepEqual(summarizePublicFinds([
+    {...row,owner:'never included',notes:'private',latitude:49.1521},
+    row,
+    {...row,species_code:'black'},
+    {...row,region:'2025'},
+    {...row,region:'2026-03-19'},
+    {...row,species_code:'habitat'},
+    {...row,cell_lat:510},
+  ],[49.15,8.85],5), {years:[['2026',2],['2025',1]],limited:false});
+  assert.equal(summarizePublicFinds(Array(200).fill(row),[49.15,8.85],5).limited,true);
+});

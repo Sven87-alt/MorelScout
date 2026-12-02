@@ -59,25 +59,30 @@ function normalize(entry) {
   };
 }
 
-export function readEntries() {
-  const current = localStorage.getItem(key);
+function accountJournalKey(userId) {
+  if (!userId) throw new Error('Journal requires an account');
+  return key + '.account.' + encodeURIComponent(userId);
+}
+
+export function readEntries(userId) {
+  const current = localStorage.getItem(accountJournalKey(userId));
   if (current !== null) return JSON.parse(current).map(normalize);
-  const legacy = ['mr03', 'morchelradar-findings-v1'].flatMap(name => {
+
+  // Only previously linked records provide evidence of account ownership.
+  const legacyKeys = localStorage.getItem(key) === null ? ['mr03', 'morchelradar-findings-v1'] : [key];
+  return legacyKeys.flatMap(name => {
     try {
       const records = JSON.parse(localStorage.getItem(name) || '[]');
       return Array.isArray(records) ? records.flatMap(record => {
+        if (record?.communityOwner !== userId) return [];
         try { return [normalize(record)]; } catch { return []; }
       }) : [];
     } catch { return []; }
   });
-  if (legacy.length) {
-    try { writeEntries(legacy); } catch { /* Existing records remain available under the legacy key. */ }
-  }
-  return legacy;
 }
 
-export function writeEntries(entries) {
-  localStorage.setItem(key, JSON.stringify(entries));
+export function writeEntries(userId, entries) {
+  localStorage.setItem(accountJournalKey(userId), JSON.stringify(entries));
 }
 
 export function mergeEntries(current, backup) {

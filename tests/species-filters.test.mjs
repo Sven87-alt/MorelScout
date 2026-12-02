@@ -5,12 +5,12 @@ import {indicatorGroups, species, speciesForFilter} from '../species.js';
 
 const ids = rows => rows.map(([, id]) => id).sort();
 
-test('indicator subcategories partition the existing plant profiles without duplicates', () => {
+test('indicator subcategories partition plants and include the documented companion trees without duplicates', () => {
   assert.deepEqual(speciesForFilter('plants'), []);
   const allIndicators = indicatorGroups.flatMap(speciesForFilter);
-  assert.deepEqual(ids(allIndicators), ids(species.filter(([category]) => category === 'plants')));
+  assert.deepEqual(ids(allIndicators), [...ids(species.filter(([category]) => category === 'plants')), 'alder', 'ash', 'elm', 'oak'].sort());
   assert.equal(new Set(ids(allIndicators)).size, allIndicators.length);
-  assert.deepEqual(ids(speciesForFilter('blackIndicators')), ['butterbur', 'coltsfoot']);
+  assert.deepEqual(ids(speciesForFilter('blackIndicators')), ['butterbur', 'coltsfoot', 'foxglove']);
   assert.deepEqual(ids(speciesForFilter('seasonIndicators')), ['apple', 'dandelion', 'pear', 'sloe', 'stoneFruit']);
   assert.ok(ids(speciesForFilter('limeIndicators')).includes('horsetail'));
 });

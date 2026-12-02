@@ -1,6 +1,13 @@
-# MorelScout 0.5.1 – Habitat & Wissen
+# MorelScout 0.7.0 Beta
 
 Statische Progressive Web App für die Erkundung von Morchel-Lebensräumen und ein lokales Fundbuch. Sie benötigt keinen Build und keine Paketinstallation.
+
+## Versionshinweise
+
+- Private Fundbücher sind lokal nach Konto getrennt. Bestehende JSON-Sicherungen können ins gewünschte Konto importiert werden.
+- Im Radar fließen öffentlich gemeldete Morchelfunde als Jahresübersicht nach grober Rasterzelle und Morchelgruppe ein. Die Übersicht enthält keine Angaben zum meldenden Konto.
+- Die PWA lädt ihre Startmodule offline. Historische Importe werden vor der Kartenanzeige validiert. Neue iNaturalist-Kandidaten stehen zur Prüfung als Workflow-Artefakt bereit.
+- Dieser Versionsstand ist zur Prüfung vorbereitet. Der [Freigabeaudit](RELEASE_AUDIT_0.7.md) dokumentiert die offenen Voraussetzungen für die öffentliche Beta.
 
 ## Entwickeln
 

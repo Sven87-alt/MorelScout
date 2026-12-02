@@ -1,3 +1,4 @@
+import {communityEnabled, publicFindAnalysis} from './community.js';
 import {locale, t, language} from './i18n.js';
 import {sharedWeatherAt} from './radar.js';
 import {buildSeasonOutlook, seasonClock, seasonSpecies, seasonWeatherRelevant} from './seasonal-outlook.js';
@@ -95,7 +96,7 @@ function compactSeason(months,status,today,forecast,output) {
   return details;
 }
 
-function render(output,model,{status}) {
+function render(output,model,{status,publicAnalysis}) {
   const {region,months,today,forecast} = model;
   const dashboard=document.getElementById('radar-season-summary');
   if(dashboard){const heading=element('h3',t('season.title'));const grid=element('div','','radar-season-rings');for(const kind of seasonSpecies){const grade=today.grades[kind].grade;const rank=['outside','veryLow','low','moderate','good'].indexOf(grade);const tile=element('div','','radar-season-tile');const ring=element('div','','radar-grade-ring');ring.style.setProperty('--grade-angle',Math.max(0,rank)*90+'deg');if(grade==='outside'){const inner=element('span','','radar-rest');inner.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>';inner.append(element('small',language==='de'?'Ruhephase':'Dormant'));ring.append(inner);}else ring.append(element('span',rank>0?String(rank)+'/4':'–'));ring.setAttribute('aria-hidden','true');const copy=element('div');const state=rating(grade);if(grade==='outside')state.textContent=language==='de'?'Außerhalb der Saison':'Outside season';copy.append(element('strong',speciesName(kind)),state);tile.append(ring,copy);grid.append(tile);}dashboard.replaceChildren(heading,grid);}
@@ -117,7 +118,22 @@ function render(output,model,{status}) {
     details.append(element('h3',t('season.history')),context,
       legend,calendar,
       element('h3',t('season.current')),summary);
-    output.replaceChildren(details);
+    if (publicAnalysis) {
+    const section = element('section');
+    section.append(element('h3',t('season.publicTitle')));
+    if (publicAnalysis.result) {
+      const {years,limited} = publicAnalysis.result;
+      section.append(element('p',t('season.publicMethod')));
+      if (years.length) {
+        const list = element('ul');
+        for (const [year,count] of years) list.append(element('li',year+' · '+count.toLocaleString(locale)));
+        section.append(list);
+      } else section.append(element('p',t('season.publicEmpty')));
+      if (limited) section.append(element('p',t('season.publicLimited')));
+    } else section.append(element('p',t('season.public.'+publicAnalysis.status)));
+    details.append(section);
+  }
+  output.replaceChildren(details);
     return;
   }
   const current = element('div','','season-current');
@@ -161,7 +177,8 @@ function render(output,model,{status}) {
 export function initializeSeasonView(output) {
   let selected;
   let timer;
-  return ({point,finds,radius,visible}) => {
+  let publicAnalysis;
+  return ({point,finds,radius,visible,reloadPublic}) => {
     const now = new Date();
     const {date,hour} = seasonClock(now);
     const key = JSON.stringify([point,date,visible]);
@@ -181,8 +198,19 @@ export function initializeSeasonView(output) {
         },250);
       }
     }
+    if (reloadPublic) publicAnalysis = undefined;
+    if (visible && communityEnabled) {
+      const publicKey = JSON.stringify([point,radius]);
+      if (publicAnalysis?.key !== publicKey || publicAnalysis.expires <= now.getTime()) {
+        const request = publicAnalysis = {key:publicKey,status:'loading',expires:now.getTime()+15*60000};
+        publicFindAnalysis(point,radius).then(result => { request.result = result; }).catch(() => {
+          request.status = 'failed';
+          request.expires = Date.now()+60000;
+        }).finally(() => { if (publicAnalysis === request && selected.key === key) selected.draw(); });
+      }
+    }
     selected.draw = () => render(output,buildSeasonOutlook({point,finds,radius,weather:selected.weather,now}),
-      {status:selected.status});
+      {status:selected.status,publicAnalysis:visible ? publicAnalysis : undefined});
     if (!visible) return;
     const drawKey = JSON.stringify([radius,hour]);
     if (selected.drawKey !== drawKey || selected.finds !== finds) {

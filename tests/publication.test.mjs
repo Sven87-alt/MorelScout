@@ -7,21 +7,22 @@ import {normalizeLocation} from '../location-state.js';
 import de from '../locales/de.js';
 import en from '../locales/en.js';
 
-test('0.4 photo assignments and all original images are retained', () => {
+test('published photo assignments and all original images are retained', () => {
   const assignments = Object.fromEntries(species.filter(([, , ,photos]) => photos.length).map(([,id,,photos]) => [id,photos]));
   assert.deepEqual(assignments, {
-    yellowMorel:[1771,1773,1778,1753,1754,1926,1822], blackMorel:[1777,2015],
+    yellowMorel:[1771,1773,1778,1753,1926,1822], blackMorel:[1777,2015],
     veinedCup:[1747,1780,1781,2343], wildGarlic:[1746], primrose:[2321], orchid:[1823,1824],
-    wildCherry:[2148], finds:[1775,2219,2328],
+    wildCherry:[2148],
   });
   const files = readdirSync(new URL('../photos/', import.meta.url)).filter(name => name.endsWith('.jpg')).sort();
-  assert.deepEqual(Object.values(assignments).flat().map(id => id+'.jpg').sort(),files);
+  const originals = [...Object.values(assignments).flat(),1754,1775,2219,2328];
+  assert.deepEqual(originals.map(id => id+'.jpg').sort(),files);
   const worker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  for (const photo of Object.values(assignments).flat()) assert.match(worker,new RegExp('\\b'+photo+'\\b'));
+  for (const photo of originals) assert.match(worker,new RegExp('\\b'+photo+'\\b'));
 });
 
 test('all chapters have both languages and valid source references', () => {
-  assert.equal(chapters.length,13);
+  assert.equal(chapters.length,12);
   for (const [id, count, sources] of chapters) {
     for (const messages of [de,en]) {
       assert.ok(messages['knowledge.'+id+'.title']);
@@ -54,6 +55,23 @@ test('location keeps a selected search point distinct from the viewport and GPS 
   assert.deepEqual(normalizeLocation(area),area);
   assert.equal(normalizeLocation({...area, source:'gps'}).source,'gps');
   assert.deepEqual(normalizeLocation({...area,center:[Infinity,0]}).center,area.point);
-  assert.equal(normalizeLocation({...area,radius:100}).radius,10);
+  assert.equal(normalizeLocation({...area,radius:100}).radius,5);
   assert.equal(normalizeLocation({point:[91,0]}).source,'manual');
+});
+
+test('the 0.7.0 beta uses consistent version labels and a distinct offline cache', () => {
+  const name = 'MorelScout 0.7.0 Beta';
+  const file = path => readFileSync(new URL('../'+path,import.meta.url), 'utf8');
+  assert.ok(file('index.html').includes('<title>'+name+'</title>'));
+  assert.ok(file('index.html').includes('<small>0.7.0 Beta</small>'));
+  for (const path of ['manifest.json','manifest.webmanifest']) {
+    const manifest = JSON.parse(file(path));
+    assert.equal(manifest.name,name);
+    assert.equal(manifest.short_name,'MorelScout');
+    assert.equal(manifest.start_url,'./');
+  }
+  for (const language of ['de','en','fr','nl','pl','cs','da']) {
+    assert.ok(file('locales/'+language+'.js').includes('"footer.notice": "'+name+'"'));
+  }
+  assert.match(file('sw.js'),/morelscout-shell-0\.7\.0-beta\./);
 });

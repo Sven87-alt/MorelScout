@@ -1,34 +1,68 @@
 import {showMushroom,closeMapInfo} from './map-info.js';
 import {t as translateUi} from './i18n.js';
 import {morelPin} from './morel-pin.js';
+const importPath = './historical-data/morelscout_historical_occurrences.csv';
+let importedPromise;
+
+export function parseHistoricalCsv(csv) {
+  const rows = [];
+  let fields = [], field = '', quoted = false;
+  for (let i = 0; i < csv.length; i++) {
+    const char = csv[i];
+    if (char === '"') {
+      if (quoted && csv[i+1] === '"') { field += '"'; i++; }
+      else quoted = !quoted;
+    } else if (char === ',' && !quoted) {
+      fields.push(field);
+      field = '';
+    } else if (char === '\n' && !quoted) {
+      rows.push([...fields, field.replace(/\r$/, '')]);
+      fields = [];
+      field = '';
+    } else field += char;
+  }
+  if (!quoted && (field || fields.length)) rows.push([...fields, field]);
+  const headers = rows.shift();
+  if (!headers) return [];
+
+  const unique = new Map(), ids = new Set();
+  for (const row of rows) {
+    if (row.length !== headers.length) continue;
+    const record = Object.fromEntries(headers.map((name,i) => [name,row[i]]));
+    const {source,source_id,license,rights_holder,latitude,longitude,scientific_name,event_date,issues} = record;
+    if (!source || !source_id || !scientific_name || !['CC0 1.0','CC BY 4.0'].includes(license)
+        || (license === 'CC BY 4.0' && !rights_holder?.trim())
+        || issues?.split(';').some(issue => ['STAGING_ONLY','COUNTRY_COORDINATE_MISMATCH'].includes(issue))) continue;
+    const lat = Number(latitude), lon = Number(longitude);
+    if (!latitude?.trim() || !longitude?.trim() || !Number.isFinite(lat) || !Number.isFinite(lon)
+        || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    const precision = Number(record.uncertainty_m);
+    const uncertainty = Number.isFinite(precision) && precision > 0 ? precision : null;
+    const id = record.gbif_id || source+':'+source_id;
+    const key = [lat.toFixed(5),lon.toFixed(5),event_date?.slice(0,10),scientific_name.toLowerCase()].join('|');
+    if (ids.has(id) || unique.has(key)) continue;
+    ids.add(id);
+    unique.set(key,{...record, id, lat, lon, uncertainty});
+  }
+  return [...unique.values()];
+}
+
+export function loadHistoricalImports() {
+  // Candidate feeds require a separate editorial review before publication.
+  return importedPromise ??= fetch(importPath).then(response => {
+    if (!response.ok) throw Error('Historical CSV '+response.status);
+    return response.text();
+  }).then(parseHistoricalCsv).catch(error => {
+    importedPromise = undefined;
+    throw error;
+  });
+}
+
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
 export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},extraLayers=()=>[]) {
   const root='./morel-occurrences-deutschland/';
   const layer=L.layerGroup().addTo(map), selectionLayer=L.layerGroup().addTo(map), regionLayer=L.layerGroup().addTo(map), cache=new Map(); let selectedId=null;
-  let regionalRecords=null, manifestPromise=null, regionalPromise=null; let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
-  let importedPromise;
-  function loadImported(){return importedRecords?Promise.resolve(importedRecords):(importedPromise ||= fetchImported().catch(e=>{importedPromise=null;throw e;}));}
-  async function fetchImported(){
-    if(importedRecords)return importedRecords;
-    const [response,extra]=await Promise.all([fetch('./historical-data/morelscout_historical_occurrences.csv'),fetch('./historical-data/inaturalist_candidates.csv').then(r=>r.ok?r.text():'').catch(()=>'')]);
-    if(!response.ok)throw Error('Historical CSV '+response.status);
-    const mainCsv=await response.text(); const csv=mainCsv+(extra?'\n'+extra.split(/\r?\n/).slice(1).join('\n'):''); const rows=[];let fields=[],field='',quoted=false;
-    for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='\"'){if(quoted&&csv[i+1]==='\"'){field+='\"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){fields.push(field);field='';}else if(c==='\n'&&!quoted){fields.push(field.replace(/\r$/,''));rows.push(fields);fields=[];field='';}else field+=c;}
-    if(field||fields.length){fields.push(field);rows.push(fields);}
-    const headers=rows.shift(); importedRecords=rows.filter(a=>a.length===headers.length).map(a=>Object.fromEntries(headers.map((h,i)=>[h,a[i]]))).filter(r=>['CC0 1.0','CC BY 4.0'].includes(r.license)&&r.source_id&&(r.license==='CC0 1.0'||r.rights_holder));
-    // De-duplicate records mirrored between GBIF and iNaturalist using
-    // exact published coordinates, observation date and taxon.
-    const unique=new Map();
-    for(const record of importedRecords){
-      const lat=Number(record.latitude),lon=Number(record.longitude);
-      if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
-      const key=[lat.toFixed(5),lon.toFixed(5),(record.event_date||'').slice(0,10),(record.scientific_name||'').toLowerCase()].join('|');
-      const previous=unique.get(key);
-      if(!previous||(previous.source!=='iNaturalist'&&record.source==='iNaturalist'))unique.set(key,record);
-    }
-    importedRecords=[...unique.values()];
-    return importedRecords;
-  }
+  let regionalRecords=null, manifestPromise=null, regionalPromise=null; let manifest, enabled=false, revision=0, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
   const de=()=>language()==='de';
   const label=(a,b)=>de()?a:b;
   const status=document.createElement('span');
@@ -71,7 +105,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
-      if(!manifest){manifest=await (manifestPromise ||= get('manifest.json').catch(()=>({tiles:{},datasets:{}})));}
+      if(!manifest){manifest=await (manifestPromise ||= get('manifest.json').catch(error=>{manifestPromise=null;throw error;}));}
       const b=map.getBounds().pad(.1), entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
       const batches=[];let failed=0;const missing=entries.filter(([key])=>!cache.has(key));for(const [key] of entries){if(cache.has(key)){try{batches.push(await cache.get(key));}catch{failed++;}}}for(let i=0;i<missing.length;i+=32){if(token!==revision)return;const batch=await Promise.allSettled(missing.slice(i,i+32).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
       if(token!==revision||map.getZoom()!==zoom)return;
@@ -79,7 +113,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       for(const r of batches.flat()){
         if(seen.has(r.gbifId)||!['CC0_1_0','CC_BY_4_0'].includes(r.license)||r.countryCode!=='DE'||(r.gbifIssues||[]).includes('COUNTRY_COORDINATE_MISMATCH')||!['HUMAN_OBSERVATION','OBSERVATION','PRESERVED_SPECIMEN','MATERIAL_SAMPLE'].includes(r.basisOfRecord)||r.basisOfRecord==='MATERIAL_SAMPLE'||/spore sampling|environmental sample/i.test(manifest.datasets[r.datasetKey]?.title||''))continue;
         const lat=Number(r.decimalLatitude),lon=Number(r.decimalLongitude);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<47||lat>56||lon<5||lon>16||!b.contains([lat,lon]))continue;
-        const g=group(r), raw=r.coordinateUncertaintyInMeters, u=raw==null||raw===''||!Number.isFinite(Number(raw))||Number(raw)<0?null:Number(raw);
+        const g=group(r), raw=r.coordinateUncertaintyInMeters, u=raw==null||raw===''||!Number.isFinite(Number(raw))||Number(raw)<=0?null:Number(raw);
         const limited=u===null||(r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x));
         if(species.value!=='all'&&species.value!==g)continue;
         if(accuracy.value!=='all'&&(limited||u>Number(accuracy.value)))continue;
@@ -89,10 +123,10 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       const next=L.layerGroup(), nextRegions=L.layerGroup();
       // Imported GBIF/SwissFungi records use the same markers, filters and accuracy circles.
       // A GBIF record URL is retained as a verifiable source for attribution.
-      try {const imported=await loadImported();for(const x of imported){
-        const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);
-        if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.contains([lat,lon]))continue;
-        const r={citation:x.citation||[x.dataset,x.rights_holder].filter(Boolean).join(' · '),gbifId:x.gbif_id||x.source+':'+x.source_id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.source==='iNaturalist'?'https://www.inaturalist.org/observations/'+encodeURIComponent(x.source_id):(x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null),datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u,generalized:!!x.generalization};
+      try {const imported=await loadHistoricalImports();for(const x of imported){
+        const {lat,lon,uncertainty:u}=x;
+        if(!b.contains([lat,lon]))continue;
+        const r={citation:x.citation||[x.dataset,x.rights_holder].filter(Boolean).join(' · '),gbifId:x.id,species:x.scientific_name,acceptedScientificName:x.scientific_name,decimalLatitude:lat,decimalLongitude:lon,eventDate:x.event_date,license:x.license,gbifUrl:x.source==='iNaturalist'?'https://www.inaturalist.org/observations/'+encodeURIComponent(x.source_id):(x.gbif_id?'https://www.gbif.org/occurrence/'+encodeURIComponent(x.gbif_id):null),datasetKey:x.dataset,attribution:{recordedBy:x.rights_holder||''},coordinateUncertaintyInMeters:u,generalized:!!x.generalization};
         const g=group(r),limited=u===null||u>500||!!x.generalization;
         if(species.value!=='all'&&species.value!==g)continue;
         if(accuracy.value!=='all'&&(limited||u>Number(accuracy.value)))continue;

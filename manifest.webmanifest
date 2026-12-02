@@ -1,6 +1,6 @@
 {
-  "name": "Morchelradar 0.3",
-  "short_name": "Morchelradar",
+  "name": "MorelScout 0.7.0 Beta",
+  "short_name": "MorelScout",
   "description": "Experimentelles Wetterradar und privates Fundbuch",
   "start_url": "./",
   "scope": "./",

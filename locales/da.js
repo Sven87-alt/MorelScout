@@ -1,4 +1,11 @@
 export default {
+  "season.publicTitle": "Offentlige morkelfund inden for søgeradius",
+  "season.publicMethod": "Hver kombination af gittercelle og morkelgruppe tæller én gang om året ud fra cellens centrum. Meldingerne er ubekræftede.",
+  "season.publicEmpty": "Ingen offentlige morkelfund i det indlæste område.",
+  "season.publicLimited": "Kilden begrænser antallet af resultater. Oversigten kan være ufuldstændig.",
+  "season.public.loading": "Indlæser offentlige fund…",
+  "season.public.failed": "Offentlige fund kunne ikke indlæses.",
+
   "about.vision3": "MorelScout udvikler sig hele tiden og bør forblive en praktisk ledsager, som jeg nyder at bruge på mine egne ture ud i naturen.",
   "about.vision2": "På lang sigt har MorelScout til formål at samle svampentusiaster, der deler viden og erfaring og respekterer naturen.",
   "about.vision1": "Jeg vil gerne dele min erfaring og entusiasme med MorelScout om at jage morkel, der ikke kun handler om at opdage nye steder, men også om at forstå naturen og registrere observationer gennem årene.",
@@ -159,7 +166,7 @@ export default {
   "profile.languageReload": "Siden genindlæses, når du skifter sprog.",
   "profile.unsaved": "Hvis du ændrer sproget, kasseres de ikke gemte ændringer.",
   "profile.languageError": "Sprogpræferencerne kunne ikke gemmes.",
-  "footer.notice": "MorelScout 0.6.1 Beta",
+  "footer.notice": "MorelScout 0.7.0 Beta",
   "common.close": "- Lige der.",
   "map.unavailable": "GPS og koordinatindlæsning er stadig tilgængelige.",
   "map.partial": "Kort: nogle kortplader er ikke tilgængelige",

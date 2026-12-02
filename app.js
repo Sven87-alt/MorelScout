@@ -1,12 +1,13 @@
+import {services} from './config.js';
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
 import {communityBounds as habitatBounds} from './community.js';
 import {api as habitatApi,communityCell as habitatCell} from './community.js';
-import {forumAccount as habitatAccount, requireMember, openMemberMode} from './member-account.js';
+import {memberSession, requireMember, openMemberMode, logout} from './member-account.js';
 import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds} from './historical-finds.js';
+import {installHistoricalFinds,loadHistoricalImports} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -18,7 +19,7 @@ import {initializeEnvironmentView} from './environment-view.js';
 import {initializeSeasonView} from './season-view.js';
 import {distanceKm, observationData, observationFields, outcomes, regions, visitOutcome} from './observations.js';
 import {availableLanguages, currentLanguage, language, languages, locale, preference, quantity, savePreference, t, translateDocument} from './i18n.js';
-import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, signIn, speciesForName, withdrawReport} from './community.js';
+import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, speciesForName} from './community.js';
 import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
@@ -81,7 +82,9 @@ function syncHabitatToggle() {
 
 }
 
-let journalReadable = true;
+let journalReadable = false;
+let journalOwner;
+let journalRevision = 0;
 let journalDirty = false;
 const dateDisplay = new Intl.DateTimeFormat(locale, {dateStyle:'medium', timeZone:'UTC'});
 function displayDate(value) {
@@ -386,10 +389,18 @@ async function refreshPublicFindings(map) {
     return;
   }
   try {
-    const habitats=await habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:habitatBounds(map.getBounds())});if(run!==publicRun)return;publicHabitats=habitats;renderPublicMarkers();renderReportedHabitatLegend();const rows=await getCommunity(map.getBounds()).catch(()=>[]);
+    const bounds = map.getBounds();
+    const [finds,habitats] = await Promise.allSettled([
+      getCommunity(bounds),
+      habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:habitatBounds(bounds)}),
+    ]);
     if (run !== publicRun) return;
-    publicRows=rows;publicHabitats=habitats;renderPublicMarkers();renderReportedHabitatLegend();
-    communityStatus(rows.length === 200 ? t('public.limit',{count:format(rows.length,0)}) : '');
+    publicRows = finds.status === 'fulfilled' ? finds.value : [];
+    publicHabitats = habitats.status === 'fulfilled' ? habitats.value : [];
+    renderPublicMarkers();
+    renderReportedHabitatLegend();
+    communityStatus(finds.status === 'rejected' || habitats.status === 'rejected' ? t('public.unavailable')
+      : publicRows.length === 200 ? t('public.limit',{count:format(publicRows.length,0)}) : '');
   } catch {
     if (run === publicRun) communityStatus(t('public.unavailable'));
   }
@@ -773,6 +784,7 @@ function renderDraftMarker() {
 }
 
 function setJournalPoint(coords,source='map',accuracy=null) {
+  if (!journalOwner) return;
   if(!validCoordinates(coords))return;
   locationEvidence=normalizeLocationEvidence({source,accuracy,capturedAt:source==='gps'?new Date().toISOString():null,changed:!!editing});showLocationEvidence();
   
@@ -782,12 +794,10 @@ function setJournalPoint(coords,source='map',accuracy=null) {
   renderDraftMarker();
 }
 
-let routeRevision=0;
 function memberPrompt(){if(document.getElementById('member-required-dialog'))return;const d=node('dialog');d.id='member-required-dialog';d.style.cssText='width:min(90vw,400px);background:#142a20;color:#e5eee7;border:1px solid #e8bc60;border-radius:16px;padding:20px;';d.append(node('h2','MorelScout'),node('p',language==='de'?'Für diese Funktion benötigst du ein kostenloses MorelScout-Profil.':language==='fr'?'Un compte MorelScout gratuit est nécessaire.':'A free MorelScout account is required.'),button(t('ui.member-account.register'),()=>{d.close();openMemberMode(true);}),button(t('ui.member-account.signIn'),()=>{d.close();openMemberMode(false);}),button(t('common.close'),()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}
-async function route() {
-  const revision=++routeRevision;
+function route() {
   const id = location.hash.slice(1);
-  if(id==='fundbuch'){const host=$('fundbuch');const member=await requireMember();if(revision!==routeRevision)return;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
+  if(id==='fundbuch'){const host=$('fundbuch');const member=journalOwner;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
   const companion = id === 'arten-begleitpilze';
@@ -824,7 +834,7 @@ async function route() {
   if (activeMap === 'radar') updateTerrain();
   if (activeMap === 'journal') renderEntries();
   else refreshSeason();
-  if (activeMap) ensureMap(activeMap,activeMap === 'radar' ? selectRadarCursor : setJournalPoint);
+  if (activeMap && (activeMap !== 'journal' || journalOwner)) ensureMap(activeMap,activeMap === 'radar' ? selectRadarCursor : setJournalPoint);
   syncViewport();
   if (radarSeason) requestAnimationFrame(() => $('radar-season').scrollIntoView());
   else {
@@ -838,6 +848,8 @@ function gpsConsent(request){const d=document.createElement('dialog');d.classNam
 document.querySelectorAll('[data-gps]').forEach(control => {
   const request = () => {
     const search = control.dataset.gps !== 'journal';
+    const revision = journalRevision;
+    if (!search && !journalOwner) return;
     const status = $(activeMap !== 'journal' ? 'habitat-status' : 'journal-status');
     if (!navigator.geolocation) {
       gpsNotice(control,t('gps.unavailable'));
@@ -848,6 +860,11 @@ document.querySelectorAll('[data-gps]').forEach(control => {
     gpsNotice(control,t('ui.app.locating'),false);
     if(control.dataset.gps !== 'radar') status.textContent = t('gps.loading');
     navigator.geolocation.getCurrentPosition(({coords}) => {
+      if (!search && revision !== journalRevision) {
+        control.disabled = false;
+        control.removeAttribute('aria-busy');
+        return;
+      }
       const position = [coords.latitude, coords.longitude];
       try{localStorage.setItem('morelscout-gps-consent','1');}catch{}
       gpsNotice(control,'');
@@ -1244,7 +1261,7 @@ function renderJournalSeason(finds){
 function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
-  if (activeMap !== 'journal') return;
+  if (activeMap !== 'journal' || !journalOwner) return;
   renderJournalPreview();
   const finds = entries.filter(entry => visitOutcome(entry) === 'found');
   renderJournalSeason(finds);
@@ -1283,8 +1300,8 @@ function renderEntries() {
 
 function commitEntries(next, message) {
   try {
-    if (!journalReadable) throw new Error('Journal storage is unreadable');
-    writeEntries(next);
+    if (!journalOwner || !journalReadable) throw new Error('Journal storage is unreadable');
+    writeEntries(journalOwner,next);
     entries = next;
     renderEntries();
     $('journal-status').textContent = message;
@@ -1357,6 +1374,8 @@ if (language !== 'de') {
 }
 journal.onsubmit = async event => {
   event.preventDefault();
+  if (!journalOwner) return;
+  const revision = journalRevision;
   const data = new FormData(journal);
   const entryId = editing;
   const previous = entries.find(entry => entry.id === entryId);
@@ -1364,7 +1383,7 @@ journal.onsubmit = async event => {
   save.disabled = true;
   try {
     const photos = await readPhotos(fields.photos.files);
-    if (entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
+    if (revision !== journalRevision || entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
     const entry = {
       id:entryId || crypto.randomUUID(),
       date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
@@ -1385,7 +1404,7 @@ journal.onsubmit = async event => {
     if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':t('ui.app.futureFindDateIsInvalid'));
     entry.environment=previous?.date===entry.date&&previous.lat===entry.lat&&previous.lon===entry.lon?previous.environment:null;
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
-    if(entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
+    if(revision!==journalRevision||entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     const wantsPublic=data.get('publishChoice')==='public';
     if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(t('ui.app.publicReportingIsCurrentlyUnavailableSavePrivately'));if(!speciesForName(entry.kind))throw Error(t('ui.app.thisSpeciesCannotYetBePublished'));}
@@ -1410,10 +1429,12 @@ $('backup').onclick = () => {
 $('restore').onchange = async event => {
   const input = event.currentTarget;
   const file = input.files[0];
-  if (!file) return;
+  if (!file || !journalOwner) return;
+  const revision = journalRevision;
   try {
     if (file.size > 8_000_000) throw new Error('Backup exceeds the size limit');
     const backup = JSON.parse(await file.text());
+    if (revision !== journalRevision) return;
     commitEntries(mergeEntries(entries, backup), t('journal.imported'));
   } catch {
     $('journal-status').textContent = t('journal.importFailed');
@@ -1457,7 +1478,9 @@ async function runCommunityAction(status, action) {
   communityBusy = true;
   $('community-logout').disabled = true;
   try {
-    await action(communitySession);
+    const account = await requireMember();
+    if (!account || account.id !== journalOwner) return false;
+    await action({userId:account.id,token:account.token});
     return true;
   } catch {
     $(status).textContent = t('community.failed');
@@ -1469,39 +1492,34 @@ async function runCommunityAction(status, action) {
 }
 
 async function shareEntry(id, code) {
+  const revision = journalRevision;
   if (!Object.hasOwn(communitySpecies,code) || !await appConfirm(t('community.confirmShare'))) return;
+  if (revision !== journalRevision) return;
   await runCommunityAction('journal-status',async session => {
+    if (revision !== journalRevision) return;
     const entry = entries.find(item => item.id === id);
     if (!entry || visitOutcome(entry) !== 'found' || (entry.communityOwner && entry.communityOwner !== session.userId)) return;
     
     const ref = await reportReference(id,session.userId);
     // Preserve the account association before attempting the remote write. A
     // timeout can follow a committed release, so a retry uses the same reference.
+    if (revision !== journalRevision) return;
     if (!commitEntries(entries.map(item => item.id === id ? {...item, communityOwner:session.userId} : item),'')) return;
     await publishReport(session.token,ref,code,entry.lat,entry.lon,entry.date);
-    commitEntries(entries.map(item=>item.id===id?{...item,visibility:'approximate'}:item),'');
     refreshVisibleCommunity();
+    refreshSeason(true);
+    if (revision !== journalRevision) return;
+    commitEntries(entries.map(item=>item.id===id?{...item,visibility:'approximate'}:item),'');
     $('journal-status').textContent = t('community.saved');
     await loadOwnedReports();
   });
 }
 
 async function deleteEntry(entry) {
-  if(entry.communityOwner||entry.visibility!=='private')return;
+  const revision = journalRevision;
+  if (entry.communityOwner || entry.visibility !== 'private') return;
   if (!await appConfirm(t('ui.app.thisFindWillBePermanentlyRemovedFromYourJournal'),true)) return;
-  if (entry.communityOwner) {
-    if (!communitySession || entry.communityOwner !== communitySession.userId) {
-      $('journal-status').textContent = t('community.deleteNeedsOwner');
-      return;
-    }
-    const withdrawn = await runCommunityAction('journal-status',async session => {
-      await withdrawReport(session.token,await reportReference(entry.id,session.userId));
-      ownedReports = await getReports(session.token);
-      renderCommunityAccount();
-      refreshVisibleCommunity();
-    });
-    if (!withdrawn) return;
-  }
+  if (revision !== journalRevision) return;
   if (commitEntries(entries.filter(item => item.id !== entry.id),t('journal.deleted')) && editing === entry.id) resetForm();
 }
 
@@ -1519,7 +1537,12 @@ function renderCommunityAccount() {
 }
 
 async function loadOwnedReports() {
-  ownedReports = await getReports(communitySession.token);
+  const revision = journalRevision;
+  const session = memberSession();
+  if (!session) return;
+  const reports = await getReports(session.token);
+  if (revision !== journalRevision) return;
+  ownedReports = reports;
   renderCommunityAccount();
 }
 
@@ -1556,7 +1579,7 @@ function initializeCommunity() {
         let result=null;const submit=node('button','Habitat veröffentlichen');submit.type='submit';submit.style.cssText='width:100%;min-height:48px;background:#e8bc60;color:#142a20;border:0;border-radius:12px;font-weight:700;margin:8px 0;';const cancel=button('Abbrechen',()=>dialog.close());cancel.style.cssText='width:100%;min-height:44px;border-radius:12px;';form.append(submit,cancel);
         form.onsubmit=e=>{e.preventDefault();const selected=types.filter(x=>x.checked).map(x=>x.value);if(!selected.length){message.textContent='Bitte mindestens einen Habitattyp auswählen.';return;}result={types:selected,groups:groups.filter(x=>x.checked).map(x=>x.value),observation:notes.value.trim()};dialog.close();};
         dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});dialog.showModal();
-      });if(!details)return;
+      });if(!details||memberSession()?.userId!==session.userId)return;
       habitatStatus.textContent=t('ui.app.savingHabitat');
       await habitatApi('/rest/v1/rpc/publish_habitat_precise',{token:session.token,body:{report_ref:crypto.randomUUID(),latitude:Number(coords[0].toFixed(4)),longitude:Number(coords[1].toFixed(4)),find_date:clock(),...details}});
       habitatStatus.textContent=t('ui.app.habitatReported');
@@ -1566,33 +1589,8 @@ function initializeCommunity() {
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
   if (!communityEnabled) status.textContent = t('community.disabled');
   renderCommunityAccount();
-  $('community-login').onsubmit = async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const submit = form.querySelector('button');
-    submit.disabled = true;
-    try {
-      const session = await signIn(form.elements.email.value,form.elements.password.value);
-      ownedReports = await getReports(session.token);
-      communitySession = session;
-      renderCommunityAccount();
-      renderEntries();
-      status.textContent = t('community.signedIn');
-    } catch {
-      status.textContent = t('community.loginFailed');
-    } finally {
-      form.elements.password.value = '';
-      submit.disabled = false;
-    }
-  };
-  $('community-logout').onclick = () => {
-    communitySession = undefined;
-    refreshExperiences();
-    ownedReports = [];
-    status.textContent = '';
-    renderCommunityAccount();
-    renderEntries();
-  };
+  $('community-login').onclick = () => openMemberMode(false);
+  $('community-logout').onclick = () => logout().catch(() => communityStatus(t('community.failed')));
 }
 
 function syncOtherKind(){const show=fields.kind.value==='other';$('other-kind-label').hidden=!show;fields.otherKind.disabled=!show;}
@@ -1689,8 +1687,8 @@ function initObservationForm() {
   syncOtherKind();
 }
 
-function refreshSeason() {
-  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,visible:activeMap === 'radar'});
+function refreshSeason(reloadPublic = false) {
+  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,visible:activeMap === 'radar',reloadPublic:reloadPublic === true});
 }
 
 function renderLocalRadar() {
@@ -1758,11 +1756,6 @@ window.addEventListener('languagechange', refreshStandaloneLanguage);
 document.addEventListener('visibilitychange', refreshStandaloneLanguage);
 window.addEventListener('pageshow', refreshStandaloneLanguage);
 
-try { entries = readEntries(); }
-catch {
-  journalReadable = false;
-  $('journal-status').textContent = t('journal.readFailed');
-}
 resetForm();
 showSearchPoint();
 renderEntries();
@@ -1861,7 +1854,51 @@ function renderKnowledge() {
     contents.append(link);
   }
 }
-refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:() => communitySession});
+refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:memberSession});
+function syncJournalAccount() {
+  const session = memberSession();
+  const next = session?.userId;
+  if (next === journalOwner) return;
+  journalRevision++;
+  journalOwner = next;
+  communitySession = session;
+  ownedReports = [];
+  entries = [];
+  journalReadable = false;
+  journalShowAll = false;
+  resetForm();
+  for (const id of ['entries','journal-season-content','journal-achievements','profile-achievements','profile-badge-preview','profile-badge-heading']) {
+    $(id)?.replaceChildren();
+  }
+  for (const id of ['journal-count-finds','journal-count-sites','journal-count-species','journal-count-visits']) $(id).textContent = '0';
+  for (const id of ['journal-filter-kind','journal-filter-year','journal-filter-month']) $(id).replaceChildren();
+  $('journal-status').textContent = '';
+  $('season-result').replaceChildren();
+  if ($('journal-map-dialog').open) $('journal-map-dialog').close();
+  const photo = $('photo-dialog');
+  if (photo.open) photo.close();
+  const largePhoto = photo.querySelector('img');
+  largePhoto.removeAttribute('src');
+  largePhoto.alt = '';
+  $('photo-caption').textContent = '';
+  closeMapInfo();
+  for (const {map} of Object.values(maps)) map.closePopup();
+  if (next) {
+    try {
+      entries = readEntries(next);
+      journalReadable = true;
+    } catch {
+      $('journal-status').textContent = t('journal.readFailed');
+    }
+    if (communityEnabled) loadOwnedReports().catch(() => {});
+  }
+  renderCommunityAccount();
+  renderEntries();
+  route();
+}
+
+window.addEventListener('morelscout-member-identity',syncJournalAccount);
+syncJournalAccount();
 window.addEventListener('hashchange', route);
 window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
@@ -1933,4 +1970,25 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
 
 const popupControlStyle=document.createElement('style');popupControlStyle.textContent='#radar .morel-popup-open :is(.radar-map-actions,.radar-radius-overlay,#radar-fullscreen,.radar-compass){visibility:hidden!important}#radar .morel-popup-open #map{position:relative;z-index:1200!important}';document.head.append(popupControlStyle);
 
-async function refreshAboutCounts(){const published=await habitatApi('/rest/v1/rpc/public_map_counts').catch(()=>null);const fmt=n=>new Intl.NumberFormat(document.documentElement.lang||'de').format(n>=100?Math.floor(n/100)*100:n)+(n>=100?'+':'');try{const m=await fetch('./habitat-data-deutschland/manifest.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();});$('about-habitat-count').textContent=fmt(Object.values(m.counts).reduce((a,b)=>a+Number(b),0)+Number(published?.habitats||0));}catch(e){console.warn('About habitat count unavailable',e);}try{const paths=['./historical-data/morelscout_historical_occurrences.csv','./historical-data/inaturalist_candidates.csv'];const unique=new Set();for(const path of paths){const csv=await fetch(path).then(r=>{if(!r.ok)throw Error(r.status);return r.text();});const rows=[];let row=[],field='',quoted=false;for(let i=0;i<csv.length;i++){const ch=csv[i];if(ch==='"'){if(quoted&&csv[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(ch===','&&!quoted){row.push(field);field='';}else if(ch==='\n'&&!quoted){row.push(field.replace(/\r$/,''));rows.push(row);row=[];field='';}else field+=ch;}if(field||row.length){row.push(field);rows.push(row);}const headers=rows.shift();for(const values of rows){const x=Object.fromEntries(headers.map((h,i)=>[h,values[i]]));if(!x.source_id||!['CC0 1.0','CC BY 4.0'].includes(x.license)||(x.license==='CC BY 4.0'&&!x.rights_holder)||!x.latitude||!x.longitude)continue;const lat=Number(x.latitude),lon=Number(x.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;unique.add([lat.toFixed(5),lon.toFixed(5),(x.event_date||'').slice(0,10),(x.scientific_name||'').toLowerCase()].join('|'));}}$('about-record-count').textContent=fmt(unique.size+Number(published?.finds||0));}catch(e){console.warn('About record count unavailable',e);}}
+async function refreshAboutCounts() {
+  const published = habitatApi('/rest/v1/rpc/public_map_counts').catch(() => null);
+  const numberFormat = new Intl.NumberFormat(document.documentElement.lang || 'de');
+  const fmt = n => numberFormat.format(n >= 100 ? Math.floor(n/100)*100 : n) + (n >= 100 ? '+' : '');
+  const habitatCounts = [services.habitatCatalogGermanyUrl,services.habitatCatalogBirchUrl].map(async url => {
+    const response = await fetch(url);
+    if (!response.ok) throw Error(response.status);
+    const {counts} = await response.json();
+    return Object.values(counts).reduce((sum,count) => sum + Number(count),0);
+  });
+  const result = await Promise.allSettled([
+    Promise.all(habitatCounts).then(async counts => {
+      const publicCounts = await published;
+      $('about-habitat-count').textContent = fmt(counts.reduce((sum,count) => sum + count,0) + Number(publicCounts?.habitats ?? 0));
+    }),
+    loadHistoricalImports().then(async records => {
+      const publicCounts = await published;
+      $('about-record-count').textContent = fmt(records.length + Number(publicCounts?.finds ?? 0));
+    }),
+  ]);
+  for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
+}
