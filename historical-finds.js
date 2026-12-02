@@ -4,7 +4,7 @@ import {morelPin} from './morel-pin.js';
 // Independent GBIF observation layer. Only public interpreted coordinates are used.
 export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},extraLayers=()=>[]) {
   const root='./morel-occurrences-deutschland/';
-  const layer=L.layerGroup().addTo(map), cache=new Map();
+  const layer=L.layerGroup().addTo(map), selectionLayer=L.layerGroup().addTo(map), cache=new Map(); let selectedId=null;
   let regionalRecords=null; let manifest, enabled=false, revision=0, importedRecords=null, hiddenMarkers=new Map(), regroupTimer; const restore=()=>{for(const [m,opacity] of hiddenMarkers){m.setOpacity(opacity);if(m._icon)m._icon.style.pointerEvents='';}hiddenMarkers.clear();}; const schedule=()=>{clearTimeout(regroupTimer);if(enabled)regroupTimer=setTimeout(refresh,100);}; map.on('layeradd layerremove',e=>{if(extraLayers().some(g=>g.hasLayer(e.layer)))schedule();});
   async function loadImported(){
     if(importedRecords)return importedRecords;
@@ -65,7 +65,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     return box;
   }
   async function refresh(){
-    const token=++revision;if(!enabled){restore();layer.clearLayers();return;}
+    const token=++revision;if(!enabled){restore();layer.clearLayers();selectionLayer.clearLayers();selectedId=null;return;}
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
     try{
@@ -77,7 +77,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       for(const r of batches.flat()){
         if(seen.has(r.gbifId)||!['CC0_1_0','CC_BY_4_0'].includes(r.license)||r.countryCode!=='DE'||(r.gbifIssues||[]).includes('COUNTRY_COORDINATE_MISMATCH')||!['HUMAN_OBSERVATION','OBSERVATION','PRESERVED_SPECIMEN','MATERIAL_SAMPLE'].includes(r.basisOfRecord)||r.basisOfRecord==='MATERIAL_SAMPLE'||/spore sampling|environmental sample/i.test(manifest.datasets[r.datasetKey]?.title||''))continue;
         const lat=Number(r.decimalLatitude),lon=Number(r.decimalLongitude);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<47||lat>56||lon<5||lon>16||!b.contains([lat,lon]))continue;
-        const g=group(r), raw=r.coordinateUncertaintyInMeters, u=raw==null||raw===''||!Number.isFinite(Number(raw))||Number(raw)<=0?null:Number(raw);
+        const g=group(r), raw=r.coordinateUncertaintyInMeters, u=raw==null||raw===''||!Number.isFinite(Number(raw))||Number(raw)<0?null:Number(raw);
         const limited=u===null||(r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x));
         if(species.value!=='all'&&species.value!==g)continue;
         if(accuracy.value!=='all'&&(limited||u>Number(accuracy.value)))continue;
@@ -108,12 +108,12 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'morel':'morel',speciesCode:({yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':undefined))}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).addTo(next);
         let circle;
         const code={yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':null);
-        const removeCircle=()=>{if(circle){layer.removeLayer(circle);circle=null;}};
-        if(code)marker.on('click',()=>{sourceContent.replaceChildren(popup(r,g,u,limited));showMushroom(map,code,code==='unknown'?'Morchella sp.':r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});
+        const removeCircle=()=>{if(selectedId===r.gbifId){selectionLayer.clearLayers();selectedId=null;}circle=null;};
+        if(code)marker.on('click',()=>{sourceContent.replaceChildren(popup(r,g,u,limited));showMushroom(map,code,code==='unknown'?'Morchella sp.':r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);selectionLayer.clearLayers();selectedId=r.gbifId;if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);});
         else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});marker.on('popupclose',removeCircle);}
       }
       restore(); for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const cells=new Map(), spacing=map.getZoom()<10?120:map.getZoom()<13?85:56;
-      for(const record of records){if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x)))){draw(record);continue;}const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
+      for(const record of records){if(!record.external&&selectedId!==null&&record.r.gbifId===selectedId){draw(record);continue;}if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x)))){draw(record);continue;}const p=map.project(record.p,map.getZoom());const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
       for(const items of cells.values()){
         if(items.length===1||map.getZoom()>=17){items.forEach(item=>{if(!item.external)draw(item);});continue;}
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
