@@ -950,6 +950,18 @@ async function scanHabitats(fit,retain=false) {
     scanController = null;
     habitatResults = result;
     renderHabitatResults();
+    try{
+      const sites=await maps.radar?.map.morelHistoricalSearch?.(point,Number($('radius').value));
+      if(habitatResults!==result||!sites)return;
+      const section=node('section');section.append(node('h3',language==='de'?'Dokumentierte historische Fundstellen':'Documented historical finds'));
+      section.append(node('p',language==='de'?'Historische Nachweise, keine aktuelle Fundgarantie.':'Historical evidence, not a guarantee of current finds.'));
+      for(const site of sites.slice(0,100)){
+        const link=node('a',language==='de'?'Hierhin navigieren':'Navigate here','habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:site.point.join(',')});link.target='_blank';link.rel='noopener noreferrer';
+        section.append(card(site.name,node('p',format(site.km)+' km · ± '+site.u+' m'),button(language==='de'?'Auf Karte zeigen':'Show on map',()=>{selectRadarCursor(site.point);maps.radar.map.setView(site.point,15);}),link));
+      }
+      if(!sites.length)section.append(node('p',language==='de'?'Keine ausreichend genauen historischen Fundstellen im Suchradius.':'No sufficiently accurate historical finds within radius.'));
+      $('habitats').append(section);$('habitats').closest('details').open=true;
+    }catch(error){console.warn('Historical radius search unavailable',error);}
   } catch (error) {
     if (scanController !== controller) return;
     scanController = null;
