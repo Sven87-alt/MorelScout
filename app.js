@@ -221,7 +221,8 @@ function configureMap(key, map, click) {
   });
   if (key === 'radar') {
     const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
-    const regionalTiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',{maxNativeZoom:10,maxZoom:19,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
+    const regionalTiles=L.tileLayer(tileUrl,{maxZoom:19,opacity:.65,attribution:'&copy; OpenStreetMap contributors',className:'morel-region-basemap'});
+    const regionStyle=document.createElement('style');regionStyle.textContent='.morel-region-basemap{filter:grayscale(.85) saturate(.35) contrast(.8) brightness(1.15)}';document.head.append(regionStyle);
     let baseMode=0;
     const toggle = $('radar-basemap');
     function switchBase(mode) {
