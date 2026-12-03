@@ -1,4 +1,6 @@
 export default {
+  "footer.safetyTitle": "Bèta · Veiligheid",
+  "footer.safety": "MorelScout is alleen bedoeld als hulpmiddel. Gebruik de app nooit als enige bron om paddenstoelen te determineren of te bepalen of ze veilig gegeten kunnen worden. Raadpleeg bij twijfel een gekwalificeerde paddenstoelendeskundige. Habitat- en weersverwachtingen garanderen geen vondsten.",
   "season.publicTitle": "Openbare morieljewaarnemingen binnen de zoekstraal",
   "season.publicMethod": "Elke combinatie van rastercel en morieljegroep telt eenmaal per jaar op basis van het celmidden. Meldingen zijn onbevestigd.",
   "season.publicEmpty": "Geen openbare morieljewaarnemingen in het geladen gebied.",

@@ -1,4 +1,6 @@
 export default {
+  "footer.safetyTitle": "Beta · Sicherheit",
+  "footer.safety": "MorelScout dient ausschließlich der Orientierung. Pilze niemals allein anhand der App bestimmen oder zum Verzehr freigeben. Bei Unsicherheit eine Pilzsachverständige oder einen Pilzsachverständigen hinzuziehen. Habitat- und Wetterprognosen sind keine Fundgarantie.",
   "season.publicTitle": "Öffentliche Morchelfunde im Suchradius",
   "season.publicMethod": "Je Jahr zählt jede Kombination aus Rasterzelle und Morchelgruppe einmal. Maßgeblich ist die Rastermitte. Meldungen sind unbestätigt.",
   "season.publicEmpty": "Keine öffentlichen Morchelfunde im geladenen Ausschnitt.",

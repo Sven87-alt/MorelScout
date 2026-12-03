@@ -1,4 +1,6 @@
 export default {
+  "footer.safetyTitle": "Beta · Safety",
+  "footer.safety": "MorelScout is for guidance only. Never identify mushrooms or decide they are safe to eat solely using this app. If in doubt, consult a qualified mushroom expert. Habitat and weather forecasts do not guarantee finds.",
   "season.publicTitle": "Public morel records within the search radius",
   "season.publicMethod": "Each grid cell and morel group counts once per year, based on the centre of the cell. Reports are unverified.",
   "season.publicEmpty": "No public morel records in the loaded area.",

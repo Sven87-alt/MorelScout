@@ -39,7 +39,8 @@ test('the offline shell includes all page and transitive scripts, including vers
     handlers.get('fetch')({request: new Request(url), respondWith: promise => { response = promise; }});
     const result = await response;
     assert.ok(result.ok, url.href);
-    for (const match of (await result.text()).matchAll(/^import .*?from ['"]([^'"]+)['"]/gm)) {
+    const code = await result.text();
+    for (const match of code.matchAll(/(?:^import .*?from |\bimport\()['"]([^'"]+)['"]/gm)) {
       entries.push(new URL(match[1], url));
     }
   }

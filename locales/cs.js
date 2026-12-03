@@ -1,4 +1,6 @@
 export default {
+  "footer.safetyTitle": "Beta · Bezpečnost",
+  "footer.safety": "MorelScout slouží pouze k orientaci. Nikdy neurčujte houby ani nerozhodujte o jejich bezpečnosti ke konzumaci jen podle této aplikace. V případě pochybností se obraťte na kvalifikovaného mykologa. Předpovědi stanovišť a počasí nezaručují nálezy.",
   "season.publicTitle": "Veřejné nálezy smržů v okruhu hledání",
   "season.publicMethod": "Každá kombinace buňky a skupiny smržů se počítá jednou za rok podle středu buňky. Hlášení nejsou ověřena.",
   "season.publicEmpty": "V načtené oblasti nejsou žádné veřejné nálezy smržů.",

@@ -1,4 +1,6 @@
 export default {
+  "footer.safetyTitle": "Beta · Sikkerhed",
+  "footer.safety": "MorelScout er kun vejledende. Brug aldrig appen alene til at bestemme svampe eller afgøre, om de er sikre at spise. Spørg en kvalificeret svampekender, hvis du er i tvivl. Habitat- og vejrprognoser garanterer ikke fund.",
   "season.publicTitle": "Offentlige morkelfund inden for søgeradius",
   "season.publicMethod": "Hver kombination af gittercelle og morkelgruppe tæller én gang om året ud fra cellens centrum. Meldingerne er ubekræftede.",
   "season.publicEmpty": "Ingen offentlige morkelfund i det indlæste område.",
