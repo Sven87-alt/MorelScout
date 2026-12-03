@@ -612,11 +612,11 @@ function renderHabitatResults() {
   if (habitatResults.catalogUnavailable) $('habitat-status').textContent = t('ui.app.noHabitatCatalogDataAvailableForThisSearchAreaOrTheData');
   if (habitatItems.length) {
     $('habitat-status').textContent = `${format(habitatItems.length,0)} ${t('ui.app.potentialHabitatsWithinSearchRadius')}${limited ? (t('ui.app.ncompleteData')) : ''}`;
-    $('habitats').closest('details').open = true;
+
   }
   $('habitats').replaceChildren(...habitatItems.map(item => card(habitatName(item),
     node('p',[habitatLabel(item) && habitatType(item),t('unit.distance',{value:format(item.km)})].filter(Boolean).join(' · ')),
-    button(t('habitat.selectArea'),event => showHabitat(item,event.currentTarget)))));
+    button(t('habitat.selectArea'),event => {const dialog=$('habitat-results-dialog');if(dialog.open)dialog.close();showHabitat(item,$('habitat-status'));}))));
 }
 
 function readTargets() {
@@ -2039,3 +2039,5 @@ $('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault(
      },cleanup,{timeout:12000,maximumAge:30000,enableHighAccuracy:false});
    }
  }
+
+$('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('habitat-results-dialog').open)$('habitat-results-dialog').showModal();});
