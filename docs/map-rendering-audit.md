@@ -1,0 +1,3 @@
+# Map rendering audit — partial, not release-ready
+
+Baseline: beta.213-legal-draft; preserve v210 zoom and v211 habitat spacing. Shared collision merger caches coordinate sums and avoids repeated array concatenation. Existing spacing, distance, icons and source eligibility unchanged. Offline shell updated. Five synthetic conservation and collision checks passed (0, 1, 100, 1000, 10000 records); no browser or physical device tests, no measured performance comparison. Remaining: async layer swap and external marker visibility, overview/detail consistency, legends, all map modes, GPS/navigation, cross-layer collisions, browser/device and performance acceptance. No production changes. Do not merge until acceptance checks complete.
