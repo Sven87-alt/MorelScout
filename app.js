@@ -1722,7 +1722,7 @@ function initObservationForm() {
   const choices=node('div');choices.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
   const habitatOptions=['orchard','floodplain','deciduous','mixed','edge','path','gravel','birch','poplar','ditch','meadow','garden'];
   const syncHabitat=()=>{const values=habitat.value.split(';').map(v=>v.trim());for(const b of choices.querySelectorAll('button')){const active=values.includes(b.dataset.habitat);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-  for(const id of habitatOptions){const b=node('button',optionLabel(id));b.type='button';b.dataset.habitat=id;b.style.cssText='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';b.onclick=()=>{const values=habitat.value.split(';').map(v=>v.trim()).filter(Boolean);habitat.value=(values.includes(id)?values.filter(v=>v!==id):[...values,id]).join('; ');habitat.dispatchEvent(new Event('input',{bubbles:true}));};choices.append(b);}
+  for(const id of [...habitatOptions].sort((a,b)=>optionLabel(a).localeCompare(optionLabel(b),locale))){const b=node('button',optionLabel(id));b.type='button';b.dataset.habitat=id;b.style.cssText='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';b.onclick=()=>{const values=habitat.value.split(';').map(v=>v.trim()).filter(Boolean);habitat.value=(values.includes(id)?values.filter(v=>v!==id):[...values,id]).join('; ');habitat.dispatchEvent(new Event('input',{bubbles:true}));};choices.append(b);}
   habitat.before(choices);habitatLabel.after(development);
   habitat.placeholder=t('ui.app.otherHabitatOptional');
   const habitatPicker=node('details');habitatPicker.style.cssText='border:1px solid #526b55;border-radius:10px;padding:10px';const habitatSummary=node('summary',t('ui.app.selectHabitats'));habitatPicker.append(habitatSummary);choices.before(habitatPicker);habitatPicker.append(choices);habitat.addEventListener('input',()=>{habitatSummary.textContent=habitat.value?habitatOptions.filter(o=>habitat.value.split(';').map(v=>v.trim()).includes(o)).map(optionLabel).join(', ')||t('ui.app.selectHabitats'):t('ui.app.selectHabitats');});habitat.addEventListener('input',syncHabitat);journal.addEventListener('reset',()=>queueMicrotask(syncHabitat));journal.addEventListener('morel-habitat-refresh',syncHabitat);syncHabitat();
@@ -1735,7 +1735,7 @@ function initObservationForm() {
 
 
   
-  for(const [code,variant] of Object.entries(communitySpecies)) fields.kind.add(new Option(t(variant.label),code));
+  for(const [code,variant] of Object.entries(communitySpecies)) if(code!=='habitat') fields.kind.add(new Option(t(variant.label),code));
   fields.kind.add(new Option(t('kind.other'),'other'));
   const chipStyle='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';
   function chipsFor(select){
@@ -1779,7 +1779,7 @@ function initObservationForm() {
     row.style.cssText='display:grid;grid-template-columns:1fr;gap:4px;padding:8px;margin:0';
     picker.append(summary,row);select.after(picker);select.style.display='none';
     const refresh=()=>{summary.textContent=[...select.selectedOptions].map(o=>o.textContent).join(', ')||'–';for(const b of row.children){const active=[...select.selectedOptions].some(o=>o.value===b.dataset.value);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-    for(const option of select.options){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{if(multi)option.selected=!option.selected;else select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));if(!multi)picker.open=false;refresh();};row.append(b);}
+    for(const option of [...select.options].filter(o=>select!==fields.kind||o.value).sort((a,b)=>Number(!!a.value)-Number(!!b.value)||a.textContent.localeCompare(b.textContent,locale))){const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText='border:1px solid #526b55;border-radius:7px;padding:10px;text-align:left;font-size:.9rem';b.onclick=()=>{if(multi)option.selected=!option.selected;else select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));if(!multi)picker.open=false;refresh();};row.append(b);}
     select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));select.addEventListener('invalid',()=>{picker.open=true;summary.focus();});refresh();
   }
   const visibility=field('publishChoice',t('ui.app.findVisibility'));
