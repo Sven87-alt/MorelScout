@@ -1678,15 +1678,15 @@ function initializeCommunity() {
 
 function syncOtherKind(){const show=fields.kind.value==='other';$('other-kind-label').hidden=!show;fields.otherKind.disabled=!show;}
 function initObservationForm() {
-  const optionLabel = value => t('journal.option.'+value);
+  const optionLabel = value => ['young','mature','old','dry','moist','wet'].includes(value) ? t('value.'+value) : t('journal.option.'+value);
   const field=(key,label,options)=>{const wrap=node('label');wrap.append(node('span',label));const input=node(options?'select':'input');input.name=key;if(options){input.add(new Option('–',''));for(const value of options)input.add(new Option(optionLabel(value),value));}wrap.append(input);return wrap;};
   const extra=node('div');extra.style.cssText='display:grid;gap:12px';
   extra.append(
   field('soilType',t('ui.app.soilType'),['calcareous','loam','sand','clay','other']),
   field('aspect',t('ui.app.slopeAspect'),['N','NE','E','SE','S','SW','W','NW'].concat(['flat'])),
   field('trees',t('ui.app.associatedTrees')),
-  field('development',t('ui.app.developmentStage'),'young'),
-  field('moisture',t('ui.app.observedSoilMoisture'),'dry'),
+  field('development',t('ui.app.developmentStage'),observationFields.development),
+  field('moisture',t('ui.app.observedSoilMoisture'),observationFields.moisture),
   field('event',t('ui.app.phenologicalIndicator'),['sloeBloom','stoneBloom','pearBloom','appleStart','appleFull','appleEnd','garlicBloom','ashLeaves']));
   const development=extra.querySelector('[name="development"]').closest('label');
   const habitat=fields.habitat;
