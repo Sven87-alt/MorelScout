@@ -252,7 +252,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null&&u>0&&u<=2000){selectionLayer.clearLayers();selectedId=r.gbifId;circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);}});marker.on('popupclose',removeCircle);}
       }
       if(token!==revision||map.getZoom()!==zoom)return;
-      restore(); if(enabled)for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const clusterZoom=Math.max(0,zoom-1), cells=new Map(), spacing=clusterZoom<10?120:clusterZoom<13?85:56;
+      restore(); if(enabled)for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const clusterZoom=zoom+1, cells=new Map(), spacing=clusterZoom<10?120:clusterZoom<13?85:56;
       for(const record of records){if(!record.external&&record.u!==null&&record.u>=0&&record.u<=2000&&!record.r.generalized&&!(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))){
         const step=.05,lat=Math.round(record.p[0]/step)*step,lon=Math.round(record.p[1]/step)*step;
         addRegion(lat,lon,4000,record.g);
