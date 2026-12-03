@@ -7,7 +7,7 @@ import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds,loadHistoricalImports} from './historical-finds.js';
+import {installHistoricalFinds,loadHistoricalImports,loadGbifImportManifest} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -1987,7 +1987,8 @@ async function refreshAboutCounts() {
     }),
     loadHistoricalImports().then(async records => {
       const publicCounts = await published;
-      $('about-record-count').textContent = fmt(records.length + Number(publicCounts?.finds ?? 0));
+      const gbif = await loadGbifImportManifest().catch(() => null);
+      $('about-record-count').textContent = fmt(records.length + (gbif?.count ?? 0) + Number(publicCounts?.finds ?? 0));
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);

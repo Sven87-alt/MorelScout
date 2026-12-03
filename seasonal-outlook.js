@@ -1,5 +1,6 @@
 import {speciesForName} from './community.js';
 import {distanceKm, visitOutcome} from './observations.js';
+import {gbifForecastCounts} from './historical-data/gbif-0027699/forecast.js';
 
 const seasonMonths = Array.from({length:12},(_,i) => i+1);
 export const seasonSpecies = ['black','yellow'];
@@ -73,7 +74,10 @@ function regionalContext(point,finds,elevation,date,radius) {
     years.get(key).add(entry.date.slice(0,4));
   }
   const band = point[0] >= 52 ? 'north' : point[0] >= 50 ? 'central' : 'south';
-  const history = historicalCounts[band+'-'+(point[1] >= 11 ? 'east' : 'west')];
+  const regionKey = band+'-'+(point[1] >= 11 ? 'east' : 'west');
+  const history = Object.fromEntries(seasonSpecies.map(species => [species,
+    historicalCounts[regionKey][species].map((count,index) => count + gbifForecastCounts[regionKey][species][index])
+  ]));
   return {climate,regional,history,years,elevation:Number.isFinite(elevation) ? elevation : null};
 }
 

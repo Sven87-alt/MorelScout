@@ -3,6 +3,43 @@ import {t as translateUi} from './i18n.js';
 import {morelPin} from './morel-pin.js';
 const importPath = './historical-data/morelscout_historical_occurrences.csv';
 let importedPromise;
+const gbifRoot = './historical-data/gbif-0027699/';
+const gbifTiles = new Map();
+let gbifManifest;
+
+async function loadGbifJson(path) {
+  const response = await fetch(gbifRoot + path);
+  if (!response.ok) throw Error('GBIF import ' + response.status);
+  return response.json();
+}
+
+export function loadGbifImportManifest() {
+  return gbifManifest ??= loadGbifJson('manifest.json').catch(error => {
+    gbifManifest = undefined;
+    throw error;
+  });
+}
+
+async function loadGbifMapRecords(bounds) {
+  const {tiles} = await loadGbifImportManifest();
+  const visible = tiles.filter(key => {
+    const [x,y] = key.split('_').map(Number);
+    if (y*5 > bounds.getNorth() || (y+1)*5 < bounds.getSouth()) return false;
+    return [-360,0,360].some(offset => x*5+offset <= bounds.getEast() && (x+1)*5+offset >= bounds.getWest());
+  });
+  const records = [];
+  for (let offset=0; offset<visible.length; offset+=16) {
+    const batch = await Promise.all(visible.slice(offset,offset+16).map(key => {
+      if (!gbifTiles.has(key)) gbifTiles.set(key,loadGbifJson('tiles/'+key+'.json').catch(error => {
+        gbifTiles.delete(key);
+        throw error;
+      }));
+      return gbifTiles.get(key);
+    }));
+    for (const tile of batch) records.push(...tile);
+  }
+  return records;
+}
 
 export function parseHistoricalCsv(csv) {
   const rows = [];
@@ -70,7 +107,8 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   const panel=document.createElement('div'); panel.hidden=true; panel.className='radar-layer-panel'; const heading=document.createElement('h3');heading.className='radar-layer-title';const glyph=document.createElement('i');glyph.innerHTML=button.querySelector('svg').outerHTML;heading.append(glyph,document.createTextNode(translateUi('ui.historical-finds.historicalRecords'))); status.className='radar-layer-count';
   const species=document.createElement('select'), accuracy=document.createElement('select');
   const groups=[['all','Alle Arten','All species'],['yellow','Speisemorcheln','Yellow morels'],['black','Spitzmorcheln','Black morels'],['half','Käppchenmorchel','Half-free morel'],['bohemica','Böhmische Verpel','Wrinkled thimble-cap'],['conica','Fingerhutverpel','Thimble morel'],['cup','Morchelbecherling','Veined cup'],['other','Weitere Morcheln / unbestimmt','Other / unidentified morels']];
-  const colors={yellow:'#ef2020',black:'#245ce5',half:'#20c83a',bohemica:'#f4b52e',conica:'#e05ac7',cup:'#875c38',other:'#858d89'};
+  groups.splice(-1,0,['verpa','Weitere Verpeln','Other thimble-caps']);
+  const colors={yellow:'#ef2020',black:'#245ce5',half:'#ef2020',bohemica:'#ef2020',conica:'#ef2020',cup:'#ef2020',verpa:'#ef2020',other:'#7965a5'};
   for(const [v,a,b] of groups) species.add(new Option(label(a,b),v));
   for(const [v,a,b] of [['all','Alle Genauigkeiten','All accuracies'],['25','Bis 25 m','Up to 25 m'],['500','Bis 500 m','Up to 500 m']]) accuracy.add(new Option(label(a,b),v));
   species.setAttribute('aria-label',translateUi('ui.forum-beta.species')); accuracy.setAttribute('aria-label',translateUi('ui.historical-finds.locationAccuracy'));
@@ -81,6 +119,11 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   info.append(illustration);
   for(const value of [translateUi('ui.historical-finds.schematicIllustrationNotToScale'),translateUi('ui.historical-finds.theCirclesShowTheReportedSpatialUncertaintyOfHistorical'),translateUi('ui.historical-finds.circlesAppearWhenARecordIsSelectedIfLocationUncertainty')]){const p=document.createElement('p');p.textContent=value;info.append(p);}
   const sources=document.createElement('details');sources.className='history-accuracy-info';const sourceSummary=document.createElement('summary');sourceSummary.textContent='GBIF · '+translateUi('ui.historical-finds.originalRecord');const sourceContent=document.createElement('div');sources.append(sourceSummary,sourceContent);sourceSummary.textContent=label('Datenquellen und Lizenzen','Data sources and licences');const regionalLegend=document.createElement('div');regionalLegend.style.cssText='display:grid;gap:6px;margin:12px 0;font-size:.8rem';const regionTitle=document.createElement('strong');regionTitle.textContent=label('Fundgebiete','Occurrence regions');regionalLegend.append(regionTitle);for(const [color,name] of [['#c65b51',label('Speisemorcheln und weitere Arten','Yellow morels and other identified species')],['#528bd5',label('Spitzmorcheln','Black morels')],['#a17bc9',label('Unbestimmt / gemischt','Unidentified / mixed')]]){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px';const dot=document.createElement('span');dot.style.cssText='width:12px;height:12px;border-radius:50%;flex:none;background:'+color;row.append(dot,document.createTextNode(name));regionalLegend.append(row);}const regionNote=document.createElement('p');regionNote.textContent=label('Keine Navigation bei über 2 km oder unbekannter Genauigkeit. Regionale Rasterdaten sind keine exakten Fundorte.','No navigation above 2 km or unknown accuracy. Regional grid data are not exact locations.');info.append(regionNote);const regionalCredit=document.createElement('a');regionalCredit.href='https://doi.org/10.16904/envidat.136';regionalCredit.target='_blank';regionalCredit.rel='noopener noreferrer';regionalCredit.textContent='SwissFungi · CC BY 4.0';const creditNote=document.createElement('p');creditNote.append(regionalCredit,document.createTextNode(label(' – aggregiert im 0,1°-Raster; Fundgenauigkeit unbekannt, nicht in Fundzahlen enthalten.',' – aggregated to 0.1° grid; location accuracy unknown, excluded from record counts.')));sources.append(creditNote);panel.append(heading,species,accuracy,legend,regionalLegend,info,status); document.getElementById('habitat-panel').after(panel);
+  const importCredit=document.createElement('a');
+  importCredit.href=gbifRoot+'credits.html';
+  importCredit.target='_blank';importCredit.rel='noopener noreferrer';
+  importCredit.textContent=label('GBIF/iNaturalist · Fundnachweise und Lizenzen','GBIF/iNaturalist · record credits and licences');
+  info.append(importCredit);
   const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(n.includes('bohemica'))return 'bohemica';if(n.includes('verpa conica'))return 'conica';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
   const get=async path=>{const response=await fetch(root+path);if(!response.ok)throw Error('GBIF catalog '+response.status);return response.json();};
   function popup(r,g,u,limited){
@@ -93,6 +136,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     if(limited)line(translateUi('ui.historical-finds.limitedCoordinateQualityNotAnExactFindLocation'));
     const ds=manifest?.datasets?.[r.datasetKey];line(r.citation||ds?.citation?.text||ds?.title||r.datasetKey||'GBIF');
     if(r.attribution?.recordedBy)line(translateUi('ui.historical-finds.recordedBy')+r.attribution.recordedBy);
+    if(r.attribution?.rightsHolder && r.attribution.rightsHolder!==r.attribution.recordedBy)line(r.attribution.rightsHolder);
     line(r.license);
     for(const [url,name] of [[r.licenseUrl,translateUi('ui.historical-finds.license')],[r.gbifUrl,translateUi('ui.historical-finds.originalRecord')]]){if(typeof url==='string'&&url.startsWith('https://')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;box.append(a,document.createElement('br'));}}
     if(u!==null&&u<=2000&&!r.generalized){const navigate=document.createElement('a');navigate.className='find-navigation';navigate.textContent=translateUi('ui.app.navigateHere');navigate.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:Number(r.decimalLatitude)+','+Number(r.decimalLongitude),travelmode:'walking'});navigate.target='_blank';navigate.rel='noopener noreferrer';box.append(navigate);}
@@ -135,14 +179,33 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       }}catch(error){failed++;console.warn('Imported historical records unavailable',error);}
 
       const regionalCells=new Map();
+      const addRegion=(lat,lon,radius,g)=>{
+        const key=[lat,lon].join('|');
+        const regionGroup=g==='black'?'black':g==='other'?'other':'yellow';
+        const previous=regionalCells.get(key);
+        const combined=previous&&previous.group!==regionGroup?'other':regionGroup;
+        regionalCells.set(key,{lat,lon,radius:Math.max(radius,previous?.radius??0),group:combined,color:colors[combined]});
+      };
+      try {
+        for(const r of await loadGbifMapRecords(b)){
+          if(seen.has(r.gbifId)||!colors[r.group]||(species.value!=='all'&&species.value!==r.group))continue;
+          const point=r.region?r.region.slice(0,2):[Number(r.decimalLatitude),Number(r.decimalLongitude)];
+          point[1]+=360*Math.round((b.getCenter().lng-point[1])/360);
+          if(!b.contains(point))continue;
+          const u=r.coordinateUncertaintyInMeters;
+          if(accuracy.value!=='all'&&(r.region||u>Number(accuracy.value)))continue;
+          seen.add(r.gbifId);
+          count++;
+          if(r.region)addRegion(...point,r.region[2],r.group);
+          else records.push({r,g:r.group,u,limited:false,p:point});
+        }
+      }catch(error){failed++;console.warn('GBIF iNaturalist import unavailable',error);}
       function draw(record){
         const {r,g,u,limited,p}=record,color=colors[g];
         if(u===null||u>2000||(r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))||r.generalized){
           const radius=Math.max(2000,u||5000);
           const step=Math.max(.1,radius/55000), lat=Math.round(p[0]/step)*step, lon=Math.round(p[1]/step)*step;
-          const regionalGroup=g==='black'?'black':g==='other'?'other':'yellow';
-          const key=[regionalGroup,step,lat,lon].join('|');
-          if(!regionalCells.has(key))regionalCells.set(key,{lat,lon,radius:Math.max(radius,step*78000),color:regionalGroup==='other'?'#7965a5':colors[regionalGroup]});
+          addRegion(lat,lon,Math.max(radius,step*78000),g);
           return;
         }
         if(!enabled)return;
@@ -151,13 +214,13 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         const code={yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':null);
         const removeCircle=()=>{if(selectedId===r.gbifId){selectionLayer.clearLayers();selectedId=null;}circle=null;};
         if(code)marker.on('click',()=>{sourceContent.replaceChildren(popup(r,g,u,limited));showMushroom(map,code,code==='unknown'?'Morchella sp.':r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);selectionLayer.clearLayers();selectedId=r.gbifId;if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);});
-        else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(layer);});marker.on('popupclose',removeCircle);}
+        else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null&&u>0&&u<=2000){selectionLayer.clearLayers();selectedId=r.gbifId;circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);}});marker.on('popupclose',removeCircle);}
       }
       if(token!==revision||map.getZoom()!==zoom)return;
       restore(); if(enabled)for(const group of extraLayers())group.eachLayer(marker=>{if(marker instanceof L.Marker&&map.hasLayer(marker)&&b.contains(marker.getLatLng())){const p=marker.getLatLng();records.push({external:marker,p:[p.lat,p.lng]});}}); const cells=new Map(), spacing=zoom<10?120:zoom<13?85:56;
       for(const record of records){if(!record.external&&record.u!==null&&record.u>=0&&record.u<=2000&&!record.r.generalized&&!(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))){
-        const step=.05,lat=Math.round(record.p[0]/step)*step,lon=Math.round(record.p[1]/step)*step,g=record.g==='black'?'black':record.g==='other'?'other':'yellow',key=[g,step,lat,lon].join('|');
-        if(!regionalCells.has(key))regionalCells.set(key,{lat,lon,radius:4000,color:g==='other'?'#7965a5':colors[g]});
+        const step=.05,lat=Math.round(record.p[0]/step)*step,lon=Math.round(record.p[1]/step)*step;
+        addRegion(lat,lon,4000,record.g);
       }if(!enabled){if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))))draw(record);continue;}if(zoom>=15&&!record.external&&selectedId!==null&&record.r.gbifId===selectedId){draw(record);continue;}if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x)))){draw(record);continue;}const p=map.project(record.p,zoom);const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
       for(const items of cells.values()){
         if(zoom>=15){items.forEach(item=>{if(!item.external)draw(item);});continue;}
@@ -192,8 +255,18 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     }catch(e){if(token===revision){restore();status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}}
   }
   map.morelHistoricalSearch=async(center,radiusKm)=>{
-    const imported=await loadImported();const origin=L.latLng(center),out=new Map();
-    for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}return [...out.values()].sort((a,b)=>a.km-b.km);
+    const imported=await loadHistoricalImports();const origin=L.latLng(center),out=new Map();
+    for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}
+    try {
+      for(const row of await loadGbifMapRecords(origin.toBounds(radiusKm*2000))){
+        if(row.region||!colors[row.group])continue;
+        const lat=Number(row.decimalLatitude),lon=Number(row.decimalLongitude),u=row.coordinateUncertaintyInMeters;
+        const km=origin.distanceTo([lat,lon])/1000;
+        const key=[lat.toFixed(5),lon.toFixed(5),row.group].join('|');
+        if(km+u/1000<=radiusKm&&!out.has(key))out.set(key,{point:[lat,lon],km,u,g:row.group,name:row.species});
+      }
+    }catch(error){console.warn('GBIF import radius search unavailable',error);}
+    return [...out.values()].sort((a,b)=>a.km-b.km);
   };
   button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
   species.onchange=accuracy.onchange=refresh;map.on('moveend',()=>{clearTimeout(regroupTimer);refresh();});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
