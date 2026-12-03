@@ -1,3 +1,4 @@
+import {mergeMapGroups} from './map-clusters.js';
 import {showMushroom,closeMapInfo} from './map-info.js';
 import {t as translateUi} from './i18n.js';
 import {morelPin} from './morel-pin.js';
@@ -258,30 +259,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         addRegion(lat,lon,4000,record.g);
       }if(!enabled){if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x))))draw(record);continue;}if(zoom>=15&&!record.external&&selectedId!==null&&record.r.gbifId===selectedId){draw(record);continue;}if(!record.external&&(record.u===null||record.u>2000||record.r.generalized||(record.r.coordinateEvidence||[]).some(x=>/generalisiert|zurückgehalten/i.test(x)))){draw(record);continue;}const p=map.project(record.p,clusterZoom);const key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(record);}
       // Merge only visually colliding groups, keeping the underlying geographic records.
-      const displayGroups=[...cells.values()];
-      if(zoom<15){
-        const centerOf=items=>map.project([items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length],zoom);
-        const groups=displayGroups.map(items=>({items,p:centerOf(items)}));
-        const minDistance=28;
-        let changed=true;
-        while(changed){
-          changed=false;
-          const grid=new Map();
-          for(let i=0;i<groups.length;i++){
-            const g=groups[i];if(!g)continue;
-            const x=Math.floor(g.p.x/minDistance),y=Math.floor(g.p.y/minDistance);
-            let match=-1,best=minDistance*minDistance;
-            for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((x+dx)+'/'+(y+dy))||[]){
-              const h=groups[j];if(!h)continue;
-              const d=(g.p.x-h.p.x)**2+(g.p.y-h.p.y)**2;
-              if(d<best){best=d;match=j;}
-            }
-            if(match>=0){const h=groups[match];h.items=h.items.concat(g.items);h.p=centerOf(h.items);groups[i]=null;changed=true;}
-            else {const key=x+'/'+y;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(i);}
-          }
-        }
-        displayGroups.splice(0,displayGroups.length,...groups.filter(Boolean).map(g=>g.items));
-      }
+      const displayGroups=zoom<15?mergeMapGroups(cells.values(),item=>item.p,p=>map.project(p,zoom)):[...cells.values()];
       for(const items of displayGroups){
         if(zoom>=15){items.forEach(item=>{if(!item.external)draw(item);});continue;}
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
