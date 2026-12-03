@@ -2,7 +2,7 @@ name: Application checks
 on:
   pull_request:
   push:
-    branches: [main, "audit/**"]
+    branches: [main, "audit/**", "fix/issue-47"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,3 +19,9 @@ jobs:
             node --check "$file" || exit 1
           done
       - run: node --test tests/*.test.mjs
+      - run: node scripts/inventory-images.mjs | cmp - docs/bild-lizenzinventar.csv
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash supabase/tests/run.sh

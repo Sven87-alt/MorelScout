@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Account verwijderen",
+  "accountDelete.submit": "Mijn account definitief verwijderen",
+  "accountDelete.description": "Voer je huidige wachtwoord in. Je profiel en foto’s worden verwijderd. Openbare meldingen blijven als rastergegevens zonder accountkoppeling beschikbaar. Je dagboek in deze browser wordt gewist. Exporteer het eerst als je het wilt bewaren.",
+  "accountDelete.done": "Je account is verwijderd.",
+  "accountDelete.localFailed": "Je account is verwijderd. Het lokale dagboek kon niet volledig worden gewist.",
+  "accountDelete.passwordFailed": "Het wachtwoord is onjuist of de sessie is verlopen.",
+  "accountDelete.failed": "Verwijdering kon niet worden bevestigd. Meld je opnieuw aan om je account te controleren.",
+
   "season.publicTitle": "Openbare morieljewaarnemingen binnen de zoekstraal",
   "season.publicMethod": "Elke combinatie van rastercel en morieljegroep telt eenmaal per jaar op basis van het celmidden. Meldingen zijn onbevestigd.",
   "season.publicEmpty": "Geen openbare morieljewaarnemingen in het geladen gebied.",

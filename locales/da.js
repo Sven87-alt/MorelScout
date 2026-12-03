@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Slet konto",
+  "accountDelete.submit": "Slet min konto permanent",
+  "accountDelete.description": "Indtast din nuværende adgangskode. Profil og fotos slettes. Offentlige indberetninger bevares på groft gitterniveau uden tilknytning til kontoen. Din dagbog i denne browser slettes. Eksportér den først, hvis du vil beholde den.",
+  "accountDelete.done": "Din konto blev slettet.",
+  "accountDelete.localFailed": "Kontoen blev slettet. Den lokale dagbog kunne ikke fjernes helt.",
+  "accountDelete.passwordFailed": "Adgangskoden var forkert, eller sessionen er udløbet.",
+  "accountDelete.failed": "Sletningen kunne ikke bekræftes. Log ind igen for at kontrollere kontoen.",
+
   "season.publicTitle": "Offentlige morkelfund inden for søgeradius",
   "season.publicMethod": "Hver kombination af gittercelle og morkelgruppe tæller én gang om året ud fra cellens centrum. Meldingerne er ubekræftede.",
   "season.publicEmpty": "Ingen offentlige morkelfund i det indlæste område.",

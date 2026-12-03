@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Supprimer le compte",
+  "accountDelete.submit": "Supprimer définitivement mon compte",
+  "accountDelete.description": "Saisissez votre mot de passe actuel. Le profil et vos photos seront supprimés. Les signalements publics resteront disponibles par maille et sans lien avec votre compte. Le carnet de ce navigateur sera effacé. Exportez-le si vous souhaitez le conserver.",
+  "accountDelete.done": "Votre compte a été supprimé.",
+  "accountDelete.localFailed": "Votre compte a été supprimé. Le carnet local n’a pas pu être complètement effacé.",
+  "accountDelete.passwordFailed": "Le mot de passe est incorrect ou la session a expiré.",
+  "accountDelete.failed": "La suppression n’a pas pu être confirmée. Reconnectez-vous pour vérifier votre compte.",
+
   "season.publicTitle": "Observations publiques de morilles dans le rayon de recherche",
   "season.publicMethod": "Chaque combinaison de maille et de groupe de morilles est comptée une fois par an, selon le centre de la maille. Les signalements restent à vérifier.",
   "season.publicEmpty": "Aucune observation publique de morilles dans la zone chargée.",

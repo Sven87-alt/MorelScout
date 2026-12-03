@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Smazat účet",
+  "accountDelete.submit": "Trvale smazat můj účet",
+  "accountDelete.description": "Zadejte aktuální heslo. Profil a fotografie budou odstraněny. Veřejná hlášení zůstanou v hrubé mřížce bez spojení s účtem. Deník v tomto prohlížeči se smaže. Pokud jej chcete zachovat, nejdřív jej exportujte.",
+  "accountDelete.done": "Účet byl smazán.",
+  "accountDelete.localFailed": "Účet byl smazán. Místní deník se nepodařilo zcela odstranit.",
+  "accountDelete.passwordFailed": "Heslo není správné nebo relace vypršela.",
+  "accountDelete.failed": "Smazání se nepodařilo potvrdit. Přihlaste se znovu a ověřte stav účtu.",
+
   "season.publicTitle": "Veřejné nálezy smržů v okruhu hledání",
   "season.publicMethod": "Každá kombinace buňky a skupiny smržů se počítá jednou za rok podle středu buňky. Hlášení nejsou ověřena.",
   "season.publicEmpty": "V načtené oblasti nejsou žádné veřejné nálezy smržů.",
