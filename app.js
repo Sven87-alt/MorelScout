@@ -1319,11 +1319,66 @@ function renderEntries() {
   }));
 }
 
+// Account-scoped durable journal queue. Remote tombstones prevent stale imports on other devices.
+const journalQueueKey = owner => 'morelscout.journal.pending.v1.'+owner;
+const journalQueue = owner => JSON.parse(localStorage.getItem(journalQueueKey(owner)) || '{}');
+let journalSyncRunning=false;
+function queueJournalChanges(owner, before, after) {
+  const pending=journalQueue(owner), old=new Map(before.map(e=>[e.id,e])), fresh=new Map(after.map(e=>[e.id,e]));
+  for(const [id,e] of fresh) if(JSON.stringify(old.get(id))!==JSON.stringify(e)) pending[id]={entry_id:id,payload:e,deleted:false};
+  for(const id of old.keys()) if(!fresh.has(id)) pending[id]={entry_id:id,payload:null,deleted:true};
+  localStorage.setItem(journalQueueKey(owner),JSON.stringify(pending));
+}
+async function syncJournalCloud(){
+  const owner=journalOwner;
+  if(!owner||!journalReadable||journalSyncRunning||!navigator.onLine)return;
+  journalSyncRunning=true;
+  try {
+    const account=await requireMember();
+    if(account?.id!==owner||journalOwner!==owner)return;
+    const headers={apikey:services.memberKey,Authorization:'Bearer '+account.token,'Content-Type':'application/json'};
+    const url=services.memberUrl+'/rest/v1/private_journal_entries';
+    const get=async()=>{
+      const rows=[];
+      for(let offset=0;;offset+=50){
+        const res=await fetch(url+'?user_id=eq.'+encodeURIComponent(owner)+'&select=entry_id,payload,deleted&order=entry_id&limit=50&offset='+offset,{headers,cache:'no-store'});
+        if(!res.ok)throw Error('Journal HTTP '+res.status);
+        const page=await res.json();rows.push(...page);if(page.length<50)return rows;
+      }
+    };
+    let remote=await get();
+    if(journalOwner!==owner)return;
+    const known=new Set(remote.map(r=>r.entry_id));
+    let pending=journalQueue(owner);
+    for(const e of entries)if(!known.has(e.id)&&!Object.hasOwn(pending,e.id))pending[e.id]={entry_id:e.id,payload:e,deleted:false};
+    localStorage.setItem(journalQueueKey(owner),JSON.stringify(pending));
+    for(const row of Object.values(pending)){
+      if(journalOwner!==owner)return;
+      const res=await fetch(url+'?on_conflict=user_id,entry_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({...row,user_id:owner})});
+      if(!res.ok)throw Error('Journal HTTP '+res.status);
+      const latest=journalQueue(owner);
+      if(JSON.stringify(latest[row.entry_id])===JSON.stringify(row)){delete latest[row.entry_id];localStorage.setItem(journalQueueKey(owner),JSON.stringify(latest));}
+    }
+    remote=await get();
+    if(journalOwner!==owner)return;
+    const merged=new Map(remote.filter(r=>!r.deleted).map(r=>[r.entry_id,r.payload]));
+    for(const row of Object.values(journalQueue(owner)))if(row.deleted)merged.delete(row.entry_id);else merged.set(row.entry_id,row.payload);
+    const next=mergeEntries([], [...merged.values()]);
+    writeEntries(owner,next);entries=next;renderEntries();
+  }catch(error){console.warn('Journal sync pending',error);if(journalOwner===owner)$('journal-status').textContent='Fundbuch: lokal gespeichert – Synchronisierung ausstehend.';}
+  finally{journalSyncRunning=false;}
+}
+window.addEventListener('online',syncJournalCloud);
+window.addEventListener('focus',syncJournalCloud);
+setInterval(syncJournalCloud,30000);
+
 function commitEntries(next, message) {
   try {
     if (!journalOwner || !journalReadable) throw new Error('Journal storage is unreadable');
+    queueJournalChanges(journalOwner,entries,next);
     writeEntries(journalOwner,next);
     entries = next;
+    void syncJournalCloud();
     renderEntries();
     $('journal-status').textContent = message;
     return true;
@@ -1908,6 +1963,7 @@ function syncJournalAccount() {
     try {
       entries = readEntries(next);
       journalReadable = true;
+      void syncJournalCloud();
     } catch {
       $('journal-status').textContent = t('journal.readFailed');
     }
