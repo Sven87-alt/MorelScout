@@ -124,6 +124,16 @@ try {
     }
   }
   await evaluate(`{
+    const originalFetch=window.fetch;
+    window.fetch=(url,options)=>{
+      if(!String(url).endsWith('/contact-delivery')) return originalFetch(url,options);
+      if(options.method==='POST') {
+        window.deliveredContact=JSON.parse(options.body);
+        return Promise.resolve(Response.json({accepted:true}));
+      }
+      return Promise.resolve(Response.json({siteKey:'browser-mock',action:'morelscout_contact'}));
+    };
+    window.turnstile={render:()=>'mock',getResponse:()=>'synthetic',reset:()=>{}};
     document.querySelector('#legal-contact').open=true;
     const form=document.querySelector('#legal-contact-form');
     form.elements.email.value='test@example.invalid';
@@ -131,11 +141,11 @@ try {
     form.elements.message.value='Synthetic message';
     form.requestSubmit();
   }`);
-  for(let i=0;i<30 && !navigation.some(url=>url.startsWith('mailto:'));i++) await new Promise(resolve=>setTimeout(resolve,100));
-  const mailto = navigation.find(url=>url.startsWith('mailto:'));
-  assert.ok(mailto,'contact form requested an email-client navigation');
-  assert.equal(new URL(mailto).searchParams.get('subject'),'MorelScout: Test subject');
-  console.log('Contact form requests a mailto navigation with the expected subject');
+  for(let i=0;i<30 && !await evaluate('Boolean(window.deliveredContact)');i++) await new Promise(resolve=>setTimeout(resolve,100));
+  assert.equal(await evaluate('window.deliveredContact?.subject'),'Test subject');
+  assert.equal(await evaluate("document.querySelector('#legal-contact-form').elements.message.value"),'');
+  assert.ok(!navigation.some(url=>url.startsWith('mailto:')));
+  console.log('Guest contact submits to the mocked Edge endpoint and clears the form on acceptance');
   assert.deepEqual(errors,[]);
   console.log('Guest → Alice → guest → Bob → guest: journal isolation, password retry, scoped deletion and public analysis verified in Chromium at 390 and 1366 px');
 } finally {socket.close();}

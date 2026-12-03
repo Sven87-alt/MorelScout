@@ -1,4 +1,4 @@
-import {contactMailto} from './legal-contact.js';
+import {initializeContact} from './legal-contact.js';
 import {esriImageryApproved,isEditorialImageShown} from './release-rights.js';
 import {services} from './config.js';
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
@@ -9,7 +9,7 @@ import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds,loadHistoricalImports,loadGbifImportManifest} from './historical-finds.js';
+import {installHistoricalFinds,loadHistoricalMapCount} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -270,7 +270,7 @@ function configureMap(key, map, click) {
     if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
-  map.on('zoomend moveend',renderHabitatMarkers);
+  map.on('moveend',renderHabitatMarkers);
   if(key==='radar')map.on('zoomend',renderPublicMarkers);
   if(key==='radar')map.on('moveend',syncHabitatAreaNotice);
   maps[key].zero = L.layerGroup().addTo(map);
@@ -391,6 +391,21 @@ function communityStatus(message) {
 }
 
 let publicRun = 0;
+const pendingPublicFeeds = new Map();
+
+function loadPublicFeeds(bounds) {
+  const box = habitatBounds(bounds);
+  const key = JSON.stringify(box);
+  if (pendingPublicFeeds.has(key)) return pendingPublicFeeds.get(key);
+  const request = Promise.allSettled([
+    getCommunity(bounds),
+    habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:box}),
+  ]).finally(()=>{
+    if (pendingPublicFeeds.get(key)===request) pendingPublicFeeds.delete(key);
+  });
+  pendingPublicFeeds.set(key,request);
+  return request;
+}
 async function refreshPublicFindings(map) {
   const run = ++publicRun;
   if (map.getZoom() < 8) {
@@ -400,11 +415,7 @@ async function refreshPublicFindings(map) {
     return;
   }
   try {
-    const bounds = map.getBounds();
-    const [finds,habitats] = await Promise.allSettled([
-      getCommunity(bounds),
-      habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:habitatBounds(bounds)}),
-    ]);
+    const [finds,habitats] = await loadPublicFeeds(map.getBounds());
     if (run !== publicRun) return;
     publicRows = finds.status === 'fulfilled' ? finds.value : [];
     publicHabitats = habitats.status === 'fulfilled' ? habitats.value : [];
@@ -418,6 +429,7 @@ async function refreshPublicFindings(map) {
 }
 
 function refreshVisibleCommunity() {
+  pendingPublicFeeds.clear();
   const map = maps[activeMap]?.map;
   if (communityEnabled && map) refreshPublicFindings(map);
 }
@@ -1595,7 +1607,7 @@ function initializeCommunity() {
       habitatStatus.textContent=t('ui.app.savingHabitat');
       await habitatApi('/rest/v1/rpc/publish_habitat_precise',{token:session.token,body:{report_ref:crypto.randomUUID(),latitude:Number(coords[0].toFixed(4)),longitude:Number(coords[1].toFixed(4)),find_date:clock(),...details}});
       habitatStatus.textContent=t('ui.app.habitatReported');
-      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));await refreshPublicFindings(radar);}
+      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));pendingPublicFeeds.clear();await refreshPublicFindings(radar);}
     }catch(error){habitatStatus.textContent=t('ui.app.reportFailed')+error.message;}
     finally{habitatButton.disabled=false;}
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
@@ -1986,7 +1998,7 @@ const popupControlStyle=document.createElement('style');popupControlStyle.textCo
 async function refreshAboutCounts() {
   const published = habitatApi('/rest/v1/rpc/public_map_counts').catch(() => null);
   const numberFormat = new Intl.NumberFormat(document.documentElement.lang || 'de');
-  const fmt = n => numberFormat.format(n >= 100 ? Math.floor(n/100)*100 : n) + (n >= 100 ? '+' : '');
+  const fmt = n => numberFormat.format(n);
   const habitatCounts = [services.habitatCatalogGermanyUrl,services.habitatCatalogBirchUrl].map(async url => {
     const response = await fetch(url);
     if (!response.ok) throw Error(response.status);
@@ -1998,18 +2010,11 @@ async function refreshAboutCounts() {
       const publicCounts = await published;
       $('about-habitat-count').textContent = fmt(counts.reduce((sum,count) => sum + count,0) + Number(publicCounts?.habitats ?? 0));
     }),
-    loadHistoricalImports().then(async records => {
-      const publicCounts = await published;
-      const gbif = await loadGbifImportManifest().catch(() => null);
-      $('about-record-count').textContent = fmt(records.length + (gbif?.count ?? 0) + Number(publicCounts?.finds ?? 0));
+    loadHistoricalMapCount().then(count => {
+      $('about-record-count').textContent = fmt(count);
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
 }
 
-const contactForm = $('legal-contact-form');
-contactForm?.addEventListener('submit',event => {
-  event.preventDefault();
-  const recipient = contactForm.querySelector('a[href^="mailto:"]').getAttribute('href');
-  location.href = contactMailto(recipient,new FormData(contactForm));
-});
+initializeContact($('legal-contact-form'));

@@ -10,7 +10,7 @@ for attempt in {1..60}; do
   sleep 1
 done
 docker exec "$container" createdb -U postgres -T template0 morelscout_test
-for file in supabase/tests/platform-fixture.sql supabase/migrations/*.sql supabase/tests/account-and-roles.sql; do
+for file in supabase/tests/platform-fixture.sql supabase/migrations/*.sql supabase/tests/account-and-roles.sql supabase/tests/contact-delivery.sql; do
   echo "Checking $file"
   docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d morelscout_test < "$file"
 done

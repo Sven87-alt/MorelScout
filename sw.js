@@ -1,6 +1,6 @@
-const cacheName = 'morelscout-shell-0.7.0-beta.6-europe-history';
+const cacheName = 'morelscout-shell-0.7.0-beta.7-stabilization';
 const scope = self.registration.scope;
-const shell = ['./assets/file_00000000dd8881f4b4c6d6308274f6b9.png','./achievements.js', './app-dialogs.js', './release-rights.js', './legal-contact.js', './beta-feedback.js', './region-tools.js?v=20261201-3','./assets/avatar-male.webp','./assets/avatar-female.webp','./assets/avatar-morel.webp', './member-account.js', './morel-pin.js', './map-info.js', './historical-finds.js', './forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './plant-images.js', './fungi-images.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js', './europe-forecast.js', './historical-data/europe-forecast.json',
+const shell = ['./assets/file_00000000dd8881f4b4c6d6308274f6b9.png','./achievements.js', './app-dialogs.js', './release-rights.js', './legal-contact.js', './beta-feedback.js', './region-tools.js?v=20261201-3','./assets/avatar-male.webp','./assets/avatar-female.webp','./assets/avatar-morel.webp', './member-account.js', './morel-pin.js', './map-info.js', './historical-finds.js', './forum-beta.js', './', './index.html', './style.css', './app.js', './map-assets.js', './radar-compass.js', './species.js', './image-catalog.js', './plant-images.js', './fungi-images.js', './editorial-previews.js', './package-images.js', './knowledge.js', './location-state.js', './radar.js', './habitat.js', './habitat-cache.js', './habitat-catalog.js', './observations.js', './environment-view.js', './season-view.js', './seasonal-outlook.js', './europe-forecast.js',
   './historical-data/gbif-0027699/forecast.js', './i18n.js', './locales/de.js', './locales/en.js', './locales/fr.js', './locales/nl.js', './locales/pl.js', './locales/cs.js', './locales/da.js', './journal.js', './config.js', './community.js', './experiences.js', './manifest.json', './manifest.webmanifest', './morelscout-icon-48.png', './morelscout-icon-192.png', './morelscout-icon-512.png',
   './assets/founder-sven.webp', './assets/founder-sven-panorama.jpg', './morelscout-logo-144.webp', './morelscout-logo-288.webp',
   ...['morels','habitats','terrain','season','field'].map(name => './assets/woodland-'+name+'.webp'),
@@ -35,7 +35,7 @@ self.addEventListener('message', event => {
   }));
 });
 
-async function cachedFetch(request, {preview,photo,navigation}) {
+async function cachedFetch(request, {preview,photo,data,navigation}) {
   const cache = await caches.open(cacheName);
   if (preview) {
     const hit = await cache.match(request);
@@ -43,9 +43,9 @@ async function cachedFetch(request, {preview,photo,navigation}) {
   }
   try {
     const response = await fetch(request, navigation || mutable.has(request.url) ? {cache:'no-cache'} : undefined);
-    if ((preview || photo) && response.ok) {
+    if ((preview || photo || data) && response.ok) {
       try { await cache.put(request,response.clone()); }
-      catch (error) { console.warn('Image cache write failed',error); }
+      catch (error) { console.warn('Offline cache write failed',error); }
     }
     if (response.status < 500) return response;
   } catch {
@@ -60,5 +60,6 @@ self.addEventListener('fetch', event => {
   const path = request.url.slice(scope.length);
   const preview = path.startsWith('previews/v1/') || path.startsWith('previews/v2/');
   const photo = path.startsWith('bilder/') || path.startsWith('photos/');
-  event.respondWith(cachedFetch(request,{preview,photo,navigation:request.mode === 'navigate'}));
+  const data = path === 'historical-data/europe-forecast.json';
+  event.respondWith(cachedFetch(request,{preview,photo,data,navigation:request.mode === 'navigate'}));
 });
