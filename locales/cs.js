@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Podmínky používání (návrh v němčině)",
+  "legal.signupDraft": "Právní informace k betaverzi (návrh v němčině, nová karta)",
   "footer.safetyTitle": "Beta · Bezpečnost",
   "footer.safety": "MorelScout slouží pouze k orientaci. Nikdy neurčujte houby ani nerozhodujte o jejich bezpečnosti ke konzumaci jen podle této aplikace. V případě pochybností se obraťte na kvalifikovaného mykologa. Předpovědi stanovišť a počasí nezaručují nálezy.",
   "season.publicTitle": "Veřejné nálezy smržů v okruhu hledání",

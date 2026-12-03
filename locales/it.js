@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Condizioni d’uso (bozza in tedesco)",
+  "legal.signupDraft": "Informazioni legali sulla beta (bozza in tedesco, nuova scheda)",
   "season.publicTitle": "Ritrovamenti pubblici di spugnole nel raggio di ricerca",
   "season.publicMethod": "Ogni cella della griglia e ogni gruppo di spugnole vengono conteggiati una volta all’anno in base al centro della cella. Le segnalazioni non sono verificate.",
   "season.publicEmpty": "Nessun ritrovamento pubblico di spugnole nell’area caricata.",

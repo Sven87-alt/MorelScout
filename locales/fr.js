@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Conditions d’utilisation (projet en allemand)",
+  "legal.signupDraft": "Informations légales de la bêta (projet en allemand, nouvel onglet)",
   "footer.safetyTitle": "Bêta · Sécurité",
   "footer.safety": "MorelScout sert uniquement à s’orienter. N’utilisez jamais cette application seule pour identifier un champignon ou décider qu’il peut être consommé. En cas de doute, consultez un spécialiste qualifié. Les prévisions d’habitat et de météo ne garantissent pas de trouvailles.",
   "season.publicTitle": "Observations publiques de morilles dans le rayon de recherche",

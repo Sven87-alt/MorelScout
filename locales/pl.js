@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Warunki korzystania (projekt po niemiecku)",
+  "legal.signupDraft": "Informacje prawne o becie (projekt po niemiecku, nowa karta)",
   "footer.safetyTitle": "Beta · Bezpieczeństwo",
   "footer.safety": "MorelScout służy wyłącznie do orientacji. Nigdy nie oznaczaj grzybów ani nie uznawaj ich za bezpieczne do spożycia wyłącznie na podstawie aplikacji. W razie wątpliwości skonsultuj się z wykwalifikowanym grzyboznawcą. Prognozy siedliskowe i pogodowe nie gwarantują znalezisk.",
   "season.publicTitle": "Publiczne obserwacje smardzów w promieniu wyszukiwania",

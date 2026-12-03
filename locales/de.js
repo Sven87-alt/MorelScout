@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Nutzungsbedingungen (Entwurf auf Deutsch)",
+  "legal.signupDraft": "Rechtliche Informationen zur Beta (Entwurf auf Deutsch, neuer Tab)",
   "footer.safetyTitle": "Beta · Sicherheit",
   "footer.safety": "MorelScout dient ausschließlich der Orientierung. Pilze niemals allein anhand der App bestimmen oder zum Verzehr freigeben. Bei Unsicherheit eine Pilzsachverständige oder einen Pilzsachverständigen hinzuziehen. Habitat- und Wetterprognosen sind keine Fundgarantie.",
   "season.publicTitle": "Öffentliche Morchelfunde im Suchradius",

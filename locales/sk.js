@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Podmienky používania (návrh v nemčine)",
+  "legal.signupDraft": "Právne informácie o bete (návrh v nemčine, nová karta)",
   "season.publicTitle": "Verejné nálezy smrčkov v okruhu vyhľadávania",
   "season.publicMethod": "Každá bunka mriežky a skupina smrčkov sa započítava raz za rok podľa stredu bunky. Hlásenia nie sú overené.",
   "season.publicEmpty": "V načítanej oblasti nie sú žiadne verejné nálezy smrčkov.",

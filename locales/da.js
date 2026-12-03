@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Brugsvilkår (udkast på tysk)",
+  "legal.signupDraft": "Juridiske oplysninger om betaen (udkast på tysk, ny fane)",
   "footer.safetyTitle": "Beta · Sikkerhed",
   "footer.safety": "MorelScout er kun vejledende. Brug aldrig appen alene til at bestemme svampe eller afgøre, om de er sikre at spise. Spørg en kvalificeret svampekender, hvis du er i tvivl. Habitat- og vejrprognoser garanterer ikke fund.",
   "season.publicTitle": "Offentlige morkelfund inden for søgeradius",
