@@ -32,11 +32,6 @@ export function countryAt([lat,lon],countries) {
   return null;
 }
 
-function weekOf(date) {
-  const [,month,day] = date.split('-').map(Number);
-  return Math.floor((Date.UTC(2000,month-1,day)-Date.UTC(2000,0,1))/604800000);
-}
-
 function localDay(now,timezone) {
   try {
     const parts = new Intl.DateTimeFormat('en',{timeZone:timezone || 'UTC',year:'numeric',month:'2-digit',day:'2-digit'})
@@ -67,7 +62,7 @@ function conditions(weather) {
   });
 }
 
-export function buildEuropeanForecast({point,dataset,weather,finds=[],habitats=[],radius=25,now=new Date()}) {
+export function buildEuropeanSeasonContext({point,dataset,weather,finds=[],habitats=[],radius=25,now=new Date()}) {
   const country = countryAt(point,dataset.countries);
   if (!country) return {country,groups:[],days:[]};
   const today = localDay(now,weather?.timezone);
@@ -78,13 +73,8 @@ export function buildEuropeanForecast({point,dataset,weather,finds=[],habitats=[
   });
   const byDate = new Map(conditions(weather).map(day=>[day.date,day]));
   const days = dates.map(date=>byDate.get(date) ?? {date,state:'missing'});
-  const regional = dataset.windows[point.map(value=>Math.floor(value/2)).join(',')] ?? {};
-  const groups = europeGroups.map(group=>{
-    const support = regional[group];
-    if (!support) return {group,state:'unavailable'};
-    const [start,length,siteYears,years] = support;
-    return {group,state:'limited',siteYears,years,dates:dates.map(date=>(weekOf(date)-start+53)%53<length)};
-  });
+  const regional = dataset.history[point.map(value=>Math.floor(value/2)).join(',')] ?? {};
+  const groups = europeGroups.map(group=>({group,months:regional[group] ?? null}));
   const vegetation = finds.filter(entry=>entry.observation?.event && /^\d{4}-\d{2}-\d{2}$/.test(entry.date)
       && entry.date<=today && entry.date.slice(0,4)===today.slice(0,4)
       && Number.isFinite(entry.lat) && Number.isFinite(entry.lon)

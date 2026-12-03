@@ -143,13 +143,13 @@ def inventory():
             seen.update(ids)
             continue
         seen.update(ids)
-        eligible.append((square, group, year, representative_week(day), country))
+        eligible.append((square, group, year, representative_week(day), country, day.month))
     return rows, eligible, duplicate_count
 
 
 def weighted_windows(evidence):
     units = defaultdict(set)
-    for square, group, year, week, _ in evidence:
+    for square, group, year, week, *_ in evidence:
         units[square, group, year].add(week)
     models = defaultdict(set)
     for (y, x), group, year in units:
@@ -177,6 +177,21 @@ def weighted_windows(evidence):
     return result
 
 
+def monthly_history(evidence):
+    units = defaultdict(set)
+    for (y, x), group, year, _, _, month in evidence:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                units[(y+dy, x+dx), group].add((y, x, year, month))
+    history = defaultdict(dict)
+    for ((y, x), group), observations in units.items():
+        if len({year for _, _, year, _ in observations}) < 2:
+            continue
+        months = Counter(month for _, _, _, month in observations)
+        history[f"{y},{x}"][group] = [months[month] for month in range(1, 13)]
+    return dict(history)
+
+
 def spatial_holdout(square):
     # Repeating 4° x 4° blocks, entire blocks excluded from spatial training.
     y, x = square
@@ -185,7 +200,7 @@ def spatial_holdout(square):
 
 def evaluate(models, records):
     result = defaultdict(Counter)
-    units = {(square, group, year, week) for square, group, year, week, _ in records}
+    units = {(square, group, year, week) for square, group, year, week, *_ in records}
     for (y, x), group, _, week in units:
         counter = result[group]
         counter["presenceUnits"] += 1
@@ -232,7 +247,8 @@ def main():
     models = weighted_windows(train)
     spatial_models = weighted_windows([row for row in train if not spatial_holdout(row[0])])
     regions = boundaries(args.boundaries)
-    write(ROOT / "historical-data/europe-forecast.json", {"countries": regions, "windows": models})
+    history = monthly_history(evidence)
+    write(ROOT / "historical-data/europe-forecast.json", {"countries": regions, "history": history})
     aggregates = read(ROOT / "historical-data/swissfungi_regions.json")
     write(ROOT / "docs/europe-forecast-audit.json", {
         "columns": ["catalog", "country", "2degCell", "taxon", "year", "dateAccuracy", "locationAccuracy", "group", "count"],
@@ -242,7 +258,7 @@ def main():
         "eligibleUnique": len(evidence), "duplicatesInEligibleRecords": duplicates, "training": len(train),
         "eligibleByCountryAndGroup": [[*key, count] for key, count in sorted(Counter((row[4], row[1]) for row in evidence).items())],
         "holdout": {"2023-2025": evaluate(models, temporal), "distinctSpatialBlocks": evaluate(spatial_models, geography)},
-        "countryCodes": sorted(COUNTRIES), "modelCells": len(models),
+        "countryCodes": sorted(COUNTRIES), "modelCells": len(models), "historyCells": len(history),
     })
 
 

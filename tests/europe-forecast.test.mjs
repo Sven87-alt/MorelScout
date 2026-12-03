@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildEuropeanForecast,countryAt,europeGroups} from '../europe-forecast.js';
+import {buildEuropeanSeasonContext,countryAt,europeGroups} from '../europe-forecast.js';
 
 const json = path => JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 const dataset = json('historical-data/europe-forecast.json');
@@ -16,20 +16,21 @@ test('geography routes Germany, European microstates and non-European points ind
   assert.ok(audit.countryCodes.every(code => dataset.countries.some(([id])=>id===code)));
 });
 
-test('the inventory reconciles totals and supported windows exclude Lorchels and unsupported taxa', () => {
+test('the inventory reconciles totals and displayed history exclude Lorchels and unsupported taxa', () => {
   assert.equal(audit.inventory.reduce((sum,row)=>sum+row.at(-1),0),audit.records);
   assert.ok(audit.inventory.some(row=>row[0].endsWith('/lorchels')));
   assert.equal(audit.swissRegional.used,false);
-  for (const groups of Object.values(dataset.windows)) {
+  for (const groups of Object.values(dataset.history)) {
     assert.ok(Object.keys(groups).every(group=>europeGroups.includes(group)));
-    for (const [start,weeks,units,years] of Object.values(groups)) {
-      assert.ok(start>=0&&start<53&&weeks>=1&&weeks<=20&&units>=8&&years>=4);
+    for (const months of Object.values(groups)) {
+      assert.equal(months.length,12);
+      assert.ok(months.every(count=>Number.isInteger(count)&&count>=0));
     }
   }
 });
 
-test('European estimates stay limited and missing observations or weather are not treated as absence', () => {
-  const local = { ...dataset, windows:{'23,4':{yellow:[52,3,12,5]}} };
+test('European reporting months and weather stay independent of one another', () => {
+  const local = { ...dataset, history:{'23,4':{yellow:[1,0,0,0,0,0,0,0,0,0,0,3]}} };
   const time = Array.from({length:15},(_,index) => new Date(Date.UTC(2025,11,24+index)).toISOString().slice(0,10));
   const weather = {
     timezone:'Europe/Zurich', elevation:480,
@@ -41,17 +42,15 @@ test('European estimates stay limited and missing observations or weather are no
   const now = new Date('2025-12-30T23:30:00Z');
   const finds = [{lat:point[0],lon:point[1],date:'2025-12-31',observation:{event:'ashLeaves'}},
     {lat:64,lon:8,date:'2025-12-31',observation:{event:'appleFull'}}];
-  const model = buildEuropeanForecast({point,dataset:local,now,weather,finds});
+  const model = buildEuropeanSeasonContext({point,dataset:local,now,weather,finds});
   assert.equal(model.days[0].date,'2025-12-31');
   assert.equal(model.days[0].state,'drying');
   assert.equal(model.days[1].state,'frozen');
   assert.equal(model.days.length,8);
   assert.equal(model.elevation,480);
   assert.equal(model.vegetation.event,'ashLeaves');
-  assert.deepEqual(model.groups.map(group=>group.state),['limited','unavailable','unavailable','unavailable']);
-  assert.ok(model.groups[0].dates[0]);
-  assert.ok(model.groups[0].dates[1]);
-  const partial = buildEuropeanForecast({point,dataset:local,now,weather:{daily:weather.daily}});
+  assert.deepEqual(model.groups.map(group=>group.months),[local.history['23,4'].yellow,null,null,null]);
+  const partial = buildEuropeanSeasonContext({point,dataset:local,now,weather:{daily:weather.daily}});
   assert.equal(partial.days[0].state,'missing');
-  assert.equal(partial.groups[0].state,'limited');
+  assert.deepEqual(partial.groups[0].months,model.groups[0].months);
 });

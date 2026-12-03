@@ -1,4 +1,4 @@
-import {buildEuropeanForecast,countryAt,loadEuropeanForecast} from './europe-forecast.js';
+import {buildEuropeanSeasonContext,countryAt,loadEuropeanForecast} from './europe-forecast.js';
 import {communityEnabled, publicFindAnalysis} from './community.js';
 import {locale, t, language} from './i18n.js';
 import {sharedWeatherAt} from './radar.js';
@@ -122,23 +122,23 @@ const mappedHabitats = {
 };
 
 const europeCopy = {
-  de: ['Europäische Saisonorientierung','Regionale Daten nicht verfügbar','Eingeschränkt · historische Meldezeiten und modelliertes Wetter',
-    'Fehlende Meldungen belegen kein Ausbleiben des Wachstums. Das Meldefenster ist keine Wachstumswahrscheinlichkeit.',
-    'Historisches Meldefenster','Außerhalb des historischen Meldefensters','Nicht verfügbar · zu wenige unabhängige regionale Belege',
+  de: ['Europäische Saisonorientierung','Regionale Daten nicht verfügbar','Historische Fundzeiten und modelliertes Wetter',
+    'Zahl je Monat: einmal pro 2°-Zelle und Fundjahr. Fehlende Meldungen belegen kein Ausbleiben des Wachstums.',
+    'Historische Fundmonate','Nicht verfügbar · Belege aus weniger als zwei Jahren',
     'Speisemorcheln','Spitzmorcheln','Käppchenmorcheln','Verpeln','Lokale Wetterhinweise','Boden gefroren (Modell, 6 cm)',
     'Lufttemperatur im Tagesmittel höchstens 0 °C','Kein Niederschlag und rückläufige Oberflächenfeuchte','Modellwerte vorhanden',
     'Wetterdaten unvollständig','Höhenlage des Wettermodells','Vegetationsbeobachtung im eigenen Fundbuch','Keine passende lokale Vegetationsbeobachtung',
     'Wetter, Höhenlage und Vegetation sind ergänzende Hinweise. Ihre Wirkung ist hier nicht historisch validiert.','Luft / Boden 6 cm / Feuchte 0–1 cm / Regen der vorherigen 7 Tage'],
-  en: ['European season outlook','Regional data unavailable','Limited · historical reporting dates and modelled weather',
-    'Missing reports are not evidence of no growth. A reporting window is not a probability of growth.',
-    'Historical reporting window','Outside the historical reporting window','Unavailable · insufficient independent regional evidence',
+  en: ['European season outlook','Regional data unavailable','Historical reporting months and modelled weather',
+    'Monthly counts include each 2° cell and reporting year once. Missing reports are not evidence of no growth.',
+    'Historical reporting months','Unavailable · records from fewer than two years',
     'Yellow morels','Black morels','Half-free morels','Thimble caps','Local weather indicators','Frozen soil (model, 6 cm)',
     'Daily mean air temperature at or below 0 °C','No rain and declining surface moisture','Modelled weather available',
     'Incomplete weather data','Weather model elevation','Vegetation observation from your journal','No matching local vegetation observation',
     'Weather, elevation and vegetation provide context. Their effects have not been validated historically here.','Air / soil 6 cm / moisture 0–1 cm / rainfall in preceding 7 days'],
-  fr: ['Aperçu de la saison européenne','Données régionales indisponibles','Limité · dates historiques de signalement et météo modélisée',
-    'L’absence de signalements ne prouve pas l’absence de pousse. La période de signalement n’est pas une probabilité de pousse.',
-    'Période historique de signalement','En dehors de la période historique de signalement','Indisponible · données régionales indépendantes insuffisantes',
+  fr: ['Aperçu de la saison européenne','Données régionales indisponibles','Mois de signalement historiques et météo modélisée',
+    'Pour chaque mois, chaque maille de 2° et année compte une fois. L’absence de signalements ne prouve pas l’absence de pousse.',
+    'Mois historiques de signalement','Indisponible · signalements sur moins de deux années',
     'Morilles blondes','Morilles noires','Morillons','Verpes','Indicateurs météorologiques locaux','Sol gelé (modèle, 6 cm)',
     'Température moyenne de l’air de 0 °C ou moins','Pas de pluie et humidité superficielle en baisse','Données météorologiques modélisées disponibles',
     'Données météo incomplètes','Altitude du modèle météorologique','Observation de végétation dans votre carnet','Aucune observation locale correspondante',
@@ -147,7 +147,7 @@ const europeCopy = {
 
 function renderEurope(output, model, publicAnalysis) {
   const [
-    title,unavailable,limited,disclaimer,inside,outside,insufficient,
+    title,unavailable,context,disclaimer,historyTitle,insufficient,
     yellow,black,half,verpa,weatherTitle,frozen,coldAir,drying,observed,missing,
     elevation,vegetation,noVegetation,validation,measurements,
   ] = europeCopy[language] ?? europeCopy.en;
@@ -157,19 +157,19 @@ function renderEurope(output, model, publicAnalysis) {
     const countryName = new Intl.DisplayNames([locale],{type:'region'}).of(model.country);
     heading.textContent += ' · '+countryName;
   }
-  const summary = !model?.country ? unavailable
-    : model.groups.some(group=>group.state==='limited') ? limited : insufficient;
+  const summary = model?.country ? context : unavailable;
   if (dashboard) dashboard.replaceChildren(heading.cloneNode(true),element('p',summary));
   const details = element('details','','season-simple-detail');
   details.append(element('summary',title),element('p',summary));
   if (model?.country) {
-    details.append(element('p',disclaimer));
+    details.append(element('h3',historyTitle),element('p',disclaimer));
     const names = {yellow,black,half,verpa};
     const today = element('ul','','season-grid season-week');
     for (const group of model.groups) {
       const row = element('li');
-      row.append(element('strong',names[group.group]),element('span',group.state==='unavailable'
-        ? insufficient : group.dates[0] ? inside : outside));
+      const months = group.months?.flatMap((count,index) => count
+        ? [monthFormat.format(new Date(Date.UTC(2000,index,1)))+' ('+count.toLocaleString(locale)+')'] : []);
+      row.append(element('strong',names[group.group]),element('span',months?.join(' · ') || insufficient));
       today.append(row);
     }
     details.append(today,element('h3',weatherTitle),element('p',validation));
@@ -184,7 +184,7 @@ function renderEurope(output, model, publicAnalysis) {
     details.append(element('p',measurements));
     const weather = element('ul','','season-grid season-week');
     const labels = {frozen,coldAir,drying,observed,missing};
-    for (const [index,day] of model.days.entries()) {
+    for (const day of model.days) {
       const row = element('li');
       row.append(element('strong',dateLabel(day.date)),element('small',labels[day.state]));
       if (day.state !== 'missing') {
@@ -192,8 +192,6 @@ function renderEurope(output, model, publicAnalysis) {
           + new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:0}).format(day.moisture)
           +' / '+number(day.rain)+' mm'));
       }
-      const reportedGroups = model.groups.filter(group=>group.dates?.[index]).map(group=>names[group.group]);
-      if (reportedGroups.length) row.append(element('small',inside+' · '+reportedGroups.join(', ')));
       weather.append(row);
     }
     details.append(weather);
@@ -313,7 +311,7 @@ export function initializeSeasonView(output) {
       if (selected.country === 'DE') {
         render(output,buildSeasonOutlook({point,finds,radius,weather:selected.weather,now}),{status:selected.status,publicAnalysis:analysis});
       } else {
-        const model = selected.europe && buildEuropeanForecast({point,dataset:selected.europe,weather:selected.weather,finds,habitats,radius,now});
+        const model = selected.europe && buildEuropeanSeasonContext({point,dataset:selected.europe,weather:selected.weather,finds,habitats,radius,now});
         renderEurope(output,model,analysis);
       }
     };
