@@ -258,6 +258,13 @@ function configureMap(key, map, click) {
   });
   map.on('click', event => {
     const wrapped = event.latlng.wrap();
+    if(key==='journal' && $('journal-map-dialog').open && journalOwner){
+      if(journal.hidden){resetForm();journal.hidden=false;}
+      click([wrapped.lat,wrapped.lng]);
+      $('journal-map-dialog').close();
+      requestAnimationFrame(()=>journal.scrollIntoView({block:'start'}));
+      return;
+    }
     click([wrapped.lat, wrapped.lng]);
   });
   map.on('moveend', () => {
@@ -1437,7 +1444,7 @@ journal.addEventListener('input', event => {
 
 $('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
 $('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.hidden)journal.scrollIntoView({block:'start'});};
-$('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
+$('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();ensureMap('journal',setJournalPoint);requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
 $('journal-map-close').onclick=()=>$('journal-map-dialog').close();
 $('journal-map-dialog').addEventListener('close',()=>{$('journal-preview-open').focus();});
 $('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?t('ui.app.shrinkMap'):t('ui.app.openFindMap'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
