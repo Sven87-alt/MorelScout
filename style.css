@@ -1001,3 +1001,5 @@ main:has(> .founder-card:target) + footer { display: none; }
 .legal-document h3 {margin-top:1.65rem}
 
 .legal-footer-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:1rem 0}.legal-footer-links a{font-size:.9rem;text-decoration:underline;text-underline-offset:.2em}
+
+.habitat-legend-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5rem}.habitat-legend-fold>summary::-webkit-details-marker{display:none}.habitat-legend-fold>summary::after{content:'⌄';margin-left:auto}.habitat-legend-fold[open]>summary::after{content:'⌃'}.habitat-count-link{width:100%;text-align:left;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:.2em;border:0;padding:.75rem 0}.habitat-count-link:empty{display:none}.habitat-results-dialog{width:min(94vw,680px);max-height:85dvh;overflow:auto}.habitat-results-dialog>header{position:sticky;top:0;background:var(--panel,#14271c);z-index:1;padding:.5rem}.habitat-results-dialog>header form{display:flex;justify-content:flex-end}
