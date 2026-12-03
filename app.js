@@ -7,7 +7,7 @@ import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds,loadHistoricalImports,loadGbifImportManifest} from './historical-finds.js';
+import {installHistoricalFinds,loadHistoricalMapCount} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -268,7 +268,7 @@ function configureMap(key, map, click) {
     if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
-  map.on('zoomend moveend',renderHabitatMarkers);
+  map.on('moveend',renderHabitatMarkers);
   if(key==='radar')map.on('zoomend',renderPublicMarkers);
   if(key==='radar')map.on('moveend',syncHabitatAreaNotice);
   maps[key].zero = L.layerGroup().addTo(map);
@@ -1994,10 +1994,8 @@ async function refreshAboutCounts() {
       const publicCounts = await published;
       $('about-habitat-count').textContent = fmt(counts.reduce((sum,count) => sum + count,0) + Number(publicCounts?.habitats ?? 0));
     }),
-    loadHistoricalImports().then(async records => {
-      const publicCounts = await published;
-      const gbif = await loadGbifImportManifest().catch(() => null);
-      $('about-record-count').textContent = fmt(records.length + (gbif?.count ?? 0) + Number(publicCounts?.finds ?? 0));
+    loadHistoricalMapCount().then(count => {
+      $('about-record-count').textContent = fmt(count);
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
