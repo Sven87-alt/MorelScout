@@ -7,7 +7,7 @@ import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds,loadHistoricalImports} from './historical-finds.js';
+import {installHistoricalFinds,loadHistoricalImports,loadGbifImportManifest} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -288,6 +288,15 @@ function configureMap(key, map, click) {
   if(communityEnabled)refreshPublicFindings(map);
   if(key==='journal')renderJournalPreview();
   if (key === 'journal' && fields.lat.value !== '' && fields.lon.value !== '') renderDraftMarker();
+
+  // The initial route and splash can lay out the map after Leaflet starts.
+  // Refresh its bounds when the actual map dimensions become available.
+  const container = map.getContainer();
+  const resizeObserver = new ResizeObserver(() => {
+    if (container.clientWidth && container.clientHeight) map.invalidateSize({pan:false,debounceMoveend:true});
+  });
+  resizeObserver.observe(container);
+  map.once('unload',() => resizeObserver.disconnect());
 
 }
 
@@ -1987,7 +1996,8 @@ async function refreshAboutCounts() {
     }),
     loadHistoricalImports().then(async records => {
       const publicCounts = await published;
-      $('about-record-count').textContent = fmt(records.length + Number(publicCounts?.finds ?? 0));
+      const gbif = await loadGbifImportManifest().catch(() => null);
+      $('about-record-count').textContent = fmt(records.length + (gbif?.count ?? 0) + Number(publicCounts?.finds ?? 0));
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
