@@ -1,3 +1,4 @@
+import {mergeMapGroups} from './map-clusters.js';
 import {services} from './config.js';
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
 import {communityBounds as habitatBounds} from './community.js';
@@ -501,12 +502,7 @@ function habitatClusterSpacing(zoom){return 88*Math.pow(44/88,Math.max(0,Math.mi
 function groupHabitatItems(items,map,zoom){
   const spacing=habitatClusterSpacing(zoom), cells=new Map();
   for(const item of items){const p=map.project(item.point,zoom),key=Math.floor(p.x/spacing)+'/'+Math.floor(p.y/spacing);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(item);}
-  const center=group=>[group.reduce((a,x)=>a+L.latLng(x.point).lat,0)/group.length,group.reduce((a,x)=>a+L.latLng(x.point).lng,0)/group.length];
-  const groups=[...cells.values()].map(items=>({items,p:map.project(center(items),zoom)}));
-  const min=28;
-  let changed=true;
-  while(changed){changed=false;const grid=new Map();for(let i=0;i<groups.length;i++){const g=groups[i];if(!g)continue;const x=Math.floor(g.p.x/min),y=Math.floor(g.p.y/min);let match=-1,best=min*min;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((x+dx)+'/'+(y+dy))||[]){const h=groups[j];const d=(g.p.x-h.p.x)**2+(g.p.y-h.p.y)**2;if(d<best){best=d;match=j;}}if(match>=0){const h=groups[match];h.items=h.items.concat(g.items);h.p=map.project(center(h.items),zoom);groups[i]=null;changed=true;}else{const key=x+'/'+y;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(i);}}}
-  return groups.filter(Boolean).map(g=>g.items);
+  return mergeMapGroups(cells.values(),item=>{const p=L.latLng(item.point);return [p.lat,p.lng];},p=>map.project(p,zoom));
 }
 function renderHabitatMarkers() {
   if(document.getElementById('radar-map-modal')?.open) scheduleWideHabitats();
