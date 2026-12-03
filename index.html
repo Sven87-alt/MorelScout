@@ -17,6 +17,28 @@
     main > section:not(#start):not(:target):not(:has(:target)),
     main:has(> section:not(#start):target, > section:not(#start) :target) > #start { display: none; }
   }
+
+  footer .legal-footer-links{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:0;margin:1rem 0;container-type:inline-size}
+  footer .legal-footer-links a{display:flex;align-items:center;white-space:nowrap;font-size:clamp(0.5rem,2.65cqi,0.75rem);font-weight:500;min-height:24px;padding:0 .22em;letter-spacing:-.025em}
+  footer .legal-footer-links a+a{border-inline-start:1px solid currentColor}
+  footer .legal-footer-links a span{display:none}
+  footer .legal-footer-links a span:lang(de){display:inline}
+  html:lang(en) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(en) footer .legal-footer-links a span:lang(en){display:inline}
+  html:lang(fr) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(fr) footer .legal-footer-links a span:lang(fr){display:inline}
+  html:lang(nl) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(nl) footer .legal-footer-links a span:lang(nl){display:inline}
+  html:lang(pl) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(pl) footer .legal-footer-links a span:lang(pl){display:inline}
+  html:lang(cs) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(cs) footer .legal-footer-links a span:lang(cs){display:inline}
+  html:lang(da) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(da) footer .legal-footer-links a span:lang(da){display:inline}
+  html:lang(it) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(it) footer .legal-footer-links a span:lang(it){display:inline}
+  html:lang(sk) footer .legal-footer-links a span:lang(de){display:none}
+  html:lang(sk) footer .legal-footer-links a span:lang(sk){display:inline}
 </style>
 <link rel="modulepreload" href="location-state.js">
 <script type="module" src="map-assets.js"></script>
@@ -170,7 +192,7 @@
   </div>
 </section>
 </main>
-<footer><p data-i18n="footer.notice">MorelScout 0.7.0 Beta</p><nav aria-label="Rechtliche Informationen / Legal information" class="legal-footer-links"><a href="./rechtliches.html#nutzungsbedingungen">AGB / Terms (Entwurf)</a><a href="./rechtliches.html#datenschutz">Datenschutz / Privacy (Entwurf)</a><a href="./rechtliches.html#community-regeln">Community-Regeln</a><a href="./rechtliches.html#legal-imprint">Impressum / Legal notice</a><a href="./rechtliches.html#quellen">Datenquellen &amp; Lizenzen</a></nav><details><summary data-i18n="footer.safetyTitle">Beta · Sicherheit</summary><p data-i18n="footer.safety">MorelScout dient ausschließlich der Orientierung. Pilze niemals allein anhand der App bestimmen oder zum Verzehr freigeben. Bei Unsicherheit eine Pilzsachverständige oder einen Pilzsachverständigen hinzuziehen. Habitat- und Wetterprognosen sind keine Fundgarantie.</p></details><details id="legal-contact"><summary>Kontakt / Contact</summary><form id="legal-contact-form"><label>Name (optional)<input name="name" autocomplete="name" maxlength="120"></label><label>E-Mail<input name="email" type="email" autocomplete="email" required maxlength="254"></label><label>Betreff / Subject<input name="subject" required maxlength="150"></label><label>Nachricht / Message<textarea name="message" required maxlength="4000" rows="5"></textarea></label><p>Die Nachricht wird in deinem E-Mail-Programm vorbereitet. Erst dort wird sie versendet. Bitte keine sensiblen Daten oder privaten Fundkoordinaten übermitteln.</p><button type="submit">E-Mail vorbereiten / Prepare email</button><p>Alternativ: <a href="mailto:mail.sven87@gmx.de">mail.sven87@gmx.de</a></p></form></details></footer>
+<footer><p data-i18n="footer.notice">MorelScout 0.7.0 Beta</p><nav aria-label="Rechtliche Informationen / Legal information" class="legal-footer-links"><a href="./rechtliches.html#nutzungsbedingungen"><span lang="de">AGB</span><span lang="en">Terms</span><span lang="fr">CGU</span><span lang="nl">Voorwaarden</span><span lang="pl">Regulamin</span><span lang="cs">Podmínky</span><span lang="da">Vilkår</span><span lang="it">Termini</span><span lang="sk">Podmienky</span></a><a href="./rechtliches.html#datenschutz"><span lang="de">Datenschutz</span><span lang="en">Privacy</span><span lang="fr">Confidentialité</span><span lang="nl">Privacy</span><span lang="pl">Prywatność</span><span lang="cs">Soukromí</span><span lang="da">Privatliv</span><span lang="it">Privacy</span><span lang="sk">Súkromie</span></a><a href="./rechtliches.html#community-regeln"><span lang="de">Community-Regeln</span><span lang="en">Community rules</span><span lang="fr">Règles</span><span lang="nl">Communityregels</span><span lang="pl">Zasady</span><span lang="cs">Pravidla</span><span lang="da">Fællesskabsregler</span><span lang="it">Regole</span><span lang="sk">Pravidlá</span></a><a href="./rechtliches.html#legal-imprint"><span lang="de">Impressum</span><span lang="en">Legal notice</span><span lang="fr">Mentions légales</span><span lang="nl">Colofon</span><span lang="pl">Nota prawna</span><span lang="cs">Právní údaje</span><span lang="da">Impressum</span><span lang="it">Note legali</span><span lang="sk">Právne údaje</span></a><a href="./rechtliches.html#quellen"><span lang="de">Datenquellen &amp; Lizenzen</span><span lang="en">Sources &amp; licenses</span><span lang="fr">Sources &amp; licences</span><span lang="nl">Bronnen &amp; licenties</span><span lang="pl">Źródła i licencje</span><span lang="cs">Zdroje a licence</span><span lang="da">Kilder og licenser</span><span lang="it">Fonti e licenze</span><span lang="sk">Zdroje a licencie</span></a></nav><details><summary data-i18n="footer.safetyTitle">Beta · Sicherheit</summary><p data-i18n="footer.safety">MorelScout dient ausschließlich der Orientierung. Pilze niemals allein anhand der App bestimmen oder zum Verzehr freigeben. Bei Unsicherheit eine Pilzsachverständige oder einen Pilzsachverständigen hinzuziehen. Habitat- und Wetterprognosen sind keine Fundgarantie.</p></details><details id="legal-contact"><summary>Kontakt / Contact</summary><form id="legal-contact-form"><label>Name (optional)<input name="name" autocomplete="name" maxlength="120"></label><label>E-Mail<input name="email" type="email" autocomplete="email" required maxlength="254"></label><label>Betreff / Subject<input name="subject" required maxlength="150"></label><label>Nachricht / Message<textarea name="message" required maxlength="4000" rows="5"></textarea></label><p>Die Nachricht wird in deinem E-Mail-Programm vorbereitet. Erst dort wird sie versendet. Bitte keine sensiblen Daten oder privaten Fundkoordinaten übermitteln.</p><button type="submit">E-Mail vorbereiten / Prepare email</button><p>Alternativ: <a href="mailto:mail.sven87@gmx.de">mail.sven87@gmx.de</a></p></form></details></footer>
 <dialog id="photo-dialog"><form method="dialog"><button class="secondary" data-i18n="common.close">Schließen</button></form><img alt=""><p id="photo-caption" hidden></p></dialog>
 <dialog id="habitat-results-dialog" class="habitat-results-dialog" aria-labelledby="habitat-results-title"><header><form method="dialog"><button class="secondary" data-i18n="common.close">Schließen</button></form><h2 id="habitat-results-title" data-i18n="habitat.areaDetails">Gefundene Habitatflächen</h2></header><div id="habitats" class="cards"></div></dialog>
 </body>
