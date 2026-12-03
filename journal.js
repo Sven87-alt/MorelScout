@@ -85,6 +85,19 @@ export function writeEntries(userId, entries) {
   localStorage.setItem(accountJournalKey(userId), JSON.stringify(entries));
 }
 
+export function removeAccountJournal(userId) {
+  localStorage.removeItem(accountJournalKey(userId));
+  for (const legacyKey of [key,'mr03','morchelradar-findings-v1']) {
+    const raw = localStorage.getItem(legacyKey);
+    if (!raw) continue;
+    let records;
+    try { records = JSON.parse(raw); } catch { continue; }
+    if (!Array.isArray(records)) continue;
+    const remaining = records.filter(record => record?.communityOwner !== userId);
+    if (remaining.length !== records.length) localStorage.setItem(legacyKey,JSON.stringify(remaining));
+  }
+}
+
 export function mergeEntries(current, backup) {
   const raw = Array.isArray(backup) ? backup : backup?.version === 1 && backup.entries;
   if (!Array.isArray(raw)) throw new Error('Unknown backup format');

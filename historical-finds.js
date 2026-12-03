@@ -226,7 +226,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         if(zoom>=15){items.forEach(item=>{if(!item.external)draw(item);});continue;}
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
-        L.marker(center,{icon,bubblingMouseEvents:false,title:translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>map.setView(center,Math.min(15,zoom+2)));
+        L.marker(center,{icon,bubblingMouseEvents:false,title:translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>{if(map.getZoom()<15)map.setView(center,Math.min(15,map.getZoom()+2));});
       }
       for(const cell of regionalCells.values()){
         const center=L.latLng(cell.lat,cell.lon), delta=cell.radius/111320;
@@ -256,7 +256,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   }
   map.morelHistoricalSearch=async(center,radiusKm)=>{
     const imported=await loadHistoricalImports();const origin=L.latLng(center),out=new Map();
-    for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty_m===''?null:Number(x.uncertainty_m);if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}
+    for(const x of imported){const lat=Number(x.latitude),lon=Number(x.longitude),u=x.uncertainty;if(x.country!=='DE'||!Number.isFinite(lat)||!Number.isFinite(lon)||u===null||!Number.isFinite(u)||u<0||u>2000||x.generalization)continue;const km=origin.distanceTo([lat,lon])/1000;if(km+u/1000>radiusKm)continue;const g=group({species:x.scientific_name});const key=[lat.toFixed(5),lon.toFixed(5),g].join('|');if(!out.has(key))out.set(key,{point:[lat,lon],km,u,g,name:x.scientific_name});}
     try {
       for(const row of await loadGbifMapRecords(origin.toBounds(radiusKm*2000))){
         if(row.region||!colors[row.group])continue;

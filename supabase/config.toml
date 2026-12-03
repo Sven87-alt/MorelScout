@@ -1,0 +1,10 @@
+project_id = "morelscout"
+
+[edge_runtime]
+enabled = true
+
+[functions.member-admin]
+verify_jwt = false
+
+[functions.member-self-delete]
+verify_jwt = false

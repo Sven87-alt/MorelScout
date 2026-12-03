@@ -1,4 +1,12 @@
 export default {
+  "accountDelete.title": "Delete account",
+  "accountDelete.submit": "Permanently delete my account",
+  "accountDelete.description": "Enter your current password. Your profile and photos will be removed. Public map reports remain as coarse grid records with no account link. Your journal in this browser will be removed. Export it first if you want to keep it.",
+  "accountDelete.done": "Your account was deleted.",
+  "accountDelete.localFailed": "Your account was deleted. The local journal could not be fully removed from this browser.",
+  "accountDelete.passwordFailed": "The password was incorrect or the session expired.",
+  "accountDelete.failed": "Deletion could not be confirmed. Sign in again to check your account.",
+
   "season.publicTitle": "Public morel records within the search radius",
   "season.publicMethod": "Each grid cell and morel group counts once per year, based on the centre of the cell. Reports are unverified.",
   "season.publicEmpty": "No public morel records in the loaded area.",
