@@ -18,9 +18,8 @@
     main:has(> section:not(#start):target, > section:not(#start) :target) > #start { display: none; }
   }
 
-  footer .legal-footer-links{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:0;margin:1rem 0;container-type:inline-size}
-  footer .legal-footer-links a{display:flex;align-items:center;white-space:nowrap;font-size:clamp(0.5rem,2.65cqi,0.75rem);font-weight:500;min-height:24px;padding:0 .22em;letter-spacing:-.025em}
-  footer .legal-footer-links a+a{border-inline-start:1px solid currentColor}
+  footer .legal-footer-links{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:1.2cqi;margin:1rem 0;container-type:inline-size}
+  footer .legal-footer-links a{display:flex;align-items:center;white-space:nowrap;font-size:clamp(0.5rem,2.65cqi,0.75rem);font-weight:500;min-height:24px;padding:0;letter-spacing:-.025em;border:0;border-radius:0;background:transparent;box-shadow:none}
   footer .legal-footer-links a span{display:none}
   footer .legal-footer-links a span:lang(de){display:inline}
   html:lang(en) footer .legal-footer-links a span:lang(de){display:none}
