@@ -999,3 +999,5 @@ main:has(> .founder-card:target) + footer { display: none; }
 .legal-contents a {display:inline-flex;align-items:center;min-height:44px}
 .legal-document > :is(article,section) {border-block-start:1px solid #627460;margin-block:1.5rem;padding-block-start:.5rem;scroll-margin-top:1rem}
 .legal-document h3 {margin-top:1.65rem}
+
+.legal-footer-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:1rem 0}.legal-footer-links a{font-size:.9rem;text-decoration:underline;text-underline-offset:.2em}
