@@ -31,6 +31,9 @@ jobs:
           cp morelscout-icon-512.png android/app/src/main/res/drawable-nodpi/morelscout_icon.png
       - name: Build test APK and unsigned release bundle
         run: gradle -p android :app:assembleDebug :app:bundleRelease --stacktrace
+      - name: Show APK signing certificate
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: morelscout-android-beta
