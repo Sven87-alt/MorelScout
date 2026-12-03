@@ -1303,9 +1303,26 @@ function renderEntries() {
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),t('ui.app.allYears'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),t('ui.app.allMonths'));
   const filtered=finds.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
-  $('journal-show-all').hidden=filtered.length<=3;
-  $('journal-show-all').textContent=journalShowAll?t('ui.app.showLess'):t('ui.app.showAllFinds');
-  $('entries').replaceChildren(...(journalShowAll?filtered:filtered.slice(0,3)).map(entry => {
+  const host=$('entries');
+  const opened=new Set([...host.querySelectorAll('details[open][data-archive-key]')].map(d=>d.dataset.archiveKey));
+  const firstRender=!host.dataset.archiveReady;
+  host.dataset.archiveReady='1';
+  $('journal-show-all').hidden=true;
+  const labels=(de,en,fr)=>language==='de'?de:language==='fr'?fr:en;
+  const findCount=n=>format(n,0)+' '+(n===1?labels('Fund','Find','Trouvaille'):labels('Funde','Finds','Trouvailles'));
+  const groups=new Map();
+  for(const entry of filtered){
+    const year=entry.date.slice(0,4), code=speciesForName(entry.kind), key=code||entry.kind.trim().toLowerCase();
+    if(!groups.has(year))groups.set(year,new Map());
+    const species=groups.get(year);
+    if(!species.has(key))species.set(key,{name:communitySpecies[code]?t(communitySpecies[code].label):entry.kind,items:[]});
+    species.get(key).items.push(entry);
+  }
+  const accordion=(key,cls,title,meta,initial=false)=>{
+    const d=node('details','',cls);d.dataset.archiveKey=key;d.open=opened.has(key)||(firstRender&&initial);
+    const s=node('summary');s.append(node('span',title,'archive-name'),node('small',meta,'archive-meta'));d.append(s);return d;
+  };
+  const makeEntry=entry=>{
     const actions = node('div', '', 'actions');
     if(!entry.communityOwner&&entry.visibility==='private')actions.append(button(t('journal.edit'), () => startEditing(entry)),button(t('journal.delete'), () => deleteEntry(entry)));
     const cutoff = new Date();
@@ -1322,7 +1339,18 @@ function renderEntries() {
 
       ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
-    const wrap=node('details','','journal-find-card');const summary=node('summary');const thumb=node('span','','journal-find-thumb');if(entry.photos.length){const img=node('img');img.src=entry.photos[0];img.alt='';img.loading='lazy';thumb.append(img);}else {const code=speciesForName(entry.kind);const kind=visitOutcome(entry)==='found'?(code?'morel':'other'):'none';const color=communitySpecies[code]?.color||'#858d89';thumb.innerHTML=morelPin({divIcon:options=>options},color,{kind}).html;}const copy=node('span','','journal-find-copy');copy.append(node('strong',detail.querySelector('h2').textContent),node('small',[displayDate(entry.date),quantity('journal.specimens',entry.count),entry.regionLabel||entry.locationLabel||''].filter(Boolean).join(' · ')));summary.append(thumb,copy,node('span','›','journal-find-arrow'));wrap.append(summary,detail);return wrap;
+
+    const wrap=node('details','','archive-entry');wrap.dataset.archiveKey='entry:'+entry.id;wrap.open=opened.has(wrap.dataset.archiveKey);
+    const summary=node('summary');summary.append(node('span',displayDate(entry.date)),node('span',format(entry.count,0)),node('span',entry.observation?.development?t('value.'+entry.observation.development):'–'));wrap.append(summary,detail);return wrap;
+  };
+  const years=[...groups.entries()].sort(([a],[b])=>b.localeCompare(a));
+  host.replaceChildren(...years.map(([year,species],i)=>{
+    const all=[...species.values()];
+    const y=accordion('year:'+year,'archive-year',year,findCount(all.reduce((n,g)=>n+g.items.length,0)),i===0);
+    for(const [key,g] of [...species.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,locale))){
+      const s=accordion('species:'+year+':'+key,'archive-species',g.name,findCount(g.items.length)+' · '+format(g.items.reduce((n,e)=>n+e.count,0),0)+' '+labels('Stk.','pcs.','ex.'));
+      const head=node('div','','archive-columns');head.append(node('span',labels('Datum','Date','Date')),node('span',labels('Anz.','Qty','Qté')),node('span',labels('Reife','Stage','Stade')));s.append(head,...g.items.map(makeEntry));y.append(s);
+    }return y;
   }));
 }
 
