@@ -2004,3 +2004,26 @@ async function refreshAboutCounts() {
 
 // Contact form: user-controlled email submission, no server-side storage.
 $('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault();const f=new FormData(event.currentTarget);const subject=String(f.get('subject')||'').replace(/[\r\n]/g,' ');const body=['Name: '+String(f.get('name')||''),'E-Mail: '+String(f.get('email')||''),'',String(f.get('message')||'')].join('\n');location.href='mailto:mail.sven87@gmx.de?subject='+encodeURIComponent('MorelScout: '+subject)+'&body='+encodeURIComponent(body);});
+
+
+ // One startup location fix, never continuously follow or override manual map interaction.
+ {
+   let accepted=false;
+   try{accepted=localStorage.getItem('morelscout-gps-consent')==='1';}catch{}
+   if(accepted && navigator.geolocation){
+     const initialPoint=point, initialCenter=searchLocation.center, initialZoom=searchLocation.zoom;
+     let interacted=false;
+     const cancel=event=>{if(event.target.closest?.('#radar,#radar-map-modal'))interacted=true;};
+     document.addEventListener('pointerdown',cancel,true);
+     document.addEventListener('keydown',cancel,true);
+     const cleanup=()=>{document.removeEventListener('pointerdown',cancel,true);document.removeEventListener('keydown',cancel,true);};
+     navigator.geolocation.getCurrentPosition(({coords})=>{
+       cleanup();
+       if(interacted||point!==initialPoint||searchLocation.center!==initialCenter||searchLocation.zoom!==initialZoom||radarCursor)return;
+       const position=[coords.latitude,coords.longitude];
+       if(!validCoordinates(position))return;
+       currentGps=position;
+       setPoint(position,{source:'gps'});
+     },cleanup,{timeout:12000,maximumAge:30000,enableHighAccuracy:false});
+   }
+ }
