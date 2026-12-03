@@ -289,6 +289,15 @@ function configureMap(key, map, click) {
   if(key==='journal')renderJournalPreview();
   if (key === 'journal' && fields.lat.value !== '' && fields.lon.value !== '') renderDraftMarker();
 
+  // The initial route and splash can lay out the map after Leaflet starts.
+  // Refresh its bounds when the actual map dimensions become available.
+  const container = map.getContainer();
+  const resizeObserver = new ResizeObserver(() => {
+    if (container.clientWidth && container.clientHeight) map.invalidateSize({pan:false,debounceMoveend:true});
+  });
+  resizeObserver.observe(container);
+  map.once('unload',() => resizeObserver.disconnect());
+
 }
 
 function syncRadarFindLayers(enabled){const radar=maps.radar;if(!radar)return;for(const layer of [radar.entries,radar.zero,radar.publicSites,radar.confirmedSites]){if(!layer)continue;if(enabled){if(!radar.map.hasLayer(layer))layer.addTo(radar.map);}else radar.map.removeLayer(layer);}}
