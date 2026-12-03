@@ -1996,6 +1996,7 @@ async function refreshAboutCounts() {
     }),
     loadHistoricalMapCount().then(count => {
       $('about-record-count').textContent = fmt(count);
+      fetch('./historical-data/map-count.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(({europe})=>{if(Number.isSafeInteger(europe)&&europe>=0&&europe<=count){const el=$('about-europe-count');const lang=document.documentElement.lang;el.textContent=lang==='de'?'Davon '+fmt(europe)+' in Europa':lang==='fr'?'Dont '+fmt(europe)+' en Europe':fmt(europe)+' in Europe';el.hidden=false;}}).catch(()=>{});
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
