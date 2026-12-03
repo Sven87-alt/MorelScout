@@ -968,3 +968,32 @@ main:has(> .founder-card:target) + footer { display: none; }
 .history-cluster::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cg fill='none' stroke='%23e6a51a' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M16 2C10 2 3 14 3 23Q3 30 12 31L12 38H20V31Q29 30 29 23C29 14 22 2 16 2Z M16 3L11 10L16 16L22 10L16 3M11 10L5 17L10 23L16 16L23 23L28 17L22 10M10 23L7 28M23 23L25 28M10 23L16 30L23 23M16 16L16 30'/%3E%3C/g%3E%3C/svg%3E");}
 
 .habitat-cluster::after,.history-cluster::after{filter:drop-shadow(0 1px 0 #172a20) drop-shadow(1px 0 0 #172a20) drop-shadow(-1px 0 0 #172a20) drop-shadow(0 -1px 0 #172a20);}
+
+.feedback-links {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:.5rem 1rem;
+}
+.feedback-links button {min-height:44px}
+.beta-feedback-dialog {
+  box-sizing:border-box;
+  width:min(92vw,480px);
+  max-height:88dvh;
+  overflow:auto;
+  padding:1.25rem;
+  border:1px solid #728575;
+  border-radius:18px;
+  background:#142a20;
+  color:#e5eee7;
+}
+.beta-feedback-dialog h2 {color:#e8bc60}
+.beta-feedback-dialog form,.beta-feedback-dialog article {display:grid;gap:.75rem;margin-top:.75rem}
+.beta-feedback-dialog textarea,.beta-feedback-dialog select,.beta-feedback-dialog input {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+.beta-feedback-dialog article {border:1px solid #728575;border-radius:12px;padding:.75rem;overflow-wrap:anywhere}
+.beta-feedback-dialog img {max-width:100%;height:auto}
