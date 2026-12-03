@@ -855,7 +855,13 @@ function route() {
   else refreshSeason();
   if (activeMap && (activeMap !== 'journal' || journalOwner)) ensureMap(activeMap,activeMap === 'radar' ? selectRadarCursor : setJournalPoint);
   syncViewport();
-  if (radarSeason) requestAnimationFrame(() => $('radar-season').scrollIntoView());
+  if (id === 'legal-imprint' || id === 'legal-contact') {
+    const panel = $(id);
+    panel.open = true;
+    const summary = panel.querySelector('summary');
+    summary.focus({preventScroll:true});
+    requestAnimationFrame(() => panel.scrollIntoView());
+  } else if (radarSeason) requestAnimationFrame(() => $('radar-season').scrollIntoView());
   else {
     if (current === 'ueber-morelscout') $('founder-title').focus({preventScroll:true});
     window.scrollTo(0,0);

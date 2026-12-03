@@ -1,4 +1,6 @@
 export default {
+  "legal.termsDraft": "Terms of use (draft in German)",
+  "legal.signupDraft": "Beta legal information (draft in German, new tab)",
   "footer.safetyTitle": "Beta · Safety",
   "footer.safety": "MorelScout is for guidance only. Never identify mushrooms or decide they are safe to eat solely using this app. If in doubt, consult a qualified mushroom expert. Habitat and weather forecasts do not guarantee finds.",
   "season.publicTitle": "Public morel records within the search radius",
