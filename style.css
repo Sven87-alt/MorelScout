@@ -1003,3 +1003,22 @@ main:has(> .founder-card:target) + footer { display: none; }
 .legal-footer-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:1rem 0}.legal-footer-links a{font-size:.9rem;text-decoration:underline;text-underline-offset:.2em}
 
 .habitat-legend-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5rem}.habitat-legend-fold>summary::-webkit-details-marker{display:none}.habitat-legend-fold>summary::after{content:'⌄';margin-left:auto}.habitat-legend-fold[open]>summary::after{content:'⌃'}.habitat-count-link{width:100%;text-align:left;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:.2em;border:0;padding:.75rem 0}.habitat-count-link:empty{display:none}.habitat-results-dialog{width:min(94vw,680px);max-height:85dvh;overflow:auto}.habitat-results-dialog>header{position:sticky;top:0;background:var(--panel,#14271c);z-index:1;padding:.5rem}.habitat-results-dialog>header form{display:flex;justify-content:flex-end}
+
+/* Compact journal archive; scoped to the existing find list. */
+#entries[data-archive-ready]{display:block;border:1px solid #405b48;border-radius:8px;overflow:hidden}
+#entries .archive-year,#entries .archive-species,#entries .archive-entry{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+#entries .archive-year+ .archive-year,#entries .archive-species{border-top:1px solid #405b48}
+#entries .archive-year>summary,#entries .archive-species>summary{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 9px;cursor:pointer;list-style:none;box-sizing:border-box}
+#entries summary::-webkit-details-marker{display:none}
+#entries .archive-year>summary{background:#203c2b;color:#e5c373;font-weight:700}
+#entries .archive-species>summary{padding-left:15px;font-size:.86rem}
+#entries .archive-year>summary:before,#entries .archive-species>summary:before{content:'›';flex:none;color:#e5c373}
+#entries details[open]>summary:before{transform:rotate(90deg)}
+#entries .archive-name{flex:1;min-width:0;overflow-wrap:anywhere}
+#entries .archive-meta{flex:none;color:#e5c373;font-size:.72rem;white-space:nowrap}
+#entries .archive-columns,#entries .archive-entry>summary{display:grid;grid-template-columns:minmax(0,1fr) 44px 65px;gap:6px;padding:5px 12px 5px 25px;align-items:center;background:#0d2017;font-size:.8rem;list-style:none}
+#entries .archive-columns{font-size:.7rem;color:#b4c5b5}
+#entries .archive-entry>summary{min-height:36px;border-top:1px solid #293f31;cursor:pointer;box-sizing:border-box}
+#entries .archive-entry>summary span:nth-child(2){color:#e5c373}
+#entries .archive-entry>summary span:last-child{font-size:.75rem;color:#b4c5b5}
+#entries .archive-entry>.card{margin:5px 8px 8px}
