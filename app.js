@@ -188,7 +188,7 @@ function initMap(key, click) {
   let map;
   try {
     if (window.L) {
-      map = L.map(container, {zoomControl:false, fadeAnimation:key !== 'radar'});
+      map = L.map(container, {zoomControl:false, fadeAnimation:key !== 'radar', ...(key==='radar'?{zoomSnap:0.25,zoomDelta:0.25}: {})});
       map.setView(searchLocation.center, searchLocation.zoom);
       configureMap(key, map, click);
       return;
