@@ -602,6 +602,7 @@ function renderHabitatResults() {
   if (!habitatResults) return;
   habitatItems = habitatResults.items.filter(item => ['orchard','floodplain','transition','birch'].includes(habitatCategory(item))).sort((a,b) => a.km-b.km);
   renderHabitatMarkers();
+  refreshSeason();
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
@@ -1699,7 +1700,7 @@ function initObservationForm() {
 }
 
 function refreshSeason(reloadPublic = false) {
-  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,visible:activeMap === 'radar',reloadPublic:reloadPublic === true});
+  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,habitats:habitatItems,visible:activeMap === 'radar',reloadPublic:reloadPublic === true});
 }
 
 function renderLocalRadar() {
