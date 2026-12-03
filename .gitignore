@@ -1,2 +1,5 @@
 /habitat-import-output/
 /scripts/__pycache__/
+
+/supabase/.temp/
+/supabase/.branches/

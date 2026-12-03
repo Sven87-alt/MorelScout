@@ -92,9 +92,9 @@ try {
   await evaluate("location.hash='ueber-morelscout'");
   await until("document.getElementById('about-record-count').textContent!=='–'");
   const shown=await evaluate("document.getElementById('about-record-count').textContent");
-  const expected=await evaluate("import('./historical-finds.js').then(m=>m.loadHistoricalImports()).then(rows=>rows.length)");
-  const rounded=new Intl.NumberFormat(await evaluate("document.documentElement.lang")).format(Math.floor((expected+manifest.count)/100)*100)+'+';
-  assert.equal(shown,rounded);
+  const expected=await evaluate("import('./historical-finds.js').then(m=>m.loadHistoricalMapCount())");
+  assert.ok(expected>=manifest.count);
+  assert.equal(shown,new Intl.NumberFormat(await evaluate("document.documentElement.lang")).format(expected));
   assert.deepEqual(errors,[]);
   console.log('Zoom 12 → 14 → 15, regional interaction disabled, public historical counter '+shown);
 } finally {socket.close();}

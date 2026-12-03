@@ -1,3 +1,4 @@
+import {buildEuropeanSeasonContext,countryAt,loadEuropeanForecast} from './europe-forecast.js';
 import {communityEnabled, publicFindAnalysis} from './community.js';
 import {locale, t, language} from './i18n.js';
 import {sharedWeatherAt} from './radar.js';
@@ -96,6 +97,109 @@ function compactSeason(months,status,today,forecast,output) {
   return details;
 }
 
+function appendPublicAnalysis(details,publicAnalysis) {
+  if (publicAnalysis) {
+    const section = element('section');
+    section.append(element('h3',t('season.publicTitle')));
+    if (publicAnalysis.result) {
+      const {years,limited} = publicAnalysis.result;
+      section.append(element('p',t('season.publicMethod')));
+      if (years.length) {
+        const list = element('ul');
+        for (const [year,count] of years) list.append(element('li',year+' · '+count.toLocaleString(locale)));
+        section.append(list);
+      } else section.append(element('p',t('season.publicEmpty')));
+      if (limited) section.append(element('p',t('season.publicLimited')));
+    } else section.append(element('p',t('season.public.'+publicAnalysis.status)));
+    details.append(section);
+  }
+}
+
+const mappedHabitats = {
+  de: ['Kartierte Lebensraumhinweise','Obstflächen','Auwald oder Feuchtwald','Nadelwald-Wiesen-Übergang','Birkenwald'],
+  en: ['Mapped habitat clues','Orchards','Floodplain or wet woodland','Conifer woodland–meadow edge','Birch woodland'],
+  fr: ['Indices d’habitat cartographiés','Vergers','Forêts alluviales ou humides','Lisières entre résineux et prairies','Bois de bouleaux'],
+};
+
+const europeCopy = {
+  de: ['Europäische Saisonorientierung','Regionale Daten nicht verfügbar','Historische Fundzeiten und modelliertes Wetter',
+    'Zahl je Monat: einmal pro 2°-Zelle und Fundjahr. Fehlende Meldungen belegen kein Ausbleiben des Wachstums.',
+    'Historische Fundmonate','Nicht verfügbar · Belege aus weniger als zwei Jahren',
+    'Speisemorcheln','Spitzmorcheln','Käppchenmorcheln','Verpeln','Lokale Wetterhinweise','Boden gefroren (Modell, 6 cm)',
+    'Lufttemperatur im Tagesmittel höchstens 0 °C','Kein Niederschlag und rückläufige Oberflächenfeuchte','Modellwerte vorhanden',
+    'Wetterdaten unvollständig','Höhenlage des Wettermodells','Vegetationsbeobachtung im eigenen Fundbuch','Keine passende lokale Vegetationsbeobachtung',
+    'Wetter, Höhenlage und Vegetation sind ergänzende Hinweise. Ihre Wirkung ist hier nicht historisch validiert.','Luft / Boden 6 cm / Feuchte 0–1 cm / Regen der vorherigen 7 Tage'],
+  en: ['European season outlook','Regional data unavailable','Historical reporting months and modelled weather',
+    'Monthly counts include each 2° cell and reporting year once. Missing reports are not evidence of no growth.',
+    'Historical reporting months','Unavailable · records from fewer than two years',
+    'Yellow morels','Black morels','Half-free morels','Thimble caps','Local weather indicators','Frozen soil (model, 6 cm)',
+    'Daily mean air temperature at or below 0 °C','No rain and declining surface moisture','Modelled weather available',
+    'Incomplete weather data','Weather model elevation','Vegetation observation from your journal','No matching local vegetation observation',
+    'Weather, elevation and vegetation provide context. Their effects have not been validated historically here.','Air / soil 6 cm / moisture 0–1 cm / rainfall in preceding 7 days'],
+  fr: ['Aperçu de la saison européenne','Données régionales indisponibles','Mois de signalement historiques et météo modélisée',
+    'Pour chaque mois, chaque maille de 2° et année compte une fois. L’absence de signalements ne prouve pas l’absence de pousse.',
+    'Mois historiques de signalement','Indisponible · signalements sur moins de deux années',
+    'Morilles blondes','Morilles noires','Morillons','Verpes','Indicateurs météorologiques locaux','Sol gelé (modèle, 6 cm)',
+    'Température moyenne de l’air de 0 °C ou moins','Pas de pluie et humidité superficielle en baisse','Données météorologiques modélisées disponibles',
+    'Données météo incomplètes','Altitude du modèle météorologique','Observation de végétation dans votre carnet','Aucune observation locale correspondante',
+    'La météo, l’altitude et la végétation donnent du contexte. Leurs effets ne sont pas validés ici sur les années passées.','Air / sol à 6 cm / humidité à 0–1 cm / pluie des 7 jours précédents'],
+};
+
+function renderEurope(output, model, publicAnalysis) {
+  const [
+    title,unavailable,context,disclaimer,historyTitle,insufficient,
+    yellow,black,half,verpa,weatherTitle,frozen,coldAir,drying,observed,missing,
+    elevation,vegetation,noVegetation,validation,measurements,
+  ] = europeCopy[language] ?? europeCopy.en;
+  const heading = element('h3',title);
+  const dashboard = document.getElementById('radar-season-summary');
+  if (model?.country) {
+    const countryName = new Intl.DisplayNames([locale],{type:'region'}).of(model.country);
+    heading.textContent += ' · '+countryName;
+  }
+  const summary = model?.country ? context : unavailable;
+  if (dashboard) dashboard.replaceChildren(heading.cloneNode(true),element('p',summary));
+  const details = element('details','','season-simple-detail');
+  details.append(element('summary',title),element('p',summary));
+  if (model?.country) {
+    details.append(element('h3',historyTitle),element('p',disclaimer));
+    const names = {yellow,black,half,verpa};
+    const today = element('ul','','season-grid season-week');
+    for (const group of model.groups) {
+      const row = element('li');
+      const months = group.months?.flatMap((count,index) => count
+        ? [monthFormat.format(new Date(Date.UTC(2000,index,1)))+' ('+count.toLocaleString(locale)+')'] : []);
+      row.append(element('strong',names[group.group]),element('span',months?.join(' · ') || insufficient));
+      today.append(row);
+    }
+    details.append(today,element('h3',weatherTitle),element('p',validation));
+    details.append(element('p',elevation+' · '+number(model.elevation)+' m'),element('p',model.vegetation
+      ? vegetation+' · '+t('journal.option.'+model.vegetation.event)+' · '+dateLabel(model.vegetation.date) : noVegetation));
+    if (model.landCover.length) {
+      const [mapped,orchard,floodplain,transition,birch] = mappedHabitats[language] ?? mappedHabitats.en;
+      const names = {orchard,floodplain,transition,birch};
+      const cover = model.landCover.map(kind=>names[kind]).filter(Boolean);
+      if (cover.length) details.append(element('p',mapped+' · '+cover.join(', ')));
+    }
+    details.append(element('p',measurements));
+    const weather = element('ul','','season-grid season-week');
+    const labels = {frozen,coldAir,drying,observed,missing};
+    for (const day of model.days) {
+      const row = element('li');
+      row.append(element('strong',dateLabel(day.date)),element('small',labels[day.state]));
+      if (day.state !== 'missing') {
+        row.append(element('small',number(day.air)+' °C / '+number(day.soil)+' °C / '
+          + new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:0}).format(day.moisture)
+          +' / '+number(day.rain)+' mm'));
+      }
+      weather.append(row);
+    }
+    details.append(weather);
+  }
+  appendPublicAnalysis(details,publicAnalysis);
+  output.replaceChildren(details);
+}
+
 function render(output,model,{status,publicAnalysis}) {
   const {region,months,today,forecast} = model;
   const dashboard=document.getElementById('radar-season-summary');
@@ -118,22 +222,8 @@ function render(output,model,{status,publicAnalysis}) {
     details.append(element('h3',t('season.history')),context,
       legend,calendar,
       element('h3',t('season.current')),summary);
-    if (publicAnalysis) {
-    const section = element('section');
-    section.append(element('h3',t('season.publicTitle')));
-    if (publicAnalysis.result) {
-      const {years,limited} = publicAnalysis.result;
-      section.append(element('p',t('season.publicMethod')));
-      if (years.length) {
-        const list = element('ul');
-        for (const [year,count] of years) list.append(element('li',year+' · '+count.toLocaleString(locale)));
-        section.append(list);
-      } else section.append(element('p',t('season.publicEmpty')));
-      if (limited) section.append(element('p',t('season.publicLimited')));
-    } else section.append(element('p',t('season.public.'+publicAnalysis.status)));
-    details.append(section);
-  }
-  output.replaceChildren(details);
+    appendPublicAnalysis(details,publicAnalysis);
+    output.replaceChildren(details);
     return;
   }
   const current = element('div','','season-current');
@@ -171,6 +261,7 @@ function render(output,model,{status,publicAnalysis}) {
     legend,calendar,
     element('h3',t('season.current')),progress,current,metrics,
     element('h3',t('season.forecast')),week);
+  appendPublicAnalysis(details,publicAnalysis);
   output.replaceChildren(details);
 }
 
@@ -178,19 +269,25 @@ export function initializeSeasonView(output) {
   let selected;
   let timer;
   let publicAnalysis;
-  return ({point,finds,radius,visible,reloadPublic}) => {
+  return ({point,finds,radius,habitats,visible,reloadPublic}) => {
     const now = new Date();
     const {date,hour} = seasonClock(now);
     const key = JSON.stringify([point,date,visible]);
-    const enabled = visible && seasonWeatherRelevant(date);
+    const enabled = visible;
     if (selected?.key !== key || (enabled && selected.expires <= now.getTime())) {
       clearTimeout(timer);
       const selection = selected = {key,status:enabled ? 'loading' : 'idle',expires:now.getTime()+15*60000};
       if (enabled) {
         timer = setTimeout(async () => {
           try {
-            selection.weather = await sharedWeatherAt(point);
-            selection.status = 'ready';
+            selection.europe = await loadEuropeanForecast();
+            if (selected !== selection) return;
+            selection.country = countryAt(point,selection.europe.countries);
+            if (selection.country && (selection.country !== 'DE' || seasonWeatherRelevant(date))) {
+              selection.draw();
+              selection.weather = await sharedWeatherAt(point);
+              selection.status = 'ready';
+            } else selection.status = 'idle';
           } catch {
             selection.status = 'failed';
           }
@@ -209,13 +306,21 @@ export function initializeSeasonView(output) {
         }).finally(() => { if (publicAnalysis === request && selected.key === key) selected.draw(); });
       }
     }
-    selected.draw = () => render(output,buildSeasonOutlook({point,finds,radius,weather:selected.weather,now}),
-      {status:selected.status,publicAnalysis:visible ? publicAnalysis : undefined});
+    selected.draw = () => {
+      const analysis = visible ? publicAnalysis : undefined;
+      if (selected.country === 'DE') {
+        render(output,buildSeasonOutlook({point,finds,radius,weather:selected.weather,now}),{status:selected.status,publicAnalysis:analysis});
+      } else {
+        const model = selected.europe && buildEuropeanSeasonContext({point,dataset:selected.europe,weather:selected.weather,finds,habitats,radius,now});
+        renderEurope(output,model,analysis);
+      }
+    };
     if (!visible) return;
     const drawKey = JSON.stringify([radius,hour]);
-    if (selected.drawKey !== drawKey || selected.finds !== finds) {
+    if (selected.drawKey !== drawKey || selected.finds !== finds || selected.habitats !== habitats) {
       selected.drawKey = drawKey;
       selected.finds = finds;
+      selected.habitats = habitats;
       selected.draw();
     }
   };

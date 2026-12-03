@@ -1,3 +1,5 @@
+import {initializeContact} from './legal-contact.js';
+import {esriImageryApproved,isEditorialImageShown} from './release-rights.js';
 import {services} from './config.js';
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
 import {communityBounds as habitatBounds} from './community.js';
@@ -7,7 +9,7 @@ import {appConfirm} from './app-dialogs.js';
 import {renderAchievements} from './achievements.js';
 import {rateCatalogArea} from './habitat.js';
 import {morelPin} from './morel-pin.js';
-import {installHistoricalFinds,loadHistoricalImports,loadGbifImportManifest} from './historical-finds.js';
+import {installHistoricalFinds,loadHistoricalMapCount} from './historical-finds.js';
 import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
@@ -223,7 +225,7 @@ function configureMap(key, map, click) {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
   if (key === 'radar') {
-    const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    const imagery = esriImageryApproved ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'}) : null;
     const regionalTiles=L.tileLayer(tileUrl,{maxZoom:19,opacity:.65,attribution:'&copy; OpenStreetMap contributors',className:'morel-region-basemap'});
     const regionStyle=document.createElement('style');regionStyle.textContent='.morel-region-basemap{filter:grayscale(.85) saturate(.35) contrast(.8) brightness(1.15)}';document.head.append(regionStyle);
     let baseMode=0;
@@ -231,8 +233,8 @@ function configureMap(key, map, click) {
     function switchBase(mode) {
       baseMode=mode;
       map.getContainer().style.setProperty('--cluster-opacity', ['0.80','1','1'][mode]);
-      map.removeLayer(tiles);map.removeLayer(imagery);map.removeLayer(regionalTiles);
-      if(mode===0)imagery.addTo(map);
+      map.removeLayer(tiles);if(imagery)map.removeLayer(imagery);map.removeLayer(regionalTiles);
+      if(mode===0)imagery?.addTo(map);
       if(mode===1)tiles.addTo(map);
       if(mode===2)regionalTiles.addTo(map);
       map.getContainer().style.background='';
@@ -241,16 +243,16 @@ function configureMap(key, map, click) {
       toggle.setAttribute('aria-pressed',String(mode!==1));
       map.fire('morelregionsmode',{only:mode===2});
     }
-    toggle.onclick = () => switchBase((baseMode+1)%3);
+    toggle.onclick = () => switchBase(imagery ? (baseMode+1)%3 : baseMode===1 ? 2 : 1);
     $('radar-center').onclick = () => {if(radarCursor){const coords=radarCursor;setPoint(coords,{source:radarCursorSource});}else map.panTo(point);};
     updateRadarCursorControl();
     $('radar-overview').onclick = () => { const circle=maps.radar?.circle; if(circle) map.fitBounds(circle.getBounds(),{padding:[24,24],animate:false}); };
     $('radar-overview').title = t('ui.app.searchAreaOverview');
     $('radar-overview').setAttribute('aria-label',$('radar-overview').title);
     let failures = 0;
-    imagery.on('tileload', () => { failures = 0; });
-    imagery.on('tileerror', () => { if (baseMode===0 && ++failures >= 6) switchBase(1); });
-    switchBase(0);
+    imagery?.on('tileload', () => { failures = 0; });
+    imagery?.on('tileerror', () => { if (baseMode===0 && ++failures >= 6) switchBase(1); });
+    switchBase(imagery ? 0 : 1);
   } else tiles.addTo(map);
   tiles.on('tileerror', () => {
     map.getContainer().setAttribute('aria-label', t('map.partial'));
@@ -268,7 +270,7 @@ function configureMap(key, map, click) {
     if (maps[key]?.publicSites) refreshPublicFindings(map);
   });
   maps[key] = {map, entries:L.layerGroup().addTo(map), sites:L.layerGroup().addTo(map), habitatLayers:new Map()};
-  map.on('zoomend moveend',renderHabitatMarkers);
+  map.on('moveend',renderHabitatMarkers);
   if(key==='radar')map.on('zoomend',renderPublicMarkers);
   if(key==='radar')map.on('moveend',syncHabitatAreaNotice);
   maps[key].zero = L.layerGroup().addTo(map);
@@ -389,6 +391,21 @@ function communityStatus(message) {
 }
 
 let publicRun = 0;
+const pendingPublicFeeds = new Map();
+
+function loadPublicFeeds(bounds) {
+  const box = habitatBounds(bounds);
+  const key = JSON.stringify(box);
+  if (pendingPublicFeeds.has(key)) return pendingPublicFeeds.get(key);
+  const request = Promise.allSettled([
+    getCommunity(bounds),
+    habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:box}),
+  ]).finally(()=>{
+    if (pendingPublicFeeds.get(key)===request) pendingPublicFeeds.delete(key);
+  });
+  pendingPublicFeeds.set(key,request);
+  return request;
+}
 async function refreshPublicFindings(map) {
   const run = ++publicRun;
   if (map.getZoom() < 8) {
@@ -398,11 +415,7 @@ async function refreshPublicFindings(map) {
     return;
   }
   try {
-    const bounds = map.getBounds();
-    const [finds,habitats] = await Promise.allSettled([
-      getCommunity(bounds),
-      habitatApi('/rest/v1/rpc/community_habitat_precise_feed',{body:habitatBounds(bounds)}),
-    ]);
+    const [finds,habitats] = await loadPublicFeeds(map.getBounds());
     if (run !== publicRun) return;
     publicRows = finds.status === 'fulfilled' ? finds.value : [];
     publicHabitats = habitats.status === 'fulfilled' ? habitats.value : [];
@@ -416,6 +429,7 @@ async function refreshPublicFindings(map) {
 }
 
 function refreshVisibleCommunity() {
+  pendingPublicFeeds.clear();
   const map = maps[activeMap]?.map;
   if (communityEnabled && map) refreshPublicFindings(map);
 }
@@ -600,6 +614,7 @@ function renderHabitatResults() {
   if (!habitatResults) return;
   habitatItems = habitatResults.items.filter(item => ['orchard','floodplain','transition','birch'].includes(habitatCategory(item))).sort((a,b) => a.km-b.km);
   renderHabitatMarkers();
+  refreshSeason();
   const limited = habitatResults.incomplete;
   $('habitat-preview').hidden = !habitatItems.some(item => !item.geometry && !habitatDetails.get(item.id)?.geometry);
   $('habitat-status').textContent = habitatItems.length || scanController ? '' : t(limited ? 'habitat.emptyPartial' : 'habitat.empty');
@@ -1026,7 +1041,7 @@ function packageGallery(id) {
   if (fungiImages[id]) {
     return [lexiconGallery(lexiconPhotos(id),t('species.'+id+'.name'))];
   }
-  const photos = imagesFor(id);
+  const photos = imagesFor(id).filter(image => isEditorialImageShown(image.pfad));
   if (!photos.length) return [];
   const type = id === 'lilyIllustration' ? 'illustration' : id === 'budArchive' ? 'archive' : null;
   const label = t('species.'+id+'.name');
@@ -1120,7 +1135,7 @@ function lexiconCredits(id, latin, photos) {
 
 function lexiconPhotos(id, originals = []) {
   const existing = [
-    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,reviewRequired:image.reviewRequired,
+    ...imagesFor(id).filter(image => isEditorialImageShown(image.pfad) && !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,reviewRequired:image.reviewRequired,
       caption:image.captionKey ? t(image.captionKey) : image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
         : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
     ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
@@ -1592,7 +1607,7 @@ function initializeCommunity() {
       habitatStatus.textContent=t('ui.app.savingHabitat');
       await habitatApi('/rest/v1/rpc/publish_habitat_precise',{token:session.token,body:{report_ref:crypto.randomUUID(),latitude:Number(coords[0].toFixed(4)),longitude:Number(coords[1].toFixed(4)),find_date:clock(),...details}});
       habitatStatus.textContent=t('ui.app.habitatReported');
-      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));await refreshPublicFindings(radar);}
+      const grid=habitatCell(coords[0],coords[1]);const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));pendingPublicFeeds.clear();await refreshPublicFindings(radar);}
     }catch(error){habitatStatus.textContent=t('ui.app.reportFailed')+error.message;}
     finally{habitatButton.disabled=false;}
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
@@ -1697,7 +1712,7 @@ function initObservationForm() {
 }
 
 function refreshSeason(reloadPublic = false) {
-  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,visible:activeMap === 'radar',reloadPublic:reloadPublic === true});
+  updateSeason({point,finds:entries.filter(e=>visitOutcome(e)==='found'),radius:searchLocation.radius,habitats:habitatItems,visible:activeMap === 'radar',reloadPublic:reloadPublic === true});
 }
 
 function renderLocalRadar() {
@@ -1785,8 +1800,9 @@ function renderPhenologyPhase({id,paragraphs,cues,photos}) {
     section.append(node('p',t(key+'.p'+i)));
   }
   if (photos?.length) {
-    const images = photos.map(([caption,path]) => ({path,caption:t('knowledge.phenology.photo.'+caption)}));
-    section.append(lexiconGallery(images,title.textContent));
+    const images = photos.filter(([,path]) => isEditorialImageShown(path))
+      .map(([caption,path]) => ({path,caption:t('knowledge.phenology.photo.'+caption)}));
+    if (images.length) section.append(lexiconGallery(images,title.textContent));
   }
   return section;
 }
@@ -1982,7 +1998,7 @@ const popupControlStyle=document.createElement('style');popupControlStyle.textCo
 async function refreshAboutCounts() {
   const published = habitatApi('/rest/v1/rpc/public_map_counts').catch(() => null);
   const numberFormat = new Intl.NumberFormat(document.documentElement.lang || 'de');
-  const fmt = n => numberFormat.format(n >= 100 ? Math.floor(n/100)*100 : n) + (n >= 100 ? '+' : '');
+  const fmt = n => numberFormat.format(n);
   const habitatCounts = [services.habitatCatalogGermanyUrl,services.habitatCatalogBirchUrl].map(async url => {
     const response = await fetch(url);
     if (!response.ok) throw Error(response.status);
@@ -1994,14 +2010,11 @@ async function refreshAboutCounts() {
       const publicCounts = await published;
       $('about-habitat-count').textContent = fmt(counts.reduce((sum,count) => sum + count,0) + Number(publicCounts?.habitats ?? 0));
     }),
-    loadHistoricalImports().then(async records => {
-      const publicCounts = await published;
-      const gbif = await loadGbifImportManifest().catch(() => null);
-      $('about-record-count').textContent = fmt(records.length + (gbif?.count ?? 0) + Number(publicCounts?.finds ?? 0));
+    loadHistoricalMapCount().then(count => {
+      $('about-record-count').textContent = fmt(count);
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
 }
 
-// Contact form: user-controlled email submission, no server-side storage.
-$('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault();const f=new FormData(event.currentTarget);const subject=String(f.get('subject')||'').replace(/[\r\n]/g,' ');const body=['Name: '+String(f.get('name')||''),'E-Mail: '+String(f.get('email')||''),'',String(f.get('message')||'')].join('\n');location.href='mailto:mail.sven87@gmx.de?subject='+encodeURIComponent('MorelScout: '+subject)+'&body='+encodeURIComponent(body);});
+initializeContact($('legal-contact-form'));
