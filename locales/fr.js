@@ -1,4 +1,6 @@
 export default {
+  "footer.safetyTitle": "Bêta · Sécurité",
+  "footer.safety": "MorelScout sert uniquement à s’orienter. N’utilisez jamais cette application seule pour identifier un champignon ou décider qu’il peut être consommé. En cas de doute, consultez un spécialiste qualifié. Les prévisions d’habitat et de météo ne garantissent pas de trouvailles.",
   "season.publicTitle": "Observations publiques de morilles dans le rayon de recherche",
   "season.publicMethod": "Chaque combinaison de maille et de groupe de morilles est comptée une fois par an, selon le centre de la maille. Les signalements restent à vérifier.",
   "season.publicEmpty": "Aucune observation publique de morilles dans la zone chargée.",

@@ -14,14 +14,25 @@ export const languages = Object.freeze({
   pl: {name:'Polski', locale:'pl-PL', messages:pl},
   cs: {name:'Čeština', locale:'cs-CZ', messages:cs},
   da: {name:'Dansk', locale:'da-DK', messages:da},
+  it: {name:'Italiano', locale:'it-IT', load:()=>import('./locales/it.js')},
+  sk: {name:'Slovenčina', locale:'sk-SK', load:()=>import('./locales/sk.js')},
 });
 
 const preferenceKey = 'morelscout.language';
 const fallback = 'de';
-export const availableLanguages = Object.keys(languages).filter(code => {
-  const catalog = languages[code].messages;
+function complete(catalog) {
   return catalog && Object.keys(de).every(key => typeof catalog[key] === 'string' && catalog[key].trim());
-});
+}
+
+export async function loadLanguageCatalog(code) {
+  const definition = languages[code];
+  const catalog = definition.messages ?? (await definition.load()).default;
+  if (!complete(catalog)) throw Error('Incomplete language catalog '+code);
+  return catalog;
+}
+
+export const availableLanguages = Object.keys(languages)
+  .filter(code => languages[code].load || complete(languages[code].messages));
 
 export function selectLanguage(preference, requested = []) {
   if (availableLanguages.includes(preference)) return preference;
@@ -40,7 +51,19 @@ export function currentLanguage(browser = globalThis.navigator, storedPreference
 }
 
 export const preference = readPreference();
-export const language = currentLanguage(globalThis.navigator, preference);
+const selected = currentLanguage(globalThis.navigator, preference);
+let activeLanguage = selected;
+let activeMessages = languages[selected].messages;
+if (languages[selected].load) {
+  try {
+    activeMessages = await loadLanguageCatalog(selected);
+  } catch (error) {
+    console.warn('Could not load language catalog',error);
+    activeLanguage = fallback;
+    activeMessages = de;
+  }
+}
+export const language = activeLanguage;
 export const locale = languages[language].locale;
 
 export function savePreference(code) {
@@ -49,7 +72,7 @@ export function savePreference(code) {
 }
 
 export function t(key, values = {}) {
-  const template = languages[language].messages[key] ?? de[key] ?? key;
+  const template = activeMessages[key] ?? de[key] ?? key;
   return template.replace(/\{(\w+)\}/g, (placeholder, name) => Object.hasOwn(values, name) ? String(values[name]) : placeholder);
 }
 
@@ -57,9 +80,8 @@ const pluralRules = new Intl.PluralRules(locale);
 const numberFormat = new Intl.NumberFormat(locale);
 
 export function quantity(key, count) {
-  const messages = languages[language].messages;
   const candidate = key + '.' + pluralRules.select(count);
-  return t(Object.hasOwn(messages, candidate) ? candidate : key + '.other', {count:numberFormat.format(count)});
+  return t(Object.hasOwn(activeMessages, candidate) ? candidate : key + '.other', {count:numberFormat.format(count)});
 }
 
 export function translateDocument(root) {

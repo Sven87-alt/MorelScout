@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readEntries, writeEntries, mergeEntries} from '../journal.js';
 import {observationData, rainHistory, seasonPhase, summarizeVisits, terrainFromSamples, visitOutcome} from '../observations.js';
-import {availableLanguages, currentLanguage, languages, selectLanguage} from '../i18n.js';
+import {availableLanguages, currentLanguage, languages, loadLanguageCatalog, selectLanguage} from '../i18n.js';
 import de from '../locales/de.js';
 
 const point = [49, 8];
@@ -77,9 +77,10 @@ test('local storage and backup preserve legacy data and validate observation fie
   }
 });
 
-test('all supported catalogs have the required messages and keep their placeholders', () => {
+test('all supported catalogs have the required messages and keep their placeholders', async () => {
   const tokens = value => [...value.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
-  for (const [code,{messages}] of Object.entries(languages)) {
+  for (const code of Object.keys(languages)) {
+    const messages = await loadLanguageCatalog(code);
     for (const [key,original] of Object.entries(de)) {
       assert.ok(messages[key]?.trim(),code+' '+key);
       assert.deepEqual(tokens(messages[key]),tokens(original),code+' '+key);
@@ -95,10 +96,10 @@ test('all supported catalogs have the required messages and keep their placehold
 });
 
 test('device language follows browser preference order and manual selection wins', () => {
-  assert.deepEqual(availableLanguages,['de','en','fr','nl','pl','cs','da']);
+  assert.deepEqual(availableLanguages,['de','en','fr','nl','pl','cs','da','it','sk']);
   for (const [tag, code] of [
     ['fr-BE','fr'], ['fr-CH','fr'], ['nl-NL','nl'], ['nl-BE','nl'],
-    ['pl-PL','pl'], ['cs_CZ','cs'], ['da-DK','da'], ['de-AT','de'], ['en-US','en']
+    ['pl-PL','pl'], ['cs_CZ','cs'], ['it-CH','it'], ['sk-SK','sk'], ['da-DK','da'], ['de-AT','de'], ['en-US','en']
   ]) {
     assert.equal(selectLanguage('auto',['ja-JP',tag,'en-US']),code,tag);
   }
