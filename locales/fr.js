@@ -1216,6 +1216,7 @@ export default {
   "journal.option.mixed": "Forêt mixte",
   "journal.option.edge": "Lisière",
   "journal.option.path": "Bord de chemin",
+  "journal.option.coniferous": "Forêt de conifères",
   "journal.option.gravel": "Chemin calcaire",
   "journal.option.birch": "Bouleaux",
   "journal.option.poplar": "Peupleraie",
