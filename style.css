@@ -1381,3 +1381,23 @@ body>footer button.footer-feedback{margin:0!important;padding:3px 0!important;mi
 #fundbuch #entries .archive-species .archive-name{font-size:16px}
 #fundbuch #entries .archive-species .archive-meta{font-size:13px}
 #fundbuch #entry-form :is(.journal-photo-tile,.journal-location-tile,.journal-main-picker,.journal-date-count>label){background:#08271a;border-color:#718b60}
+
+/* Approved compact home design; other sections remain unchanged. */
+#start .home-hero{box-sizing:border-box;width:100%;height:120px!important;min-height:120px!important;border:1px solid #819e75;border-radius:14px;align-items:center;margin:0 0 12px}
+#start .home-hero img{inset:0;width:100%;height:100%;object-position:center right}
+#start .home-hero::before{background:linear-gradient(90deg,#062217f5,#062217b0 48%,#06221710 100%)}
+#start .home-hero-copy{padding:12px 16px;max-width:76%}
+#start .home-hero h1{font-size:clamp(16px,4.2vw,24px);line-height:1.2;max-width:27ch;margin:0;color:#fff;font-weight:700}
+#start .home-hero-copy:after{content:'';display:block;width:70px;height:3px;background:#e9c35d;margin-top:9px}
+#start .home-shortcuts{grid-template-columns:repeat(6,minmax(0,1fr));margin:0;gap:10px}
+#start .home-shortcuts a{grid-column:span 2;background:linear-gradient(145deg,#123b25,#0b2b1c);border:1px solid #537d60;border-radius:14px;min-height:88px;padding:8px 3px;color:#fff;font-size:clamp(12px,3vw,16px)}
+#start .home-shortcuts a:nth-child(4){grid-column:2 / span 2}
+#start .home-shortcuts a:nth-child(5){grid-column:4 / span 2}
+#start .home-shortcuts a svg{color:#e9bd65;width:30px;height:30px}
+#start .home-about-link{margin:18px 0 22px;text-align:center;font-size:1rem}
+#start .home-about-link a{color:#f1f3e8;text-decoration:underline}
+#start .home-conditions{margin:0 0 12px;background:linear-gradient(90deg,#0d3021f5,#0d3021cc),url('assets/woodland-field.webp') center/cover;border-color:#537d60;padding:14px 12px}
+#start .home-search-targets{margin:0 0 12px;background:#103222;border-color:#a38b4e}
+body.home-active>footer .footer-about{display:none!important}
+body.home-active>footer>p:first-child{text-align:center;margin:18px 0 12px}
+body.home-active>footer>p:first-child:before{content:'';display:block;height:24px;margin:0 0 10px;background:linear-gradient(90deg,transparent,#d4ad55) left center/43% 1px no-repeat,linear-gradient(90deg,#d4ad55,transparent) right center/43% 1px no-repeat}
