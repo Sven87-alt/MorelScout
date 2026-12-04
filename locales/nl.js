@@ -1216,6 +1216,7 @@ export default {
   "journal.option.mixed": "Gemengd bos",
   "journal.option.edge": "Bosrand",
   "journal.option.path": "Padrand",
+  "journal.option.coniferous": "Naaldbos",
   "journal.option.gravel": "Kalkgrindpad",
   "journal.option.birch": "Berkenbestand",
   "journal.option.poplar": "Populierenbestand",
