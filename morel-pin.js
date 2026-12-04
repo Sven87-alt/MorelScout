@@ -2,8 +2,8 @@ import {mushroomIcon,isMorel} from './map-info.js';
 // Shared map pin artwork; tip marks the actual coordinate.
 export function morelPin(L,color,{dashed=false,offset=[0,0],kind='morel',speciesCode}={}) {
   const safe=/^#[0-9a-f]{6}$/i.test(color)?color:'#858d89';
-  if(kind==='morel'&&isMorel(speciesCode)){
-    const html='<span style="display:grid;place-items:center;width:28px;height:30px;box-sizing:border-box;border:2px '+(dashed?'dashed':'solid')+' '+safe+';border-radius:11px;background:#142a20;box-shadow:0 2px 5px #0006">'+mushroomIcon(speciesCode).replace('width="46" height="55"','width="20" height="24"')+'</span>';
+  if(kind==='morel'||kind==='other'){
+    const html='<span style="display:grid;place-items:center;width:28px;height:30px;box-sizing:border-box;border:2px '+(dashed?'dashed':'solid')+' '+safe+';border-radius:11px;background:#142a20;box-shadow:0 2px 5px #0006">'+mushroomIcon(kind==='other'?'other':speciesCode||'unknown').replace('width="46" height="55"','width="20" height="24"')+'</span>';
     return L.divIcon({className:'morel-map-pin',html,iconSize:[28,30],iconAnchor:[14-offset[0],15-offset[1]],popupAnchor:[offset[0],offset[1]-15]});
   }
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" width="24" height="30" aria-hidden="true"><path d="M18 42C12 33 2 24 2 17A16 16 0 1 1 34 17C34 24 24 33 18 42Z" fill="'+safe+'" stroke="white" stroke-width="2" '+(dashed?'stroke-dasharray="4 2"':'')+'/><path d="M16 23L15 29H21L20 23M18 5C13 6 8 15 11 20Q18 25 25 20C28 15 23 6 18 5Z" fill="white"/><path d="M15 10L21 14 14 19M21 9L16 14 23 19M12 16H24" fill="none" stroke="'+safe+'" stroke-width="1.4"/></svg>';
