@@ -1810,6 +1810,12 @@ function initObservationForm() {
     const radio=node('input');radio.type='radio';radio.name='publishChoice';radio.value=value;radio.defaultChecked=value==='private';l.append(radio,node('span',label));choicesVisibility.append(l);
   }
   visibility.classList.add('journal-visibility');visibility.append(choicesVisibility,hint);
+  choicesVisibility.style.gridTemplateColumns='1fr';
+  for(const l of choicesVisibility.children){const radio=l.querySelector('input'),pub=radio.value==='public',caption=l.querySelector('span');const copy=node('span','','journal-visibility-copy');copy.append(node('strong',pub?formText('Öffentlicher Fund','Public find','Trouvaille publique'):formText('Privater Fund','Private find','Trouvaille privée')),node('small',pub?formText('Mit der Community teilen','Share with the community','Partager avec la communauté'):formText('Nur für dich sichtbar','Visible only to you','Visible uniquement par vous')));caption.replaceWith(copy);l.prepend(formIcon(pub?'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M2 12h20 M12 2q-8 10 0 20q8-10 0-20':'M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4'));l.append(radio);}
+  const infoHeading=node('h3',formText('Fundinformationen','Find information','Informations sur la trouvaille'),'journal-form-section');fields.date.closest('.fields').before(infoHeading);
+  const optionalSummary=optional.querySelector('summary');optionalSummary.replaceChildren(node('strong',formText('Standort & Beobachtungen','Site & observations','Lieu et observations')),node('small',formText('Freiwillige Zusatzangaben','Optional details','Informations facultatives')));
+  const photoIcon=photo.querySelector('svg'),photoCircle=node('span','','journal-photo-circle');photoIcon.before(photoCircle);photoCircle.append(photoIcon);
+  journal.classList.add('journal-refined-form');
   const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
   const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?t('ui.app.publicReportsAreOptionalGriddedAndCannotNormallyBeWithd'):t('ui.app.theFindRemainsPrivate');submit.textContent=pub?t('ui.app.publishFind'):t('ui.app.saveFind');};
   choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
