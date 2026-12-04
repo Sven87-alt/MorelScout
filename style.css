@@ -1218,3 +1218,7 @@ main:has(> .founder-card:target) + footer { display: none; }
 #fundbuch #entry-form .journal-main-picker summary{min-height:44px;box-sizing:border-box}
 #fundbuch #entry-form .journal-optional-tile{border-radius:12px}
 @media(max-width:360px){#fundbuch #entry-form .journal-date-count{grid-template-columns:1fr} }
+
+#journal-map .journal-basemap-toggle{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #e5c373;background:#102b1b;color:#e5c373;padding:0;box-shadow:0 2px 5px #0005}
+#journal-map-dialog:has(#journal-map.journal-map-expanded) #journal-map{height:calc(100dvh - 60px)!important;margin-top:60px}
+#journal-map-dialog:has(#journal-map.journal-map-expanded) :is(h2,.journal-map-caption){display:none}
