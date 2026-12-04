@@ -1349,6 +1349,14 @@ function renderEntries() {
     const y=accordion('year:'+year,'archive-year',year,findCount(all.reduce((n,g)=>n+g.items.length,0)),i===0);
     for(const [key,g] of [...species.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,locale))){
       const s=accordion('species:'+year+':'+key,'archive-species',g.name,findCount(g.items.length)+' · '+format(g.items.reduce((n,e)=>n+e.count,0),0)+' '+labels('Stk.','pcs.','ex.'));
+      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 44 48');icon.setAttribute('aria-hidden','true');icon.classList.add('archive-art-icon');
+      const shape=(tag,attrs)=>{const el=document.createElementNS(icon.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);icon.append(el);};
+      const code=speciesForName(g.items[0].kind),name=g.name.toLowerCase();
+      if(/cup|becherling|peziz/.test(code+' '+name)){shape('path',{d:'M4 17Q1 33 14 39Q22 45 34 36Q43 30 40 17Z',fill:'#96744d'});shape('ellipse',{cx:22,cy:17,rx:18,ry:11,fill:'#c1a477'});shape('path',{d:'M8 16Q18 7 30 20M14 9Q22 22 36 15M8 22Q20 13 27 25M27 8L22 17',stroke:'#725536','stroke-width':2,fill:'none'});}
+      else if(['yellow','black','halfFree'].includes(code)){const dark=code==='black',half=code==='halfFree';shape('path',{d:half?'M17 20H27L29 45Q22 48 15 45Z':'M17 29H27L29 45Q22 48 15 45Z',fill:'#d5c7a6'});shape('path',{d:half?'M22 3Q10 7 9 23Q22 30 35 23Q34 7 22 3Z':dark?'M22 1Q9 14 8 31Q22 38 36 31Q35 14 22 1Z':'M22 2C11 4 3 19 7 30Q22 40 37 30C41 19 33 4 22 2Z',fill:dark?'#8b7959':'#bba06c'});for(const [x,y] of [[22,8],[15,15],[29,15],[12,24],[22,22],[32,24],[17,31],[27,31]].filter(p=>!half||p[1]<25))shape('ellipse',{cx:x,cy:y,rx:3.5,ry:4,fill:dark?'#40372c':'#665538',stroke:'#d3ba83','stroke-width':1});}
+      else if(/verpa|verpel|thimble/.test(code+' '+name)){shape('path',{d:'M18 16H26L28 45H16Z',fill:'#d5c7a6'});shape('path',{d:'M22 3Q8 5 10 24Q22 29 34 24Q36 5 22 3Z',fill:'#a68555'});shape('path',{d:'M15 10Q25 16 15 23M23 7Q16 15 25 24M30 12L29 22',stroke:'#695237',fill:'none','stroke-width':2});}
+      else{shape('path',{d:'M18 22H26L28 43H16Z',fill:'#d5c7a6'});shape('path',{d:'M3 24Q4 5 22 5Q40 5 41 24Z',fill:'#bba06c'});}
+      s.querySelector('summary').prepend(icon);
       const head=node('div','','archive-columns');head.append(node('span',labels('Datum','Date','Date')),node('span',labels('Anz.','Qty','Qté')),node('span',labels('Reife','Stage','Stade')));s.append(head,...g.items.map(makeEntry));y.append(s);
     }return y;
   }));
