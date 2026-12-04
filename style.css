@@ -1421,3 +1421,8 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #forum-beta .forum-region-change[open]{flex:1 0 100%;order:3}
 #forum-beta .forum-region-change[open]>summary{justify-content:flex-start}
 @media(max-width:370px){#forum-beta .forum-scopes svg{width:16px;height:16px}}
+
+/* Indicator subfilters: preserve existing pill design, stack vertically. */
+#arten #indicator-filters:not([hidden]){display:flex;flex-direction:column;align-items:stretch;overflow:visible;gap:6px;width:100%;box-sizing:border-box}
+#arten #indicator-filters[hidden]{display:none!important}
+#arten #indicator-filters button{flex:0 0 auto;width:100%;white-space:normal;text-align:left;min-height:32px;padding:8px 12px;box-sizing:border-box}
