@@ -1216,6 +1216,7 @@ export default {
   "journal.option.mixed": "Blandingsskov",
   "journal.option.edge": "Skovbryn",
   "journal.option.path": "Stikant",
+  "journal.option.coniferous": "Nåleskov",
   "journal.option.gravel": "Sti med kalkgrus",
   "journal.option.birch": "Birkebevoksning",
   "journal.option.poplar": "Poppelbevoksning",
