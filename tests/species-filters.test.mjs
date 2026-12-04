@@ -6,8 +6,10 @@ import {indicatorGroups, species, speciesForFilter} from '../species.js';
 const ids = rows => rows.map(([, id]) => id).sort();
 
 test('indicator subcategories partition plants and include the documented companion trees without duplicates', () => {
-  assert.deepEqual(speciesForFilter('plants'), []);
   const allIndicators = indicatorGroups.flatMap(speciesForFilter);
+  const combined = speciesForFilter('plants');
+  assert.deepEqual(ids(combined), ids(allIndicators));
+  assert.equal(new Set(ids(combined)).size, combined.length);
   assert.deepEqual(ids(allIndicators), [...ids(species.filter(([category]) => category === 'plants')), 'alder', 'ash', 'elm', 'oak'].sort());
   assert.equal(new Set(ids(allIndicators)).size, allIndicators.length);
   assert.deepEqual(ids(speciesForFilter('blackIndicators')), ['butterbur', 'coltsfoot', 'foxglove']);
