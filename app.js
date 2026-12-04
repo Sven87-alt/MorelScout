@@ -1471,7 +1471,12 @@ journal.addEventListener('input', event => {
 });
 
 $('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
-$('journal-new-entry').onclick=()=>{journal.hidden=!journal.hidden;if(!journal.hidden)journal.scrollIntoView({block:'start'});};
+const journalTabs=node('div','','journal-view-tabs'), archiveTab=node('button',language==='fr'?'Mes trouvailles':language==='en'?'My finds':'Meine Funde'), newTab=$('journal-new-entry');
+archiveTab.type='button';newTab.textContent=language==='fr'?'Nouvelle trouvaille':language==='en'?'Record find':'Fund erfassen';journalTabs.append(archiveTab,newTab);journal.before(journalTabs);
+const updateJournalTabs=()=>{archiveTab.setAttribute('aria-pressed',String(journal.hidden));newTab.setAttribute('aria-pressed',String(!journal.hidden));};
+archiveTab.onclick=()=>{journal.hidden=true;};newTab.onclick=()=>{journal.hidden=false;};new MutationObserver(updateJournalTabs).observe(journal,{attributes:true,attributeFilter:['hidden']});updateJournalTabs();
+const filterToggle=node('button',language==='fr'?'Filtres':language==='en'?'Filters':'Filter','journal-filter-toggle');filterToggle.type='button';const filterHost=document.querySelector('.journal-filters');filterHost.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.onclick=()=>{filterHost.hidden=!filterHost.hidden;filterToggle.setAttribute('aria-expanded',String(!filterHost.hidden));};filterHost.before(filterToggle);
+const mapOpen=$('journal-preview-open');document.querySelector('.journal-new-hero').append(mapOpen);mapOpen.replaceChildren();const mapSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');mapSvg.setAttribute('viewBox','0 0 24 24');mapSvg.setAttribute('width','24');mapSvg.setAttribute('height','24');mapSvg.setAttribute('fill','none');mapSvg.setAttribute('stroke','currentColor');mapSvg.setAttribute('stroke-width','1.7');const mapPath=document.createElementNS(mapSvg.namespaceURI,'path');mapPath.setAttribute('d','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15');mapSvg.append(mapPath);mapOpen.append(mapSvg);const mapLabel=node('span');mapLabel.id='journal-preview-label';mapLabel.hidden=true;mapOpen.append(mapLabel);
 $('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();ensureMap('journal',setJournalPoint);requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
 $('journal-map-close').onclick=()=>$('journal-map-dialog').close();
 $('journal-map-dialog').addEventListener('close',()=>{$('journal-preview-open').focus();});
