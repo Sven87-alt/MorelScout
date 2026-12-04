@@ -1258,3 +1258,53 @@ body>footer button.footer-feedback{background:transparent!important;background-i
 #start .home-target-open{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
 #start .habitat-target-row button:last-child{font-size:.75rem;padding:6px 8px}
 #start .home-target-add{width:100%;margin-top:10px;color:#e5c373}
+
+
+/* Approved radar mockup */
+#radar>.dashboard:has(>.radar-search-card){border:0;background:transparent;box-shadow:none;padding:0;gap:12px}
+#radar .radar-search-card,#radar .radar-environment,#radar #radar-season{box-sizing:border-box;width:100%;max-width:none;background:linear-gradient(135deg,#09291b,#082417);border:1px solid #718564;border-radius:15px;box-shadow:none;padding:14px!important;margin:0 0 12px}
+#radar :is(.radar-search-card,.radar-environment,#radar-season)>h2{display:flex;align-items:center;gap:9px;font-size:clamp(16px,4.4vw,23px);line-height:1.2;color:#edc563;margin:0 0 12px;font-weight:700}
+#radar :is(.radar-search-card,.radar-environment,#radar-season)>h2:before{content:'';width:25px;height:25px;flex:none;background:center/contain no-repeat}
+#radar .radar-search-card>h2:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%209c0%206-8%2012-8%2012S4%2015%204%209a8%208%200%201%201%2016%200Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%222.5%22%2F%3E%3C%2Fsvg%3E")}
+#radar .radar-environment>h2:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m2%2020%208-14%205%208%203-5%204%2011M7%2011l3%203%202-2%22%2F%3E%3C%2Fsvg%3E")}
+#radar #radar-season>h2:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203C4%203%202%2012%207%2017s14%202%2013-14ZM3%2021%2017%207M8%2016v-6m0%206h6%22%2F%3E%3C%2Fsvg%3E")}
+#radar .radar-search-card #search{position:relative;display:block!important}
+#radar .radar-search-card #search label{display:block}
+#radar .radar-search-card #search label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#radar .radar-search-card #search input{padding:10px 12px 10px 44px;border:1px solid #718564;border-radius:10px;background:#102d22;font-size:15px;min-height:44px}
+#radar .radar-search-card #search .radar-place-submit{position:absolute;left:2px;top:0;width:42px;height:44px;background:transparent!important;color:#e5eee4!important;border:0;box-shadow:none;padding:0}
+#radar .radar-search-settings{gap:10px;margin-top:10px}
+#radar .radar-search-settings .radar-radius-overlay{position:static;background:none;border:0;padding:0}
+#radar .radar-search-settings select{border:1px solid #536c56;border-radius:9px;min-height:36px;padding:5px 10px}
+#radar #radar-refresh{background:linear-gradient(#f4cd69,#e3ae3d);border:1px solid #e8c568;color:#102319;border-radius:10px;min-height:40px;font-size:15px}
+#radar .radar-environment .environment-metrics{margin:0 0 10px}
+#radar #terrain-result{gap:7px}
+#radar #terrain-result .environment-metric{background:#102e21;border-color:#536c56;padding:9px 3px;border-radius:11px;gap:3px}
+#radar #terrain-result .metric-label{color:#e1e9dd;font-size:clamp(9px,2.7vw,12px)}
+#radar #terrain-result strong{font-size:clamp(13px,3.8vw,19px)}
+#radar .radar-environment>p{font-size:13px;line-height:1.45;margin:9px 0;color:#c5d3c4}
+#radar .radar-environment>p.environment-source{font-size:11px;border-top:1px solid #405b48;padding-top:9px}
+#radar .radar-environment details{background:transparent;border:0;border-top:1px solid #405b48;border-radius:0;padding:0;margin:0}
+#radar .radar-environment details>summary{display:flex;align-items:center;gap:8px;list-style:none;padding:12px 0;color:#f1f3e8;font-size:14px;font-weight:650}
+#radar .radar-environment details>summary::-webkit-details-marker{display:none}
+#radar .radar-environment details>summary:before{content:'';width:22px;height:22px;flex:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%202v6m10-6v6M3%2011h18%22%2F%3E%3C%2Fsvg%3E")}
+#radar #weather-history details>summary:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2017a4%204%200%201%201%201-8%206%206%200%200%201%2011%203%203%203%200%200%201%200%206H6M12%202v2M3%205l2%202M21%205l-2%202%22%2F%3E%3C%2Fsvg%3E")}
+#radar .radar-environment details>summary:after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:4px}
+#radar .radar-environment details[open]>summary:after{transform:rotate(225deg)}
+#radar #radar-season .season-compact{gap:9px}
+#radar #radar-season .season-compact-title{font-size:13px;color:#e1e9dd}
+#radar #radar-season .season-compact-grid{gap:4px}
+#radar #radar-season .season-compact-swatch{height:23px;border-radius:5px;filter:saturate(.75)}
+#radar #radar-season .season-compact-swatch.season-outside{background:#93a49a}
+#radar #radar-season .season-compact-status{font-size:12px;border:1px solid #405b48;border-radius:9px;padding:8px;color:#e1e9dd;background:#102e21}
+body>footer{padding-top:8px;padding-bottom:12px}
+body>footer>p:first-child{font-size:12px;margin:0 0 8px}
+body>footer .legal-footer-links{flex-wrap:wrap;gap:4px 9px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #405b48}
+body>footer .legal-footer-links a{font-size:10px;min-height:22px;letter-spacing:normal}
+body>footer>details{display:inline-block;vertical-align:top;border:0;background:none;padding:0;margin:0 12px 6px 0}
+body>footer>details[open]{display:block}
+body>footer>details>summary{font-size:13px;list-style:none;display:flex;align-items:center;gap:6px;color:#e1e9dd}
+body>footer>details>summary::-webkit-details-marker{display:none}
+body>footer>details>summary:before{content:'';width:18px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%202%209%204v6c0%205-9%2010-9%2010S3%2017%203%2012V6Z%22%2F%3E%3Cpath%20d%3D%22m8%2012%203%203%205-6%22%2F%3E%3C%2Fsvg%3E")}
+body>footer>#legal-contact>summary:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%2220%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22m2%206%2010%208L22%206%22%2F%3E%3C%2Fsvg%3E")}
+body>footer button.footer-feedback{display:inline-block;background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:2px;padding:4px 6px!important;font-size:10px!important;color:#b4c6b8!important;min-height:28px!important}
