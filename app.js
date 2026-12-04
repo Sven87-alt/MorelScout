@@ -291,9 +291,10 @@ function configureMap(key, map, click) {
   maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled),()=>[maps.radar.entries,maps.radar.publicSites,maps.radar.confirmedSites].filter(Boolean)); }
   if (key === 'journal') {
-    L.control.layers({}, {
-      [t('journal.resultsLayer')]:maps.journal.entries, [t('journal.zeroLayer')]:maps.journal.zero,
-    }).addTo(map);
+    const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    const control=L.control({position:'topright'});
+    control.onAdd=()=>{const toggle=node('button','','journal-basemap-toggle');toggle.type='button';toggle.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>';let satellite=false;const label=()=>{toggle.title=language==='de'?(satellite?'Straßenkarte anzeigen':'Satellitenkarte anzeigen'):(satellite?'Show street map':'Show satellite map');toggle.setAttribute('aria-label',toggle.title);};label();L.DomEvent.disableClickPropagation(toggle);L.DomEvent.on(toggle,'click',()=>{satellite=!satellite;map.removeLayer(satellite?tiles:imagery);(satellite?imagery:tiles).addTo(map);label();});return toggle;};control.addTo(map);
+    const dummy=node('button');dummy.innerHTML='<svg viewBox="0 0 24 24"></svg>';installHistoricalFinds(L,map,dummy,()=>language,()=>{},()=>[],true);
   }
   if (communityEnabled) {maps[key].publicSites = L.layerGroup().addTo(map);maps[key].reportedHabitats=L.layerGroup().addTo(map);}
   maps[key].confirmedSites = L.layerGroup().addTo(map);
