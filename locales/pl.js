@@ -1216,6 +1216,7 @@ export default {
   "journal.option.mixed": "Las mieszany",
   "journal.option.edge": "Skraj lasu",
   "journal.option.path": "Skraj ścieżki",
+  "journal.option.coniferous": "Las iglasty",
   "journal.option.gravel": "Ścieżka z wapiennym żwirem",
   "journal.option.birch": "Drzewostan brzozowy",
   "journal.option.poplar": "Drzewostan topolowy",
