@@ -44,7 +44,7 @@ const seasonalIndicators = new Set(['apple', 'sloe', 'pear', 'stoneFruit', 'dand
 
 export function speciesForFilter(filter) {
   if (filter === 'all') return species;
-  if (filter === 'plants') return [];
+  if (filter === 'plants') return [...new Map(indicatorGroups.flatMap(group => speciesForFilter(group)).map(row => [row[1], row])).values()];
   if (filter === 'trees') return species.filter(([category,id]) => category === 'trees' || id === 'apple');
   if (!indicatorGroups.includes(filter)) return species.filter(([category]) => category === filter);
   return species.filter(([category, id]) => {
