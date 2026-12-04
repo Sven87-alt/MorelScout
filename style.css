@@ -1308,3 +1308,51 @@ body>footer>details>summary::-webkit-details-marker{display:none}
 body>footer>details>summary:before{content:'';width:18px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%202%209%204v6c0%205-9%2010-9%2010S3%2017%203%2012V6Z%22%2F%3E%3Cpath%20d%3D%22m8%2012%203%203%205-6%22%2F%3E%3C%2Fsvg%3E")}
 body>footer>#legal-contact>summary:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23edc563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%2220%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22m2%206%2010%208L22%206%22%2F%3E%3C%2Fsvg%3E")}
 body>footer button.footer-feedback{display:inline-block;background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:2px;padding:4px 6px!important;font-size:10px!important;color:#b4c6b8!important;min-height:28px!important}
+
+
+/* Approved community, knowledge and lexicon layout */
+#forum-beta{padding:0;background:transparent;border:0;box-shadow:none}
+#forum-beta .forum-hero,#wissen .knowledge-hero,#arten .lexicon-hero{height:auto!important;min-height:120px!important;padding:16px!important;background-position:center right}
+#forum-beta .forum-hero{background-image:linear-gradient(90deg,#062217f5,#06221790 55%,#06221710),url('assets/woodland-morels.webp')}
+#wissen .knowledge-hero{background-image:linear-gradient(90deg,#062217f5,#06221790 55%,#06221710),url('assets/woodland-habitats.webp')}
+#arten .lexicon-hero{background-image:linear-gradient(90deg,#062217f5,#06221790 55%,#06221710),url('assets/woodland-field.webp')}
+#forum-beta .forum-hero .forum-heading,#wissen .knowledge-hero h1,#arten .lexicon-hero h1{font-size:clamp(25px,6.6vw,36px);line-height:1.15}
+#forum-beta .forum-heading span{color:#edc563}
+#forum-beta .forum-heading{color:#f5f4e8!important}
+#forum-beta .forum-hero .forum-tagline,#wissen .knowledge-hero p,#arten .lexicon-hero p{font-size:14px;max-width:76%}
+#forum-beta .forum-filters{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px!important;padding:12px;border:1px solid #718b60;border-radius:14px;background:#08271a;align-items:start!important}
+#forum-beta .forum-region{display:contents!important}
+#forum-beta .forum-region:before{display:none}
+#forum-beta .forum-region>div:first-child{grid-column:1;grid-row:1;font-size:16px!important;margin:0!important}
+#forum-beta .forum-region>small{grid-column:1;font-size:12px;text-align:left;color:#c5d3c4}
+#forum-beta .forum-region>details{grid-column:1;font-size:13px}
+#forum-beta .forum-region>select{grid-column:2;grid-row:2;font-size:14px;min-height:40px;width:100%;border-radius:10px}
+#forum-beta .forum-filters:has(.forum-region):before{content:'Suchradius';grid-column:2;grid-row:1;color:#edc563;font-weight:700;font-size:14px}
+html[lang^="en"] #forum-beta .forum-filters:has(.forum-region):before{content:'Search radius'}
+html[lang^="fr"] #forum-beta .forum-filters:has(.forum-region):before{content:'Rayon de recherche'}
+#forum-beta .forum-scopes{grid-column:2;grid-row:3 / span 2;align-self:start;flex-wrap:wrap}
+#forum-beta .forum-filters:not(:has(.forum-region)) .forum-scopes{grid-column:1/-1;grid-row:auto}
+#forum-beta .forum-scopes button{border-radius:20px;font-size:12px;min-height:36px}
+#forum-beta .forum-scopes button[aria-pressed=true]{background:#edc563;color:#10271b}
+#forum-beta .forum-categories button{min-height:68px;border-radius:12px}
+#forum-beta .forum-category-copy strong{font-size:16px}
+#forum-beta .forum-category-copy small{font-size:12px}
+#forum-beta .forum-personal-profile{padding:10px 12px}
+#wissen #knowledge-contents{display:grid;grid-template-columns:1fr;gap:7px}
+#wissen #knowledge-contents a{display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:12px;min-height:76px;padding:8px 26px 8px 8px;background:#08271a;overflow:hidden}
+#wissen #knowledge-contents a:before{content:'';grid-row:1/3;grid-column:1;width:100%;height:62px;border-radius:9px;background:var(--chapter-photo) center/cover}
+#wissen #knowledge-contents a strong{grid-column:2;color:#f5f4e8;font-size:16px;line-height:1.2}
+#wissen #knowledge-contents a small{grid-column:2;font-size:13px;line-height:1.3}
+#wissen #knowledge-contents a:after{top:50%;bottom:auto;transform:translateY(-50%)}
+#arten .woodland-species-cover img{width:26%;height:76px;max-width:150px;object-fit:cover}
+#arten .woodland-species-caption strong{font-size:17px;line-height:1.2}
+#arten .woodland-species-caption em{font-size:13px}
+#arten .lexicon-safety summary{font-size:14px}
+#arten #filters button{font-size:13px}
+body>footer{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px}
+body>footer>p:first-child{flex-basis:100%;margin:0}
+body>footer .legal-footer-links{flex-basis:100%;margin:4px 0;justify-content:space-between}
+body>footer>details{margin:0;flex:0 1 auto}
+body>footer>details[open]{flex-basis:100%}
+body>footer button.footer-feedback{margin:0!important;padding:3px 0!important;min-height:24px!important;font-size:11px!important}
+@media(max-width:360px){#forum-beta .forum-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px}#wissen #knowledge-contents a{grid-template-columns:70px minmax(0,1fr)}}
