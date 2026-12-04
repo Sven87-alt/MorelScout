@@ -1361,7 +1361,7 @@ body>footer button.footer-feedback{margin:0!important;padding:3px 0!important;mi
 
 
 /* Journal visual alignment only: retain archive structure and all controls. */
-#fundbuch .journal-new-hero{height:auto!important;min-height:120px!important;padding:16px 52px 16px 16px!important;background-image:linear-gradient(90deg,#062217f5,#06221790 55%,#06221710),url('assets/woodland-terrain.webp');background-position:center right}
+#fundbuch .journal-new-hero{height:120px!important;min-height:120px!important;width:100%!important;max-width:none!important;align-self:stretch;margin-inline:0!important;padding:16px 52px 16px 16px!important;background-image:linear-gradient(90deg,#062217f5,#06221790 55%,#06221710),url('assets/woodland-terrain.webp');background-position:center right}
 #fundbuch .journal-new-hero h1,#fundbuch .journal-new-hero h1 span:not(.journal-hero-morel){font-size:clamp(25px,6.6vw,36px);line-height:1.15}
 #fundbuch .journal-new-hero #journal-new-subtitle{font-size:14px;max-width:100%}
 #fundbuch .journal-prototype-stats{box-sizing:border-box;background:#08271a;border:1px solid #718b60;border-radius:14px;padding:14px;gap:12px;margin:12px 0}
