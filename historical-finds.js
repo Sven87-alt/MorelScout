@@ -263,7 +263,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       for(const items of displayGroups){
         if(zoom>=15){items.forEach(item=>{if(!item.external)draw(item);});continue;}
         for(const item of items){if(item.external){const m=item.external;hiddenMarkers.set(m,m.options.opacity??1);m.setOpacity(0);if(m._icon)m._icon.style.pointerEvents='none';}} const center=[items.reduce((a,x)=>a+x.p[0],0)/items.length,items.reduce((a,x)=>a+x.p[1],0)/items.length];
-        const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,42],iconAnchor:[21,21]});
+        const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>{if(map.getZoom()<15)map.setView(center,Math.min(15,map.getZoom()+2));});
       }
       for(const cell of regionalCells.values()){
