@@ -1115,3 +1115,18 @@ main:has(> .founder-card:target) + footer { display: none; }
 #entry-form .journal-visibility-copy small{color:#b4c6b8;font-size:.82rem;font-weight:400}
 #entry-form .journal-visibility label input{width:20px;height:20px;accent-color:#e5c373;margin:0}
 #entry-form .actions>button:not([type]),#entry-form .actions>button[type=submit]{min-height:48px;font-size:1rem}
+
+#fundbuch #entries .archive-species>summary{grid-template-columns:42px minmax(0,1fr) 16px;align-items:center}
+#fundbuch #entries .archive-species>summary:before{grid-column:3;grid-row:1/3;justify-self:end}
+#fundbuch #entries .archive-art-icon{width:38px;height:44px;grid-column:1;grid-row:1/3}
+#fundbuch #entries .archive-species .archive-name{grid-column:2;grid-row:1}
+#fundbuch #entries .archive-species .archive-meta{grid-column:2;grid-row:2}
+#fundbuch .journal-new-hero #journal-preview-open:after{content:none}
+@media(min-width:900px){
+#fundbuch{width:100%;max-width:1100px;margin-inline:auto;box-sizing:border-box}
+#fundbuch>.dashboard{display:block;width:100%;max-width:none}
+#fundbuch .journal-new-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#fundbuch #entries{width:100%;max-width:none}
+#fundbuch #entry-form.journal-refined-form{width:100%;max-width:850px;margin-inline:auto}
+#fundbuch .journal-view-tabs{width:100%;box-sizing:border-box}
+}
