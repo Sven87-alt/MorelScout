@@ -232,8 +232,8 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
           if(accuracy.value!=='all'&&(r.region||u>Number(accuracy.value)))continue;
           seen.add(String(r.gbifId));
           count++;
-          if(r.region)addRegion(...point,r.region[2],r.group);
-          else records.push({r,g:r.group,u,limited:false,p:point});
+          if(r.region)addRegion(...point,r.region[2],displayGroup);
+          else records.push({r,g:displayGroup,u,limited:false,p:point});
         }
       }catch(error){failed++;console.warn('GBIF iNaturalist import unavailable',error);}
       function draw(record){
