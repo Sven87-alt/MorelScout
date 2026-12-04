@@ -1195,7 +1195,10 @@ function renderSpecies(filter = lexiconFilter) {
   }
 
   const choices=speciesForFilter(filter);
+  const awaitingIndicatorGroup = filter === 'plants';
   $('lexicon-count').textContent=choices.length+' '+(t('ui.app.species'));
+  $('species').hidden=awaitingIndicatorGroup;
+  if(awaitingIndicatorGroup){$('species').replaceChildren();return;}
   $('species').replaceChildren(...choices
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
