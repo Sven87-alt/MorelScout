@@ -658,11 +658,12 @@ function renderHabitatTargets() {
   const targets = readTargets();
   $('habitat-targets').replaceChildren(...targets.map(target => {
     const row = node('div','','habitat-target-row');
-    row.append(button(target.label,() => setPoint(target.point,{label:target.label})),
+    row.append(button(target.label,() => {setPoint(target.point,{label:target.label});location.hash='#radar';},'secondary home-target-open'),
       button(t('habitat.targetDelete'),() => writeTargets(readTargets().filter(item => item.id !== target.id))));
     return row;
   }));
   if (!targets.length) $('habitat-targets').append(node('p',t('habitat.targetsEmpty')));
+  $('habitat-targets').append(button('+ '+t('radar.selectPoint'),()=>{location.hash='#radar';},'secondary home-target-add'));
 }
 
 async function showHabitat(item,trigger) {
