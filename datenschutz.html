@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Datenschutzerklärung für MorelScout mit Informationen zur Datenverarbeitung und zum Antrag auf Konto- und Datenlöschung.">
+  <title>Datenschutzerklärung · MorelScout</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="legal-page">
+<main class="legal-document">
+  <a class="legal-back" href="./#start">← Zurück zu MorelScout</a>
+  <header>
+    <h1>Datenschutzerklärung für MorelScout</h1>
+    <p>Stand: <time datetime="2026-12-05">5. Dezember 2026</time>. Diese Erklärung beschreibt die geprüfte Web- und PWA-Version von MorelScout einschließlich ihres derzeitigen Backends. Die offenen Prüfpunkte für die Android-Veröffentlichung stehen am Ende.</p>
+  </header>
+  <nav aria-label="Inhaltsverzeichnis">
+    <ul class="legal-contents">
+      <li><a href="#verantwortlicher">Verantwortlicher</a></li>
+      <li><a href="#konto">Konto und Anmeldung</a></li>
+      <li><a href="#standort">Standort und GPS</a></li>
+      <li><a href="#fundbuch">Privates Fundbuch</a></li>
+      <li><a href="#community">Öffentliche Meldungen und Community</a></li>
+      <li><a href="#kontakt-feedback">Kontakt und Feedback</a></li>
+      <li><a href="#dienste">Externe Dienste und Drittlandübermittlungen</a></li>
+      <li><a href="#endspeicher">Lokale Speicherung</a></li>
+      <li><a href="#kontoloeschung">Kontolöschung beantragen</a></li>
+      <li><a href="#rechte">Deine Rechte</a></li>
+    </ul>
+  </nav>
+
+  <section id="verantwortlicher">
+    <h2>1. Verantwortlicher und Kontakt</h2>
+    <address>Sven Eberhardt · MorelScout<br>Franz-von-Sickingen-Straße 91<br>75038 Oberderdingen<br>Deutschland</address>
+    <p>Für Datenschutzanfragen und Anträge auf Konto- oder Datenlöschung erreichst du uns unter <a href="mailto:morelscout@gmx.de">morelscout@gmx.de</a>.</p>
+  </section>
+
+  <section id="hosting">
+    <h2>2. Aufruf der App und dieser Erklärung</h2>
+    <p>MorelScout und diese Seite werden über GitHub Pages bereitgestellt. Beim Abruf erhält GitHub Verbindungsdaten wie die IP-Adresse und Informationen zur HTTP-Anfrage. GitHub protokolliert nach eigener Dokumentation die IP-Adresse zur Sicherheit auch bei Besuchen ohne GitHub-Konto. Die Bereitstellung sowie der Schutz vor Störungen und Missbrauch liegen in unserem berechtigten Interesse nach Art. 6 Abs. 1 Buchst. f DSGVO. Eine projektspezifische Aufbewahrungsfrist für GitHub-Zugriffsprotokolle ist nicht bestätigt. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutz bei GitHub</a></p>
+  </section>
+
+  <section id="konto">
+    <h2>3. Benutzerkonto, Anmeldung und Profil</h2>
+    <p>Radar, Artenführer, Wissensbereich und das Lesen öffentlicher Foreninhalte sind ohne Konto zugänglich. Für das private Fundbuch, eigene Forenbeiträge und weitere kontogebundene Funktionen ist ein Konto erforderlich. Zur Registrierung übergibt die App Benutzername, E-Mail-Adresse und Passwort über HTTPS an Supabase Auth. Supabase verarbeitet das Passwort für die Authentifizierung und speichert einen Passwort-Hash. Beim Konto fallen außerdem eine interne Benutzer-ID, Zeitpunkte und Status von Registrierung, Bestätigung und Anmeldung sowie Sitzungs- und Aktualisierungstoken an. Die E-Mail-Adresse dient auch der Bestätigung der Registrierung. Die App speichert die Benutzer-ID und das Aktualisierungstoken im Browser und entfernt diese lokalen Anmeldedaten bei der Abmeldung.</p>
+    <p>Für das Profil werden Benutzername, ausgewählter Avatar und Erstellungsdatum gespeichert. Ein ausgewähltes eigenes Profilfoto wird vor dem Upload verkleinert und im privaten Supabase-Speicher für Avatare gespeichert. Im öffentlichen Forum können Benutzername, Standardavatar, Moderationskennzeichnung und ausgewählte Profilabzeichen erscheinen. E-Mail-Adresse und Passwort gehören nicht zur öffentlichen Profilanzeige.</p>
+    <p>Rechtsgrundlage für das Konto, die Sitzungsverwaltung, das Profil und die angeforderten Kontofunktionen ist Art. 6 Abs. 1 Buchst. b DSGVO. Sicherheits- und Missbrauchsprüfungen, die über die eigentliche Kontobereitstellung hinausgehen, dienen unserem berechtigten Interesse an einem geschützten Dienst (Art. 6 Abs. 1 Buchst. f DSGVO). Die Kontodaten und Profile dienen der Kontoführung bis zur Löschung. Eine automatische Löschfrist für inaktive oder unbestätigte Konten und die konkrete Aufbewahrung von Authentifizierungsprotokollen sind nicht bestätigt.</p>
+  </section>
+
+  <section id="standort">
+    <h2>4. Standortdaten und GPS</h2>
+    <p>Du kannst den Such- oder Fundpunkt auf der Karte setzen oder teils über Suche oder Koordinaten eingeben. Wenn du GPS verwendest, erhält die App vom Browser beziehungsweise Betriebssystem Breiten- und Längengrad und je nach Funktion Informationen zur Genauigkeit. Eine gespeicherte Freigabe kann beim nächsten Start eine einmalige Standortabfrage auslösen. Auch beim Öffnen der Community-Ansicht wird der Standort für die regionale Zuordnung einmalig angefragt. Die Geräte- beziehungsweise Browserberechtigung bleibt dafür erforderlich. Im geprüften Webcode gibt es keine fortlaufende GPS-Verfolgung im Hintergrund.</p>
+    <p>Der Standort dient zur Kartenpositionierung, zur Anzeige regionaler Inhalte, für Entfernungen und zur Erfassung eines Fundorts. Ein gewählter Suchpunkt kann im Browser erhalten bleiben. Beim Speichern eines privaten Fundes können genaue Koordinaten, die Art der Standortbestimmung, der Erfassungszeitpunkt und die GPS-Genauigkeit Teil des Eintrags sein. Karten-, Umwelt- und Regionalabfragen können den Suchpunkt, den Kartenausschnitt oder den abgerufenen Standort an die unten genannten Dienste übermitteln.</p>
+    <p>Die freiwillige GPS-Nutzung stützen wir auf Art. 6 Abs. 1 Buchst. a DSGVO. Du kannst die Erlaubnis in den Website- oder App-Berechtigungen des Browsers beziehungsweise Geräts entziehen. Damit wird ein weiterer GPS-Zugriff unterbunden. Bereits gespeicherte Fund- oder Suchpunkte kannst du gesondert entfernen. Die weiterhin mögliche manuelle Standortangabe verarbeitet MorelScout zur Bereitstellung der von dir angeforderten Funktion nach Art. 6 Abs. 1 Buchst. b DSGVO, soweit sie dafür erforderlich ist.</p>
+  </section>
+
+  <section id="fundbuch">
+    <h2>5. Privates Fundbuch, Fotos und Exporte</h2>
+    <p>Ein privater Eintrag kann Funddatum, Art, Anzahl, genaue Koordinaten, Standortherkunft und GPS-Genauigkeit, Habitat, Pflanzen, Beobachtungen, Notizen, Fotos und abgeleitete Wetter- und Bodendaten enthalten. Das Fundbuch speichert Einträge dem Konto zugeordnet im Browser und synchronisiert sie bei bestehender Anmeldung und Verbindung mit Supabase. Die Synchronisierung kann auch Fotos und genaue Fundorte umfassen. Bereits vorhandene lokale Einträge können dabei übernommen werden. Der Zugriff auf serverseitige private Einträge ist auf das zugeordnete Konto beschränkt. Die Speicherung und Synchronisierung veröffentlicht den Eintrag nicht.</p>
+    <p>Beim Speichern können Fundwetterwerte automatisch ergänzt werden. Open-Meteo erhält für diese Abfrage die auf zwei Dezimalstellen gerundeten Fundkoordinaten, das Funddatum und den dazugehörigen Abfragezeitraum. Notizen und Fotos werden dafür nicht an den Wetterdienst übermittelt. Rechtsgrundlage für Fundbuch und die dazugehörigen Funktionen ist Art. 6 Abs. 1 Buchst. b DSGVO.</p>
+    <p>Du kannst Einträge bearbeiten, löschen und als Datei exportieren. Exportdateien können genaue Fundorte, Freitext und Fotos enthalten und liegen anschließend in deiner eigenen Verfügung. Bei einem synchronisierten Löschvorgang wird der serverseitige Eintragsinhalt entfernt und eine dem Konto zugeordnete Löschmarkierung mit der Eintrags-ID gespeichert, damit ältere Kopien den Eintrag nicht wiederherstellen. Offline kann die Übermittlung einer Löschung ausstehen. Eine gesonderte Löschfrist für diese Markierungen bei fortbestehendem Konto ist nicht bestätigt.</p>
+  </section>
+
+  <section id="community">
+    <h2>6. Öffentliche Fund- und Habitatmeldungen, Forum und Abzeichen</h2>
+    <ul>
+      <li><strong>Öffentliche Fundmeldung:</strong> Bei einer ausdrücklich ausgelösten Veröffentlichung übermittelt die App an Supabase die Artgruppe, eine Rasterzelle von 0,1° Breite und Länge, das Funddatum und eine Meldungsreferenz. Die Meldung wird serverseitig einer Konto-ID zugeordnet. Die öffentliche Karte zeigt Artgruppe, Raster und Fundjahr. Private Notizen, Fotos und genaue Koordinaten werden für diese öffentliche Fundmeldung nicht übermittelt.</li>
+      <li><strong>Habitatmeldung:</strong> Als eigene Funktion können Standort, Datum, Habitattypen, vermutete Artgruppen und freiwillige Beobachtungen übermittelt werden. Der öffentliche Kartenfeed kann Habitattypen, Artgruppen und Koordinaten mit vier Dezimalstellen ausgeben. Das ist erheblich genauer als das Raster für öffentliche Fundmeldungen. Freie Beobachtungsnotizen sind in diesem Feed nicht enthalten.</li>
+      <li><strong>Forum und Erfahrungsaustausch:</strong> Beiträge und Antworten können Titel, Text, Konto-ID, Anzeigenamen, Zeit, Fotos sowie eine Region mit gerundetem Bezugspunkt und freiwillige Angaben zu einem Fund umfassen. Veröffentlichte Beiträge, Antworten und zugehörige Forenbilder sind öffentlich abrufbar. Auf älteren Community-Datensätzen können ebenfalls Fotos und Freitext stehen. Öffentliche Inhalte können von Dritten weiterverbreitet oder gespeichert werden. Veröffentliche nur Inhalte, für die du die erforderlichen Rechte hast.</li>
+      <li><strong>Interaktionen, Regionen und Moderation:</strong> Reaktionen, Meldungen mit Begründung, Regionalzuordnungen und ausgewählte Abzeichen können mit dem Konto gespeichert werden. Bei der Standortzuordnung im Forum können GPS-Koordinaten an Supabase für die Ermittlung der Landschaftsregion übermittelt werden. Moderation und Betreiber verarbeiten die erforderlichen Informationen zur Bearbeitung von Meldungen und zum Schutz der Community.</li>
+    </ul>
+    <p>Art. 6 Abs. 1 Buchst. b DSGVO ist die Grundlage für die Bereitstellung der von dir ausdrücklich genutzten Veröffentlichungs- und Community-Funktionen. Die Moderation, Missbrauchsabwehr und Sicherung eines verlässlichen Gemeinschaftsdienstes stützen sich auf Art. 6 Abs. 1 Buchst. f DSGVO. Für Berichtigung oder Entfernung öffentlicher Kartenmeldungen wende dich an den Datenschutzkontakt. Im Forum können eigene Beiträge in der App gelöscht werden. Die Vollständigkeit der Entfernung verknüpfter Dateien und anderer Kopien ist gesondert zu prüfen.</p>
+    <p>Die Karten zeigen auch historische, aus GBIF, iNaturalist und weiteren Quellen übernommene Beobachtungen. Die Datensätze können Art, Standort, Datum, Genauigkeit, Herkunft, Lizenz und öffentlich bereitgestellte Angaben zu Beobachtenden oder Rechteinhabern enthalten. Wir verwenden diese Angaben für Fundnachweise und korrekte Quellen- und Lizenzzuordnung aufgrund unseres berechtigten Interesses nach Art. 6 Abs. 1 Buchst. f DSGVO. Die Daten stammen aus den jeweiligen Originaldatensätzen, die an den Nachweisen verlinkt sind. <a href="./rechtliches.html#quellen">Quellen und Lizenzen</a></p>
+  </section>
+
+  <section id="kontakt-feedback">
+    <h2>7. Kontakt und Beta-Feedback</h2>
+    <p>Das Kontaktformular bereitet eine E-Mail in deinem E-Mail-Programm vor. Erst wenn du sie dort sendest, werden Absenderadresse, gegebenenfalls Name, Betreff, Inhalt und technische E-Mail-Daten über deinen Anbieter an unser GMX-Postfach übermittelt. Anfragen bearbeiten wir je nach Inhalt zur Vertragsanbahnung oder Vertragserfüllung (Art. 6 Abs. 1 Buchst. b), aufgrund gesetzlicher Pflichten (Buchst. c) oder in unserem berechtigten Interesse, Anfragen zu beantworten und den Vorgang nachzuvollziehen (Buchst. f DSGVO).</p>
+    <p>Beim Beta-Feedback speichert Supabase Kategorie, Bereich, Nachricht, App-Version, Browserkennung, Zeitpunkt, Bearbeitungsstatus und gegebenenfalls einen Screenshot sowie bei erkannter Anmeldung die Konto-ID. Das Feedbackformular nutzt Cloudflare Turnstile gegen automatisierten Missbrauch. Cloudflare kann dabei insbesondere IP-Adresse, Browser- und weitere technische Signale verarbeiten. Der Prüfwert wird serverseitig gegenüber Cloudflare validiert. Wenn für die Benachrichtigung Resend konfiguriert ist, kann der Dienst eine E-Mail an den Betreiber mit Kategorie, Bereich und der Information über das Vorhandensein eines Screenshots versenden. Nachrichtentext und Screenshot gehören nicht zu dieser Benachrichtigung. Rechtsgrundlage für Feedbackbearbeitung und Missbrauchsschutz ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser Interesse ist die Bearbeitung von Fehlern, die Verbesserung der App und der Schutz des Formulars.</p>
+    <p><a href="https://www.gmx.net/datenschutz/">Datenschutz bei GMX</a> · <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">Datenschutz bei Cloudflare Turnstile</a> · <a href="https://resend.com/legal/privacy-policy">Datenschutz bei Resend</a></p>
+  </section>
+
+  <section id="dienste">
+    <h2>8. Karten, Wetter, Geodaten und weitere Empfänger</h2>
+    <p>Browseranfragen an externe Dienste geben technisch die IP-Adresse und Anfrageinformationen weiter. Welche zusätzlichen Daten ein Anbieter erhält, hängt von der jeweiligen Funktion ab:</p>
+    <ul>
+      <li><strong>OpenStreetMap Foundation:</strong> Kartenkacheln nach Kartenausschnitt und Zoomstufe sowie Ortssuche über Nominatim mit dem eingegebenen Ortsnamen oder der Postleitzahl. <a href="https://osmfoundation.org/wiki/Privacy_Policy">Datenschutzhinweise</a></li>
+      <li><strong>Esri World Imagery:</strong> Satellitenbildkacheln nach Kartenausschnitt und Zoomstufe. <a href="https://www.esri.com/en-us/privacy/privacy-statements/privacy-statement">Datenschutzhinweise</a></li>
+      <li><strong>Overpass API und Private.coffee Overpass:</strong> Geografischer Suchbereich und Abfrageparameter zur Ermittlung von Habitat- und Kartenobjekten. Der zweite Dienst kann bei Ausfall oder unvollständiger Antwort des ersten genutzt werden. <a href="https://overpass-api.de/">Overpass API</a> · <a href="https://overpass.private.coffee/">Private.coffee Overpass</a></li>
+      <li><strong>Open-Meteo und ISRIC SoilGrids:</strong> Standortkoordinaten und funktionsabhängig Datumsbereich, benachbarte Geländepunkte sowie Wetter-, Höhen- oder Bodenparameter. Für das gespeicherte Fundwetter gilt die oben beschriebene Rundung. <a href="https://open-meteo.com/en/terms">Open-Meteo</a> · <a href="https://soilgrids.org/">SoilGrids</a></li>
+      <li><strong>Google Maps:</strong> Beim Öffnen eines Wegbeschreibungslinks wird das Ziel an Google übergeben. Je nach Link kann das Ziel eine genaue Koordinate sein. Google kann anschließend weitere Daten nach seinen eigenen Bedingungen verarbeiten. <a href="https://policies.google.com/privacy?hl=de">Datenschutz bei Google</a></li>
+    </ul>
+    <p>Für die Bereitstellung dieser Karten-, Such-, Wetter-, Gelände- und Navigationsfunktionen ist Art. 6 Abs. 1 Buchst. b DSGVO maßgeblich, soweit die Verarbeitung für die angeforderte Funktion erforderlich ist. Die freiwillige GPS-Abfrage selbst beruht auf deiner Einwilligung. Die standortbezogene Kartenanzeige kann beim Öffnen der entsprechenden Ansicht automatisch externe Anfragen auslösen. Externe Links zu Quellen, Bildern und Fachliteratur öffnen die jeweiligen fremden Angebote.</p>
+    <p><strong>Supabase und Drittlandübermittlungen:</strong> Supabase stellt Authentifizierung, Datenbank, Dateispeicher und Serverfunktionen bereit. Die primäre Region des Projekts ist Irland (EU). Bei internationalen Diensten, insbesondere GitHub, Supabase, Esri, Google, Cloudflare und gegebenenfalls Resend, kommen Verarbeitungen oder Zugriffe außerhalb des EWR, unter anderem in den USA, in Betracht. Ein EU-Datenbankstandort schließt solche Zugriffe bei Support, Unterauftragnehmern oder Edge-Diensten nicht aus. Drittlandübermittlungen benötigen die Voraussetzungen der Art. 44 ff. DSGVO. Je nach Empfänger und Verarbeitung kommen ein anwendbarer Angemessenheitsbeschluss oder geeignete Garantien wie EU-Standardvertragsklauseln in Betracht. Die tatsächlich anwendbaren Garantien, Rollen und Unterauftragnehmer sind je Dienst noch zu bestätigen. Angaben und verfügbare Nachweise kannst du beim Datenschutzkontakt anfordern. <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq">Supabase zu Datenstandort und Übermittlungen</a></p>
+  </section>
+
+  <section id="endspeicher">
+    <h2>9. Lokale Daten, Service Worker und Speicherdauer</h2>
+    <p>Im Browser speichert MorelScout unter anderem die gewählte Sprache, Suchpunkt, Kartenausschnitt und Suchradius, private Suchziele, regionale Zuordnungen, gegebenenfalls die GPS-Freigabe, Anmeldedaten für die Sitzung sowie das kontogebundene lokale Fundbuch und ausstehende Synchronisierungsvorgänge. Der Service Worker hält App-Dateien, Bilder und weitere öffentliche Ressourcen für eine schnellere und teilweise offline mögliche Nutzung im Cache. Neue Cache-Versionen ersetzen ältere App-Caches. Konto- und Fundbuchanfragen an Supabase verwenden HTTPS und werden über die Anwendungsdatenbank synchronisiert, nicht über den öffentlichen App-Cache.</p>
+    <p>§ 25 Abs. 2 Nr. 2 TDDDG ist auf Speicherzugriffe anwendbar, soweit sie unbedingt erforderlich sind, um eine ausdrücklich gewünschte Funktion wie Anmeldung, lokales Fundbuch oder eine gewählte Einstellung bereitzustellen. Im Übrigen ist für den Zugriff auf oder die Speicherung von Informationen im Endgerät grundsätzlich eine Einwilligung nach § 25 Abs. 1 TDDDG erforderlich. Die DSGVO-Grundlagen für eine anschließende Verarbeitung personenbezogener Daten sind in den jeweiligen Abschnitten genannt. Die genaue Zuordnung von automatisch angelegten Caches und Turnstile-Zugriffen ist vor dem Play-Start zu verifizieren. <a href="https://www.gesetze-im-internet.de/ttdsg/__25.html">§ 25 TDDDG</a></p>
+    <p>Lokale Daten bleiben grundsätzlich bis zur Änderung oder Löschung in der App, bis zur Entfernung der Website-Daten oder bis zur Bereinigung durch den Browser gespeichert. Beim Löschen sämtlicher Website-Daten können noch nicht synchronisierte Einträge verloren gehen. Exportdateien musst du auf den Geräten oder Speicherdiensten löschen, auf denen du sie abgelegt hast.</p>
+    <p>Für serverseitige Daten ist die Erforderlichkeit für den jeweiligen Zweck maßgeblich. Öffentliche Inhalte und Moderationsdaten werden nach ihren jeweiligen Zwecken beurteilt. Kontakt- und Feedbackdaten dienen der Bearbeitung des Vorgangs. Wenn eine gesetzliche Aufbewahrungspflicht oder die erforderliche Sicherung von Rechtsansprüchen einer Löschung entgegensteht, richtet sich die weitere Aufbewahrung nach dieser Pflicht oder diesem Bedarf (Art. 6 Abs. 1 Buchst. c beziehungsweise f DSGVO). Konkrete operative Fristen für öffentliche Inhalte, Moderation und Feedback sowie Löschzyklen für Serverprotokolle, Dateikopien, E-Mails und Backups konnten für die laufende Konfiguration nicht durchgehend bestätigt werden. Es werden daher keine festen Fristen versprochen.</p>
+  </section>
+
+  <section id="kontoloeschung">
+    <h2>10. MorelScout-Konto und zugehörige Daten löschen lassen</h2>
+    <p><strong><a href="mailto:morelscout@gmx.de?subject=MorelScout%20%E2%80%93%20Konto%20und%20Daten%20l%C3%B6schen">Löschung des MorelScout-Kontos und der zugehörigen Daten per E-Mail beantragen</a>.</strong> Der Antrag ist ohne Anmeldung möglich. Sende die Nachricht möglichst von der beim Konto hinterlegten E-Mail-Adresse, damit wir das Konto zuordnen können. Sende kein Passwort und keine Fundkoordinaten. Falls die Zuordnung unklar ist, können wir zur Identitätsprüfung nachfragen.</p>
+    <p><strong>In der App:</strong> Öffne „Profil“, dann „Datenschutz &amp; Daten“ und wähle „Kontolöschung beantragen“. Der Link führt zu diesem Abschnitt. <strong>Außerhalb der App:</strong> Öffne diese öffentlich erreichbare Seite direkt oder schreibe an <a href="mailto:morelscout@gmx.de">morelscout@gmx.de</a>.</p>
+    <p>Der Antrag wird manuell bearbeitet. Die derzeitige administrative Kontoentfernung löscht den Authentifizierungsdatensatz. Die Datenbank ist so konfiguriert, dass unter anderem verknüpfte private Fundbucheinträge, Profil, Regionalstimmen und kontogebundenes Beta-Feedback mitgelöscht werden. Die vollständige Bereinigung aller öffentlichen Fund- und Habitatmeldungen, Forumseinträge, Abzeichen und gespeicherten Bilddateien wird durch diese Aktion allein nicht nachweislich abgedeckt. Diese Datenbestände sind beim Bearbeiten eines Antrags gesondert zu prüfen und zu löschen, soweit keine gesetzlich zulässige Ausnahme greift. Abmeldung und Kontosperrung löschen ein Konto nicht.</p>
+    <p>Geräteübergreifend gespeicherte Browserkopien, exportierte Dateien und von Dritten bereits kopierte öffentliche Inhalte lassen sich durch die Kontoaktion nicht automatisch entfernen. Entferne bei Bedarf lokale Website-Daten und Exportdateien auf den betroffenen Geräten. Du kannst auch die Löschung einzelner personenbezogener Daten ohne Kontolöschung verlangen.</p>
+  </section>
+
+  <section id="rechte">
+    <h2>11. Deine Datenschutzrechte</h2>
+    <p>Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18) und, unter den gesetzlichen Voraussetzungen, Datenübertragbarkeit (Art. 20). Du kannst einer Verarbeitung auf Grundlage berechtigter Interessen aus Gründen deiner besonderen Situation widersprechen (Art. 21 Abs. 1). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Die bisherige Verarbeitung bleibt davon unberührt (Art. 7 Abs. 3). Wir beantworten Anträge grundsätzlich innerhalb eines Monats nach Eingang gemäß Art. 12 Abs. 3 DSGVO. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=de">Datenschutz-Grundverordnung</a></p>
+    <p>Du kannst dich nach Art. 77 DSGVO bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere an deinem gewöhnlichen Aufenthaltsort, Arbeitsplatz oder am Ort des mutmaßlichen Verstoßes. Für den Sitz des Betreibers ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg zuständig, Heilbronner Straße 35, 70191 Stuttgart, <a href="mailto:poststelle@lfdi.bwl.de">poststelle@lfdi.bwl.de</a>. <a href="https://www.baden-wuerttemberg.datenschutz.de/beschwerde/">Beschwerde beim LfDI Baden-Württemberg</a></p>
+    <p>Habitatbewertungen und Abzeichen können rechnerisch erzeugt werden. Der geprüfte Ablauf sieht dafür keine ausschließlich automatisierte Entscheidung mit rechtlicher oder vergleichbar erheblicher Wirkung im Sinne von Art. 22 DSGVO vor. Die Bereitstellung von GPS, Fotos, Feedback und öffentlichen Beiträgen ist freiwillig. Ohne die erforderlichen Kontoangaben sind die kontogebundenen Funktionen nicht nutzbar.</p>
+  </section>
+
+  <section id="pruefpunkte">
+    <h2>12. Offene Prüfpunkte vor der Google-Play-Veröffentlichung</h2>
+    <ul>
+      <li>Die vollständige Konto- und Datenlöschung mit einem eigens angelegten Testkonto verifizieren, einschließlich Sitzungen, öffentlicher Kartenbeiträge, Forum, Profilabzeichen, Storage-Dateien, Löschmarkierungen und Wiederherstellungen aus Backups. Für eventuelle Ausnahmen den Zweck, die Rechtsgrundlage und die Dauer dokumentieren.</li>
+      <li>Fristen und Zuständigkeiten für Konten, Inhalte, Support, Feedback, technische Protokolle, Sicherungskopien und Dateispeicher festlegen oder anhand der aktiven Konfiguration belegen. Den tatsächlich verwendeten E-Mail-Versanddienst für Authentifizierung und eine gegebenenfalls aktive Resend-Anbindung bestätigen.</li>
+      <li>Die Rechtsgrundlagen und Interessenabwägungen, die Einwilligung vor GPS-Zugriff in sämtlichen Einstiegspfaden und die Einordnung von Endgerätezugriffen nach § 25 TDDDG prüfen. Soweit erforderlich, Einwilligung und Widerruf in der App abbilden.</li>
+      <li>Die Verträge, Empfängerrollen, Unterauftragnehmer, Verarbeitungsorte und anwendbaren Übermittlungsgarantien prüfen. Die Pflicht zur Benennung eines Datenschutzbeauftragten und die Angaben zum Android-Paket, seinen Berechtigungen und SDKs sind vor Freigabe zu prüfen.</li>
+      <li>Die Play-Console-Angaben zur Datensicherheit mit dem tatsächlich ausgelieferten Android-Paket, der Standortabfrage und den geprüften Löschabläufen abgleichen. Diese Seite als Datenschutzerklärung und den Abschnitt „Kontolöschung beantragen“ als externen Antragsweg hinterlegen, sobald die operativen Prüfpunkte geklärt sind. <a href="https://support.google.com/googleplay/android-developer/answer/10144311">Google Play: Nutzerdaten</a> · <a href="https://support.google.com/googleplay/android-developer/answer/13327111">Google Play: Kontolöschung</a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
