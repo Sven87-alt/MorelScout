@@ -1189,3 +1189,9 @@ main:has(> .founder-card:target) + footer { display: none; }
 #fundbuch .journal-new-hero h1 .journal-hero-morel{width:28px;height:28px}
 #fundbuch .journal-new-hero #journal-new-subtitle{display:block;font-size:12px;line-height:1.4;max-width:85%;margin:0;color:#f1f3e8}
 #fundbuch .journal-new-hero:after{content:'';display:block;width:70px;height:3px;background:#e9c35d;margin-top:9px;flex-shrink:0}
+
+/* High contrast radar artwork, retaining existing layer controls. */
+.habitat-symbol svg{width:36px;height:42px;display:block;filter:drop-shadow(0 2px 3px #0008)}
+#habitat-legend .habitat-legend-icon,#habitat-legend .habitat-legend-icon svg{width:32px;height:37px}
+#radar .radar-layer-panel{background:#102d1e;border-color:#789d62;border-radius:14px}
+#radar .history-legend,#radar #habitat-legend{gap:10px}
