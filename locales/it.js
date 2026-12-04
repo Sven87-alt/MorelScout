@@ -1246,6 +1246,7 @@ export default {
   "journal.option.mixed": "Foreste miste",
   "journal.option.edge": "Bordo forestale",
   "journal.option.path": "Bordo tracciato",
+  "journal.option.coniferous": "Bosco di conifere",
   "journal.option.gravel": "Sentiero di ghiaia calcarea",
   "journal.option.birch": "Stand in betulla",
   "journal.option.poplar": "Stand di pioppo",
