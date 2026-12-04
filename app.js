@@ -1779,7 +1779,7 @@ function initObservationForm() {
   const habitat=fields.habitat;
   const habitatLabel=habitat.closest('label');
   const choices=node('div');choices.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
-  const habitatOptions=['orchard','floodplain','deciduous','mixed','edge','path','gravel','birch','poplar','ditch','meadow','garden'];
+  const habitatOptions=['orchard','floodplain','deciduous','mixed','coniferous','edge','path','gravel','birch','poplar','ditch','meadow','garden'];
   const syncHabitat=()=>{const values=habitat.value.split(';').map(v=>v.trim());for(const b of choices.querySelectorAll('button')){const active=values.includes(b.dataset.habitat);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
   for(const id of [...habitatOptions].sort((a,b)=>optionLabel(a).localeCompare(optionLabel(b),locale))){const b=node('button',optionLabel(id));b.type='button';b.dataset.habitat=id;b.style.cssText='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';b.onclick=()=>{const values=habitat.value.split(';').map(v=>v.trim()).filter(Boolean);habitat.value=(values.includes(id)?values.filter(v=>v!==id):[...values,id]).join('; ');habitat.dispatchEvent(new Event('input',{bubbles:true}));};choices.append(b);}
   habitat.before(choices);habitatLabel.after(development);
