@@ -1248,6 +1248,7 @@ export default {
   "journal.option.mixed": "Mischwald",
   "journal.option.edge": "Waldrand",
   "journal.option.path": "Wegrand",
+  "journal.option.coniferous": "Nadelwald",
   "journal.option.gravel": "Kalkschotterweg",
   "journal.option.birch": "Birkenbestand",
   "journal.option.poplar": "Pappelbestand",
