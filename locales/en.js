@@ -1248,6 +1248,7 @@ export default {
   "journal.option.mixed": "Mixed forest",
   "journal.option.edge": "Forest edge",
   "journal.option.path": "Path edge",
+  "journal.option.coniferous": "Coniferous forest",
   "journal.option.gravel": "Limestone gravel path",
   "journal.option.birch": "Birch stand",
   "journal.option.poplar": "Poplar stand",
