@@ -1295,10 +1295,19 @@ function renderEntries() {
   renderJournalSeason(finds);
   
   $('journal-count-finds').textContent = format(finds.length,0);
+  const stats=$('journal-count-finds').closest('dl');if(!stats.classList.contains('journal-prototype-stats')){
+    stats.classList.add('journal-prototype-stats');
+    const primary=$('journal-count-finds').parentElement;primary.prepend(node('span',language==='fr'?'Mes archives':language==='en'?'My find archive':'Mein Fundarchiv','journal-stat-caption'));
+    const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 100 70');chart.setAttribute('aria-hidden','true');chart.classList.add('journal-stat-decoration');const p=document.createElementNS(chart.namespaceURI,'path');p.setAttribute('d','M22 64V48M49 64V34M76 64V16');p.setAttribute('stroke','#bfa466');p.setAttribute('stroke-width','12');p.setAttribute('stroke-linecap','round');chart.append(p);primary.append(chart);
+    const years=node('div');const dd=node('dd','0');dd.id='journal-count-years';years.append(dd,node('dt',language==='fr'?'Années':language==='en'?'Find years':'Fundjahre'));primary.after(years);
+    const hero=document.querySelector('.journal-new-hero');hero.prepend(node('span','M O R E L S C O U T','journal-brand-kicker'));
+  }
+  $('journal-count-years').textContent=format(new Set(finds.map(e=>e.date.slice(0,4))).size,0);
+
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
   $('journal-count-visits').textContent=format(finds.reduce((sum,e)=>sum+e.count,0),0);
-  try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);}catch(error){console.error('Achievement rendering failed',error);}
+  try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);const season=$('journal-season-stats');let shortcuts=season.closest('.journal-shortcuts');if(!shortcuts){shortcuts=node('div','','journal-shortcuts');season.before(shortcuts);shortcuts.append(season,achievementHost);}const seasonTitle=$('journal-season-title');seasonTitle.replaceChildren(node('span',language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison'),node('small',language==='fr'?'Vue annuelle':language==='en'?'Year overview':'Jahresübersicht'));const awardSummary=achievementHost.querySelector('summary');if(awardSummary){const count=awardSummary.textContent.match(/\d+\s*\/\s*\d+/)?.[0]||'';awardSummary.replaceChildren(node('span',language==='fr'?'Réussites':language==='en'?'Achievements':'Erfolge'),node('small',count.replace('/',language==='de'?' von ':' / ')));}}catch(error){console.error('Achievement rendering failed',error);}
   journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),t('ui.app.allSpecies'));
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),t('ui.app.allYears'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),t('ui.app.allMonths'));
