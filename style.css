@@ -1088,3 +1088,30 @@ main:has(> .founder-card:target) + footer { display: none; }
 #fundbuch #entries .archive-species .archive-meta{grid-column:2;font-size:.85rem}
 #fundbuch #entries .archive-entry>summary{font-size:.9rem;min-height:44px}
 #fundbuch #entries .archive-columns{font-size:.8rem}
+
+/* Refined entry view, without changing archive or form data. */
+#fundbuch:has(#entry-form:not([hidden])) :is(.journal-new-stats,.journal-season-stats,#journal-achievements,.journal-achievements){display:none!important}
+#fundbuch:has(#entry-form:not([hidden])) .journal-new-hero p{display:none}
+#fundbuch #entry-form.journal-refined-form{background:transparent;border:0;box-shadow:none;padding:4px 0;margin:0}
+#fundbuch #entry-form.journal-refined-form>h2{display:none}
+#entry-form .journal-photo-tile{border:0;background:#193729;padding:20px 10px;gap:7px}
+#entry-form .journal-photo-circle{display:grid;place-items:center;width:52px;height:52px;background:#284735;border-radius:50%}
+#entry-form .journal-photo-tile strong{font-size:1.1rem}
+#entry-form .journal-location-tile{border:0;background:transparent;padding:14px 2px;margin:4px 0}
+#entry-form .journal-form-section{font-size:1.15rem;border-top:1px solid #405b48;padding-top:16px;margin:8px 0 12px;color:inherit}
+#fundbuch #entry-form.journal-refined-form .journal-date-count>label{border:0;background:transparent;padding:0}
+#fundbuch #entry-form.journal-refined-form .journal-date-count input{font-size:1rem}
+#entry-form .journal-main-picker{margin:14px 0}
+#entry-form .journal-main-picker>span{font-size:1rem;gap:10px;margin-bottom:8px}
+#entry-form .journal-main-picker>span svg{box-sizing:content-box;padding:8px;background:#193729;border-radius:8px}
+#entry-form .journal-main-picker>details{border-color:#405b48!important}
+#entry-form .journal-optional-tile{background:transparent!important;border:0!important;border-top:1px solid #405b48!important;border-bottom:1px solid #405b48!important;border-radius:0!important;padding:16px 0!important;margin:18px 0!important}
+#entry-form .journal-optional-tile>summary strong{font-size:1.1rem}
+#entry-form .journal-optional-tile>summary small{display:block;color:#b4c6b8;font-size:.85rem;font-weight:400;margin:4px 0}
+#entry-form .journal-visibility>span{font-size:1.15rem;font-weight:650;margin-bottom:10px;display:block}
+#entry-form .journal-visibility label{min-height:64px;box-sizing:border-box;cursor:pointer}
+#entry-form .journal-visibility label>svg{flex:none;color:#e5c373}
+#entry-form .journal-visibility-copy{display:grid;flex:1;gap:4px}
+#entry-form .journal-visibility-copy small{color:#b4c6b8;font-size:.82rem;font-weight:400}
+#entry-form .journal-visibility label input{width:20px;height:20px;accent-color:#e5c373;margin:0}
+#entry-form .actions>button:not([type]),#entry-form .actions>button[type=submit]{min-height:48px;font-size:1rem}
