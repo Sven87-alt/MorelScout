@@ -1062,3 +1062,29 @@ main:has(> .founder-card:target) + footer { display: none; }
 #entry-form .journal-optional-tile>summary svg{vertical-align:middle;margin-right:6px}
 #entry-form .journal-visibility label:has(input:checked){border-color:var(--journal-gold)!important;background:#39472a}
 #entry-form .actions>button:not([type]),#entry-form .actions>button[type=submit]{flex:1;background:var(--journal-gold);color:#10271b;font-weight:700}
+
+/* Journal archive layout; existing entry form styling is retained. */
+#fundbuch .journal-new-hero{position:relative;text-align:left;padding-right:58px}
+#fundbuch .journal-new-hero #journal-preview-open{position:absolute;inset:8px 0 auto auto;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#193729;border:1px solid #657a61;border-radius:10px;color:#e5c373;transform:none}
+#fundbuch .journal-preview-frame{display:none}
+#fundbuch .journal-map-card:not(:has(dialog[open])){display:none}
+#fundbuch .journal-new-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#193729;border-radius:14px;padding:16px;margin:12px 0}
+#fundbuch .journal-new-stats>div{border:0;background:transparent;box-shadow:none;padding:4px;text-align:left}
+#fundbuch .journal-new-stats dd{font-size:1.9rem;color:#e5c373;line-height:1.15}
+#fundbuch .journal-new-stats dt{font-size:.85rem}
+#fundbuch .journal-view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#0c2016;border-radius:12px;margin:12px 0}
+#fundbuch .journal-view-tabs button{min-height:44px;padding:8px;border:0;border-radius:8px;background:transparent;color:#b9cbbd;box-shadow:none;font-size:.95rem;font-weight:650}
+#fundbuch .journal-view-tabs button[aria-pressed=true]{background:#e5c373;color:#10271b}
+#fundbuch:has(#entry-form:not([hidden])) :is(.journal-list-heading,#entries,.journal-backup,#journal-show-all){display:none!important}
+#fundbuch .journal-filters[hidden]{display:none!important}
+#fundbuch .journal-filter-toggle{background:transparent;color:#e5c373;border:0;padding:8px}
+#fundbuch #entries[data-archive-ready]{border:0;border-radius:0;overflow:visible}
+#fundbuch #entries .archive-year{border:0;border-bottom:1px solid #405b48;padding:5px 0}
+#fundbuch #entries .archive-year>summary{background:transparent;min-height:52px;font-size:1.5rem;padding:8px 4px}
+#fundbuch #entries .archive-year>summary .archive-meta{font-size:.95rem;color:#e0e9df;font-weight:500}
+#fundbuch #entries .archive-species{background:#193729;border:0;border-radius:10px;margin:5px 0 9px}
+#fundbuch #entries .archive-species>summary{display:grid;grid-template-columns:16px minmax(0,1fr);gap:3px 8px;padding:12px;font-size:1rem}
+#fundbuch #entries .archive-species>summary:before{grid-row:span 2}
+#fundbuch #entries .archive-species .archive-meta{grid-column:2;font-size:.85rem}
+#fundbuch #entries .archive-entry>summary{font-size:.9rem;min-height:44px}
+#fundbuch #entries .archive-columns{font-size:.8rem}
