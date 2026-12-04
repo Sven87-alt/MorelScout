@@ -1246,6 +1246,7 @@ export default {
   "journal.option.mixed": "Zmiešané lesy",
   "journal.option.edge": "Lesný okraj",
   "journal.option.path": "Okraj cesty",
+  "journal.option.coniferous": "Ihličnatý les",
   "journal.option.gravel": "Vápencová štrková cesta",
   "journal.option.birch": "Stojan na brezy",
   "journal.option.poplar": "Poplarový stojan",
