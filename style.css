@@ -1358,3 +1358,26 @@ body>footer button.footer-feedback{margin:0!important;padding:3px 0!important;mi
 @media(max-width:360px){#forum-beta .forum-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px}#wissen #knowledge-contents a{grid-template-columns:70px minmax(0,1fr)}}
 
 #community .community-learning{padding:10px 12px;margin:12px 0;border-radius:12px}#community .community-learning summary{font-size:15px;color:#edc563;font-weight:700;cursor:pointer}#community .community-learning p{font-size:14px;line-height:1.5}body>footer .footer-about{font-size:12px;color:#b4c6b8}body>footer .footer-feedback-row{flex:0 0 100%;display:flex;align-items:center;gap:16px;flex-wrap:wrap}body>footer .footer-feedback-row button.footer-feedback{font-size:11px!important;margin:0!important}
+
+
+/* Journal visual alignment only: retain archive structure and all controls. */
+#fundbuch .journal-new-hero{height:auto!important;min-height:120px!important;padding:16px 52px 16px 16px!important;background-image:linear-gradient(90deg,#062217f5,#06221790 55%,#06221710),url('assets/woodland-terrain.webp');background-position:center right}
+#fundbuch .journal-new-hero h1,#fundbuch .journal-new-hero h1 span:not(.journal-hero-morel){font-size:clamp(25px,6.6vw,36px);line-height:1.15}
+#fundbuch .journal-new-hero #journal-new-subtitle{font-size:14px;max-width:100%}
+#fundbuch .journal-prototype-stats{box-sizing:border-box;background:#08271a;border:1px solid #718b60;border-radius:14px;padding:14px;gap:12px;margin:12px 0}
+#fundbuch .journal-prototype-stats .journal-stat-caption{font-size:13px;text-align:left;color:#c5d3c4}
+#fundbuch .journal-prototype-stats #journal-count-finds{font-size:2.5rem;color:#edc563}
+#fundbuch .journal-prototype-stats dd{font-size:1.5rem}
+#fundbuch .journal-prototype-stats dt{font-size:13px;color:#e1e9dd}
+#fundbuch .journal-prototype-stats .journal-stat-decoration{filter:grayscale(1) sepia(1) saturate(.8);opacity:.65}
+#fundbuch #journal-achievements>details>summary{background:#08271a;border-color:#718b60;border-radius:12px;min-height:52px;padding:10px 12px}
+#fundbuch .journal-view-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%!important;max-width:none;gap:5px;border:1px solid #536c56;border-radius:24px;padding:4px;background:#08271a}
+#fundbuch .journal-view-tabs button{border-radius:20px;min-height:40px;font-size:14px}
+#fundbuch .journal-view-tabs button[aria-pressed=true]{background:#edc563;color:#10271b}
+#fundbuch .journal-list-heading{gap:6px;margin:14px 0 10px}
+#fundbuch .journal-filter-toggle{border:1px solid #536c56;border-radius:10px;min-height:36px;font-size:13px;padding:6px 12px;justify-self:end;width:auto}
+#fundbuch #entries .archive-year>summary{background:#143825;border-color:#718b60;border-radius:12px}
+#fundbuch #entries .archive-species{background:#08271a;border-color:#718b60;border-left-color:#87b956}
+#fundbuch #entries .archive-species .archive-name{font-size:16px}
+#fundbuch #entries .archive-species .archive-meta{font-size:13px}
+#fundbuch #entry-form :is(.journal-photo-tile,.journal-location-tile,.journal-main-picker,.journal-date-count>label){background:#08271a;border-color:#718b60}
