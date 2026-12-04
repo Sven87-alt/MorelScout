@@ -125,13 +125,13 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   status.setAttribute('role','status'); status.style.cssText='display:block;font-size:.8rem;margin:.35rem 0';
   const panel=document.createElement('div'); panel.hidden=true; panel.className='radar-layer-panel'; const heading=document.createElement('h3');heading.className='radar-layer-title';const glyph=document.createElement('i');glyph.innerHTML=button.querySelector('svg').outerHTML;heading.append(glyph,document.createTextNode(translateUi('ui.historical-finds.historicalRecords'))); status.className='radar-layer-count';
   const species=document.createElement('select'), accuracy=document.createElement('select');
-  const groups=[['all','Alle Arten','All species'],['yellow','Speisemorcheln','Yellow morels'],['black','Spitzmorcheln','Black morels'],['half','Käppchenmorchel','Half-free morel'],['bohemica','Böhmische Verpel','Wrinkled thimble-cap'],['conica','Fingerhutverpel','Thimble morel'],['cup','Morchelbecherling','Veined cup'],['other','Weitere Morcheln / unbestimmt','Other / unidentified morels']];
-  groups.splice(-1,0,['verpa','Weitere Verpeln','Other thimble-caps']);
+  const groups=[['all','Alle Arten','All species'],['yellow','Speisemorcheln','Yellow morels'],['black','Spitzmorcheln','Black morels'],['half','Käppchenmorchel','Half-free morel'],['verpa','Verpeln','Thimble-caps'],['cup','Morchelbecherling','Veined cup'],['other','Weitere Morcheln / unbestimmt','Other / unidentified morels']];
+
   const colors={yellow:'#ef2020',black:'#245ce5',half:'#ef2020',bohemica:'#ef2020',conica:'#ef2020',cup:'#ef2020',verpa:'#ef2020',other:'#7965a5'};
   for(const [v,a,b] of groups) species.add(new Option(label(a,b),v));
   for(const [v,a,b] of [['all','Alle Genauigkeiten','All accuracies'],['25','Bis 25 m','Up to 25 m'],['500','Bis 500 m','Up to 500 m']]) accuracy.add(new Option(label(a,b),v));
   species.setAttribute('aria-label',translateUi('ui.forum-beta.species')); accuracy.setAttribute('aria-label',translateUi('ui.historical-finds.locationAccuracy'));
-  const legend=document.createElement('div'); legend.className='history-legend'; for(const [v,a,b] of groups.slice(1)){const item=document.createElement('span');const dot=document.createElement('i');dot.className='history-pin-preview';dot.innerHTML=morelPin(L,colors[v],{dashed:true,kind:v==='other'?'other':'morel',speciesCode:({yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[v])}).options.html;item.append(dot,document.createTextNode(label(a,b)));legend.append(item);} const info=document.createElement('details');info.className='history-accuracy-info';
+  const legend=document.createElement('div'); legend.className='history-legend'; for(const [v,a,b] of groups.slice(1)){const item=document.createElement('span');const dot=document.createElement('i');dot.className='history-pin-preview';dot.innerHTML=morelPin(L,colors[v],{dashed:true,kind:v==='other'?'other':'morel',speciesCode:({yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',verpa:'verpa',cup:'cup'}[v])}).options.html;item.append(dot,document.createTextNode(label(a,b)));legend.append(item);} const info=document.createElement('details');info.className='history-accuracy-info';
   const summary=document.createElement('summary');summary.textContent=translateUi('ui.historical-finds.whatDoTheUncertaintyCirclesMean');info.append(summary);
   const illustration=document.createElement('div');illustration.className='history-accuracy-illustration';
   illustration.innerHTML='<svg viewBox="0 0 300 135" role="img" aria-label="'+translateUi('ui.historical-finds.schematicComparisonOfTwoUncertaintyRadii')+'"><rect width="300" height="135" rx="8" fill="#354a30"/><path d="M0 0H90L125 65 40 95 0 65Z M190 0H300V75L230 100Z M0 110L100 80 160 135H0Z" fill="#596b40"/><path d="M0 80Q100 30 180 75T300 45" stroke="#b3ac8d" stroke-width="2" fill="none"/><circle cx="75" cy="58" r="13" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/><circle cx="220" cy="58" r="49" fill="#ef2020" fill-opacity=".15" stroke="#ef2020"/>'+[75,220].map(x=>'<g transform="translate('+(x-12)+',29) scale(.8)">'+morelPin(L,'#ef2020',{dashed:true}).options.html+'</g>').join('')+'<rect x="24" y="111" width="102" height="19" rx="5" fill="#142a20"/><rect x="169" y="111" width="102" height="19" rx="5" fill="#142a20"/><text x="75" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 25 m</text><text x="220" y="124" text-anchor="middle" fill="white" font-size="11">Radius: 500 m</text></svg>';
@@ -143,7 +143,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
   importCredit.target='_blank';importCredit.rel='noopener noreferrer';
   importCredit.textContent=label('GBIF/iNaturalist · Fundnachweise und Lizenzen','GBIF/iNaturalist · record credits and licences');
   info.append(importCredit);
-  const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(n.includes('bohemica'))return 'bohemica';if(n.includes('verpa conica'))return 'conica';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
+  const group=r=>{const n=(r.species||r.acceptedScientificName||'').toLowerCase(); if(n.includes('semilibera'))return 'half';if(/\bverpa\b|\bptychoverpa\b|bohemica/.test(n))return 'verpa';if(n.includes('disciotis venosa'))return 'cup';if(/morchella (esculenta|vulgaris|rotunda|crassipes)/.test(n))return 'yellow';if(/morchella (elata|conica|importuna|deliciosa|eximia|sextelata|angusticeps|purpurascens)/.test(n))return 'black';return 'other';};
   const get=async path=>{const response=await fetch(root+path);if(!response.ok)throw Error('GBIF catalog '+response.status);return response.json();};
   function popup(r,g,u,limited){
     const box=document.createElement('div');
@@ -224,7 +224,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         if(token!==revision)return;
         if(error)throw error;
         for(const r of gbif){
-          if(seen.has(String(r.gbifId))||!colors[r.group]||(species.value!=='all'&&species.value!==r.group))continue;
+          const displayGroup=['bohemica','conica','verpa'].includes(r.group)?'verpa':r.group;if(seen.has(String(r.gbifId))||!colors[displayGroup]||(species.value!=='all'&&species.value!==displayGroup))continue;
           const point=r.region?r.region.slice(0,2):[Number(r.decimalLatitude),Number(r.decimalLongitude)];
           point[1]+=360*Math.round((b.getCenter().lng-point[1])/360);
           if(!b.contains(point))continue;
@@ -245,9 +245,9 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
           return;
         }
         if(!enabled)return;
-        const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'morel':'morel',speciesCode:({yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':undefined))}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).addTo(next);
+        const marker=L.marker(p,{icon:morelPin(L,color,{dashed:true,kind:g==='other'?'other':'morel',speciesCode:({yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',verpa:'verpa',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':undefined))}),opacity:limited ? .65 : 1,bubblingMouseEvents:false,riseOnHover:true}).addTo(next);
         let circle;
-        const code={yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':null);
+        const code={yellow:'yellow',black:'black',half:'halfFree',bohemica:'thimbleCap',conica:'thimbleConica',verpa:'verpa',cup:'cup'}[g]||(/morchella/i.test(r.species||r.acceptedScientificName||'')?'unknown':null);
         const removeCircle=()=>{if(selectedId===r.gbifId){selectionLayer.clearLayers();selectedId=null;}circle=null;};
         if(code)marker.on('click',()=>{sourceContent.replaceChildren(popup(r,g,u,limited));showMushroom(map,code,code==='unknown'?'Morchella sp.':r.acceptedScientificName||r.scientificName||r.species,popup(r,g,u,limited),removeCircle);selectionLayer.clearLayers();selectedId=r.gbifId;if(u!==null&&u>0&&u<=2000)circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);});
         else {marker.bindPopup(()=>popup(r,g,u,limited));marker.on('popupopen',()=>{if(u!==null&&u>0&&u<=2000){selectionLayer.clearLayers();selectedId=r.gbifId;circle=L.circle(p,{radius:u,color,weight:1,fillOpacity:.09,interactive:false}).addTo(selectionLayer);}});marker.on('popupclose',removeCircle);}
