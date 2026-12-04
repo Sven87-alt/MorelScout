@@ -1163,3 +1163,20 @@ main:has(> .founder-card:target) + footer { display: none; }
 #fundbuch #entries .archive-year>summary .archive-meta{margin-left:auto}
 #fundbuch #entries .archive-species .archive-meta{color:#cdb77e}
 #fundbuch .journal-list-heading h2 svg{display:none}
+
+/* Journal archive refinement; statistics and navigation unchanged. */
+#fundbuch .journal-new-hero h1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#fundbuch .journal-new-hero h1 .journal-hero-morel{display:inline-block;width:38px;height:38px;flex:none;background-size:600% 100%;background-position:0 center;background-repeat:no-repeat}
+#fundbuch .journal-shortcuts{grid-template-columns:1fr}
+#fundbuch #journal-season-stats:not([open]){display:none}
+#fundbuch #journal-season-stats>summary{display:none}
+#fundbuch #journal-achievements>details>summary{min-height:44px;padding:8px 12px;border:1px solid #405b48;border-radius:12px;background:#193729}
+#fundbuch #entries .archive-year{border:0;background:transparent;padding:0;margin:0 0 10px}
+#fundbuch #entries .archive-year>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 13px;border:1px solid #45664e;border-radius:12px;background:#254b34;box-sizing:border-box}
+#fundbuch #entries .archive-year>summary .archive-name{font-size:1.15rem;font-weight:650;color:#f1f3e8}
+#fundbuch #entries .archive-year>summary .archive-meta{font-size:.85rem;font-weight:400;color:#d4dfd1;margin-left:auto}
+#fundbuch #entries .archive-species{margin:6px 0;border:1px solid #355641;border-left:4px solid #87b956;border-radius:12px;background:#193729;padding:0}
+#fundbuch #entries .archive-species>summary{grid-template-columns:52px minmax(0,1fr) 16px;gap:3px 10px;padding:8px 12px;min-height:62px;box-sizing:border-box}
+#fundbuch #entries .archive-species .archive-art-icon{width:48px!important;height:48px!important;border-radius:9px;outline:1px solid #527d49}
+#fundbuch #entries .archive-species .archive-name{font-size:1rem;font-weight:650;color:#f1f3e8;overflow-wrap:anywhere}
+#fundbuch #entries .archive-species .archive-meta{font-size:.8rem;color:#c5d3c4;font-weight:400}
