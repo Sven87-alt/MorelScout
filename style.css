@@ -1401,3 +1401,23 @@ body>footer button.footer-feedback{margin:0!important;padding:3px 0!important;mi
 body.home-active>footer .footer-about{display:none!important}
 body.home-active>footer>p:first-child{text-align:center;margin:18px 0 12px}
 body.home-active>footer>p:first-child:before{content:'';display:block;height:24px;margin:0 0 10px;background:linear-gradient(90deg,transparent,#d4ad55) left center/43% 1px no-repeat,linear-gradient(90deg,#d4ad55,transparent) right center/43% 1px no-repeat}
+
+/* Forum region selector only */
+#forum-beta .forum-filters{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);padding:0!important;gap:0!important;overflow:hidden;background:#082b1c}
+#forum-beta .forum-filters:before{display:none!important}
+#forum-beta .forum-region-heading{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #718b6066;font-size:1.15rem;font-weight:700;color:#fff;background:linear-gradient(90deg,#082b1c,#082b1cbb),url('assets/woodland-field.webp') center right/cover}
+#forum-beta .forum-region-heading svg,#forum-beta .forum-scopes svg{width:22px;height:22px;flex-shrink:0;color:#e9bd65}
+#forum-beta .forum-region-info{grid-column:1;display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:0 12px;border-right:1px solid #718b60}
+#forum-beta .forum-region-info>div:first-child{font-size:clamp(14px,4vw,20px)!important;color:#fff!important;margin:0!important;line-height:1.2}
+#forum-beta .forum-region-info small{font-size:12px;line-height:1.4;color:#e4e9e1}
+#forum-beta .forum-radius-box{grid-column:2;display:grid;gap:7px;padding:12px;font-size:13px;font-weight:700;color:#fff}
+#forum-beta .forum-radius-box select{width:100%;min-height:38px;border-radius:12px;font-size:14px}
+#forum-beta .forum-filters .forum-scopes{grid-column:1/-1;grid-row:auto;display:flex!important;flex-wrap:wrap;gap:6px!important;padding:0 10px 12px;box-sizing:border-box}
+#forum-beta .forum-scopes>button,#forum-beta .forum-region-change>summary{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:6px 5px;border-radius:22px;font-size:clamp(10px,2.8vw,14px);font-weight:650;white-space:normal;text-align:center}
+#forum-beta .forum-scopes>button[aria-pressed=true] svg{color:#10271b}
+#forum-beta .forum-region-change{flex:1;min-width:0;width:auto!important;margin:0!important}
+#forum-beta .forum-region-change>summary{list-style:none;border:1px solid #e9bd65;color:#fff;background:#123725;cursor:pointer}
+#forum-beta .forum-region-change>summary::-webkit-details-marker{display:none}
+#forum-beta .forum-region-change[open]{flex:1 0 100%;order:3}
+#forum-beta .forum-region-change[open]>summary{justify-content:flex-start}
+@media(max-width:370px){#forum-beta .forum-scopes svg{width:16px;height:16px}}
