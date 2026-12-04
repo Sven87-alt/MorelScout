@@ -1,3 +1,4 @@
+import {buildSeasonOutlook, seasonClock} from './seasonal-outlook.js';
 import {mergeMapGroups} from './map-clusters.js';
 import {services} from './config.js';
 import {openMapInfo,closeMapInfo,showMushroom,isMorel} from './map-info.js';
@@ -1286,6 +1287,36 @@ function renderJournalSeason(finds){
   const first=rows.filter(e=>['yellow','black','half'].includes(speciesForName(e.kind))||/morchel/i.test(e.kind)&&!/lorchel|becherling/i.test(e.kind)).sort((a,b)=>a.date.localeCompare(b.date))[0];const best=Math.max(...months);const bestMonths=months.map((v,i)=>v===best&&v>0?new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1)):null).filter(Boolean);
   const highlights=node('div','','journal-season-highlights');for(const [label,value] of [[t('ui.app.bestMonth'),best?bestMonths.join(', ')+' · '+best:'–'],[t('ui.app.firstMorelFind'),first?displayDate(first.date):'–'],[t('ui.app.bestLocation'),sites.size?Math.max(...sites.values())+' '+t('ui.app.recordedFinds'):'–']]){const line=node('div');const glyph=node('span','','journal-highlight-icon');glyph.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+['<path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>','<path d="M20 9c0 6-8 12-8 12S4 15 4 9a8 8 0 1 1 16 0Z"/><circle cx="12" cy="9" r="3"/>'][highlights.children.length]+'</svg>';const copy=node('div');copy.append(node('strong',label),node('small',value));line.append(glyph,copy);highlights.append(line);}content.replaceChildren(metrics,node('h3',t('ui.app.findsByMonth')),chart,node('h3',t('ui.app.personalHighlights')),highlights);};select.onchange=draw;host.replaceChildren(select,content);draw();
 }
+function drawJournalSeasonBars(finds, reset=false) {
+  const chart=document.querySelector('#fundbuch .journal-stat-decoration');if(!chart)return;
+  const today=seasonClock().date,year=today.slice(0,4);
+  const bucket=date=>Number(date.slice(5,7))<=3?0:Number(date.slice(5,7))===4?1:2;
+  const morels=finds.filter(e=>['yellow','black','halfFree'].includes(speciesForName(e.kind))&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&e.date<=today);
+  const counts=[0,0,0];for(const e of morels)if(e.date.startsWith(year+'-'))counts[bucket(e.date)]+=Math.max(0,Number(e.count)||0);
+  let targets=[10,25,15];
+  if(!reset){
+    const key='morelscout.season-bars.v1.'+journalOwner+'.'+year;
+    let saved;try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+    if(Array.isArray(saved)&&saved.length===3&&saved.every(n=>Number.isInteger(n)&&n>=5)&&saved.reduce((a,b)=>a+b,0)===50)targets=saved;
+    else {
+      try {
+        const model=buildSeasonOutlook({point,finds:morels,radius:searchLocation.radius});
+        const regional=[0,0,0];for(const series of Object.values(model.region.history||{}))series.forEach((n,i)=>{regional[i<8?0:i<12?1:2]+=n;});
+        const prior=[0,0,0];for(const e of morels)if(e.date.slice(0,4)<year)prior[bucket(e.date)]+=Math.max(0,Number(e.count)||0);
+        const rt=regional.reduce((a,b)=>a+b,0),pt=prior.reduce((a,b)=>a+b,0);
+        const weights=targets.map((n,i)=>.8*n/50+.1*(rt>=20?regional[i]/rt:n/50)+.1*(pt>=10?prior[i]/pt:n/50));
+        const raw=weights.map(w=>50*w),rounded=raw.map(Math.floor);
+        for(let i=rounded.reduce((a,b)=>a+b,0);i<50;i++){const j=raw.map((v,k)=>v-rounded[k]).indexOf(Math.max(...raw.map((v,k)=>v-rounded[k])));rounded[j]++;}
+        targets=rounded;
+        localStorage.setItem(key,JSON.stringify(targets));
+      }catch{}
+    }
+  }
+  const label=language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison';
+  chart.setAttribute('aria-label',label);chart.replaceChildren();
+  const title=document.createElementNS(chart.namespaceURI,'title');title.textContent=label;chart.append(title);
+  counts.forEach((count,i)=>{const ratio=Math.min(1,count/targets[i]),h=18+ratio*42;const bar=document.createElementNS(chart.namespaceURI,'rect');bar.setAttribute('x',String(14+i*27));bar.setAttribute('y',String(64-h));bar.setAttribute('width','16');bar.setAttribute('height',String(h));bar.setAttribute('rx','5');bar.setAttribute('fill',reset?'#405b48':'hsl('+ratio*120+',65%,49%)');chart.append(bar);});
+}
 function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
@@ -1298,11 +1329,12 @@ function renderEntries() {
   const stats=$('journal-count-finds').closest('dl');if(!stats.classList.contains('journal-prototype-stats')){
     stats.classList.add('journal-prototype-stats');
     const primary=$('journal-count-finds').parentElement;primary.prepend(node('span',language==='fr'?'Mes archives':language==='en'?'My find archive':'Mein Fundarchiv','journal-stat-caption'));
-    const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 100 70');chart.setAttribute('aria-hidden','true');chart.classList.add('journal-stat-decoration');const p=document.createElementNS(chart.namespaceURI,'path');p.setAttribute('d','M22 64V48M49 64V34M76 64V16');p.setAttribute('stroke','#bfa466');p.setAttribute('stroke-width','12');p.setAttribute('stroke-linecap','round');chart.append(p);primary.append(chart);
+    const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 100 70');chart.classList.add('journal-stat-decoration');chart.setAttribute('role','img');chart.setAttribute('tabindex','0');chart.style.cursor='pointer';const openSeason=()=>{const season=$('journal-season-stats');season.open=true;season.scrollIntoView({block:'nearest'});};chart.addEventListener('click',openSeason);chart.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSeason();}});primary.append(chart);
     const years=node('div');const dd=node('dd','0');dd.id='journal-count-years';years.append(dd,node('dt',language==='fr'?'Années':language==='en'?'Find years':'Fundjahre'));primary.after(years);
     const hero=document.querySelector('.journal-new-hero');hero.prepend(node('span','M O R E L S C O U T','journal-brand-kicker'));
   }
   $('journal-count-years').textContent=format(new Set(finds.map(e=>e.date.slice(0,4))).size,0);
+  drawJournalSeasonBars(finds);
 
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
@@ -2024,6 +2056,7 @@ function syncJournalAccount() {
     $(id)?.replaceChildren();
   }
   for (const id of ['journal-count-finds','journal-count-sites','journal-count-species','journal-count-visits']) $(id).textContent = '0';
+  drawJournalSeasonBars([],true);
   for (const id of ['journal-filter-kind','journal-filter-year','journal-filter-month']) $(id).replaceChildren();
   $('journal-status').textContent = '';
   $('season-result').replaceChildren();
