@@ -1622,7 +1622,7 @@ function commitEntries(next, message) {
 
 function startEditing(entry, recordHistory = true) {
   if(recordHistory)openJournalTab(entry.id);
-  else journal.hidden=false;
+  else revealJournalForm();
   editing = entry.id;
   journalDirty = false;
   journal.reset();
@@ -1674,11 +1674,17 @@ $('cancel-edit').onclick = ()=>{resetForm();closeJournalTab();};
 const journalTabs=node('div','','journal-view-tabs'), archiveTab=node('button',language==='tr'?t('tr.ui.myFinds'):language==='fr'?'Mes trouvailles':language==='en'?'My finds':'Meine Funde'), newTab=$('journal-new-entry');
 archiveTab.type='button';newTab.textContent=language==='tr'?t('tr.ui.newFind'):language==='fr'?'Nouvelle trouvaille':language==='en'?'Record find':'Fund erfassen';journalTabs.append(archiveTab,newTab);journal.before(journalTabs);
 const updateJournalTabs=()=>{archiveTab.setAttribute('aria-pressed',String(journal.hidden));newTab.setAttribute('aria-pressed',String(!journal.hidden));};
+function revealJournalForm() {
+  journal.hidden = false;
+  requestAnimationFrame(() => {
+    if (!journal.hidden && location.hash === '#fundbuch') $('entry-title').scrollIntoView({block:'center'});
+  });
+}
 function openJournalTab(entryId = null) {
   if (location.hash === '#fundbuch' && !history.state?.journalForm) {
     history.pushState({journalForm:true,entryId},'',location.href);
   }
-  journal.hidden = false;
+  revealJournalForm();
 }
 function closeJournalTab() {
   journal.hidden = true;
@@ -1693,7 +1699,7 @@ function restoreJournalTab() {
   if (entry && editing !== entry.id) startEditing(entry,false);
   else {
     if (!entry && editing) resetForm();
-    journal.hidden = false;
+    revealJournalForm();
   }
 }
 archiveTab.onclick=closeJournalTab;
