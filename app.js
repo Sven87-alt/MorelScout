@@ -1336,7 +1336,7 @@ function renderSpecies(filter, selectedDetail) {
           const duplicate=detail.querySelector(':scope > em');if(duplicate)duplicate.remove();
           const title=node('div','','plant-profile-title');title.append(node('h1',name),node('em',latin));
           detail.prepend(title);if(galleryEl)detail.prepend(galleryEl);
-          detailView.replaceChildren(back,detail);
+          detailView.replaceChildren(detail);
         }else{
           if(galleryEl)detail.prepend(galleryEl);
           detailView.replaceChildren(heading,detail);
