@@ -847,7 +847,7 @@ function route() {
     for (const [group] of groups) {
       const section = $('wissen-'+group);
       section.hidden = section.id !== selected;
-      if (!section.hidden && !section.dataset.chaptersLoaded) { const back=node('a','‹ '+t('nav.knowledge'),'lexicon-back');back.href='#wissen';section.append(back,...groups.find(([key])=>key===group)[1].map(renderChapter)); section.dataset.chaptersLoaded='true'; }
+      if (!section.hidden && !section.dataset.chaptersLoaded) { section.append(...groups.find(([key])=>key===group)[1].map(renderChapter)); section.dataset.chaptersLoaded='true'; }
     }
     for (const link of $('knowledge-contents').querySelectorAll('a')) {
       if (link.hash === '#'+selected) link.setAttribute('aria-current','page');
@@ -1229,7 +1229,7 @@ function renderSpecies(filter, selectedDetail) {
   if(selectedGroup){
     for(const el of listParts.slice(0,4))el.hidden=true;
     const nav=node('div','','habitat-group-navigation');nav.id=groupBackId;
-    nav.append(button('‹ '+t('filter.plants'),()=>lexiconBack('plants'),'lexicon-back'),node('h2',t('filter.'+filter)));
+    nav.append(node('h2',t('filter.'+filter)));
     $('lexicon-count').before(nav);
     nav.scrollIntoView({block:'start'});
   }
@@ -1319,8 +1319,8 @@ function renderSpecies(filter, selectedDetail) {
       detail.hidden = true;
       detail.append(...content);
       const openDetail = () => {
-        const back=button('‹ '+(t('ui.app.speciesGuide')),()=>lexiconBack(filter),'lexicon-back');
-        const heading=node('header','','lexicon-detail-heading');heading.append(back,node('h1',name),node('em',latin));
+        
+        const heading=node('header','','lexicon-detail-heading');heading.append(node('h1',name),node('em',latin));
         const galleryEl=detail.querySelector('.lexicon-gallery');
         if(galleryEl){
           const figures=[...galleryEl.children];let current=0;
