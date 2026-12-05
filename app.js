@@ -690,7 +690,7 @@ async function showHabitat(item,trigger) {
   const gpsDistance = node('p','','habitat-distance-value');
   gpsDistance.setAttribute('role','status');
   const targetNotice = node('p');
-  const navigate = node('a',language==='tr'?t('tr.ui.startNavigation'):language==='de'?'➤  Navigation starten':language==='fr'?'➤  Démarrer la navigation':'➤  Start navigation','habitat-navigation-link');
+  const navigate = node('a','➤  '+t('habitat.startNavigation'),'habitat-navigation-link');
   navigate.target = '_blank';
   navigate.rel = 'noopener noreferrer';
   let gpsStatus = '';
@@ -1557,9 +1557,9 @@ function renderEntries() {
     for(const panel of [findPanel,missPanel]){const marker=node('summary');marker.hidden=true;panel.append(marker);}
     const controls=node('span','','archive-controls');controls.style.cssText='display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap;min-width:0';
     const control=(label,panel)=>{const b=node('button',label);b.type='button';b.style.cssText='font:inherit;font-size:.75rem;line-height:1.2;color:inherit;background:transparent;border:0;padding:4px;white-space:normal;display:flex;align-items:center;gap:4px';if(controls.children.length)b.style.borderLeft='1px solid #607a57';const arrow=node('span',panel.open&&y.open?'▴':'▾');arrow.setAttribute('aria-hidden','true');b.append(arrow);const syncExpanded=()=>{const open=panel.open&&y.open;b.setAttribute('aria-expanded',String(open));arrow.textContent=open?'▴':'▾';};syncExpanded();y.addEventListener('toggle',syncExpanded);panel.addEventListener('toggle',syncExpanded);b.onclick=e=>{e.preventDefault();e.stopPropagation();if(!y.open){y.open=true;panel.open=true;}else panel.open=!panel.open;syncExpanded();};return b;};
-    controls.append(control(findCount(all.reduce((n,g)=>n+g.items.length,0)),findPanel),control(format(misses.length,0)+' '+labels('Erfolglose Durchgänge','Unsuccessful visits','Sorties sans résultat','outcome.none'),missPanel));
+    controls.append(control(findCount(all.reduce((n,g)=>n+g.items.length,0)),findPanel),control(format(misses.length,0)+' '+t('journal.unsuccessfulVisits'),missPanel));
     summary.querySelector('.archive-meta').replaceWith(controls);
-    if(misses.length)missPanel.append(...misses.map(makeEntry));else missPanel.append(node('p',labels('Noch keine erfolglosen Durchgänge dokumentiert.','No unsuccessful visits recorded.','Aucune sortie sans résultat enregistrée.','outcome.none')));
+    if(misses.length)missPanel.append(...misses.map(makeEntry));else missPanel.append(node('p',t('journal.noUnsuccessfulVisits')));
     for(const [key,g] of [...species.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,locale))){
       const s=accordion('species:'+year+':'+key,'archive-species',g.name,findCount(g.items.length)+' · '+format(g.items.reduce((n,e)=>n+e.count,0),0)+' '+labels('Stk.','pcs.','ex.', 'tr.ui.pieces'));
       const code=speciesForName(g.items[0].kind),name=g.name.toLowerCase();
@@ -2091,8 +2091,8 @@ function initObservationForm() {
   choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
   const outcomeLabel=node('label');outcomeLabel.append(node('span',t('outcome.label')));
   const outcomeSelect=node('select');outcomeSelect.name='searchOutcome';
-  outcomeSelect.add(new Option(language==='tr'?'Başarılı buluntu':language==='fr'?'Trouvaille réussie':language==='en'?'Successful find':'Erfolgreicher Fund','found'));
-  outcomeSelect.add(new Option(language==='tr'?'Sonuçsuz arama':language==='fr'?'Sortie sans résultat':language==='en'?'Unsuccessful visit':'Erfolgloser Durchgang','none'));
+  outcomeSelect.add(new Option(t('journal.choiceFound'),'found'));
+  outcomeSelect.add(new Option(t('journal.choiceUnsuccessful'),'none'));
   outcomeLabel.append(outcomeSelect);outcomeLabel.style.cssText='display:grid;gap:12px;padding:16px;border:1px solid #526b55;border-radius:12px;background:#102d22;color:#e5c373;font-weight:700';outcomeLabel.firstChild.prepend(formIcon('M4 5h16v14H4Z M8 12l3 3 5-6'));outcomeSelect.style.cssText='min-height:48px;border-radius:10px;color:inherit';closeForm.after(outcomeLabel);
   const syncOutcome=()=>{const none=outcomeSelect.value==='none';fields.count.min=none?'0':'1';if(none)fields.count.value='0';else if(Number(fields.count.value)<1)fields.count.value='1';fields.count.readOnly=none;for(const el of [photo,fields.removePhotos.closest('label'),fields.count.closest('label')]){el.hidden=none;el.style.display=none?'none':'';}fields.photos.disabled=none;fields.removePhotos.disabled=none;for(const b of countWrap.querySelectorAll('button'))b.disabled=none;development.hidden=none;development.style.display=none?'none':'';fields.development.disabled=none;fields.kind.required=!none;fields.kind.disabled=none;const kindLabel=fields.kind.closest('label');kindLabel.hidden=none;kindLabel.style.display=none?'none':'';if(none){$('other-kind-label').hidden=true;fields.otherKind.disabled=true;}else syncOtherKind();if(none)fields.publishChoice.value='private';const publicRadio=choicesVisibility.querySelector('input[value="public"]');publicRadio.disabled=none;publicRadio.closest('label').hidden=none;publicRadio.closest('label').style.display=none?'none':'flex';syncVisibility();};
   outcomeSelect.addEventListener('change',syncOutcome);journal.addEventListener('reset',()=>queueMicrotask(syncOutcome));
@@ -2461,7 +2461,7 @@ async function refreshAboutCounts() {
     }),
     loadHistoricalMapCount().then(count => {
       $('about-record-count').textContent = fmt(count);
-      fetch('./historical-data/map-count.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(({europe})=>{if(Number.isSafeInteger(europe)&&europe>=0&&europe<=count){const el=$('about-europe-count');const lang=document.documentElement.lang;el.textContent=lang==='tr'?t('tr.ui.europeCount',{count:fmt(europe)}):lang==='de'?'Davon '+fmt(europe)+' in Europa':lang==='fr'?'Dont '+fmt(europe)+' en Europe':fmt(europe)+' in Europe';el.hidden=false;}}).catch(()=>{});
+      fetch('./historical-data/map-count.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(({europe})=>{if(Number.isSafeInteger(europe)&&europe>=0&&europe<=count){const el=$('about-europe-count');el.textContent=t('about.europeCount',{count:fmt(europe)});el.hidden=false;}}).catch(()=>{});
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
