@@ -1217,6 +1217,15 @@ function renderSpecies(filter = lexiconFilter) {
   const choices=speciesForFilter(filter);
   const awaitingIndicatorGroup = filter === 'plants';
   $('lexicon-count').textContent=choices.length+' '+(t('ui.app.species'));
+  const groupBackId='habitat-group-back';
+  document.getElementById(groupBackId)?.remove();
+  if(selectedGroup){
+    for(const el of listParts.slice(0,4))el.hidden=true;
+    const nav=node('div','','habitat-group-navigation');nav.id=groupBackId;
+    nav.append(button('‹ '+t('filter.plants'),()=>{renderSpecies('plants');$('arten').scrollIntoView({block:'start'});},'lexicon-back'),node('h2',t('filter.'+filter)));
+    $('lexicon-count').before(nav);
+    nav.scrollIntoView({block:'start'});
+  }
   $('species').hidden=awaitingIndicatorGroup;
   if(awaitingIndicatorGroup){$('species').replaceChildren();return;}
   $('species').replaceChildren(...choices
@@ -1304,6 +1313,7 @@ function renderSpecies(filter = lexiconFilter) {
           if(galleryEl)detail.prepend(galleryEl);
           detailView.replaceChildren(heading,detail);
         }
+        document.getElementById('habitat-group-back')?.remove();
         for(const el of listParts)el.hidden=true;
         detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
