@@ -1177,8 +1177,8 @@ function lexiconPhotos(id, originals = []) {
 }
 
 let lexiconFilter='morels';
-function lexiconNavigate(filter,detail){const hash='#arten/'+filter+(detail?'/'+detail:'');if(location.hash!==hash){history.pushState({...history.state,lexiconParent:true},'',hash);route();}}
-function lexiconBack(fallback){if(history.state?.lexiconParent)history.back();else location.hash=fallback;}
+function lexiconNavigate(filter,detail){const parent='#arten/'+filter;const hash=parent+(detail?'/'+detail:'');if(location.hash===hash)return;if(detail&&location.hash!==parent){history.replaceState({...history.state,lexiconParent:false},'',parent);}history.pushState({...history.state,lexiconParent:true},'',hash);route();}
+function lexiconBack(fallback){if(history.state?.lexiconParent)history.back();else{history.replaceState(null,'',fallback);route();}}
 function renderSpecies(filter = lexiconFilter, selectedDetail) {
   lexiconFilter=filter;
   const detailView=$('lexicon-detail-view');
@@ -2278,6 +2278,7 @@ function syncJournalAccount() {
 window.addEventListener('morelscout-member-identity',syncJournalAccount);
 syncJournalAccount();
 window.addEventListener('hashchange',route);
+window.addEventListener('popstate',()=>{if(location.hash==='#arten'||location.hash.startsWith('#arten/'))route();});
 window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
