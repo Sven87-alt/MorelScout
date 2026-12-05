@@ -1270,7 +1270,7 @@ function renderSpecies(filter, selectedDetail) {
       toggle.type = 'button';
       toggle.setAttribute('aria-expanded','false');
       const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'wildkirsche.webp',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
-      const treeCover = filter === 'trees' ? treeCovers[id] : null;
+      const treeCover = filter === 'trees' ? treeCovers[id] : id === 'stGeorgesMushroom' ? '1796482576524.jpg' : null;
       const coverPhoto = treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos)[0];
       if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
@@ -1342,7 +1342,7 @@ function renderSpecies(filter, selectedDetail) {
           }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
         }
         if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
-        const profilePhotos = treeCover ? [{path:treeCover,illustration:true,botanical:true},...photos.filter(photo=>photo.path!==treeCover)] : illustratedProfilePhotos(id,photos);
+        const profilePhotos = treeCover ? [{path:treeCover,illustration:true,botanical:id !== 'stGeorgesMushroom'},...photos.filter(photo=>photo.path!==treeCover)] : illustratedProfilePhotos(id,photos);
         if (profilePhotos.length) content.push(lexiconGallery(profilePhotos,name));
         content.push(lexiconCredits(id,latin,photos));
         const detail = node('div','','woodland-species-detail');
