@@ -1,4 +1,15 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MorelScout · Fundnachweise</title><h1>MorelScout · Fundnachweise</h1><p><a href="https://doi.org/10.15468/dl.6jxjbb">GBIF-Download</a> · <a href="https://doi.org/10.15468/ab3s5x">iNaturalist Research-grade Observations</a></p><p>MorelScout hat die Meldungen gefiltert, Gruppen zugeordnet und Standortangaben bei Bedarf vergröbert.</p><ul><li><a href="https://www.inaturalist.org/observations/47544">Paragyromitra infula</a> · Ken-ichi Ueda · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0_1_0</a></li>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MorelScout · Fundnachweise</title><h1>MorelScout · Fundnachweise</h1><p><a href="https://doi.org/10.15468/dl.6jxjbb">GBIF-Download</a> · <a href="https://doi.org/10.15468/ab3s5x">iNaturalist Research-grade Observations</a></p><p>MorelScout hat die Meldungen gefiltert, Gruppen zugeordnet und Standortangaben bei Bedarf vergröbert.</p><script type="module">
+  import {language, t} from '../../i18n.js';
+  if (language === 'tr') {
+    document.documentElement.lang = language;
+    document.title = document.querySelector('h1').textContent = t('tr.credits.title');
+    const [sources, note] = document.querySelectorAll('p');
+    const [gbif, naturalist] = sources.querySelectorAll('a');
+    gbif.textContent = t('tr.credits.gbif');
+    naturalist.textContent = t('tr.credits.naturalist');
+    note.textContent = t('tr.credits.note');
+  }
+</script><ul><li><a href="https://www.inaturalist.org/observations/47544">Paragyromitra infula</a> · Ken-ichi Ueda · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0_1_0</a></li>
 <li><a href="https://www.inaturalist.org/observations/52644">Paragyromitra infula</a> · Prahlada Papper · <a href="https://creativecommons.org/licenses/by/4.0/">CC_BY_4_0</a></li>
 <li><a href="https://www.inaturalist.org/observations/62813">Verpa bohemica</a> · Robert Marsh · <a href="https://creativecommons.org/licenses/by/4.0/">CC_BY_4_0</a></li>
 <li><a href="https://www.inaturalist.org/observations/63293">Verpa bohemica</a> · Jessie · <a href="https://creativecommons.org/licenses/by/4.0/">CC_BY_4_0</a></li>

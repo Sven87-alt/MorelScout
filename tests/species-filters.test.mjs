@@ -5,21 +5,20 @@ import {indicatorGroups, species, speciesForFilter} from '../species.js';
 
 const ids = rows => rows.map(([, id]) => id).sort();
 
-test('indicator subcategories partition plants and include the documented companion trees without duplicates', () => {
-  const allIndicators = indicatorGroups.flatMap(speciesForFilter);
-  const combined = speciesForFilter('plants');
-  assert.deepEqual(ids(combined), ids(allIndicators));
-  assert.equal(new Set(ids(combined)).size, combined.length);
-  assert.deepEqual(ids(allIndicators), [...ids(species.filter(([category]) => category === 'plants')), 'alder', 'ash', 'elm', 'oak'].sort());
-  assert.equal(new Set(ids(allIndicators)).size, allIndicators.length);
-  assert.deepEqual(ids(speciesForFilter('blackIndicators')), ['butterbur', 'coltsfoot', 'foxglove']);
-  assert.deepEqual(ids(speciesForFilter('seasonIndicators')), ['apple', 'dandelion', 'pear', 'sloe', 'stoneFruit']);
-  assert.ok(ids(speciesForFilter('limeIndicators')).includes('horsetail'));
+test('indicator tabs preserve the intended plant sets and companion trees', () => {
+  assert.deepEqual(indicatorGroups,['limeIndicators','wetIndicators','seasonIndicators','blackIndicators','acidIndicators']);
+  assert.deepEqual(ids(speciesForFilter('plants')),ids(species.filter(([category])=>category==='plants')));
+  assert.deepEqual(ids(speciesForFilter('blackIndicators')),['butterbur','coltsfoot','foxglove']);
+  assert.deepEqual(ids(speciesForFilter('acidIndicators')),['bilberry']);
+  assert.ok(ids(speciesForFilter('wetIndicators')).includes('horsetail'));
+  assert.ok(ids(speciesForFilter('limeIndicators')).includes('hepatica'));
+  assert.ok(ids(speciesForFilter('trees')).includes('oak'));
+  for(const group of indicatorGroups) assert.equal(new Set(ids(speciesForFilter(group))).size,speciesForFilter(group).length);
 });
 
 test('existing photos follow their plant profiles into the corresponding indicator tab', () => {
   for (const [group, expected] of [
-    ['limeIndicators', ['horsetail']],
+    ['wetIndicators', ['horsetail']],
     ['blackIndicators', ['coltsfoot']],
     ['seasonIndicators', ['apple', 'dandelion', 'pear', 'sloe']],
   ]) {

@@ -15,6 +15,7 @@ export const languages = Object.freeze({
   cs: {name:'Čeština', locale:'cs-CZ', messages:cs},
   da: {name:'Dansk', locale:'da-DK', messages:da},
   it: {name:'Italiano', locale:'it-IT', load:()=>import('./locales/it.js')},
+  tr: {name:'Türkçe', locale:'tr-TR', load:()=>import('./locales/tr.js')},
   sk: {name:'Slovenčina', locale:'sk-SK', load:()=>import('./locales/sk.js')},
 });
 
@@ -91,4 +92,10 @@ export function translateDocument(root) {
   root.querySelectorAll('[data-i18n-alt]').forEach(element => { element.alt = t(element.dataset.i18nAlt); });
   root.querySelectorAll('[data-i18n-label]').forEach(element => element.setAttribute('aria-label', t(element.dataset.i18nLabel)));
   root.querySelectorAll('[data-i18n-placeholder]').forEach(element => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+  if (language === 'tr') {
+    root.querySelectorAll('[data-tr-text]').forEach(element => { element.textContent = t(element.dataset.trText); });
+    for (const [attribute, key] of [['aria-label', 'trAriaLabel'], ['title', 'trTitle']]) {
+      root.querySelectorAll('[data-tr-'+attribute+']').forEach(element => element.setAttribute(attribute, t(element.dataset[key])));
+    }
+  }
 }

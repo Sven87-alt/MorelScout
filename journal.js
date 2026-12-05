@@ -64,9 +64,35 @@ function accountJournalKey(userId) {
   return key + '.account.' + encodeURIComponent(userId);
 }
 
+function deletionKey(userId) {
+  return accountJournalKey(userId)+'.deleted';
+}
+
+export function journalDeletions(userId) {
+  return new Set(JSON.parse(localStorage.getItem(deletionKey(userId)) || '[]'));
+}
+
+export function rememberJournalDeletions(userId, ids) {
+  const deleted = journalDeletions(userId);
+  const before = deleted.size;
+  for (const id of ids) deleted.add(id);
+  if (deleted.size !== before) localStorage.setItem(deletionKey(userId), JSON.stringify([...deleted]));
+  return deleted;
+}
+
+export function mergeJournalSync(remote, pending, deleted) {
+  const merged = new Map(remote.filter(row=>!row.deleted && !deleted.has(row.entry_id)).map(row=>[row.entry_id,row.payload]));
+  for (const row of Object.values(pending)) {
+    if (row.deleted || deleted.has(row.entry_id)) merged.delete(row.entry_id);
+    else merged.set(row.entry_id,row.payload);
+  }
+  return [...merged.values()];
+}
+
 export function readEntries(userId) {
   const current = localStorage.getItem(accountJournalKey(userId));
-  if (current !== null) return JSON.parse(current).map(normalize);
+  const deleted = journalDeletions(userId);
+  if (current !== null) return JSON.parse(current).filter(entry=>!deleted.has(entry.id)).map(normalize);
 
   // Only previously linked records provide evidence of account ownership.
   const legacyKeys = localStorage.getItem(key) === null ? ['mr03', 'morchelradar-findings-v1'] : [key];
@@ -74,7 +100,7 @@ export function readEntries(userId) {
     try {
       const records = JSON.parse(localStorage.getItem(name) || '[]');
       return Array.isArray(records) ? records.flatMap(record => {
-        if (record?.communityOwner !== userId) return [];
+        if (record?.communityOwner !== userId || deleted.has(record.id)) return [];
         try { return [normalize(record)]; } catch { return []; }
       }) : [];
     } catch { return []; }

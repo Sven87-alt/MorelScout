@@ -6,6 +6,10 @@
   <meta name="robots" content="noindex">
   <title>Rechtliches · MorelScout</title>
   <link rel="stylesheet" href="style.css">
+  <script type="module">
+    import {language} from './i18n.js';
+    if (language === 'tr') location.replace('./rechtliches-tr.html' + location.search + location.hash);
+  </script>
 </head>
 <body class="legal-page">
   <main class="legal-document">

@@ -86,7 +86,9 @@ test('all supported catalogs have the required messages and keep their placehold
       assert.deepEqual(tokens(messages[key]),tokens(original),code+' '+key);
     }
     for (const [key,value] of Object.entries(messages)) {
-      if (!Object.hasOwn(de,key)) {
+      if (code === 'tr' && key.startsWith('tr.')) {
+        assert.ok(value.trim(),code+' '+key);
+      } else if (!Object.hasOwn(de,key)) {
         const basePlural = key.replace(/\.(few|many)$/,'.other');
         assert.ok(Object.hasOwn(de,basePlural),code+' '+key);
         assert.deepEqual(tokens(value),tokens(de[basePlural]),code+' '+key);
@@ -96,14 +98,16 @@ test('all supported catalogs have the required messages and keep their placehold
 });
 
 test('device language follows browser preference order and manual selection wins', () => {
-  assert.deepEqual(availableLanguages,['de','en','fr','nl','pl','cs','da','it','sk']);
+  assert.deepEqual(availableLanguages,['de','en','fr','nl','pl','cs','da','it','tr','sk']);
   for (const [tag, code] of [
     ['fr-BE','fr'], ['fr-CH','fr'], ['nl-NL','nl'], ['nl-BE','nl'],
-    ['pl-PL','pl'], ['cs_CZ','cs'], ['it-CH','it'], ['sk-SK','sk'], ['da-DK','da'], ['de-AT','de'], ['en-US','en']
+    ['pl-PL','pl'], ['cs_CZ','cs'], ['it-CH','it'], ['sk-SK','sk'], ['da-DK','da'], ['de-AT','de'], ['en-US','en'], ['tr','tr'], ['tr-TR','tr']
   ]) {
     assert.equal(selectLanguage('auto',['ja-JP',tag,'en-US']),code,tag);
   }
   assert.equal(selectLanguage('cs',['fr-FR']),'cs');
+  assert.equal(selectLanguage('tr',['en-GB']),'tr');
+  assert.equal(selectLanguage('en',['tr-TR']),'en');
   assert.equal(selectLanguage('auto',['ja-JP']),'de');
   assert.equal(selectLanguage('invalid',['da-DK']),'da');
 });

@@ -26,7 +26,7 @@ import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
 import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
-import {mergeEntries, readEntries, readPhotos, writeEntries, fetchFindEnvironment, normalizeLocationEvidence, findLocationQuality} from './journal.js';
+import {mergeEntries, readEntries, readPhotos, writeEntries, journalDeletions, rememberJournalDeletions, mergeJournalSync, fetchFindEnvironment, normalizeLocationEvidence, findLocationQuality} from './journal.js';
 
 const $ = id => document.getElementById(id);
 const updateSeason = initializeSeasonView($('season-result'));
@@ -246,7 +246,7 @@ function configureMap(key, map, click) {
       if(mode===1)tiles.addTo(map);
       if(mode===2)regionalTiles.addTo(map);
       map.getContainer().style.background='';
-      const label=mode===0?'Satellitenkarte':mode===1?'Straßenkarte':'Morchelregionen';
+      const label=mode===0?(language==='tr'?t('tr.map.satellite'):'Satellitenkarte'):mode===1?(language==='tr'?t('tr.map.street'):'Straßenkarte'):(language==='tr'?t('tr.map.regions'):'Morchelregionen');
       toggle.title=label;toggle.setAttribute('aria-label',label);
       toggle.setAttribute('aria-pressed',String(mode!==1));
       map.fire('morelregionsmode',{only:mode===2});
@@ -293,7 +293,7 @@ function configureMap(key, map, click) {
   if (key === 'journal') {
     const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
     const control=L.control({position:'topright'});
-    control.onAdd=()=>{const toggle=node('button','','journal-basemap-toggle');toggle.type='button';toggle.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>';let satellite=false;const label=()=>{toggle.title=language==='de'?(satellite?'Straßenkarte anzeigen':'Satellitenkarte anzeigen'):(satellite?'Show street map':'Show satellite map');toggle.setAttribute('aria-label',toggle.title);};label();L.DomEvent.disableClickPropagation(toggle);L.DomEvent.on(toggle,'click',()=>{satellite=!satellite;map.removeLayer(satellite?tiles:imagery);(satellite?imagery:tiles).addTo(map);label();});return toggle;};control.addTo(map);
+    control.onAdd=()=>{const toggle=node('button','','journal-basemap-toggle');toggle.type='button';toggle.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>';let satellite=false;const label=()=>{toggle.title=language==='tr'?(satellite?t('tr.ui.streetMap'):t('tr.ui.satelliteMap')):language==='de'?(satellite?'Straßenkarte anzeigen':'Satellitenkarte anzeigen'):(satellite?'Show street map':'Show satellite map');toggle.setAttribute('aria-label',toggle.title);};label();L.DomEvent.disableClickPropagation(toggle);L.DomEvent.on(toggle,'click',()=>{satellite=!satellite;map.removeLayer(satellite?tiles:imagery);(satellite?imagery:tiles).addTo(map);label();});return toggle;};control.addTo(map);
     const dummy=node('button');dummy.innerHTML='<svg viewBox="0 0 24 24"></svg>';installHistoricalFinds(L,map,dummy,()=>language,()=>{},()=>[],true);
   }
   if (communityEnabled) {maps[key].publicSites = L.layerGroup().addTo(map);maps[key].reportedHabitats=L.layerGroup().addTo(map);}
@@ -363,6 +363,7 @@ function renderConfirmedLocations(layer) {
 }
 
 let publicHabitats=[];
+const reportedHabitatTranslation = new Set(["Streuobstwiese","Eschenbestand","Auwald","Pappelbestand","Birkenwald","Nadelwald-Wiesen-Übergang","Kalkschotterweg","Sonstiges Habitat","Speisemorchel-Gruppe","Spitzmorchel-Gruppe","Käppchenmorchel","Unbekannt"]);
 const reportedHabitatColors={'Streuobstwiese':'#ff9b43','Auwald':'#25d9ca','Nadelwald-Wiesen-Übergang':'#c19aff','Birkenwald':'#b9e65b','Eschenbestand':'#e8bc60','Pappelbestand':'#80c6a0','Kalkschotterweg':'#d6d1bc','Sonstiges Habitat':'#a879cf'};
 function renderPublicMarkers() {
   const groups = new Map();
@@ -375,22 +376,23 @@ function renderPublicMarkers() {
   Object.entries(maps).forEach(([key,{map,publicSites,reportedHabitats}]) => {
     if (!publicSites) return;
     publicSites.clearLayers();reportedHabitats?.clearLayers();
+    const habitatLabel = value => language==='tr' && reportedHabitatTranslation.has(value) ? t('tr.report.value.'+value.replaceAll(' ','_')) : value;
     for(const row of publicHabitats){
       const coords=row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon);
       if(key==='radar'&&(map.getZoom()<7||!withinRadarHabitatRadius(coords)))continue;
       if(key==='radar'&&map.getZoom()<15){L.marker(coords,{icon:L.divIcon({className:'habitat-cluster',html:'',iconSize:[30,30],iconAnchor:[15,15]}),title:t('ui.app.habitats')}).addTo(reportedHabitats||publicSites).on('click',()=>map.setView(coords,Math.min(15,map.getZoom()+2)));continue;}
       const types=row.habitat_types?.length?row.habitat_types:['Sonstiges Habitat'];
-      const popup=node('div','','find-popup reported-habitat-popup');popup.append(node('strong','Gemeldetes Habitat'),node('p',types.join(' · ')),node('p',row.morel_groups?.length?'Vermutete Morchelgruppen: '+row.morel_groups.join(', '):'Morchelgruppe unbekannt'),node('p','Habitatmeldung – kein bestätigter Fund.'));
+      const popup=node('div','','find-popup reported-habitat-popup');popup.append(node('strong',(language==='tr'?t('tr.map.reported'):'Gemeldetes Habitat')),node('p',types.map(habitatLabel).join(' · ')),node('p',row.morel_groups?.length?(language==='tr'?t('tr.map.possibleGroups'):'Vermutete Morchelgruppen: ')+row.morel_groups.map(habitatLabel).join(', '):(language==='tr'?t('tr.map.groupUnknown'):'Morchelgruppe unbekannt')),node('p',(language==='tr'?t('tr.map.noVerifiedFind'):'Habitatmeldung – kein bestätigter Fund.')));
       const symbol=node('span');symbol.style.cssText='display:flex;gap:3px;padding:4px;background:#142a20;border:2px dashed white;border-radius:8px;';for(const type of types){const dot=node('span');dot.style.cssText='width:12px;height:12px;border-radius:3px;background:'+reportedHabitatColors[type];symbol.append(dot);}
-      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:'Gemeldetes Habitat',zIndexOffset:2000}).addTo(reportedHabitats||publicSites).on('click',e=>{const marker=e.target,map=marker._map;if(!map)return;const body=node('div','','reported-habitat-body');body.append(node('p','Potenzielle Morchelvorkommen','habitat-species-label'),node('p',row.morel_groups?.join(' · ')||'Unbekannt','habitat-species-value'));if(currentGps){const km=distanceKm(currentGps,[marker.getLatLng().lat,marker.getLatLng().lng]);body.append(node('p',(km<1?Math.round(km*1000)+' m':format(km)+' km')+' entfernt','habitat-distance-value'));}const link=node('a','Navigation starten','habitat-navigation-link');const ll=marker.getLatLng();link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:ll.lat+','+ll.lng,travelmode:'walking'});link.target='_blank';link.rel='noopener noreferrer';const card=openMapInfo(map,{title:types.join(' · '),icon:symbol.cloneNode(true),body,details:node('p','Habitatmeldung – kein bestätigter Fund.')});card.classList.add('reported-habitat-card');card.append(link);});
+      L.marker(row.latitude!=null&&row.longitude!=null?[Number(row.latitude),Number(row.longitude)]:cellCenter(row.cell_lat,row.cell_lon),{icon:L.divIcon({className:'reported-habitat-marker',html:symbol,iconSize:[types.length*15+10,24]}),title:(language==='tr'?t('tr.map.reported'):'Gemeldetes Habitat'),zIndexOffset:2000}).addTo(reportedHabitats||publicSites).on('click',e=>{const marker=e.target,map=marker._map;if(!map)return;const body=node('div','','reported-habitat-body');body.append(node('p',(language==='tr'?t('tr.ui.potentialMorels'):'Potenzielle Morchelvorkommen'),'habitat-species-label'),node('p',row.morel_groups?.map(habitatLabel).join(' · ')||(language==='tr'?t('tr.map.unknown'):'Unbekannt'),'habitat-species-value'));if(currentGps){const km=distanceKm(currentGps,[marker.getLatLng().lat,marker.getLatLng().lng]);body.append(node('p',(km<1?Math.round(km*1000)+' m':format(km)+' km')+(language==='tr'?t('tr.map.away'):' entfernt'),'habitat-distance-value'));}const link=node('a',(language==='tr'?t('tr.map.navigate'):'Navigation starten'),'habitat-navigation-link');const ll=marker.getLatLng();link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:ll.lat+','+ll.lng,travelmode:'walking'});link.target='_blank';link.rel='noopener noreferrer';const card=openMapInfo(map,{title:types.map(habitatLabel).join(' · '),icon:symbol.cloneNode(true),body,details:node('p',(language==='tr'?t('tr.map.noVerifiedFind'):'Habitatmeldung – kein bestätigter Fund.'))});card.classList.add('reported-habitat-card');card.append(link);});
     }
     for (const rows of groups.values()) rows.forEach((row,index) => {
       const popup = node('div','','find-popup');
-      popup.append(node('strong',row.german_name),node('p',row.scientific_name),
+      popup.append(node('strong',turkishSpeciesLabel(row.german_name,row.species_code)),node('p',row.scientific_name),
         node('p',t('community.grid',{region:row.region})));
       const offset = [(index-(rows.length-1)/2)*38,-38];
       mapDot(publicSites,cellCenter(row.cell_lat,row.cell_lon),communitySpecies[row.species_code].color,
-        row.german_name,popup,offset,true,false,'morel',row.species_code,row.scientific_name);
+        turkishSpeciesLabel(row.german_name,row.species_code),popup,offset,true,false,'morel',row.species_code,row.scientific_name);
     });
   });
 }
@@ -679,12 +681,12 @@ async function showHabitat(item,trigger) {
   status.setAttribute('role','status');
   const type = node('p');
   const explanation = node('p');
-  const interested = node('p','','habitat-species-value');const speciesLabel=node('p',language==='de'?'Potenzielle Morchelvorkommen':language==='fr'?'Morilles potentielles':'Potential morels','habitat-species-label');
+  const interested = node('p','','habitat-species-value');const speciesLabel=node('p',language==='tr'?t('tr.ui.potentialMorels'):language==='de'?'Potenzielle Morchelvorkommen':language==='fr'?'Morilles potentielles':'Potential morels','habitat-species-label');
   const distance = node('p');
   const gpsDistance = node('p','','habitat-distance-value');
   gpsDistance.setAttribute('role','status');
   const targetNotice = node('p');
-  const navigate = node('a',language==='de'?'➤  Navigation starten':language==='fr'?'➤  Démarrer la navigation':'➤  Start navigation','habitat-navigation-link');
+  const navigate = node('a',language==='tr'?t('tr.ui.startNavigation'):language==='de'?'➤  Navigation starten':language==='fr'?'➤  Démarrer la navigation':'➤  Start navigation','habitat-navigation-link');
   navigate.target = '_blank';
   navigate.rel = 'noopener noreferrer';
   let gpsStatus = '';
@@ -713,7 +715,7 @@ async function showHabitat(item,trigger) {
     updateGpsDistance();
   };
   const updateGpsDistance = () => {
-    const km=currentGps?distanceKm(currentGps,item.point):null;gpsDistance.hidden=km===null;gpsDistance.textContent=km===null?'':(km<1?Math.round(km*1000)+' m':format(km)+' km')+' '+(language==='de'?'entfernt':language==='fr'?'de distance':'away');if(gpsStatus)status.textContent=gpsStatus;
+    const km=currentGps?distanceKm(currentGps,item.point):null;gpsDistance.hidden=km===null;gpsDistance.textContent=km===null?'':(km<1?Math.round(km*1000)+' m':format(km)+' km')+' '+(language==='tr'?t('tr.ui.away'):language==='de'?'entfernt':language==='fr'?'de distance':'away');if(gpsStatus)status.textContent=gpsStatus;
   };
   const updateDetails = () => {
     const category = habitatCategory(item);
@@ -827,10 +829,10 @@ function setJournalPoint(coords,source='map',accuracy=null) {
   renderDraftMarker();
 }
 
-function memberPrompt(){if(document.getElementById('member-required-dialog'))return;const d=node('dialog');d.id='member-required-dialog';d.style.cssText='width:min(90vw,400px);background:#142a20;color:#e5eee7;border:1px solid #e8bc60;border-radius:16px;padding:20px;';d.append(node('h2','MorelScout'),node('p',language==='de'?'Für diese Funktion benötigst du ein kostenloses MorelScout-Profil.':language==='fr'?'Un compte MorelScout gratuit est nécessaire.':'A free MorelScout account is required.'),button(t('ui.member-account.register'),()=>{d.close();openMemberMode(true);}),button(t('ui.member-account.signIn'),()=>{d.close();openMemberMode(false);}),button(t('common.close'),()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}
+function memberPrompt(){if(document.getElementById('member-required-dialog'))return;const d=node('dialog');d.id='member-required-dialog';d.style.cssText='width:min(90vw,400px);background:#142a20;color:#e5eee7;border:1px solid #e8bc60;border-radius:16px;padding:20px;';d.append(node('h2','MorelScout'),node('p',language==='tr'?t('tr.ui.accountRequired'):language==='de'?'Für diese Funktion benötigst du ein kostenloses MorelScout-Profil.':language==='fr'?'Un compte MorelScout gratuit est nécessaire.':'A free MorelScout account is required.'),button(t('ui.member-account.register'),()=>{d.close();openMemberMode(true);}),button(t('ui.member-account.signIn'),()=>{d.close();openMemberMode(false);}),button(t('common.close'),()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}
 function route() {
   const id = location.hash.slice(1);
-  if(id==='fundbuch'){const host=$('fundbuch');const member=journalOwner;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
+  if(id==='fundbuch'){const host=$('fundbuch');const member=journalOwner;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',language==='tr'?t('tr.journal.invite'):document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
   const companion = id === 'arten-begleitpilze';
@@ -859,7 +861,7 @@ function route() {
   });
   if(current==='ueber-morelscout') refreshAboutCounts();
   if (current === 'community') refreshExperiences();
-  if (current === 'profil') {const host=$('profile-achievements');if(host)try{renderAchievements(host,entries,language);}catch(error){console.error(error);host.textContent='Abzeichen konnten nicht geladen werden / Achievements unavailable';}}
+  if (current === 'profil') {const host=$('profile-achievements');if(host)try{renderAchievements(host,entries,language);}catch(error){console.error(error);host.textContent=language==='tr'?t('tr.badge.unavailable'):'Abzeichen konnten nicht geladen werden / Achievements unavailable';}}
   if (activeMap === 'radar' && current !== 'radar') maps.radar?.compass?.disable();
   activeMap = current === 'fundbuch' ? 'journal' : current === 'radar' ? 'radar' : undefined;
   document.body.classList.toggle('home-active',current === 'start');
@@ -883,7 +885,7 @@ function route() {
 }
 
 function gpsNotice(control,message,error=true){const parent=control.closest('dialog[open]')||document.querySelector('dialog[open]')||document.body;document.querySelectorAll('.gps-notice').forEach(n=>n.remove());if(!message)return;const n=node('div',message,'gps-notice');n.setAttribute('role',error?'alert':'status');if(error){const close=node('button','×');close.type='button';close.setAttribute('aria-label',t('ui.app.close'));close.onclick=()=>n.remove();n.append(close);}parent.append(n);}
-function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const title=node('h2','MorelScout · '+t('gps.consent'));const copy=node('p',t('gps.consentCopy'));const hosting=node('p',language==='de'?'Im nächsten Systemfenster erscheint '+location.hostname+' statt MorelScout. Das ist die offizielle Webadresse dieser App.':language==='fr'?'La prochaine fenêtre système affiche '+location.hostname+' : c’est l’adresse officielle de MorelScout.':'The next system prompt displays '+location.hostname+' instead of MorelScout. This is the official web address of this app.');const yes=node('button',t('gps.consent'));const no=node('button',t('gps.notNow'));yes.type=no.type='button';no.className='secondary';d.append(title,copy,hosting,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
+function gpsConsent(request){const d=document.createElement('dialog');d.className='gps-consent';const title=node('h2','MorelScout · '+t('gps.consent'));const copy=node('p',t('gps.consentCopy'));const hosting=node('p',language==='tr'?t('tr.ui.locationHost',{host:location.hostname}):language==='de'?'Im nächsten Systemfenster erscheint '+location.hostname+' statt MorelScout. Das ist die offizielle Webadresse dieser App.':language==='fr'?'La prochaine fenêtre système affiche '+location.hostname+' : c’est l’adresse officielle de MorelScout.':'The next system prompt displays '+location.hostname+' instead of MorelScout. This is the official web address of this app.');const yes=node('button',t('gps.consent'));const no=node('button',t('gps.notNow'));yes.type=no.type='button';no.className='secondary';d.append(title,copy,hosting,yes,no);d.setAttribute('aria-label',title.textContent);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});no.onclick=()=>d.close();yes.onclick=()=>{d.close();request();};d.showModal();}
 document.querySelectorAll('[data-gps]').forEach(control => {
   const request = () => {
     const search = control.dataset.gps !== 'journal';
@@ -1027,13 +1029,13 @@ async function scanHabitats(fit,retain=false) {
     try{
       const sites=await maps.radar?.map.morelHistoricalSearch?.(point,Number($('radius').value));
       if(habitatResults!==result||!sites)return;
-      const section=node('section');section.append(node('h3',language==='de'?'Dokumentierte historische Fundstellen':'Documented historical finds'));
-      section.append(node('p',language==='de'?'Historische Nachweise, keine aktuelle Fundgarantie.':'Historical evidence, not a guarantee of current finds.'));
+      const section=node('section');section.append(node('h3',language==='tr'?t('tr.ui.historicalFinds'):language==='de'?'Dokumentierte historische Fundstellen':'Documented historical finds'));
+      section.append(node('p',language==='tr'?t('tr.ui.historicalNoGuarantee'):language==='de'?'Historische Nachweise, keine aktuelle Fundgarantie.':'Historical evidence, not a guarantee of current finds.'));
       for(const site of sites.slice(0,100)){
-        const link=node('a',language==='de'?'Hierhin navigieren':'Navigate here','habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:site.point.join(',')});link.target='_blank';link.rel='noopener noreferrer';
-        section.append(card(site.name,node('p',format(site.km)+' km · ± '+site.u+' m'),button(language==='de'?'Auf Karte zeigen':'Show on map',()=>{selectRadarCursor(site.point);maps.radar.map.setView(site.point,15);}),link));
+        const link=node('a',language==='tr'?t('tr.ui.navigateHere'):language==='de'?'Hierhin navigieren':'Navigate here','habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:site.point.join(',')});link.target='_blank';link.rel='noopener noreferrer';
+        section.append(card(site.name,node('p',format(site.km)+' km · ± '+site.u+' m'),button(language==='tr'?t('tr.ui.showOnMap'):language==='de'?'Auf Karte zeigen':'Show on map',()=>{selectRadarCursor(site.point);maps.radar.map.setView(site.point,15);}),link));
       }
-      if(!sites.length)section.append(node('p',language==='de'?'Keine ausreichend genauen historischen Fundstellen im Suchradius.':'No sufficiently accurate historical finds within radius.'));
+      if(!sites.length)section.append(node('p',language==='tr'?t('tr.ui.noAccurateRecords'):language==='de'?'Keine ausreichend genauen historischen Fundstellen im Suchradius.':'No sufficiently accurate historical finds within radius.'));
       $('habitats').append(section);$('habitats').closest('details').open=true;
     }catch(error){console.warn('Historical radius search unavailable',error);}
   } catch (error) {
@@ -1198,7 +1200,7 @@ function renderSpecies(filter = lexiconFilter) {
   if (!plantFilters.querySelector('.habitat-indicator-note')) {
     const notes = {de:'Viele Morchelarten bevorzugen kalk- und basenreiche Böden. Habitatzeiger liefern natürliche Hinweise auf die Bodenbeschaffenheit, geeignete Lebensräume und saisonale Wachstumsbedingungen. Sie sind jedoch keine Garantie für ein Morchelvorkommen.',en:'Many morel species prefer calcareous or base-rich soils. Habitat indicators provide clues about soil, habitats and seasonal conditions, but do not guarantee morel occurrence.'};
     const lang = document.documentElement.lang.split('-')[0];
-    const note = node('p',notes[lang] || notes.en,'habitat-indicator-note');
+    const note = node('p',lang==='tr'?t('tr.ui.habitatIndicatorNote'):notes[lang] || notes.en,'habitat-indicator-note');
     plantFilters.append(note);
   }
   const choices=speciesForFilter(filter);
@@ -1286,7 +1288,7 @@ function renderEntryMarkers(layers) {
       const angle = index * Math.PI * 2 / colocated.length;
       const spread = colocated.length === 1 ? 0 : Math.max(36,colocated.length*6);
       mapDot(outcome === 'none' ? layer.zero : layer.entries, [entry.lat, entry.lon], color,
-        [entry.kind, t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '),
+        [turkishSpeciesLabel(entry.kind), t('outcome.'+outcome), displayDate(entry.date)].filter(Boolean).join(' · '),
         undefined,[Math.cos(angle)*spread,Math.sin(angle)*spread],false,false,outcome==='none' ? 'none' : outcome==='found' ? (species && species !== communitySpecies.other ? 'morel' : 'other') : false,outcome==='found'?speciesForName(entry.kind):undefined);
     });
   }
@@ -1332,11 +1334,17 @@ function drawJournalSeasonBars(finds, reset=false) {
       }catch{}
     }
   }
-  const label=language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison';
+  const label=language==='tr'?t('tr.ui.journalSeason'):language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison';
   chart.setAttribute('aria-label',label);chart.replaceChildren();
   const title=document.createElementNS(chart.namespaceURI,'title');title.textContent=label;chart.append(title);
   counts.forEach((count,i)=>{const ratio=Math.min(1,count/targets[i]),h=18+ratio*42;const bar=document.createElementNS(chart.namespaceURI,'rect');bar.setAttribute('x',String(14+i*27));bar.setAttribute('y',String(64-h));bar.setAttribute('width','16');bar.setAttribute('height',String(h));bar.setAttribute('rx','5');bar.setAttribute('fill',reset?'#405b48':'hsl('+ratio*120+',65%,49%)');chart.append(bar);});
 }
+function turkishSpeciesLabel(name, code) {
+  if (language !== 'tr') return name;
+  code ??= typeof name === 'string' ? speciesForName(name) : undefined;
+  return code === 'habitat' ? t('tr.map.reported') : communitySpecies[code] ? t(communitySpecies[code].label) : name;
+}
+
 function renderEntries() {
   renderEntryMarkers(Object.values(maps));
   renderLocalRadar();
@@ -1348,9 +1356,9 @@ function renderEntries() {
   $('journal-count-finds').textContent = format(finds.length,0);
   const stats=$('journal-count-finds').closest('dl');if(!stats.classList.contains('journal-prototype-stats')){
     stats.classList.add('journal-prototype-stats');
-    const primary=$('journal-count-finds').parentElement;primary.prepend(node('span',language==='fr'?'Mes archives':language==='en'?'My find archive':'Mein Fundarchiv','journal-stat-caption'));
+    const primary=$('journal-count-finds').parentElement;primary.prepend(node('span',language==='tr'?t('tr.ui.archive'):language==='fr'?'Mes archives':language==='en'?'My find archive':'Mein Fundarchiv','journal-stat-caption'));
     const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 100 70');chart.classList.add('journal-stat-decoration');chart.setAttribute('role','img');chart.setAttribute('tabindex','0');chart.style.cursor='pointer';const openSeason=()=>{const season=$('journal-season-stats');season.open=!season.open;if(season.open)season.scrollIntoView({block:'nearest'});};chart.addEventListener('click',openSeason);chart.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSeason();}});primary.append(chart);
-    const years=node('div');const dd=node('dd','0');dd.id='journal-count-years';years.append(dd,node('dt',language==='fr'?'Années':language==='en'?'Find years':'Fundjahre'));primary.after(years);
+    const years=node('div');const dd=node('dd','0');dd.id='journal-count-years';years.append(dd,node('dt',language==='tr'?t('tr.ui.findYears'):language==='fr'?'Années':language==='en'?'Find years':'Fundjahre'));primary.after(years);
     const hero=document.querySelector('.journal-new-hero');hero.prepend(node('span','M O R E L S C O U T','journal-brand-kicker'));const emblem=node('span','','journal-hero-morel');emblem.setAttribute('aria-hidden','true');emblem.style.backgroundImage='url(data:image/webp;base64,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)';hero.querySelector('h1').prepend(emblem);
   }
   $('journal-count-years').textContent=format(new Set(finds.map(e=>e.date.slice(0,4))).size,0);
@@ -1359,8 +1367,8 @@ function renderEntries() {
   $('journal-count-sites').textContent = format(new Set(finds.map(entry => entry.lat+','+entry.lon)).size,0);
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
   $('journal-count-visits').textContent=format(finds.reduce((sum,e)=>sum+e.count,0),0);
-  try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);const season=$('journal-season-stats');let shortcuts=season.closest('.journal-shortcuts');if(!shortcuts){shortcuts=node('div','','journal-shortcuts');season.before(shortcuts);shortcuts.append(season,achievementHost);}const seasonTitle=$('journal-season-title');seasonTitle.replaceChildren(node('span',language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison'),node('small',language==='fr'?'Vue annuelle':language==='en'?'Year overview':'Jahresübersicht'));const awardSummary=achievementHost.querySelector('summary');if(awardSummary){const count=awardSummary.textContent.match(/\d+\s*\/\s*\d+/)?.[0]||'';awardSummary.replaceChildren(node('span',language==='fr'?'Réussites':language==='en'?'Achievements':'Erfolge'),node('small',count.replace('/',language==='de'?' von ':' / ')));}}catch(error){console.error('Achievement rendering failed',error);}
-  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,v]),t('ui.app.allSpecies'));
+  try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);const season=$('journal-season-stats');let shortcuts=season.closest('.journal-shortcuts');if(!shortcuts){shortcuts=node('div','','journal-shortcuts');season.before(shortcuts);shortcuts.append(season,achievementHost);}const seasonTitle=$('journal-season-title');seasonTitle.replaceChildren(node('span',language==='tr'?t('tr.ui.journalSeason'):language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison'),node('small',language==='tr'?t('tr.ui.yearOverview'):language==='fr'?'Vue annuelle':language==='en'?'Year overview':'Jahresübersicht'));const awardSummary=achievementHost.querySelector('summary');if(awardSummary){const count=awardSummary.textContent.match(/\d+\s*\/\s*\d+/)?.[0]||'';awardSummary.replaceChildren(node('span',language==='tr'?t('tr.ui.achievements'):language==='fr'?'Réussites':language==='en'?'Achievements':'Erfolge'),node('small',count.replace('/',language==='de'?' von ':' / ')));}}catch(error){console.error('Achievement rendering failed',error);}
+  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,turkishSpeciesLabel(v)]),t('ui.app.allSpecies'));
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),t('ui.app.allYears'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),t('ui.app.allMonths'));
   const filtered=finds.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1369,8 +1377,8 @@ function renderEntries() {
   const firstRender=!host.dataset.archiveReady;
   host.dataset.archiveReady='1';
   $('journal-show-all').hidden=true;
-  const labels=(de,en,fr)=>language==='de'?de:language==='fr'?fr:en;
-  const findCount=n=>format(n,0)+' '+(n===1?labels('Fund','Find','Trouvaille'):labels('Funde','Finds','Trouvailles'));
+  const labels=(de,en,fr,key)=>language==='tr'?t(key):language==='de'?de:language==='fr'?fr:en;
+  const findCount=n=>format(n,0)+' '+(n===1?labels('Fund','Find','Trouvaille', 'tr.ui.find'):labels('Funde','Finds','Trouvailles', 'tr.ui.find'));
   const groups=new Map();
   for(const entry of filtered){
     const year=entry.date.slice(0,4), code=speciesForName(entry.kind), key=code||entry.kind.trim().toLowerCase();
@@ -1396,9 +1404,9 @@ function renderEntries() {
       node('p', [displayDate(entry.date), age, quantity('journal.specimens', entry.count), entry.visibility === 'private' ? t('journal.private') : t('journal.localDraft')].join(' · ')),
       node('p', [entry.lat, entry.lon].map(value => format(value, 5)).join(' / ')),
       ...[entry.habitat, entry.plants, entry.notes].filter(Boolean).map(value => node('p', value)),
-      ...(entry.environment?[node('p', (language==='fr'?'Données modélisées':t('ui.app.modelledEnvironmentalData'))+' · Open-Meteo'),node('p',Object.entries({air:'Air °C',soil:'Soil °C',moisture:'m³/m³',rain7:'7d mm',rain14:'14d mm',rain30:'30d mm',elevation:'m'}).filter(([k])=>Number.isFinite(entry.environment[k])).map(([k,label])=>label+': '+format(entry.environment[k],2)).join(' · '))]:[]),
+      ...(entry.environment?[node('p', (language==='fr'?'Données modélisées':t('ui.app.modelledEnvironmentalData'))+' · Open-Meteo'),node('p',Object.entries((language==='tr'?{air:t('tr.ui.airUnit'),soil:t('tr.ui.soilUnit'),moisture:'m³/m³',rain7:t('tr.ui.rain7'),rain14:t('tr.ui.rain14'),rain30:t('tr.ui.rain30'),elevation:'m'}:{air:'Air °C',soil:'Soil °C',moisture:'m³/m³',rain7:'7d mm',rain14:'14d mm',rain30:'30d mm',elevation:'m'})).filter(([k])=>Number.isFinite(entry.environment[k])).map(([k,label])=>label+': '+format(entry.environment[k],2)).join(' · '))]:[]),
 
-      ...(entry.photos.length ? [gallery(entry.photos, entry.kind || outcome)] : []), actions,
+      ...(entry.photos.length ? [gallery(entry.photos, turkishSpeciesLabel(entry.kind) || outcome)] : []), actions,
       ...(communityEnabled && visitOutcome(entry) === 'found' ? [sharingControls(entry)] : []));
 
     const wrap=node('details','','archive-entry');wrap.dataset.archiveKey='entry:'+entry.id;wrap.open=opened.has(wrap.dataset.archiveKey);
@@ -1409,12 +1417,12 @@ function renderEntries() {
     const all=[...species.values()];
     const y=accordion('year:'+year,'archive-year',year,findCount(all.reduce((n,g)=>n+g.items.length,0)),i===0);
     for(const [key,g] of [...species.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,locale))){
-      const s=accordion('species:'+year+':'+key,'archive-species',g.name,findCount(g.items.length)+' · '+format(g.items.reduce((n,e)=>n+e.count,0),0)+' '+labels('Stk.','pcs.','ex.'));
+      const s=accordion('species:'+year+':'+key,'archive-species',g.name,findCount(g.items.length)+' · '+format(g.items.reduce((n,e)=>n+e.count,0),0)+' '+labels('Stk.','pcs.','ex.', 'tr.ui.pieces'));
       const code=speciesForName(g.items[0].kind),name=g.name.toLowerCase();
       const art=/cup|becherling|peziz/.test(code+' '+name)?4:code==='yellow'?0:code==='black'?1:code==='halfFree'?2:/verpa|verpel|thimble/.test(code+' '+name)?3:5;
       const icon=node('span','','archive-art-icon');icon.setAttribute('aria-hidden','true');icon.style.cssText='display:block;width:38px;height:38px;background-image:url(data:image/webp;base64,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);background-size:600% 100%;background-position:'+art*20+'% center;background-repeat:no-repeat;';
       s.querySelector('summary').prepend(icon);
-      const head=node('div','','archive-columns');head.append(node('span',labels('Datum','Date','Date')),node('span',labels('Anz.','Qty','Qté')),node('span',labels('Reife','Stage','Stade')));s.append(head,...g.items.map(makeEntry));y.append(s);
+      const head=node('div','','archive-columns');head.append(node('span',labels('Datum','Date','Date', 'tr.ui.date')),node('span',labels('Anz.','Qty','Qté', 'tr.ui.amount')),node('span',labels('Reife','Stage','Stade', 'tr.ui.stage')));s.append(head,...g.items.map(makeEntry));y.append(s);
     }return y;
   }));
 }
@@ -1426,8 +1434,10 @@ let journalSyncRunning=false;
 function queueJournalChanges(owner, before, after) {
   const pending=journalQueue(owner), old=new Map(before.map(e=>[e.id,e])), fresh=new Map(after.map(e=>[e.id,e]));
   for(const [id,e] of fresh) if(JSON.stringify(old.get(id))!==JSON.stringify(e)) pending[id]={entry_id:id,payload:e,deleted:false};
-  for(const id of old.keys()) if(!fresh.has(id)) pending[id]={entry_id:id,payload:null,deleted:true};
+  const newlyDeleted = [...old.keys()].filter(id=>!fresh.has(id));
+  for (const id of newlyDeleted) pending[id]={entry_id:id,payload:null,deleted:true};
   localStorage.setItem(journalQueueKey(owner),JSON.stringify(pending));
+  if (newlyDeleted.length) rememberJournalDeletions(owner,newlyDeleted);
 }
 async function syncJournalCloud(){
   const owner=journalOwner;
@@ -1449,8 +1459,14 @@ async function syncJournalCloud(){
     let remote=await get();
     if(journalOwner!==owner)return;
     const known=new Set(remote.map(r=>r.entry_id));
-    let pending=journalQueue(owner);
-    for(const e of entries)if(!known.has(e.id)&&!Object.hasOwn(pending,e.id))pending[e.id]={entry_id:e.id,payload:e,deleted:false};
+    const remoteDeleted = new Set(remote.filter(row=>row.deleted).map(row=>row.entry_id));
+    const pending = journalQueue(owner);
+    const deleted = rememberJournalDeletions(owner, [...remoteDeleted, ...Object.values(pending).filter(row=>row.deleted).map(row=>row.entry_id)]);
+    for (const id of deleted) {
+      if (remoteDeleted.has(id)) delete pending[id];
+      else pending[id] = {entry_id:id,payload:null,deleted:true};
+    }
+    for(const e of entries)if(!deleted.has(e.id)&&!known.has(e.id)&&!Object.hasOwn(pending,e.id))pending[e.id]={entry_id:e.id,payload:e,deleted:false};
     localStorage.setItem(journalQueueKey(owner),JSON.stringify(pending));
     for(const row of Object.values(pending)){
       if(journalOwner!==owner)return;
@@ -1461,11 +1477,10 @@ async function syncJournalCloud(){
     }
     remote=await get();
     if(journalOwner!==owner)return;
-    const merged=new Map(remote.filter(r=>!r.deleted).map(r=>[r.entry_id,r.payload]));
-    for(const row of Object.values(journalQueue(owner)))if(row.deleted)merged.delete(row.entry_id);else merged.set(row.entry_id,row.payload);
-    const next=mergeEntries([], [...merged.values()]);
+    const confirmedDeleted = rememberJournalDeletions(owner, remote.filter(row=>row.deleted).map(row=>row.entry_id));
+    const next = mergeEntries([], mergeJournalSync(remote, journalQueue(owner), confirmedDeleted));
     writeEntries(owner,next);entries=next;renderEntries();
-  }catch(error){console.warn('Journal sync pending',error);if(journalOwner===owner)$('journal-status').textContent='Fundbuch: lokal gespeichert – Synchronisierung ausstehend.';}
+  }catch(error){console.warn('Journal sync pending',error);if(journalOwner===owner)$('journal-status').textContent=language==='tr'?t('tr.ui.journalSyncPending'):'Fundbuch: lokal gespeichert – Synchronisierung ausstehend.';}
   finally{journalSyncRunning=false;}
 }
 window.addEventListener('online',syncJournalCloud);
@@ -1475,6 +1490,8 @@ setInterval(syncJournalCloud,30000);
 function commitEntries(next, message) {
   try {
     if (!journalOwner || !journalReadable) throw new Error('Journal storage is unreadable');
+    const deleted = journalDeletions(journalOwner);
+    next = next.filter(entry=>!deleted.has(entry.id));
     queueJournalChanges(journalOwner,entries,next);
     writeEntries(journalOwner,next);
     entries = next;
@@ -1536,11 +1553,11 @@ journal.addEventListener('input', event => {
 });
 
 $('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
-const journalTabs=node('div','','journal-view-tabs'), archiveTab=node('button',language==='fr'?'Mes trouvailles':language==='en'?'My finds':'Meine Funde'), newTab=$('journal-new-entry');
-archiveTab.type='button';newTab.textContent=language==='fr'?'Nouvelle trouvaille':language==='en'?'Record find':'Fund erfassen';journalTabs.append(archiveTab,newTab);journal.before(journalTabs);
+const journalTabs=node('div','','journal-view-tabs'), archiveTab=node('button',language==='tr'?t('tr.ui.myFinds'):language==='fr'?'Mes trouvailles':language==='en'?'My finds':'Meine Funde'), newTab=$('journal-new-entry');
+archiveTab.type='button';newTab.textContent=language==='tr'?t('tr.ui.newFind'):language==='fr'?'Nouvelle trouvaille':language==='en'?'Record find':'Fund erfassen';journalTabs.append(archiveTab,newTab);journal.before(journalTabs);
 const updateJournalTabs=()=>{archiveTab.setAttribute('aria-pressed',String(journal.hidden));newTab.setAttribute('aria-pressed',String(!journal.hidden));};
 archiveTab.onclick=()=>{journal.hidden=true;};newTab.onclick=()=>{journal.hidden=false;};new MutationObserver(updateJournalTabs).observe(journal,{attributes:true,attributeFilter:['hidden']});updateJournalTabs();
-const filterToggle=node('button',language==='fr'?'Filtres':language==='en'?'Filters':'Filter','journal-filter-toggle');filterToggle.type='button';const filterHost=document.querySelector('.journal-filters');filterHost.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.onclick=()=>{filterHost.hidden=!filterHost.hidden;filterToggle.setAttribute('aria-expanded',String(!filterHost.hidden));};filterHost.before(filterToggle);
+const filterToggle=node('button',language==='tr'?t('tr.ui.filters'):language==='fr'?'Filtres':language==='en'?'Filters':'Filter','journal-filter-toggle');filterToggle.type='button';const filterHost=document.querySelector('.journal-filters');filterHost.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.onclick=()=>{filterHost.hidden=!filterHost.hidden;filterToggle.setAttribute('aria-expanded',String(!filterHost.hidden));};filterHost.before(filterToggle);
 const mapOpen=$('journal-preview-open');document.querySelector('.journal-new-hero').append(mapOpen);mapOpen.replaceChildren();const mapSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');mapSvg.setAttribute('viewBox','0 0 24 24');mapSvg.setAttribute('width','24');mapSvg.setAttribute('height','24');mapSvg.setAttribute('fill','none');mapSvg.setAttribute('stroke','currentColor');mapSvg.setAttribute('stroke-width','1.7');const mapPath=document.createElementNS(mapSvg.namespaceURI,'path');mapPath.setAttribute('d','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15');mapSvg.append(mapPath);mapOpen.append(mapSvg);const mapLabel=node('span');mapLabel.id='journal-preview-label';mapLabel.hidden=true;mapOpen.append(mapLabel);
 $('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();ensureMap('journal',setJournalPoint);requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
 $('journal-map-close').onclick=()=>$('journal-map-dialog').close();
@@ -1712,7 +1729,7 @@ function renderCommunityAccount() {
   list.replaceChildren(node('h3',t('community.manage')));
   if (!ownedReports.length) list.append(node('p',t('community.none')));
   for (const report of ownedReports) {
-    const title = [report.german_name,report.scientific_name,t('community.grid',{region:report.region})].join(' · ');
+    const title = [turkishSpeciesLabel(report.german_name,report.species_code),report.scientific_name,t('community.grid',{region:report.region})].join(' · ');
     list.append(node('p',title));
   }
 }
@@ -1749,16 +1766,16 @@ function initializeCommunity() {
       if(!session){memberPrompt();return;}
       const coords=[...(radarCursor||point)];
       const details=await new Promise(resolve=>{
-        const dialog=node('dialog');dialog.className='habitat-report-dialog';dialog.setAttribute('aria-label','Habitat kartieren');dialog.style.cssText='position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:20px;padding:18px;z-index:9999;box-shadow:0 20px 70px #0009;';
+        const dialog=node('dialog');dialog.className='habitat-report-dialog';dialog.setAttribute('aria-label',(language==='tr'?t('tr.report.title'):'Habitat kartieren'));dialog.style.cssText='position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:auto;background:#142a20;color:#e5eee7;border:1px solid #728575;border-radius:20px;padding:18px;z-index:9999;box-shadow:0 20px 70px #0009;';
         const style=node('style');style.textContent='.habitat-report-dialog::backdrop{background:rgba(5,15,10,.78);backdrop-filter:blur(4px)} .habitat-report-dialog input[type=checkbox]{accent-color:#e8bc60;width:20px;height:20px;flex:none} .habitat-report-dialog h3{color:#e8bc60;font-size:1rem;margin:16px 0 8px}';dialog.append(style);
-        const form=node('form');form.style.cssText='display:block;margin:0;';const header=node('div');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;';const title=node('h2','Habitat kartieren');title.style.cssText='color:#e8bc60;margin:0;font-size:1.35rem;';const close=button('×',()=>dialog.close());close.setAttribute('aria-label','Fenster schließen');close.style.cssText='width:44px;height:44px;padding:0;font-size:26px;border-radius:50%;background:#203b2c;color:#e5eee7;border:1px solid #728575;';header.append(title,close);form.append(header,node('p','Standort am gewählten Suchpunkt melden.'));
-        const makeChoices=(heading,values)=>{form.append(node('h3',heading));const group=node('div');group.style.cssText='display:grid;grid-template-columns:1fr;gap:6px;';form.append(group);return values.map(value=>{const label=node('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #526b58;border-radius:10px;background:#193327;margin:0;';const input=node('input');input.type='checkbox';input.value=value;label.append(input,document.createTextNode(value));group.append(label);return input;});};
-        const types=makeChoices('Habitattyp (Mehrfachauswahl)',['Streuobstwiese','Eschenbestand','Auwald','Pappelbestand','Birkenwald','Nadelwald-Wiesen-Übergang','Kalkschotterweg','Sonstiges Habitat']);
-        const groups=makeChoices('Vermutete Morchelgruppe (freiwillig)',['Speisemorchel-Gruppe','Spitzmorchel-Gruppe','Käppchenmorchel','Unbekannt']);
-        const notes=node('textarea');notes.maxLength=500;notes.placeholder='Ergänzende Beobachtungen (freiwillig)';notes.style.cssText='width:100%;box-sizing:border-box;min-height:90px;margin-top:16px;background:#10271d;color:#e5eee7;border:1px solid #728575;border-radius:10px;padding:12px;';form.append(notes,node('p','Öffentliche Standortmeldung (auf ca. 10 m gerundet), kein bestätigter Morchelfund.'));
+        const form=node('form');form.style.cssText='display:block;margin:0;';const header=node('div');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;';const title=node('h2',(language==='tr'?t('tr.report.title'):'Habitat kartieren'));title.style.cssText='color:#e8bc60;margin:0;font-size:1.35rem;';const close=button('×',()=>dialog.close());close.setAttribute('aria-label',(language==='tr'?t('tr.report.close'):'Fenster schließen'));close.style.cssText='width:44px;height:44px;padding:0;font-size:26px;border-radius:50%;background:#203b2c;color:#e5eee7;border:1px solid #728575;';header.append(title,close);form.append(header,node('p',(language==='tr'?t('tr.report.copy'):'Standort am gewählten Suchpunkt melden.')));
+        const makeChoices=(heading,values)=>{form.append(node('h3',heading));const group=node('div');group.style.cssText='display:grid;grid-template-columns:1fr;gap:6px;';form.append(group);return values.map(value=>{const label=node('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #526b58;border-radius:10px;background:#193327;margin:0;';const input=node('input');input.type='checkbox';input.value=value;label.append(input,document.createTextNode(language==='tr' ? t('tr.report.value.'+value.replaceAll(' ','_')) : value));group.append(label);return input;});};
+        const types=makeChoices((language==='tr'?t('tr.report.types'):'Habitattyp (Mehrfachauswahl)'),['Streuobstwiese','Eschenbestand','Auwald','Pappelbestand','Birkenwald','Nadelwald-Wiesen-Übergang','Kalkschotterweg','Sonstiges Habitat']);
+        const groups=makeChoices((language==='tr'?t('tr.report.groups'):'Vermutete Morchelgruppe (freiwillig)'),['Speisemorchel-Gruppe','Spitzmorchel-Gruppe','Käppchenmorchel','Unbekannt']);
+        const notes=node('textarea');notes.maxLength=500;notes.placeholder=(language==='tr'?t('tr.report.notes'):'Ergänzende Beobachtungen (freiwillig)');notes.style.cssText='width:100%;box-sizing:border-box;min-height:90px;margin-top:16px;background:#10271d;color:#e5eee7;border:1px solid #728575;border-radius:10px;padding:12px;';form.append(notes,node('p',(language==='tr'?t('tr.report.visibility'):'Öffentliche Standortmeldung (auf ca. 10 m gerundet), kein bestätigter Morchelfund.')));
         const message=node('p');form.append(message);
-        let result=null;const submit=node('button','Habitat veröffentlichen');submit.type='submit';submit.style.cssText='width:100%;min-height:48px;background:#e8bc60;color:#142a20;border:0;border-radius:12px;font-weight:700;margin:8px 0;';const cancel=button('Abbrechen',()=>dialog.close());cancel.style.cssText='width:100%;min-height:44px;border-radius:12px;';form.append(submit,cancel);
-        form.onsubmit=e=>{e.preventDefault();const selected=types.filter(x=>x.checked).map(x=>x.value);if(!selected.length){message.textContent='Bitte mindestens einen Habitattyp auswählen.';return;}result={types:selected,groups:groups.filter(x=>x.checked).map(x=>x.value),observation:notes.value.trim()};dialog.close();};
+        let result=null;const submit=node('button',(language==='tr'?t('tr.report.publish'):'Habitat veröffentlichen'));submit.type='submit';submit.style.cssText='width:100%;min-height:48px;background:#e8bc60;color:#142a20;border:0;border-radius:12px;font-weight:700;margin:8px 0;';const cancel=button((language==='tr'?t('tr.report.cancel'):'Abbrechen'),()=>dialog.close());cancel.style.cssText='width:100%;min-height:44px;border-radius:12px;';form.append(submit,cancel);
+        form.onsubmit=e=>{e.preventDefault();const selected=types.filter(x=>x.checked).map(x=>x.value);if(!selected.length){message.textContent=(language==='tr'?t('tr.report.required'):'Bitte mindestens einen Habitattyp auswählen.');return;}result={types:selected,groups:groups.filter(x=>x.checked).map(x=>x.value),observation:notes.value.trim()};dialog.close();};
         dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});dialog.showModal();
       });if(!details||memberSession()?.userId!==session.userId)return;
       habitatStatus.textContent=t('ui.app.savingHabitat');
@@ -1802,16 +1819,16 @@ function initObservationForm() {
   const mapButton=node('button',t('ui.app.chooseLocationOnMap'),'secondary');mapButton.type='button';mapButton.onclick=()=>$('journal-preview-open').click();manual.before(mapButton);
   fields.count.min='1';
 
-  const formText=(de,en,fr)=>language==='fr'?fr:language==='en'?en:de;
+  const formText=(de,en,fr,key)=>language==='tr'?t(key):language==='fr'?fr:language==='en'?en:de;
   const formIcon=(d)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width','22');s.setAttribute('height','22');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',d);s.append(p);return s;};
   const photo=fields.photos.closest('label');journal.querySelector('h2').after(photo);photo.classList.add('journal-photo-tile');
-  const photoTitle=node('strong',formText('Fotos hinzufügen','Add photos','Ajouter des photos')),photoHint=node('small',formText('Fotos auswählen','Choose photos','Choisir des photos'));
+  const photoTitle=node('strong',formText('Fotos hinzufügen','Add photos','Ajouter des photos', 'tr.ui.addPhotos')),photoHint=node('small',formText('Fotos auswählen','Choose photos','Choisir des photos', 'tr.ui.pickPhotos'));
   photo.querySelector('span').hidden=true;photo.prepend(formIcon('M4 7h4l2-3h4l2 3h4v13H4Z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'),photoTitle,photoHint);
-  const refreshPhoto=()=>{photoHint.textContent=fields.photos.files.length?fields.photos.files.length+' '+formText('Datei(en) ausgewählt','file(s) selected','fichier(s) sélectionné(s)'):formText('Fotos auswählen','Choose photos','Choisir des photos');};fields.photos.addEventListener('change',refreshPhoto);journal.addEventListener('reset',()=>queueMicrotask(refreshPhoto));
-  const mapCopy=node('span');mapCopy.append(node('strong',formText('Fundort','Find location','Lieu de découverte')),locationStatus);mapButton.replaceChildren(formIcon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0'),mapCopy,node('span','›'));mapButton.classList.add('journal-location-tile');
+  const refreshPhoto=()=>{photoHint.textContent=fields.photos.files.length?fields.photos.files.length+' '+formText('Datei(en) ausgewählt','file(s) selected','fichier(s) sélectionné(s)', 'tr.ui.selectedFiles'):formText('Fotos auswählen','Choose photos','Choisir des photos', 'tr.ui.pickPhotos');};fields.photos.addEventListener('change',refreshPhoto);journal.addEventListener('reset',()=>queueMicrotask(refreshPhoto));
+  const mapCopy=node('span');mapCopy.append(node('strong',formText('Fundort','Find location','Lieu de découverte', 'tr.ui.location')),locationStatus);mapButton.replaceChildren(formIcon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0'),mapCopy,node('span','›'));mapButton.classList.add('journal-location-tile');
   const dateLabel=fields.date.closest('label');dateLabel.querySelector('span').prepend(formIcon('M3 5h18v16H3Z M3 10h18 M7 2v6 M17 2v6'));
-  const countWrap=node('div','','journal-stepper');fields.count.before(countWrap);const step=(delta)=>{const b=node('button',delta<0?'−':'+');b.type='button';b.setAttribute('aria-label',delta<0?formText('Anzahl verringern','Decrease quantity','Diminuer la quantité'):formText('Anzahl erhöhen','Increase quantity','Augmenter la quantité'));b.onclick=()=>{fields.count.value=Math.max(1,(Number(fields.count.value)||1)+delta);fields.count.dispatchEvent(new Event('input',{bubbles:true}));};return b;};countWrap.append(step(-1),fields.count,step(1));
-  const closeForm=node('button','×','journal-form-close');closeForm.type='button';closeForm.setAttribute('aria-label',formText('Formular schließen','Close form','Fermer le formulaire'));closeForm.onclick=()=>{journal.hidden=true;};journal.querySelector('h2').append(closeForm);
+  const countWrap=node('div','','journal-stepper');fields.count.before(countWrap);const step=(delta)=>{const b=node('button',delta<0?'−':'+');b.type='button';b.setAttribute('aria-label',delta<0?formText('Anzahl verringern','Decrease quantity','Diminuer la quantité','tr.form.decrease'):formText('Anzahl erhöhen','Increase quantity','Augmenter la quantité','tr.form.increase'));b.onclick=()=>{fields.count.value=Math.max(1,(Number(fields.count.value)||1)+delta);fields.count.dispatchEvent(new Event('input',{bubbles:true}));};return b;};countWrap.append(step(-1),fields.count,step(1));
+  const closeForm=node('button','×','journal-form-close');closeForm.type='button';closeForm.setAttribute('aria-label',formText('Formular schließen','Close form','Fermer le formulaire', 'tr.ui.closeForm'));closeForm.onclick=()=>{journal.hidden=true;};journal.querySelector('h2').append(closeForm);
   const mainPickers=[['kind','M4 13a8 8 0 0 1 16 0H4Z M10 13v7h4v-7'],['habitat','M12 2 5 12h4l-5 7h16l-5-7h4Z M12 19v3'],['development','M4 20Q3 4 20 4Q20 21 4 20 M4 20 15 9']];
   for(const [key,d] of mainPickers){const label=fields[key].closest('label');label.classList.add('journal-main-picker');label.querySelector('span').prepend(formIcon(d));}
   optional.classList.add('journal-optional-tile');optional.querySelector('summary').prepend(formIcon('M4 6h12 M4 12h12 M4 18h8 M19 15v6 M16 18h6'));
@@ -1876,9 +1893,9 @@ function initObservationForm() {
   }
   visibility.classList.add('journal-visibility');visibility.append(choicesVisibility,hint);
   choicesVisibility.style.gridTemplateColumns='1fr';
-  for(const l of choicesVisibility.children){const radio=l.querySelector('input'),pub=radio.value==='public',caption=l.querySelector('span');const copy=node('span','','journal-visibility-copy');copy.append(node('strong',pub?formText('Öffentlicher Fund','Public find','Trouvaille publique'):formText('Privater Fund','Private find','Trouvaille privée')),node('small',pub?formText('Mit der Community teilen','Share with the community','Partager avec la communauté'):formText('Nur für dich sichtbar','Visible only to you','Visible uniquement par vous')));caption.replaceWith(copy);l.prepend(formIcon(pub?'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M2 12h20 M12 2q-8 10 0 20q8-10 0-20':'M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4'));l.append(radio);}
-  const infoHeading=node('h3',formText('Fundinformationen','Find information','Informations sur la trouvaille'),'journal-form-section');fields.date.closest('.fields').before(infoHeading);
-  const optionalSummary=optional.querySelector('summary');optionalSummary.replaceChildren(node('strong',formText('Standort & Beobachtungen','Site & observations','Lieu et observations')),node('small',formText('Freiwillige Zusatzangaben','Optional details','Informations facultatives')));
+  for(const l of choicesVisibility.children){const radio=l.querySelector('input'),pub=radio.value==='public',caption=l.querySelector('span');const copy=node('span','','journal-visibility-copy');copy.append(node('strong',pub?formText('Öffentlicher Fund','Public find','Trouvaille publique','tr.form.public'):formText('Privater Fund','Private find','Trouvaille privée','tr.form.private')),node('small',pub?formText('Mit der Community teilen','Share with the community','Partager avec la communauté','tr.form.share'):formText('Nur für dich sichtbar','Visible only to you','Visible uniquement par vous','tr.form.onlyYou')));caption.replaceWith(copy);l.prepend(formIcon(pub?'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M2 12h20 M12 2q-8 10 0 20q8-10 0-20':'M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4'));l.append(radio);}
+  const infoHeading=node('h3',formText('Fundinformationen','Find information','Informations sur la trouvaille', 'tr.ui.findDetails'),'journal-form-section');fields.date.closest('.fields').before(infoHeading);
+  const optionalSummary=optional.querySelector('summary');optionalSummary.replaceChildren(node('strong',formText('Standort & Beobachtungen','Site & observations','Lieu et observations', 'tr.ui.siteObservations')),node('small',formText('Freiwillige Zusatzangaben','Optional details','Informations facultatives', 'tr.ui.optionalDetails')));
   const photoIcon=photo.querySelector('svg'),photoCircle=node('span','','journal-photo-circle');photoIcon.before(photoCircle);photoCircle.append(photoIcon);
   journal.classList.add('journal-refined-form');
   const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
@@ -1898,6 +1915,14 @@ function renderLocalRadar() {
 }
 
 translateDocument(document);
+if (language === 'tr') {
+  document.querySelectorAll('a[href^="./datenschutz.html"]').forEach(link => {
+    link.href = './datenschutz-tr.html' + link.hash;
+  });
+  document.querySelectorAll('.legal-footer-links a[href^="./rechtliches.html"]').forEach(link => {
+    link.href = './rechtliches-tr.html' + link.hash;
+  });
+}
 renderHabitatTargets();
 initializeCommunity();
 $('radius').value = searchLocation.radius;
@@ -2150,7 +2175,7 @@ const reportedPopupStyle=node('style');reportedPopupStyle.textContent=`.morel-ha
  const installButton=node('button','MorelScout installieren');installButton.id='beta-install-button';installButton.type='button';
  installButton.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:12px 0;padding:12px 16px;border:1px solid #e8bc60;border-radius:14px;background:#e8bc60;color:#142a20;font-size:16px;font-weight:700;box-sizing:border-box;';
  const betaLang=document.documentElement.lang.split('-')[0];
- const betaCopy=({de:['Beta-Version installieren','Teste MorelScout bereits vor der offiziellen Veröffentlichung.'],fr:['Installer la version bêta','Testez MorelScout avant sa sortie officielle.'],en:['Install beta version','Try MorelScout before its official release.']})[betaLang]||['Install beta version','Try MorelScout before its official release.'];
+ const betaCopy=({tr:[t('tr.install.beta'),t('tr.install.tryBeta')],de:['Beta-Version installieren','Teste MorelScout bereits vor der offiziellen Veröffentlichung.'],fr:['Installer la version bêta','Testez MorelScout avant sa sortie officielle.'],en:['Install beta version','Try MorelScout before its official release.']})[betaLang]||['Install beta version','Try MorelScout before its official release.'];
  const betaPanel=node('div');betaPanel.id='beta-install-panel';betaPanel.style.cssText='margin:10px 0 16px;padding:12px 14px;border:1px solid #e8bc60;border-radius:14px;background:#203d2e;text-align:center;';
  installButton.textContent='↓  '+betaCopy[0];installButton.style.margin='0 0 8px';const betaHint=node('p',betaCopy[1]);betaHint.style.cssText='margin:0;color:#e5eee7;font-size:.85rem;line-height:1.4';betaPanel.append(installButton,betaHint);
  const sync=()=>{betaPanel.hidden=installed()||installedThisVisit;betaPanel.style.display=betaPanel.hidden?'none':'block';};
@@ -2190,7 +2215,7 @@ async function refreshAboutCounts() {
     }),
     loadHistoricalMapCount().then(count => {
       $('about-record-count').textContent = fmt(count);
-      fetch('./historical-data/map-count.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(({europe})=>{if(Number.isSafeInteger(europe)&&europe>=0&&europe<=count){const el=$('about-europe-count');const lang=document.documentElement.lang;el.textContent=lang==='de'?'Davon '+fmt(europe)+' in Europa':lang==='fr'?'Dont '+fmt(europe)+' en Europe':fmt(europe)+' in Europe';el.hidden=false;}}).catch(()=>{});
+      fetch('./historical-data/map-count.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(({europe})=>{if(Number.isSafeInteger(europe)&&europe>=0&&europe<=count){const el=$('about-europe-count');const lang=document.documentElement.lang;el.textContent=lang==='tr'?t('tr.ui.europeCount',{count:fmt(europe)}):lang==='de'?'Davon '+fmt(europe)+' in Europa':lang==='fr'?'Dont '+fmt(europe)+' en Europe':fmt(europe)+' in Europe';el.hidden=false;}}).catch(()=>{});
     }),
   ]);
   for (const check of result) if (check.status === 'rejected') console.warn('About count unavailable',check.reason);
