@@ -27,7 +27,7 @@ if(!base) await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url=base||('http://127.0.0.1:'+server.address().port+'/');
 const profile=await mkdtemp(join(tmpdir(),'morelscout-browser-'));
 const chrome=spawn(process.env.CHROME_PATH||'google-chrome',[
-  '--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking',
+  '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking',
   '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
 ],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 let launchError, browserLog='';
@@ -35,8 +35,8 @@ chrome.stderr.on('data',chunk=>{browserLog=(browserLog+chunk).slice(-4096);});
 chrome.on('error',error=>{launchError=error;});
 let socket;
 try {
-  const waitFor=async (check,message)=>{
-    const deadline=Date.now()+15000;
+  const waitFor=async (check,message,timeout=15000)=>{
+    const deadline=Date.now()+timeout;
     while(Date.now()<deadline){
       if(launchError) throw launchError;
       const result=await check();
@@ -50,7 +50,7 @@ try {
       const [port]=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n');
       return (await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(x=>x.type==='page');
     } catch {return null;}
-  },'Chromium did not start').catch(error=>{throw Error(error.message+'\n'+browserLog);});
+  },'Chromium did not start',45000).catch(error=>{throw Error(error.message+'\n'+browserLog);});
   socket=new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((ok,fail)=>{socket.onopen=ok;socket.onerror=fail;});
   let id=0;
