@@ -1091,7 +1091,13 @@ function lexiconGallery(photos, name, habitat = false) {
     const label = caption ? photoName+' · '+caption : photoName;
     const zoom = button('',() => openPhoto(path,label,author ? author+' · '+license : caption),'lexicon-zoom');
     zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
-    zoom.append(previewImage(path,label,'(max-width: 520px) calc(100vw - 72px), 330px',true,preview));
+    const fullImage = node('img');
+    fullImage.src = path;
+    fullImage.alt = label;
+    fullImage.loading = 'lazy';
+    fullImage.decoding = 'async';
+    fullImage.classList.add('ms-documentary-photo');
+    zoom.append(fullImage);
     figure.append(zoom);
     if (habitat) figure.append(node('div',photoName,'habitat-photo-label'));
     if (author) {
