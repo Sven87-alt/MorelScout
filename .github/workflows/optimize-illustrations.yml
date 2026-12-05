@@ -53,7 +53,7 @@ jobs:
               import re
               sw=Path('sw.js')
               old_cache=re.search(r"const cacheName = '([^']+)'",sw.read_text()).group(1)
-              new_cache=old_cache+'-images1'
+              new_cache='morelscout-shell-0.8.2-beta.8'
               for file in (sw,Path('index.html')):
                   data=file.read_text()
                   assert old_cache in data
