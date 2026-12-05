@@ -660,6 +660,7 @@ export default {
   "knowledge.plants.heading2": "Černá morel",
   "knowledge.plants.heading1": "Žluté morely a související houby",
   "knowledge.plants.p1": "Koněpůstky (kromě polních), divoké jahody, limetky, podzimní krokusy, menší celandiny, divoký česnek, stromové anémony, primrose a arum mohou naznačovat vhodné stanoviště pro žluté morel, polovolné morel, druhy Verpa a žilové houby.",
+  "knowledge.plants.companionText": "Čirůvka májovka (Calocybe gambosa). Čirůvka májovka může růst na podobných stanovištích jako smrže. Často se objevuje ke konci jejich sezóny, která se s její dobou růstu může překrývat. Na vhodných místech se vyplatí hledat i smrže a zapamatovat si lokalitu na příští jaro.",
   "knowledge.plants.p2": "Podběl, devětsil a náprstník mohou napovědět při hledání černých smržů. Zvláště zajímavé jsou lesní cesty, světlé lesy a přechody mezi jehličnatými porosty a loukami. Tyto rostliny a doprovodné houby poskytují vodítka v terénu. Jejich přítomnost nález nezaručuje.",
   "knowledge.microclimate.title": "Mikroklima a terén",
   "knowledge.microclimate.p1": "Odboček a aspekt ovlivňují příchozí záření, které zase řídí oteplení půdy a odpařování.",

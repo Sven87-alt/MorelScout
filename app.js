@@ -24,6 +24,7 @@ import {availableLanguages, currentLanguage, language, languages, locale, prefer
 import {cellCenter, communityEnabled, communitySpecies, getCommunity, getReports, publishReport, reportReference, speciesForName} from './community.js';
 import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
+import {lexiconCategories, readLexiconRoute, navigateLexicon, backToLexicon} from './view-history.js';
 import {searchPlaces} from './radar.js';
 import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
 import {mergeEntries, readEntries, readPhotos, writeEntries, journalDeletions, rememberJournalDeletions, mergeJournalSync, fetchFindEnvironment, normalizeLocationEvidence, findLocationQuality, filterJournalVisits} from './journal.js';
@@ -832,16 +833,12 @@ function route() {
   if(id.startsWith('arten/morelGuide')){history.replaceState(null,'','#wissen');return route();}
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
-  const companion = id === 'arten-begleitpilze';
-  const lexiconRoute = id.startsWith('arten/');
-  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : (companion || lexiconRoute) ? 'arten'
+  const lexiconRoute = readLexiconRoute(location.hash);
+  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : lexiconRoute ? 'arten'
     : ['radar','arten','wissen','fundbuch','community','profil','ueber-morelscout'].includes(id) ? id : 'start';
   if(current==='arten'){
     $('arten').hidden=false;
-    const [,filter,detail]=id.split('/');
-    const validFilters=['morels','morelRelatives','lookalikes','plants','trees','companionFungi',...indicatorGroups];
-    const chosen=companion?'companionFungi':validFilters.includes(filter)?filter:'morels';
-    try{renderSpecies(chosen,detail);}catch(error){console.error('Lexicon route failed',error);history.replaceState(null,'','#arten');renderSpecies('morels');}
+    renderSpecies(lexiconRoute.filter,lexiconRoute.detail);
   }
   if (current === 'wissen') {
     renderKnowledge();
@@ -1171,11 +1168,13 @@ function lexiconPhotos(id, originals = []) {
   return images.action === 'replace' ? images.photos : [...existing,...images.photos];
 }
 
-let lexiconFilter='morels';
-function lexiconNavigate(filter,detail){const parent='#arten/'+filter;const hash=parent+(detail?'/'+detail:'');if(location.hash===hash)return;if(detail&&location.hash!==parent){history.replaceState({...history.state,lexiconParent:false},'',parent);}history.pushState({...history.state,lexiconParent:true},'',hash);route();}
-function lexiconBack(fallback){if(history.state?.lexiconParent)history.back();else{history.replaceState(null,'',fallback);route();}}
-function renderSpecies(filter = lexiconFilter, selectedDetail) {
-  lexiconFilter=filter;
+function lexiconNavigate(filter, detail) {
+  navigateLexicon(history, location, route, filter, detail);
+}
+function lexiconBack(filter) {
+  backToLexicon(history, route, filter);
+}
+function renderSpecies(filter, selectedDetail) {
   const detailView=$('lexicon-detail-view');
   const listParts=[$('arten').querySelector('.lexicon-hero'),$('arten').querySelector('.lexicon-safety'),$('filters'),$('indicator-filters'),$('lexicon-count'),$('species')];
   detailView.hidden=true;detailView.replaceChildren();
@@ -1183,8 +1182,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
-    const categories = ['morels','morelRelatives','lookalikes','plants','trees','companionFungi'];
-    for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
+    for (const [container, choices] of [[mainFilters, lexiconCategories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
         const control = button(choice === 'morelRelatives' ? (language==='tr' ? 'Kuzugöbeği akrabaları' : document.documentElement.lang.split('-')[0] === 'de' ? 'Morchelverwandte' : 'Morel relatives') : t('filter.' + choice), () => {
           lexiconNavigate(choice);
@@ -1230,12 +1228,13 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
   if(selectedGroup){
     for(const el of listParts.slice(0,4))el.hidden=true;
     const nav=node('div','','habitat-group-navigation');nav.id=groupBackId;
-    nav.append(button('‹ '+t('filter.plants'),()=>lexiconBack('#arten/plants'),'lexicon-back'),node('h2',t('filter.'+filter)));
+    nav.append(button('‹ '+t('filter.plants'),()=>lexiconBack('plants'),'lexicon-back'),node('h2',t('filter.'+filter)));
     $('lexicon-count').before(nav);
     nav.scrollIntoView({block:'start'});
   }
   $('species').hidden=awaitingIndicatorGroup;
   if(awaitingIndicatorGroup){$('species').replaceChildren();return;}
+  let showSelectedDetail;
   $('species').replaceChildren(...choices
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
@@ -1319,7 +1318,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
       detail.hidden = true;
       detail.append(...content);
       const openDetail = () => {
-        const back=button('‹ '+(t('ui.app.speciesGuide')),()=>lexiconBack('#arten/'+filter),'lexicon-back');
+        const back=button('‹ '+(t('ui.app.speciesGuide')),()=>lexiconBack(filter),'lexicon-back');
         const heading=node('header','','lexicon-detail-heading');heading.append(back,node('h1',name),node('em',latin));
         const galleryEl=detail.querySelector('.lexicon-gallery');
         if(galleryEl){
@@ -1346,11 +1345,12 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
         detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
       toggle.onclick=()=>lexiconNavigate(filter,id);
-      if(selectedDetail===id){const expectedHash=location.hash;queueMicrotask(()=>{if(location.hash===expectedHash&&tile.isConnected)openDetail();});}
+      if(selectedDetail===id)showSelectedDetail=openDetail;
       if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
       tile.append(toggle,detail);
       return tile;
     }));
+  showSelectedDetail?.();
 }
 
 function renderEntryMarkers(layers) {
@@ -2177,7 +2177,7 @@ function renderChapter([id, count, sources]) {
       }
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
-    
+    ...(id === 'plants' ? [node('h4',t('filter.companionFungi')),node('p',t('knowledge.plants.companionText'))] : []),
     ...(id === 'phenology' ? phenologyPhases.map(renderPhenologyPhase) : []));
   return chapter;
 }
@@ -2273,7 +2273,6 @@ function syncJournalAccount() {
 window.addEventListener('morelscout-member-identity',syncJournalAccount);
 syncJournalAccount();
 window.addEventListener('hashchange',route);
-window.addEventListener('popstate',()=>{if(location.hash==='#arten'||location.hash.startsWith('#arten/'))route();});
 window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
