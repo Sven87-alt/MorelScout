@@ -4,6 +4,7 @@ import test from 'node:test';
 import {imagesFor} from '../image-catalog.js';
 import {packageImages} from '../package-images.js';
 import {species} from '../species.js';
+import {illustratedProfilePhotos} from '../fungi-images.js';
 
 test('all assignments have an album and the selected half-free morel comes first', () => {
   const data = JSON.parse(readFileSync(new URL('../bildzuordnung.json',import.meta.url),'utf8'));
@@ -59,4 +60,26 @@ test('each plant profile has practical fields in both languages and safety-criti
       assert.ok(catalog['lexicon.'+id+'.warning'],id);
     }
   }
+});
+
+test('all eight mycological plates precede the existing, unchanged profile photographs', () => {
+  const assignments = {
+    giantFalseMorel:'giant-false-morel',falseMorel:'false-morel',veinedCup:'veined-cup',
+    halfFree:'half-free-morel',thimbleConica:'verpa-conica',thimbleCap:'verpa-bohemica',
+    yellowMorel:'yellow-morel',blackMorel:'black-morel',
+  };
+  for (const [id,name] of Object.entries(assignments)) {
+    assert.ok(species.some(([,key])=>key===id));
+    const previous = [{path:'first.jpg'},{path:'second.jpg'}];
+    const [illustration,...rest] = illustratedProfilePhotos(id,previous);
+    assert.deepEqual(rest,previous);
+    assert.equal(illustration.illustration,true);
+    assert.equal(illustration.path,'assets/mycology/'+name+'.webp');
+    for (const path of [illustration.path,illustration.mobile]) {
+      const file = readFileSync(new URL('../'+path,import.meta.url));
+      assert.equal(file.toString('ascii',8,12),'WEBP',path);
+    }
+  }
+  const previous = [{path:'unrelated.jpg'}];
+  assert.strictEqual(illustratedProfilePhotos('stGeorgesMushroom',previous),previous);
 });

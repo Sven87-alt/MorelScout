@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "Mycologische illustratie gegenereerd met AI",
+  "lexicon.aiIllustrationSafety": "Gebruik deze illustratie niet om een paddenstoel met zekerheid te herkennen of te beslissen of hij eetbaar is.",
   "species.ecology.title": "Ecologisch habitatprofiel",
   "species.ecology.species": "Afhankelijk van de soort",
   "species.ecology.variable": "Verschilt per soort",

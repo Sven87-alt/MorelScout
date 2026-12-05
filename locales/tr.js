@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "Yapay zekâyla oluşturulmuş mikolojik çizim",
+  "lexicon.aiIllustrationSafety": "Güvenli tür teşhisi veya tüketim kararı için bu çizime dayanma.",
   "species.ecology.title": "Ekolojik habitat profili",
   "species.ecology.species": "Türe bağlı",
   "species.ecology.variable": "Türe göre değişir",

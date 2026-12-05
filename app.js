@@ -14,7 +14,7 @@ import {prepareLeaflet, tileUrl} from './map-assets.js';
 import {installRadarCompass} from './radar-compass.js';
 import {initExperiences} from './experiences.js';
 import {imagesFor} from './image-catalog.js';
-import {fungiImages} from './fungi-images.js';
+import {fungiImages, illustratedProfilePhotos} from './fungi-images.js';
 import {editorialPreviews} from './editorial-previews.js';
 import {readLocation, saveLocation, validCoordinates} from './location-state.js';
 import {initializeEnvironmentView} from './environment-view.js';
@@ -1083,12 +1083,16 @@ const lexiconSources = {
 
 function lexiconGallery(photos, name, habitat = false) {
   const grid = node('div','','lexicon-gallery');
-  for (const {path,caption,preview,file,author,license,speciesName} of photos) {
+  for (const {path,caption,preview,file,author,license,speciesName,illustration,mobile,width} of photos) {
     const figure = node('figure');
     const photoName = speciesName || name;
-    const label = caption ? photoName+' · '+caption : photoName;
+    const label = illustration ? photoName+' · '+t('lexicon.aiIllustration') : caption ? photoName+' · '+caption : photoName;
     const zoom = node('div','','lexicon-zoom');
     const fullImage = node('img');
+    if (illustration) {
+      fullImage.sizes = '(max-width:760px) calc(100vw - 32px), 760px';
+      fullImage.srcset = mobile+' 800w, '+path+' '+width+'w';
+    }
     fullImage.src = path;
     fullImage.alt = label;
     fullImage.loading = 'lazy';
@@ -1097,7 +1101,9 @@ function lexiconGallery(photos, name, habitat = false) {
     zoom.append(fullImage);
     figure.append(zoom);
     if (habitat) figure.append(node('div',photoName,'habitat-photo-label'));
-    if (author) {
+    if (illustration) {
+      figure.append(node('figcaption',t('lexicon.aiIllustration')+' · '+t('lexicon.aiIllustrationSafety')));
+    } else if (author) {
       const credit = node('figcaption');
       const source = node('a',author);
       source.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file).replaceAll('%2C',',');
@@ -1318,7 +1324,8 @@ function renderSpecies(filter, selectedDetail) {
           }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
         }
         if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
-        if (photos.length) content.push(lexiconGallery(photos,name));
+        const profilePhotos = illustratedProfilePhotos(id,photos);
+        if (profilePhotos.length) content.push(lexiconGallery(profilePhotos,name));
         content.push(lexiconCredits(id,latin,photos));
         const detail = node('div','','woodland-species-detail');
         detail.append(...content);

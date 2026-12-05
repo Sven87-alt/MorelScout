@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "Mykologická ilustrácia vytvorená pomocou AI",
+  "lexicon.aiIllustrationSafety": "Ilustrácia neslúži na bezpečné určenie huby ani na rozhodovanie o jej konzumácii.",
   "species.ecology.title": "Ekologický profil biotopu",
   "species.ecology.species": "Podľa druhu",
   "species.ecology.variable": "Líši sa podľa druhu",

@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "AI-generated mycological illustration",
+  "lexicon.aiIllustrationSafety": "Do not rely on this illustration to identify a mushroom or decide whether to eat it.",
   "species.ecology.title": "Ecological habitat profile",
   "species.ecology.species": "Species-dependent",
   "species.ecology.variable": "Varies by species",

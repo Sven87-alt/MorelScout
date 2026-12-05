@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "Illustration mycologique générée par IA",
+  "lexicon.aiIllustrationSafety": "Cette illustration ne permet pas une identification sûre ni une décision de consommation.",
   "species.ecology.title": "Profil écologique de l’habitat",
   "species.ecology.species": "Selon l’espèce",
   "species.ecology.variable": "Variable selon l’espèce",

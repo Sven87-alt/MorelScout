@@ -96,3 +96,22 @@ export const fungiImages = {
     ]
   }
 };
+
+const profileIllustrations = Object.freeze({
+  giantFalseMorel:['giant-false-morel',1254],
+  falseMorel:['false-morel',1254],
+  veinedCup:['veined-cup',1254],
+  halfFree:['half-free-morel',1254],
+  thimbleConica:['verpa-conica',1254],
+  thimbleCap:['verpa-bohemica',1254],
+  yellowMorel:['yellow-morel',1312],
+  blackMorel:['black-morel',1235],
+});
+
+export function illustratedProfilePhotos(id, photos) {
+  const entry = profileIllustrations[id];
+  if (!entry) return photos;
+  const [name,width] = entry;
+  const path = 'assets/mycology/'+name;
+  return [{path:path+'.webp',mobile:path+'-800.webp',width,illustration:true},...photos];
+}

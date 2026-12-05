@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "KI-generierte mykologische Illustration",
+  "lexicon.aiIllustrationSafety": "Keine Grundlage für eine sichere Bestimmung oder Verzehrentscheidung.",
   "species.ecology.title": "Ökologisches Standortprofil",
   "species.ecology.species": "Artabhängig",
   "species.ecology.variable": "Artabhängig / variabel",

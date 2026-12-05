@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustration": "Mykologická ilustrace vytvořená pomocí AI",
+  "lexicon.aiIllustrationSafety": "Ilustrace není podkladem pro spolehlivé určení houby ani pro rozhodnutí o její konzumaci.",
   "species.ecology.title": "Ekologický profil stanoviště",
   "species.ecology.species": "Podle druhu",
   "species.ecology.variable": "Liší se podle druhu",
