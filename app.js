@@ -1187,7 +1187,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
     const categories = ['morels','morelRelatives','lookalikes','plants','trees','companionFungi'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
-        const control = button(choice === 'morelRelatives' ? (language==='tr' ? 'Verpalar' : document.documentElement.lang.split('-')[0] === 'de' ? 'Verpeln' : 'Verpa') : t('filter.' + choice), () => {
+        const control = button(choice === 'morelRelatives' ? (language==='tr' ? 'Kuzugöbeği akrabaları' : document.documentElement.lang.split('-')[0] === 'de' ? 'Morchelverwandte' : 'Morel relatives') : t('filter.' + choice), () => {
           lexiconNavigate(choice);
         });
         if (container === plantFilters) {
