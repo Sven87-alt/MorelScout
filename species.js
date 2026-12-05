@@ -35,23 +35,23 @@ export const species = [
   ["plants", "coltsfoot", "Tussilago farfara", []],
   ["plants", "butterbur", "Petasites hybridus", []],
   ["plants", "foxglove", "Digitalis spp.", []],
+  ["plants", "hepatica", "Hepatica nobilis", []],
+  ["plants", "woodMercury", "Mercurialis perennis", []],
+  ["plants", "bilberry", "Vaccinium myrtillus", []],
 ];
 
-export const indicatorGroups = ['limeIndicators', 'blackIndicators', 'seasonIndicators'];
-
-const blackMorelIndicators = new Set(['coltsfoot', 'butterbur', 'foxglove']);
-const seasonalIndicators = new Set(['apple', 'sloe', 'pear', 'stoneFruit', 'dandelion']);
-
+export const indicatorGroups = ['limeIndicators','wetIndicators','seasonIndicators','treeIndicators','acidIndicators'];
+const groups = {
+  limeIndicators: ['wildGarlic','hepatica','woodMercury','primrose','orchid'],
+  wetIndicators: ['wildGarlic','celandine','butterbur','horsetail','alder','arum'],
+  seasonIndicators: ['apple','sloe','pear','stoneFruit','dandelion','anemone','celandine','coltsfoot','wildCherry','hepatica','ivy','lilyOfValley','autumnCrocus','foxglove'],
+  treeIndicators: ['ash','alder','elm','oak','poplar','wildCherry','birch','conifers','apple','pear','stoneFruit'],
+  acidIndicators: ['bilberry'],
+};
 export function speciesForFilter(filter) {
   if (filter === 'all') return species;
-  if (filter === 'plants') return [...new Map(indicatorGroups.flatMap(group => speciesForFilter(group)).map(row => [row[1], row])).values()];
+  if (filter === 'plants') return species.filter(([category]) => ['plants','trees'].includes(category));
   if (filter === 'trees') return species.filter(([category,id]) => category === 'trees' || id === 'apple');
-  if (!indicatorGroups.includes(filter)) return species.filter(([category]) => category === filter);
-  return species.filter(([category, id]) => {
-    if (['ash','alder','elm','oak'].includes(id)) return filter === 'limeIndicators';
-    if (category !== 'plants') return false;
-    if (blackMorelIndicators.has(id)) return filter === 'blackIndicators';
-    if (seasonalIndicators.has(id)) return filter === 'seasonIndicators';
-    return filter === 'limeIndicators';
-  });
+  if (groups[filter]) return species.filter(([,id]) => groups[filter].includes(id));
+  return species.filter(([category]) => category === filter);
 }
