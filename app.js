@@ -1262,10 +1262,18 @@ function renderSpecies(filter, selectedDetail) {
       const toggle = node('button','','woodland-species-cover');
       toggle.type = 'button';
       toggle.setAttribute('aria-expanded','false');
-      const coverPhoto = illustratedProfilePhotos(id,photos)[0];
+      const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'wildkirsche.webp',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
+      const treeCover = filter === 'trees' ? treeCovers[id] : null;
+      const coverPhoto = treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos)[0];
       if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
+      if (treeCover) {
+        const illustrationCaption = node('small','','mycology-illustration-caption');
+        illustrationCaption.append(node('span',document.documentElement.lang.split('-')[0] === 'de' ? '✎ Botanische Illustration' : '✎ Botanical illustration','mycology-illustration-title'),node('span',t('lexicon.aiIllustrationOrigin'),'mycology-illustration-origin'));
+        illustrationCaption.title = t('lexicon.aiIllustrationSafety');
+        caption.append(illustrationCaption);
+      }
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
       toggle.append(caption,node('span','›','lexicon-arrow'));
@@ -2249,7 +2257,12 @@ function renderChapter([id, count, sources]) {
     const companion=node('div','','habitat-book-section');
     const mayPhoto=seasonBookFigure('bilder/pilzpaket/stGeorgesMushroom/1.jpg',t('species.stGeorgesMushroom.name'));
     mayPhoto.append(node('figcaption','Holger Krisp · CC BY 4.0'));
-    companion.append(mayPhoto,node('p',t('knowledge.plants.companionText')));
+    const mayIllustration = seasonBookFigure('1796482576524.jpg',t('species.stGeorgesMushroom.name'));
+    const illustrationCaption = node('figcaption','','mycology-illustration-caption');
+    illustrationCaption.append(node('span','✎ '+t('lexicon.aiIllustrationTitle'),'mycology-illustration-title'),node('span',t('lexicon.aiIllustrationOrigin'),'mycology-illustration-origin'));
+    illustrationCaption.title = t('lexicon.aiIllustrationSafety');
+    mayIllustration.querySelector('figcaption').replaceWith(illustrationCaption);
+    companion.append(mayIllustration,mayPhoto,node('p',t('knowledge.plants.companionText')));
     chapter.append(companion);
     return chapter;
   }
