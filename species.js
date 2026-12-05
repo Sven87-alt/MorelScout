@@ -17,6 +17,8 @@ export const species = [
   ["trees", "poplar", "Populus spp.", []],
   ["trees", "wildCherry", "Prunus avium", [2148]],
   ["trees", "birch", "Betula spp.", []],
+  ["trees", "maple", "Acer spp.", []],
+  ["trees", "willow", "Salix spp.", []],
   ["plants", "celandine", "Ficaria verna", []],
   ["plants", "anemone", "Anemone nemorosa", []],
   ["plants", "horsetail", "Equisetum spp.", []],
