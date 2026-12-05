@@ -2094,7 +2094,7 @@ function renderChapter([id, count, sources]) {
   if (id === 'plants') paragraphs.splice(0, paragraphs.length, ...paragraphs.flatMap((p,i) => [node('h4',t(key + '.heading' + (i+1))),p]));
   const chapter = node('article', '', 'card');
   const companionLink = node('a',t('knowledge.plants.companionLink'));
-  companionLink.href = '#arten-begleitpilze';
+  companionLink.href = '#arten/companionFungi/stGeorgesMushroom';
   const illustrations = {
     yellowHabitats:['yellowMorel'], floodplain:['ash','wildGarlic'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],

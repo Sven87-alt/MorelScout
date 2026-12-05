@@ -632,7 +632,7 @@ export default {
   "species.foxglove.name": "Fingerhut",
   "knowledge.plants.heading2": "Spitzmorcheln",
   "knowledge.plants.heading1": "Speisemorcheln und ihre Verwandten",
-  "knowledge.plants.p1": "Feuchtigkeitsliebende Schachtelhalmarten, kalkliebende Knabenkräuter, Herbstzeitlose, Aronstab und Bärlauch können auf interessante Lebensräume hinweisen. Auch Maipilze sind als Begleitpilze interessant: Findest du sie nach der Morchelsaison, merke dir die Stelle für das nächste Frühjahr.",
+  "knowledge.plants.p1": "Feuchtigkeitsliebende Schachtelhalmarten, kalkliebende Knabenkräuter, Herbstzeitlose, Aronstab und Bärlauch können auf interessante Lebensräume hinweisen. Auch Maipilze sind als Begleitpilze interessant. Sie erscheinen häufig gegen Ende der Morchelsaison, wobei sich die Wachstumszeiten überschneiden können. Findest du Maipilze, lohnt sich an geeigneten Stellen auch die Suche nach Morcheln. Merke dir solche Standorte für das nächste Frühjahr.",
   "knowledge.plants.p2": "Bei der Spitzmorchelsuche können Huflattich, Pestwurz und Fingerhut nach regionaler Erfahrung hilfreich sein. Fingerhutarten haben unterschiedliche Bodenansprüche. Nutze Pflanzen immer zusammen mit den übrigen Standortmerkmalen.",
   "knowledge.microclimate.title": "Sonnige und geschützte Standorte",
   "knowledge.microclimate.p1": "Suche zu Saisonbeginn an sonnigen, windgeschützten Waldrändern, Lichtungen und Süd- oder Südwesthängen. Dort erwärmt sich der Boden oft früher. Auch Hecken können Windschutz bieten.",
