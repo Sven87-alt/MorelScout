@@ -1512,3 +1512,19 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #wissen .habitat-book-figure img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
 #wissen .habitat-book-figure figcaption{font-size:10px;line-height:1.35;color:#c4d2c2;margin-top:4px}
 @media(max-width:320px){#wissen .habitat-book-section .habitat-book-figure{float:none;width:100%;max-width:none;margin:0 0 8px}}
+
+/* Shared main-section visual system; no changes to navigation or content. */
+:root{--ms-section-gold:#edc563;--ms-section-text:#c4d2c2;--ms-section-card:#08271a;--ms-section-border:#718b60;--ms-section-radius:13px;--ms-section-gap:12px;--ms-section-image:76px}
+#radar .radar-hero,#arten .lexicon-hero,#wissen .knowledge-hero,#fundbuch .journal-new-hero,#forum-beta .forum-hero{height:auto!important;min-height:150px!important;padding:16px!important;margin:0 0 12px!important;border:1px solid var(--ms-section-border);border-radius:var(--ms-section-radius);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:0;background-size:cover;background-position:center right}
+#radar .radar-hero h2,#arten .lexicon-hero h1,#wissen .knowledge-hero h1,#fundbuch .journal-new-hero h1,#fundbuch .journal-new-hero h1 span:not(.journal-hero-morel),#forum-beta .forum-hero .forum-heading,#forum-beta .forum-hero .forum-heading span{font-size:clamp(23px,6vw,32px);font-weight:700;line-height:1.15;color:var(--ms-section-gold);margin:0 0 6px}
+#radar .radar-hero .radar-subtitle,#arten .lexicon-hero p,#wissen .knowledge-hero p,#fundbuch .journal-new-hero #journal-new-subtitle,#forum-beta .forum-hero .forum-tagline{font-size:13px;line-height:1.45;font-style:normal;font-weight:400;color:#f1f3e8;max-width:85%;margin:0}
+#fundbuch .journal-new-hero{padding-right:52px!important}
+#arten #species>article,#wissen #knowledge-contents a.morel-guide-card,#forum-beta .forum-categories button{background:var(--ms-section-card);border:1px solid var(--ms-section-border);border-radius:var(--ms-section-radius);box-shadow:none}
+#arten #species .woodland-species-cover,#forum-beta .forum-categories button{display:flex;align-items:center;gap:var(--ms-section-gap);padding:8px;min-height:94px;box-sizing:border-box;text-align:left}
+#arten #species .woodland-species-cover img,#forum-beta .forum-categories button img{width:var(--ms-section-image);height:var(--ms-section-image);max-width:var(--ms-section-image);object-fit:cover;border-radius:9px;flex-shrink:0}
+#arten #species .woodland-species-caption strong,#forum-beta .forum-category-copy strong{font-size:15px;line-height:1.25;font-weight:650;color:var(--ms-section-gold)}
+#arten #species .woodland-species-caption em,#forum-beta .forum-category-copy small{font-size:12px;line-height:1.35;color:var(--ms-section-text);font-weight:400}
+#forum-beta .forum-categories{padding:0;gap:8px}
+#forum-beta .forum-category-icon{width:22px;height:22px;background:none;flex:none}
+#forum-beta .forum-category-arrow{font-size:18px;margin-left:auto}
+#forum-beta .forum-categories button[aria-pressed=true]{border-color:var(--ms-section-gold)}
