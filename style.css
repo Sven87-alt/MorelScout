@@ -1505,3 +1505,10 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #wissen .knowledge-bibliography ul{padding-left:18px;margin:4px 0}
 #wissen #knowledge-contents .knowledge-bibliography a{display:inline;padding:0;min-height:0;background:none;border:0;color:#edc563;font-size:inherit;font-weight:400;text-decoration:underline;overflow-wrap:anywhere}
 #wissen #knowledge-contents .knowledge-bibliography a::before,#wissen #knowledge-contents .knowledge-bibliography a::after{display:none;content:none}
+
+#wissen .habitat-book-section{display:flow-root;margin:0 0 12px}
+#wissen .habitat-book-section .habitat-book-figure{float:left;width:43%;max-width:210px;margin:2px 12px 8px 0}
+#wissen .habitat-book-section:nth-of-type(even) .habitat-book-figure{float:right;margin:2px 0 8px 12px}
+#wissen .habitat-book-figure img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+#wissen .habitat-book-figure figcaption{font-size:10px;line-height:1.35;color:#c4d2c2;margin-top:4px}
+@media(max-width:320px){#wissen .habitat-book-section .habitat-book-figure{float:none;width:100%;max-width:none;margin:0 0 8px}}

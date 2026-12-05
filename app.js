@@ -2103,18 +2103,30 @@ function renderChapter([id, count, sources]) {
   };
   const groups = illustrations[id] ?? [];
   const compact = ['yellowHabitats','floodplain','halfFreeHabitats','blackHabitats','cup'].includes(id);
-  const habitatPhotos = compact ? groups.flatMap(group => {
-    const originals = species.find(([,key]) => key === group)?.[3] ?? [];
-    let photos = lexiconPhotos(group, ['yellowHabitats','cup'].includes(id) ? originals : []);
-    if (id === 'yellowHabitats') photos = photos.slice(0,4);
-    if (id === 'halfFreeHabitats') photos = group === 'thimbleCap' ? photos.filter(photo => photo.path.endsWith('/birom-gooseberry-1290256.jpg')).slice(0,1) : photos.slice(0,1);
-    if (id === 'floodplain' && group === 'ash') photos = photos.filter(photo => !photo.path.includes('/archiv/knospenzeichnung/'));
-    return photos.map(photo => ({...photo,speciesName:t('species.'+group+'.name')}));
-  }) : [];
-  const habitatGrid = compact && habitatPhotos.length ? lexiconGallery(habitatPhotos,'',true) : null;
-  if (habitatGrid) habitatGrid.classList.add('habitat-photo-grid');
-  chapter.append(node('h3',t(key + '.title')),
-    ...(habitatGrid ? [...paragraphs.slice(0,1),habitatGrid,...paragraphs.slice(1)] : paragraphs),
+  const habitatIllustrations = {
+    yellowHabitats:[['orchard','Alte Streuobstwiese',0],['hedge','Lichter Laubwaldrand',1]],
+    blackHabitats:[['gravel','Kalkgeschotterter Waldweg',0],['conifer','Nadelwaldrand',1],['mulch','Rindenmulchbeet',2]],
+    halfFreeHabitats:[['ditch','Pappelbestand mit Waldgraben',0],['cherry','Blühender Heckenrand',1]],
+    cup:[['floodplain','Feuchter Laubwald',0]],
+    floodplain:[['floodplain','Auwald mit offenen Bodenstellen',0],['ditch','Erhöhte Uferbereiche',2]]
+  };
+  if(compact) {
+    chapter.classList.add('habitat-book');
+    chapter.append(node('h3',t(key+'.title')));
+    paragraphs.forEach((paragraph,index)=>{
+      const section=node('div','','habitat-book-section');
+      for(const [name,caption,position] of habitatIllustrations[id] ?? []){
+        if(position!==index)continue;
+        const figure=node('figure','','habitat-book-figure');
+        const img=node('img');img.src='assets/habitat-'+name+'.png';img.alt=language==='de'?caption:'Illustrative habitat';img.loading='lazy';img.decoding='async';
+        figure.append(img,node('figcaption',language==='de'?caption+' · KI-Darstellung':'AI-generated habitat illustration'));
+        section.append(figure);
+      }
+      section.append(paragraph);chapter.append(section);
+    });
+    return chapter;
+  }
+  chapter.append(node('h3',t(key + '.title')), ...paragraphs,
     ...(compact ? [] : groups).flatMap(group => {
       const illustrations = id === 'yellowHabitats'
         ? [lexiconGallery(lexiconPhotos(group,species.find(([,key]) => key === group)[3]).slice(0,4),t('species.'+group+'.name'))]
