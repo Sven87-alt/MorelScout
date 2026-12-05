@@ -10,6 +10,7 @@ android {
         applicationId 'app.morelscout.android'
         minSdk 24
         targetSdk 36
+        testInstrumentationRunner 'app.morelscout.android.WebViewSmoke'
         versionCode providers.gradleProperty('morelScoutVersionCode').orElse('3').get().toInteger()
         versionName '0.8.2'
     }

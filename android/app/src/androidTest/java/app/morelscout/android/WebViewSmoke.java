@@ -1,0 +1,102 @@
+package app.morelscout.android;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** Read-only smoke test of the deployed Pages application inside the real Android WebView. */
+public final class WebViewSmoke extends Instrumentation {
+    @Override public void onCreate(Bundle arguments) {
+        super.onCreate(arguments);
+        start();
+    }
+
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        Activity activity = null;
+        int code = Activity.RESULT_CANCELED;
+        try {
+            activity = startActivitySync(new Intent(getTargetContext(), LauncherActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .setAction(Intent.ACTION_VIEW)
+                    .setData(android.net.Uri.parse("https://sven87-alt.github.io/MorelScout/#start")));
+            AtomicReference<WebView> view = new AtomicReference<>();
+            Activity launched = activity;
+            runOnMainSync(() -> view.set(findWebView(launched.findViewById(android.R.id.content))));
+            WebView web = view.get();
+            if (web == null) throw new AssertionError("Native WebView missing");
+            waitFor(web, "location.origin === 'https://sven87-alt.github.io' && "
+                    + "document.readyState === 'complete' && !!document.querySelector('#start')", 60);
+            evaluate(web, "navigator.serviceWorker.ready.then(r=>window.__morelWorker=!!r.active)");
+            waitFor(web, "window.__morelWorker === true", 90);
+            evaluate(web, "window.__smokeBeforeReload=true; localStorage.setItem('__morelscout_android_smoke__','ok'); location.reload()");
+            waitFor(web, "!window.__smokeBeforeReload && document.readyState === 'complete' && !!document.querySelector('#start') && "
+                    + "localStorage.getItem('__morelscout_android_smoke__') === 'ok'", 60);
+            evaluate(web, "localStorage.removeItem('__morelscout_android_smoke__')");
+            for (String section : new String[]{"radar", "fundbuch", "community", "profil", "arten", "wissen"}) {
+                evaluate(web, "location.hash = '" + section + "'");
+                waitFor(web, visible(section), 15);
+            }
+            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+            waitFor(web, visible("arten"), 15);
+            result.putString("stream", "\nMorelScout WebView smoke: PASS\n");
+            code = Activity.RESULT_OK;
+        } catch (Throwable failure) {
+            result.putString("stream", "\nMorelScout WebView smoke: FAIL\n"
+                    + android.util.Log.getStackTraceString(failure));
+        } finally {
+            if (activity != null) {
+                Activity launched = activity;
+                runOnMainSync(launched::finish);
+            }
+            finish(code, result);
+        }
+    }
+
+    private static String visible(String section) {
+        return "location.hash === '#" + section + "' && "
+                + "!!document.getElementById('" + section + "')?.getClientRects().length";
+    }
+
+    private static WebView findWebView(View view) {
+        if (view instanceof WebView) return (WebView) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                WebView match = findWebView(group.getChildAt(i));
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+
+    private void waitFor(WebView web, String script, int timeoutSeconds) throws InterruptedException {
+        long end = SystemClock.elapsedRealtime() + timeoutSeconds * 1000L;
+        do {
+            if ("true".equals(evaluate(web, script))) return;
+            SystemClock.sleep(250);
+        } while (SystemClock.elapsedRealtime() < end);
+        throw new AssertionError("Timed out: " + script + "; page: " + evaluate(web, "location.href"));
+    }
+
+    private String evaluate(WebView web, String script) throws InterruptedException {
+        CountDownLatch callback = new CountDownLatch(1);
+        AtomicReference<String> result = new AtomicReference<>();
+        runOnMainSync(() -> web.evaluateJavascript(script, value -> {
+            result.set(value);
+            callback.countDown();
+        }));
+        if (!callback.await(8, TimeUnit.SECONDS)) throw new AssertionError("WebView callback timed out");
+        return result.get();
+    }
+}

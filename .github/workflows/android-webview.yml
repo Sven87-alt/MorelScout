@@ -23,8 +23,17 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - name: Web tests
-        run: node --test tests/*.test.mjs
+      - name: Web checks
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultBranch
+          GIT_CONFIG_VALUE_0: main
+        run: |
+          for file in *.js locales/*.js scripts/*.mjs tests/*.test.mjs; do
+            node --check "$file" || exit 1
+          done
+          node --test tests/*.test.mjs
+          node tests/lexicon-visibility.mjs
       - name: Native navigation policy tests
         run: |
           javac -d "$RUNNER_TEMP/policy" android/app/src/main/java/app/morelscout/android/NavigationPolicy.java android/tests/NavigationPolicyTest.java
@@ -33,7 +42,7 @@ jobs:
         working-directory: android
         run: |
           sdkmanager 'platforms;android-36' 'build-tools;36.1.0'
-          bash ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:lintRelease
+          bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease :app:lintRelease
       - name: Validate release bundle
         run: |
           curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$RUNNER_TEMP/bundletool.jar"
@@ -53,3 +62,40 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/reports/lint-results-release.html
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morelscout-emulator-test
+          path: android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: error
+
+  device-smoke:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: morelscout-webview
+          path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: morelscout-emulator-test
+          path: tests
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Run read-only WebView smoke test on Android 16
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'emulator' 'system-images;android-36;google_apis;x86_64'
+          sudo chmod a+rw /dev/kvm
+          echo no | avdmanager create avd --name morelscout --package 'system-images;android-36;google_apis;x86_64' --force
+          "$ANDROID_HOME/emulator/emulator" -avd morelscout -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb emu kill || true; tail -n 50 "$RUNNER_TEMP/emulator.log"' EXIT
+          timeout 240 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb install "$(find artifacts -name app-debug.apk -print -quit)"
+          adb install "$(find tests -name app-debug-androidTest.apk -print -quit)"
+          timeout 240 adb shell am instrument -w app.morelscout.android.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/device-smoke.log"
+          grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/device-smoke.log"
