@@ -40,17 +40,17 @@ export const species = [
   ["plants", "bilberry", "Vaccinium myrtillus", []],
 ];
 
-export const indicatorGroups = ['limeIndicators','wetIndicators','seasonIndicators','treeIndicators','acidIndicators'];
+export const indicatorGroups = ['limeIndicators','wetIndicators','seasonIndicators','blackIndicators','acidIndicators'];
 const groups = {
   limeIndicators: ['wildGarlic','hepatica','woodMercury','primrose','orchid'],
   wetIndicators: ['wildGarlic','celandine','butterbur','horsetail','alder','arum'],
-  seasonIndicators: ['apple','sloe','pear','stoneFruit','dandelion','anemone','celandine','coltsfoot','wildCherry','hepatica','ivy','lilyOfValley','autumnCrocus','foxglove'],
-  treeIndicators: ['ash','alder','elm','oak','poplar','wildCherry','birch','conifers','apple','pear','stoneFruit'],
+  seasonIndicators: ['apple','sloe','pear','stoneFruit','dandelion','anemone','celandine','wildCherry','hepatica','ivy','lilyOfValley','autumnCrocus'],
+  blackIndicators: ['coltsfoot','butterbur','foxglove'],
   acidIndicators: ['bilberry'],
 };
 export function speciesForFilter(filter) {
   if (filter === 'all') return species;
-  if (filter === 'plants') return species.filter(([category]) => ['plants','trees'].includes(category));
+  if (filter === 'plants') return species.filter(([category]) => category === 'plants');
   if (filter === 'trees') return species.filter(([category,id]) => category === 'trees' || id === 'apple');
   if (groups[filter]) return species.filter(([,id]) => groups[filter].includes(id));
   return species.filter(([category]) => category === filter);
