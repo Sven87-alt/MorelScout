@@ -932,7 +932,7 @@ export default {
   "lexicon.wildCherry.bloom": "April bis Mai",
   "lexicon.birch.recognition": "Häufig helle, abblätternde Rinde, gesägte Blätter und Kätzchen. Merkmale variieren je nach Art.",
   "lexicon.birch.habitat": "Lichte Wälder, Ränder und offene Flächen, von trockenen Böden bis zu Mooren.",
-  "lexicon.birch.search": "Birken wurden an europäischen Speisemorchelfundorten dokumentiert. Lichte Mischbestände und gestörte Waldränder können auch für Spitzmorcheln interessant sein; der direkte Birkenbezug ist regional unterschiedlich.",
+  "lexicon.birch.search": "Birkenbestände können insbesondere für die Spitzmorchelsuche interessant sein. Achte auf lichte Waldränder, Waldwege, Lichtungen und Übergänge zu Wiesen. Auch Speisemorcheln wurden an Standorten mit Birken beschrieben; Birken gelten jedoch nicht als deren typische Begleitbäume.",
   "lexicon.birch.bloom": "Oft April bis Mai",
   "lexicon.fir.recognition": "Flache Nadeln mit oft zwei hellen Streifen auf der Unterseite. Die Zapfen stehen aufrecht und zerfallen am Baum.",
   "lexicon.fir.habitat": "Je nach Art Nadel- und Mischwälder.",
