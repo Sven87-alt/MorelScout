@@ -1105,8 +1105,8 @@ function lexiconGallery(photos, name, habitat = false) {
       const source = node('a',author);
       source.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file).replaceAll('%2C',',');
       const licenseLink = node('a',license);
-      const [variant,version] = license.replace(/^CC /,'').toLowerCase().split(' ');
-      licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
+      const [variant,version] = String(license||'').replace(/^CC /,'').toLowerCase().split(' ');
+      if(variant)licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
         : 'https://creativecommons.org/licenses/'+variant+'/'+version+'/';
       if (caption) credit.append(caption,' · ');
       credit.append(source,' · ',licenseLink,' · '+t('lexicon.fungusPreviewEdited'));
@@ -1173,8 +1173,8 @@ function lexiconPhotos(id, originals = []) {
 }
 
 let lexiconFilter='morels';
-function lexiconNavigate(filter,detail){const hash='#arten/'+filter+(detail?'/'+detail:'');if(location.hash!==hash){history.pushState({...history.state,lexiconParent:true},'',hash);route();}}
-function lexiconBack(fallback){if(history.state?.lexiconParent)history.back();else location.hash=fallback;}
+function lexiconNavigate(filter,detail){const hash='#arten/'+filter+(detail?'/'+detail:'');if(location.hash!==hash)location.hash=hash;}
+function lexiconBack(fallback){location.hash=fallback;}
 function renderSpecies(filter = lexiconFilter, selectedDetail) {
   lexiconFilter=filter;
   const detailView=$('lexicon-detail-view');
@@ -1237,6 +1237,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
   }
   $('species').hidden=awaitingIndicatorGroup;
   if(awaitingIndicatorGroup){$('species').replaceChildren();return;}
+  let selectedOpen=null;
   $('species').replaceChildren(...choices
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
@@ -1347,11 +1348,12 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
         detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
       toggle.onclick=()=>lexiconNavigate(filter,id);
-      if(selectedDetail===id)queueMicrotask(openDetail);
+      if(selectedDetail===id)selectedOpen=openDetail;
       if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
       tile.append(toggle,detail);
       return tile;
     }));
+  if(selectedOpen)selectedOpen();
 }
 
 function renderEntryMarkers(layers) {
