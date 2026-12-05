@@ -10,12 +10,15 @@ import en from '../locales/en.js';
 test('published photo assignments and all original images are retained', () => {
   const assignments = Object.fromEntries(species.filter(([, , ,photos]) => photos.length).map(([,id,,photos]) => [id,photos]));
   assert.deepEqual(assignments, {
-    yellowMorel:[1771,1773,1778,1753,1926,1822], blackMorel:[1777,2015],
-    veinedCup:[1747,1780,1781,2343], wildGarlic:[1746], primrose:[2321], orchid:[1823,1824],
+    yellowMorel:[1771,1778,1753,1926], blackMorel:[1777],
+    veinedCup:[1780,2343], wildGarlic:[1746], primrose:[2321], orchid:[1823,1824],
     wildCherry:[2148],
   });
   const files = readdirSync(new URL('../photos/', import.meta.url)).filter(name => name.endsWith('.jpg')).sort();
-  const originals = [...Object.values(assignments).flat(),1754,1775,2219,2328];
+  // Editorially removed gallery photos remain archived as original files.
+  const removed = [1773,1822,2015,1747,1781];
+  for (const id of removed) assert.ok(!Object.values(assignments).flat().includes(id));
+  const originals = [...Object.values(assignments).flat(),...removed,1754,1775,2219,2328];
   assert.deepEqual(originals.map(id => id+'.jpg').sort(),files);
   const worker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   for (const photo of originals) assert.match(worker,new RegExp('\\b'+photo+'\\b'));
