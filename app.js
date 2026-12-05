@@ -1187,7 +1187,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
     const categories = ['morels','morelRelatives','lookalikes','plants','trees','companionFungi'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
-        const control = button(choice === 'morelRelatives' ? (document.documentElement.lang.split('-')[0] === 'de' ? 'Morchelverwandte' : 'Morel relatives') : t('filter.' + choice), () => {
+        const control = button(choice === 'morelRelatives' ? (language==='tr' ? t('tr.ui.morelRelatives') : document.documentElement.lang.split('-')[0] === 'de' ? 'Morchelverwandte' : 'Morel relatives') : t('filter.' + choice), () => {
           lexiconNavigate(choice);
         });
         if (container === plantFilters) {
@@ -1254,27 +1254,27 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
           const tags=node('div','','plant-ecology-tags');
           for(const group of indicatorGroups.filter(group=>speciesForFilter(group).some(row=>row[1]===id))) tags.append(node('span',t('filter.'+group)));
           const profiles={"maple":["","1","",""],"willow":["","","",""],"wildGarlic":["2","12","2","0"],"primrose":["","","",""],"orchid":["","","",""],"ash":["12","12","12","12"],"alder":["","23","","12"],"elm":["12","12","12","12"],"oak":["","","","12"],"poplar":["","12","","2"],"wildCherry":["12","1","12","12"],"birch":["","","01","2"],"celandine":["12","12","2","01"],"anemone":["012","1","12","01"],"horsetail":["","","",""],"ivy":["","1","12","01"],"lilyOfValley":["","01","01","01"],"autumnCrocus":["12","12","12","12"],"conifers":["","","",""],"arum":["12","1","2","01"],"sloe":["12","01","12","12"],"apple":["12","1","12","2"],"pear":["12","01","12","2"],"stoneFruit":["","","","2"],"dandelion":["","12","2","12"],"coltsfoot":["2","12","","2"],"butterbur":["12","23","2","12"],"foxglove":["","","","12"],"hepatica":["2","01","1","1"],"woodMercury":["2","","2","0"],"bilberry":["0","1","0","01"],"cowslip":["12","01","01","12"],"mezereon":["12","1","12","01"],"whiteHelleborine":["12","01","01","01"],"marshMarigold":["","23","12","12"],"touchMeNot":["","12","2","01"],"meadowsweet":["","23","12","12"],"heather":["0","01","0","2"],"wavyHairGrass":["0","01","0","12"],"sheepSorrel":["0","01","0","2"]};
-          const axes=german?[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]]:[['Soil reaction',['Acidic','Neutral','Base-rich']],['Soil moisture',['Dry','Fresh','Moist','Wet']],['Nutrients',['Low','Medium','High']],['Light',['Shade','Partial shade','Sun']]];
+          const axes=language==='tr'?[['Toprak tepkimesi',['Asitli','Nötr','Bazca zengin']],['Toprak nemi',['Kuru','Hafif nemli','Nemli','Islak']],['Besin düzeyi',['Düşük','Orta','Yüksek']],['Işık',['Gölgeli','Yarı gölgeli','Güneşli']]]:german?[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]]:[['Soil reaction',['Acidic','Neutral','Base-rich']],['Soil moisture',['Dry','Fresh','Moist','Wet']],['Nutrients',['Low','Medium','High']],['Light',['Shade','Partial shade','Sun']]];
           const profile=profiles[id]||['','','',''];
           const facts=node('dl','','plant-profile-grid');
           for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],...axes.slice(0,2).map(([label,labels],i)=>[label,labels.filter((_,j)=>profile[i].includes(String(j))).join(' / ')])]){
-            const cell=node('div');cell.append(node('dt',label),node('dd',v||(german?'Artabhängig':'Species-dependent')));facts.append(cell);
+            const cell=node('div');cell.append(node('dt',label),node('dd',v||(language==='tr'?t('tr.ui.speciesDependent'):german?'Artabhängig':'Species-dependent')));facts.append(cell);
           }
           const ecology=node('section','','plant-ecology-profile');
-          ecology.append(node('h3',german?'Ökologisches Standortprofil':'Ecological habitat profile'));
+          ecology.append(node('h3',language==='tr'?t('tr.ui.ecologicalHabitat'):german?'Ökologisches Standortprofil':'Ecological habitat profile'));
           axes.forEach(([label,labels],i)=>{
             const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));
             const scale=node('div','','plant-qualitative-scale');
             labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',profile[i].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});
-            if(profile[i])line.append(scale);else line.append(node('p',german?'Artabhängig / variabel':'Species-dependent / variable'));
+            if(profile[i])line.append(scale);else line.append(node('p',language==='tr'?t('tr.ui.speciesVariable'):german?'Artabhängig / variabel':'Species-dependent / variable'));
             ecology.append(line);
           });
-          ecology.append(node('p',german?'Qualitative Orientierung zu typischen Standortansprüchen; keine Messwerte oder Fundprognose.':'Qualitative guide to typical habitat preferences; not measurements or occurrence predictions.'));
+          ecology.append(node('p',language==='tr'?t('tr.ui.ecologicalCaveat'):german?'Qualitative Orientierung zu typischen Standortansprüchen; keine Messwerte oder Fundprognose.':'Qualitative guide to typical habitat preferences; not measurements or occurrence predictions.'));
           content.push(tags,facts,ecology);
-          for(const [field,label] of [['recognition',german?'Erkennungsmerkmale':'Identification'],['search',german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
+          for(const [field,label] of [['recognition',language==='tr'?t('lexicon.recognize'):german?'Erkennungsmerkmale':'Identification'],['search',language==='tr'?t('lexicon.search'):german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
             if(value(field)){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value(field)));content.push(section);}
           }
-          const source=node('section','','plant-profile-source');source.append(node('h3',german?'Wissenschaftliche Grundlage':'Scientific reference'));
+          const source=node('section','','plant-profile-source');source.append(node('h3',language==='tr'?t('tr.ui.ecologicalReference'):german?'Wissenschaftliche Grundlage':'Scientific reference'));
           const link=node('a','FloraWeb (BfN)');link.href='https://www.floraweb.de/';link.target='_blank';link.rel='noopener noreferrer';source.append(link);content.push(source);
         } else {
         const facts = node('dl','','lexicon-facts');
@@ -1299,8 +1299,8 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
             ecology.append(node('p','Qualitative Orientierung; keine Messwerte oder Fundprognose.'));content.push(ecology);
             for(const [label,value] of [['Erkennungsmerkmale',p[7]],['Lebensraum und Begleitbäume',p[6]],[['falseMorel','giantFalseMorel'].includes(id)?'Vorkommen und Wachstumsbedingungen':'Hinweise zur Suche',p[8]],['Verwechslungsmöglichkeiten',p[9]]]){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value));content.push(section);}
 
-          }else{const section=node('section','','plant-profile-text');section.append(node('h3','Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
-          content.push(button(german?'Morcheln finden ›':'Finding morels ›',()=>{location.hash='wissen';},'lexicon-back'));
+          }else{const section=node('section','','plant-profile-text');section.append(node('h3',language==='tr'?t('tr.ui.identificationHabitat'):'Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
+          content.push(button(language==='tr'?t('tr.ui.findingMorels'):german?'Morcheln finden ›':'Finding morels ›',()=>{location.hash='wissen';},'lexicon-back'));
         }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
       }
       if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
@@ -2160,8 +2160,8 @@ function renderKnowledge() {
     const section = $('wissen-'+group);
     const link = node('a');
     const german=language==='de';
-    const label=group==='warmth'?(german?'Wärme und Sonne':'Warmth and sun'):title;
-    const subtitle=group==='warmth'?(german?'Sonneneinstrahlung, Hanglage und Windschutz':'Sun exposure, slope and shelter'):t('home.knowledge.'+group);
+    const label=group==='warmth'?(language==='tr'?t('tr.ui.warmthSun'):german?'Wärme und Sonne':'Warmth and sun'):title;
+    const subtitle=group==='warmth'?(language==='tr'?t('tr.ui.warmthExposure'):german?'Sonneneinstrahlung, Hanglage und Windschutz':'Sun exposure, slope and shelter'):t('home.knowledge.'+group);
     const images={warmth:'waerme',conditions:'boden',sites:'lebensraum',season:'saison',field:'suche'};
     const reps={warmth:'blackMorel',conditions:'woodMercury',sites:'ash',season:'anemone',field:'yellowMorel'};
     const img=node('img');img.alt='';img.loading='lazy';

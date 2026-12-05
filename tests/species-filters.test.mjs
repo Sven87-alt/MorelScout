@@ -9,7 +9,7 @@ test('indicator tabs preserve the intended plant sets and companion trees', () =
   assert.deepEqual(indicatorGroups,['limeIndicators','wetIndicators','seasonIndicators','blackIndicators','acidIndicators']);
   assert.deepEqual(ids(speciesForFilter('plants')),ids(species.filter(([category])=>category==='plants')));
   assert.deepEqual(ids(speciesForFilter('blackIndicators')),['butterbur','coltsfoot','foxglove']);
-  assert.deepEqual(ids(speciesForFilter('acidIndicators')),['bilberry']);
+  assert.deepEqual(ids(speciesForFilter('acidIndicators')),['bilberry','heather','sheepSorrel','wavyHairGrass']);
   assert.ok(ids(speciesForFilter('wetIndicators')).includes('horsetail'));
   assert.ok(ids(speciesForFilter('limeIndicators')).includes('hepatica'));
   assert.ok(ids(speciesForFilter('trees')).includes('oak'));
