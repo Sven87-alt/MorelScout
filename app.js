@@ -856,6 +856,7 @@ function route() {
   }
 
   document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== current; });
+  document.querySelector('main').setAttribute('data-routed','');
   document.querySelectorAll('.top nav a').forEach(link => {
     if (link.hash === '#' + current) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');

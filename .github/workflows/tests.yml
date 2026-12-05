@@ -28,3 +28,6 @@ jobs:
           done
       - name: Run application tests
         run: node --test tests/*.test.mjs
+      - name: Check lexicon visibility in Chromium
+        timeout-minutes: 3
+        run: node tests/lexicon-visibility.mjs

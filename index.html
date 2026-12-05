@@ -14,8 +14,8 @@
 <style>
   /* Keep hash links usable even when the application module cannot start. */
   @supports selector(main:has(> section:target)) {
-    main > section:not(#start):not(:target):not(:has(:target)),
-    main:has(> section:not(#start):target, > section:not(#start) :target) > #start { display: none; }
+    main:not([data-routed]) > section:not(#start):not(:target):not(:has(:target)),
+    main:not([data-routed]):has(> section:not(#start):target, > section:not(#start) :target) > #start { display: none; }
   }
 
   footer .legal-footer-links{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:1.2cqi;margin:1rem 0;container-type:inline-size}
