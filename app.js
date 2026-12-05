@@ -1381,6 +1381,7 @@ function renderEntryMarkers(layers) {
 
 function renderJournalPreview(){}
 let journalShowAll=false;
+function journalKindKey(value){const raw=String(value||'').trim();return ({'seisemorchel':'Speisemorchel','speisemorchel':'Speisemorchel','speisemorchel-gruppe':'Speisemorchel','spitzmorchel-gruppe':'Spitzmorchel','spitzmorchel':'Spitzmorchel','morchelbecherlinge':'Morchelbecherling','morchelbecherling':'Morchelbecherling'})[raw.toLowerCase()]||raw;}
 function journalFilterOptions(id,values,label){const select=$(id),old=select.value;select.replaceChildren(new Option(label,''),...values.map(([value,name])=>new Option(name,value)));if([...select.options].some(o=>o.value===old))select.value=old;}
 function renderJournalSeason(finds){
   const host=$('journal-season-content');if(!host)return;
@@ -1453,11 +1454,11 @@ function renderEntries() {
   $('journal-count-species').textContent = format(new Set(finds.map(entry => speciesForName(entry.kind) ?? entry.kind.trim().toLowerCase()).filter(Boolean)).size,0);
   $('journal-count-visits').textContent=format(finds.reduce((sum,e)=>sum+e.count,0),0);
   try {let achievementHost=$('journal-achievements');if(!achievementHost){achievementHost=node('article','','card');achievementHost.id='journal-achievements';$('journal-season-stats').after(achievementHost);}renderAchievements(achievementHost,entries,language);const season=$('journal-season-stats');let shortcuts=season.closest('.journal-shortcuts');if(!shortcuts){shortcuts=node('div','','journal-shortcuts');season.before(shortcuts);shortcuts.append(season,achievementHost);}const seasonTitle=$('journal-season-title');seasonTitle.replaceChildren(node('span',language==='tr'?t('tr.ui.journalSeason'):language==='fr'?'Saison':language==='en'?'Mushroom season':'Pilzsaison'),node('small',language==='tr'?t('tr.ui.yearOverview'):language==='fr'?'Vue annuelle':language==='en'?'Year overview':'Jahresübersicht'));const awardSummary=achievementHost.querySelector('summary');if(awardSummary){const count=awardSummary.textContent.match(/\d+\s*\/\s*\d+/)?.[0]||'';awardSummary.replaceChildren(node('span',language==='tr'?t('tr.ui.achievements'):language==='fr'?'Réussites':language==='en'?'Achievements':'Erfolge'),node('small',count.replace('/',language==='de'?' von ':' / ')));}}catch(error){console.error('Achievement rendering failed',error);}
-  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,turkishSpeciesLabel(v)]),t('ui.app.allSpecies'));
+  journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>journalKindKey(e.kind)).filter(Boolean))].sort().map(v=>[v,turkishSpeciesLabel(v)]),t('ui.app.allSpecies'));
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),t('ui.app.allYears'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),t('ui.app.allMonths'));
-  const {finds:filtered, unsuccessful:filteredMisses} = filterJournalVisits(entries, {
-    kind:$('journal-filter-kind').value,
+  const {finds:filtered, unsuccessful:filteredMisses} = filterJournalVisits(entries.filter(e=>!$('journal-filter-kind').value||journalKindKey(e.kind)===$('journal-filter-kind').value), {
+    kind:'',
     year:$('journal-filter-year').value,
     month:$('journal-filter-month').value,
   });
@@ -1673,6 +1674,14 @@ $('journal-map-close').onclick=()=>$('journal-map-dialog').close();
 $('journal-map-dialog').addEventListener('close',()=>{$('journal-preview-open').focus();});
 $('journal-map-expand').onclick=()=>{const map=$('journal-map');map.classList.toggle('journal-map-expanded');$('journal-map-expand').setAttribute('aria-label',map.classList.contains('journal-map-expanded')?t('ui.app.shrinkMap'):t('ui.app.openFindMap'));$('journal-map-expand').setAttribute('aria-pressed',String(map.classList.contains('journal-map-expanded')));maps.journal?.map.invalidateSize();};
 for(const id of ['journal-filter-kind','journal-filter-year','journal-filter-month'])$(id).onchange=()=>{journalShowAll=false;renderEntries();};
+const archiveKindSelect=$('journal-filter-kind');
+const archiveKindPicker=node('details');archiveKindPicker.style.cssText='width:100%;min-width:0;color:#e6eadf';
+const archiveKindSummary=node('summary');archiveKindSummary.style.cssText='padding:10px 12px;border:1px solid #62795b;border-radius:10px;background:#10271d;color:#c6ad72;cursor:pointer;overflow-wrap:anywhere';
+const archiveKindChoices=node('div');archiveKindChoices.style.cssText='display:grid;gap:4px;padding:6px;border:1px solid #62795b;border-radius:10px;background:#10271d';
+archiveKindPicker.append(archiveKindSummary,archiveKindChoices);archiveKindSelect.after(archiveKindPicker);archiveKindSelect.hidden=true;archiveKindSelect.style.display='none';
+function syncArchiveKindPicker(){archiveKindSummary.textContent=archiveKindSelect.selectedOptions[0]?.textContent||t('ui.app.allSpecies');archiveKindChoices.replaceChildren(...Array.from(archiveKindSelect.options,o=>{const b=button((o.selected?'✓ ':'')+o.textContent,()=>{archiveKindSelect.value=o.value;archiveKindPicker.open=false;archiveKindSelect.dispatchEvent(new Event('change'));syncArchiveKindPicker();});b.type='button';b.setAttribute('aria-pressed',String(o.selected));b.style.cssText='text-align:left;background:#10271d;color:'+(o.selected?'#e5c373':'#e6eadf')+';border:0;padding:10px;';return b;}));}
+new MutationObserver(syncArchiveKindPicker).observe(archiveKindSelect,{childList:true});archiveKindSelect.addEventListener('change',syncArchiveKindPicker);syncArchiveKindPicker();
+
 $('journal-show-all').onclick=()=>{journalShowAll=!journalShowAll;renderEntries();};
 if (language !== 'de') {
   for (const id of ['new-title', 'new-subtitle', 'new-tagline', 'label-finds', 'label-sites', 'label-species', 'label-visits', 'new-entry', 'legend-label', 'preview-label', 'map-close-label', 'list-title']) {
