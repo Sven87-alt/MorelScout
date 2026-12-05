@@ -1670,11 +1670,14 @@ journal.addEventListener('input', event => {
   }
 });
 
-$('cancel-edit').onclick = ()=>{resetForm();journal.hidden=true;};
+$('cancel-edit').onclick = ()=>{resetForm();closeJournalTab();};
 const journalTabs=node('div','','journal-view-tabs'), archiveTab=node('button',language==='tr'?t('tr.ui.myFinds'):language==='fr'?'Mes trouvailles':language==='en'?'My finds':'Meine Funde'), newTab=$('journal-new-entry');
 archiveTab.type='button';newTab.textContent=language==='tr'?t('tr.ui.newFind'):language==='fr'?'Nouvelle trouvaille':language==='en'?'Record find':'Fund erfassen';journalTabs.append(archiveTab,newTab);journal.before(journalTabs);
 const updateJournalTabs=()=>{archiveTab.setAttribute('aria-pressed',String(journal.hidden));newTab.setAttribute('aria-pressed',String(!journal.hidden));};
-archiveTab.onclick=()=>{journal.hidden=true;};newTab.onclick=()=>{journal.hidden=false;};new MutationObserver(updateJournalTabs).observe(journal,{attributes:true,attributeFilter:['hidden']});updateJournalTabs();
+function closeJournalTab(){journal.hidden=true;if(location.hash==='#fundbuch'&&history.state?.journalForm===true)history.back();}
+archiveTab.onclick=closeJournalTab;newTab.onclick=()=>{if(journal.hidden&&location.hash==='#fundbuch'){history.pushState({...history.state,journalForm:true},'',location.href);}journal.hidden=false;};
+window.addEventListener('popstate',()=>{if(location.hash==='#fundbuch'){journal.hidden=history.state?.journalForm!==true;}});
+new MutationObserver(updateJournalTabs).observe(journal,{attributes:true,attributeFilter:['hidden']});updateJournalTabs();
 const filterToggle=node('button',language==='tr'?t('tr.ui.filters'):language==='fr'?'Filtres':language==='en'?'Filters':'Filter','journal-filter-toggle');filterToggle.type='button';const filterHost=document.querySelector('.journal-filters');filterHost.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.onclick=()=>{filterHost.hidden=!filterHost.hidden;filterToggle.setAttribute('aria-expanded',String(!filterHost.hidden));};filterHost.before(filterToggle);
 const mapOpen=$('journal-preview-open');document.querySelector('.journal-new-hero').append(mapOpen);mapOpen.replaceChildren();const mapSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');mapSvg.setAttribute('viewBox','0 0 24 24');mapSvg.setAttribute('width','24');mapSvg.setAttribute('height','24');mapSvg.setAttribute('fill','none');mapSvg.setAttribute('stroke','currentColor');mapSvg.setAttribute('stroke-width','1.7');const mapPath=document.createElementNS(mapSvg.namespaceURI,'path');mapPath.setAttribute('d','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15');mapSvg.append(mapPath);mapOpen.append(mapSvg);const mapLabel=node('span');mapLabel.id='journal-preview-label';mapLabel.hidden=true;mapOpen.append(mapLabel);
 $('journal-preview-open').onclick=()=>{const dialog=$('journal-map-dialog');dialog.showModal();ensureMap('journal',setJournalPoint);requestAnimationFrame(()=>{maps.journal?.map.invalidateSize();maps.journal?.map.setView(searchLocation.center,searchLocation.zoom);});};
@@ -1734,7 +1737,7 @@ journal.onsubmit = async event => {
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     const wantsPublic=!unsuccessful&&data.get('publishChoice')==='public';
     if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(t('ui.app.publicReportingIsCurrentlyUnavailableSavePrivately'));if(!speciesForName(entry.kind))throw Error(t('ui.app.thisSpeciesCannotYetBePublished'));}
-    if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;if(wantsPublic)await shareEntry(entry.id,speciesForName(entry.kind));}
+    if (commitEntries(next, t('journal.saved'))) {resetForm();closeJournalTab();if(wantsPublic)await shareEntry(entry.id,speciesForName(entry.kind));}
   } catch (error) {
     $('journal-status').textContent = error.message;
   } finally {
@@ -1956,7 +1959,7 @@ function initObservationForm() {
   const mapCopy=node('span');mapCopy.append(node('strong',formText('Fundort','Find location','Lieu de découverte', 'tr.ui.location')),locationStatus);mapButton.replaceChildren(formIcon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0'),mapCopy,node('span','›'));mapButton.classList.add('journal-location-tile');
   const dateLabel=fields.date.closest('label');dateLabel.querySelector('span').prepend(formIcon('M3 5h18v16H3Z M3 10h18 M7 2v6 M17 2v6'));
   const countWrap=node('div','','journal-stepper');fields.count.before(countWrap);const step=(delta)=>{const b=node('button',delta<0?'−':'+');b.type='button';b.setAttribute('aria-label',delta<0?formText('Anzahl verringern','Decrease quantity','Diminuer la quantité','tr.form.decrease'):formText('Anzahl erhöhen','Increase quantity','Augmenter la quantité','tr.form.increase'));b.onclick=()=>{fields.count.value=Math.max(1,(Number(fields.count.value)||1)+delta);fields.count.dispatchEvent(new Event('input',{bubbles:true}));};return b;};countWrap.append(step(-1),fields.count,step(1));
-  const closeForm=node('button','×','journal-form-close');closeForm.type='button';closeForm.setAttribute('aria-label',formText('Formular schließen','Close form','Fermer le formulaire', 'tr.ui.closeForm'));closeForm.onclick=()=>{journal.hidden=true;};journal.querySelector('h2').append(closeForm);
+  const closeForm=node('button','×','journal-form-close');closeForm.type='button';closeForm.setAttribute('aria-label',formText('Formular schließen','Close form','Fermer le formulaire', 'tr.ui.closeForm'));closeForm.onclick=closeJournalTab;journal.querySelector('h2').append(closeForm);
   const mainPickers=[['kind','M4 13a8 8 0 0 1 16 0H4Z M10 13v7h4v-7'],['habitat','M12 2 5 12h4l-5 7h16l-5-7h4Z M12 19v3'],['development','M4 20Q3 4 20 4Q20 21 4 20 M4 20 15 9']];
   for(const [key,d] of mainPickers){const label=fields[key].closest('label');label.classList.add('journal-main-picker');label.querySelector('span').prepend(formIcon(d));}
   optional.classList.add('journal-optional-tile');optional.querySelector('summary').prepend(formIcon('M4 6h12 M4 12h12 M4 18h8 M19 15v6 M16 18h6'));
