@@ -1981,6 +1981,7 @@ function initObservationForm() {
     input.addEventListener('input',refresh);journal.addEventListener('reset',()=>queueMicrotask(()=>{picker.open=false;refresh();}));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(()=>{picker.open=false;refresh();}));refresh();
   }
   unifyPicker(habitatPicker,choices,habitat,habitatOptions.map(value=>[value,optionLabel(value)]),t('ui.app.selectHabitats'));
+  const notesLabel=fields.notes.closest('label');habitatLabel.before(notesLabel);notesLabel.className=habitatLabel.className;fields.notes.rows=4;habitatLabel.hidden=true;habitatLabel.style.display='none';
   unifyPicker(vegPicker,vegRow,vegetation,vegOptions.map(value=>[value,optionLabel(value)]),t('ui.app.selectVegetation'));
   for(const key of ['kind','development','soilType','aspect','moisture','event']){const select=fields[key];if(select){select.style.minHeight='48px';select.style.borderRadius='10px';}}
   for(const select of journal.querySelectorAll('select')){
