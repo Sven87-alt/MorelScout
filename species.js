@@ -43,8 +43,8 @@ export const species = [
 export const indicatorGroups = ['limeIndicators','wetIndicators','seasonIndicators','blackIndicators','acidIndicators'];
 const groups = {
   limeIndicators: ['wildGarlic','hepatica','woodMercury','primrose','orchid'],
-  wetIndicators: ['wildGarlic','celandine','butterbur','horsetail','alder','arum'],
-  seasonIndicators: ['apple','sloe','pear','stoneFruit','dandelion','anemone','celandine','wildCherry','hepatica','ivy','lilyOfValley','autumnCrocus'],
+  wetIndicators: ['wildGarlic','celandine','butterbur','horsetail','alder','arum','autumnCrocus'],
+  seasonIndicators: ['apple','sloe','pear','stoneFruit','dandelion','anemone','celandine','wildCherry','hepatica','ivy','lilyOfValley'],
   blackIndicators: ['coltsfoot','butterbur','foxglove'],
   acidIndicators: ['bilberry'],
 };
