@@ -836,10 +836,12 @@ function route() {
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
   const companion = id === 'arten-begleitpilze';
-  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : companion ? 'arten'
+  const lexiconRoute = id.startsWith('arten/');
+  const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : (companion || lexiconRoute) ? 'arten'
     : ['radar','arten','wissen','fundbuch','community','profil','ueber-morelscout'].includes(id) ? id : 'start';
   if (companion) renderSpecies('companionFungi');
-  else if (current === 'arten' && !$('filters').childElementCount) renderSpecies();
+  else if (lexiconRoute) {const [,filter,detail]=id.split('/');renderSpecies(filter,detail);}
+  else if (current === 'arten') renderSpecies('morels');
   if (current === 'wissen') {
     renderKnowledge();
     const selected = knowledgeGroup ? id : null;
@@ -1163,7 +1165,9 @@ function lexiconPhotos(id, originals = []) {
 }
 
 let lexiconFilter='morels';
-function renderSpecies(filter = lexiconFilter) {
+function lexiconNavigate(filter,detail){const hash='#arten/'+filter+(detail?'/'+detail:'');if(location.hash!==hash){history.pushState({...history.state,lexiconParent:true},'',hash);route();}}
+function lexiconBack(fallback){if(history.state?.lexiconParent)history.back();else location.hash=fallback;}
+function renderSpecies(filter = lexiconFilter, selectedDetail) {
   lexiconFilter=filter;
   const detailView=$('lexicon-detail-view');
   const listParts=[$('arten').querySelector('.lexicon-hero'),$('arten').querySelector('.lexicon-safety'),$('filters'),$('indicator-filters'),$('lexicon-count'),$('species')];
@@ -1176,10 +1180,7 @@ function renderSpecies(filter = lexiconFilter) {
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
         const control = button(choice==='morelGuide'?(document.documentElement.lang.split('-')[0]==='de'?'Morcheln finden':'Finding morels'):t('filter.' + choice), () => {
-          if (choice !== 'companionFungi' && location.hash === '#arten-begleitpilze') {
-            history.replaceState(history.state,'','#arten');
-          }
-          renderSpecies(choice);
+          lexiconNavigate(choice);
         });
         if (container === plantFilters) {
           const representatives = {limeIndicators:'wildGarlic',wetIndicators:'celandine',seasonIndicators:'apple',blackIndicators:'coltsfoot',acidIndicators:'bilberry'};
@@ -1226,19 +1227,23 @@ function renderSpecies(filter = lexiconFilter) {
     const reps=['blackMorel','woodMercury','ash','anemone','yellowMorel'];
     const summaries=german?['Wärme, Sonneneinstrahlung und Windschutz','Bodenreaktion, Durchlüftung und Feuchtigkeit','Typische Fundorte und Begleitbäume','Frühjahrsentwicklung und Habitatzeiger','Suchstrategien und Funddokumentation']:['Warmth and shelter','Soil and moisture','Habitats and trees','Seasonal indicators','Search strategies'];
     sections.forEach(([label,body],i)=>{
-      const card=button(label,()=>{
+      const openArticle=()=>{
         const article=node('div','','woodland-species-detail plant-profile-detail');
         article.append(node('h1',label),node('p',body));
-        detailView.replaceChildren(button('‹ '+(german?'Morcheln finden':'Finding morels'),()=>renderSpecies('morelGuide'),'lexicon-back'),article);
+        detailView.replaceChildren(button('‹ '+(german?'Morcheln finden':'Finding morels'),()=>lexiconBack('#arten/morelGuide'),'lexicon-back'),article);
         detailView.scrollIntoView({block:'start'});
-      },'woodland-species-cover');
+      };
+      const card=button(label,()=>lexiconNavigate('morelGuide','topic-'+i),'woodland-species-cover');
+      if(selectedDetail==='topic-'+i)page.dataset.openTopic=String(i);
+      card.dataset.guideTopic=String(i);
+      card.addEventListener('lexicon-open-topic',openArticle);
       const rep=species.find(row=>row[1]===reps[i]);const photo=rep&&lexiconPhotos(rep[1],rep[3])[0];
       const caption=node('span','','woodland-species-caption');caption.append(node('strong',label),node('small',summaries[i]));
       card.replaceChildren();if(photo)card.append(previewImage(photo.path,label,'130px',true,photo.preview));card.append(caption,node('span','›','lexicon-arrow'));
       const tile=node('article','','woodland-species-tile');tile.append(card);page.append(tile);
     });
-    detailView.replaceChildren(button('‹ '+t('ui.app.speciesGuide'),()=>renderSpecies('morels'),'lexicon-back'),page);
-    detailView.hidden=false;detailView.scrollIntoView({block:'start'});return;
+    detailView.replaceChildren(button('‹ '+t('ui.app.speciesGuide'),()=>lexiconBack('#arten'),'lexicon-back'),page);
+    detailView.hidden=false;if(page.dataset.openTopic!==undefined)page.querySelector('[data-guide-topic="'+page.dataset.openTopic+'"]').dispatchEvent(new Event('lexicon-open-topic'));detailView.scrollIntoView({block:'start'});return;
   }
   const choices=speciesForFilter(filter);
   const awaitingIndicatorGroup = filter === 'plants';
@@ -1248,7 +1253,7 @@ function renderSpecies(filter = lexiconFilter) {
   if(selectedGroup){
     for(const el of listParts.slice(0,4))el.hidden=true;
     const nav=node('div','','habitat-group-navigation');nav.id=groupBackId;
-    nav.append(button('‹ '+t('filter.plants'),()=>{renderSpecies('plants');$('arten').scrollIntoView({block:'start'});},'lexicon-back'),node('h2',t('filter.'+filter)));
+    nav.append(button('‹ '+t('filter.plants'),()=>lexiconBack('#arten/plants'),'lexicon-back'),node('h2',t('filter.'+filter)));
     $('lexicon-count').before(nav);
     nav.scrollIntoView({block:'start'});
   }
@@ -1317,7 +1322,7 @@ function renderSpecies(filter = lexiconFilter) {
             for(const [label,value] of [['Erkennungsmerkmale',p[7]],['Lebensraum und Begleitbäume',p[1]+'. '+p[6]+'.'],['Hinweise zur Suche',p[8]],['Verwechslungsmöglichkeiten',p[9]]]){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value));content.push(section);}
             const full=node('section','','plant-profile-text');full.append(node('h3','Weitere Informationen'),node('p',t('species.'+id+'.description')));content.push(full);
           }else{const section=node('section','','plant-profile-text');section.append(node('h3','Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
-          content.push(button(german?'Morcheln finden ›':'Finding morels ›',()=>renderSpecies('morelGuide'),'lexicon-back'));
+          content.push(button(german?'Morcheln finden ›':'Finding morels ›',()=>lexiconNavigate('morelGuide'),'lexicon-back'));
         }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
       }
       if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
@@ -1336,8 +1341,8 @@ function renderSpecies(filter = lexiconFilter) {
       const detail = node('div','','woodland-species-detail');
       detail.hidden = true;
       detail.append(...content);
-      toggle.onclick = () => {
-        const back=button('‹ '+(t('ui.app.speciesGuide')),()=>{renderSpecies(lexiconFilter);$('arten').scrollIntoView({block:'start'});},'lexicon-back');
+      const openDetail = () => {
+        const back=button('‹ '+(t('ui.app.speciesGuide')),()=>lexiconBack('#arten/'+filter),'lexicon-back');
         const heading=node('header','','lexicon-detail-heading');heading.append(back,node('h1',name),node('em',latin));
         const galleryEl=detail.querySelector('.lexicon-gallery');
         if(galleryEl){
@@ -1363,6 +1368,8 @@ function renderSpecies(filter = lexiconFilter) {
         for(const el of listParts)el.hidden=true;
         detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
+      toggle.onclick=()=>lexiconNavigate(filter,id);
+      if(selectedDetail===id)queueMicrotask(openDetail);
       if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
       tile.append(toggle,detail);
       return tile;
