@@ -1536,3 +1536,37 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #wissen #knowledge .knowledge-group article :is(.knowledge-gallery,.gallery) img,#wissen .habitat-book-figure img{height:auto;aspect-ratio:auto;object-fit:contain;background:transparent}
 #arten #species .woodland-species-cover img{object-fit:contain;background:transparent}
 #arten #indicator-filters button img{object-fit:contain;background:transparent}
+
+
+/* About MorelScout: approved card layout, scoped to this page only. */
+#ueber-morelscout.founder-card { background:#091b12; padding:10px clamp(8px,2vw,16px) 16px; }
+#ueber-morelscout .about-panorama { border-radius:12px; }
+#ueber-morelscout .about-photo .page-back { display:none; }
+#ueber-morelscout .founder-copy { padding:0; font-size:clamp(.875rem,3.5vw,1rem); line-height:1.45; }
+#ueber-morelscout .about-title { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px; padding:12px 4px; }
+#ueber-morelscout .about-title-art { grid-column:1; grid-row:1; width:clamp(42px,12vw,76px); padding-right:8px; border-right:1px solid var(--about-rule); }
+#ueber-morelscout .about-title > div:first-child { grid-column:2; grid-row:1; min-width:0; }
+#ueber-morelscout .about-title h1 { font-size:clamp(1.35rem,5.3vw,2.4rem); letter-spacing:-.025em; color:var(--about-ink); overflow-wrap:anywhere; }
+#ueber-morelscout .about-title h1:focus:not(:focus-visible) { outline:none; }
+#ueber-morelscout .about-section { margin:0 0 10px; padding:12px; border:1px solid #39543d; border-radius:12px; background:#10271b; }
+#ueber-morelscout .about-heading { font-size:1.15em; line-height:1.25; align-items:flex-start; margin:0 0 8px; }
+#ueber-morelscout .about-heading svg { margin-top:.12em; }
+#ueber-morelscout .about-section > p { padding:0; margin:0 0 .65em; }
+#ueber-morelscout .about-section > p:last-child { margin-bottom:0; }
+#ueber-morelscout .about-origin { display:block; margin:0 0 .65em; padding:0; border:0; background:none; }
+#ueber-morelscout .about-origin svg { display:none; }
+#ueber-morelscout .about-origin p { font-weight:inherit; margin:0; }
+#ueber-morelscout .about-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#ueber-morelscout .about-stats li { display:grid; grid-template-columns:clamp(22px,6vw,36px) minmax(0,1fr); align-content:center; align-items:center; gap:3px 7px; padding:10px 7px; border-radius:10px; background:#173322; text-align:left; }
+#ueber-morelscout .about-stats li > svg { grid-column:1; grid-row:1 / span 3; width:100%; height:auto; }
+#ueber-morelscout .about-stats li > :not(svg) { grid-column:2; min-width:0; overflow-wrap:anywhere; }
+#ueber-morelscout .about-stats strong { font-size:clamp(.85rem,3.6vw,1.3rem); line-height:1.2; }
+#ueber-morelscout .about-stats span { font-size:.85em; line-height:1.3; }
+#ueber-morelscout .about-features { display:grid; gap:7px; }
+#ueber-morelscout .about-features li { grid-template-columns:38px minmax(0,1fr); gap:9px; margin:0; padding:7px; border-radius:9px; background:#173322; }
+#ueber-morelscout .about-feature-icon { min-height:38px; }
+#ueber-morelscout .about-features h3 { margin:0 0 3px; line-height:1.25; }
+#ueber-morelscout .about-features p { padding:0; line-height:1.4; }
+#ueber-morelscout .founder-closing { padding:10px 4px; font-size:1.05em; }
+#ueber-morelscout .about-bottom { display:block; margin:8px 0 0; }
+#ueber-morelscout .about-date { text-align:center; }
