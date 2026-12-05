@@ -56,6 +56,7 @@ public final class LauncherActivity extends Activity {
     private Uri captureUri;
     private boolean allowsMultiple;
     private boolean fileRequestInProgress;
+    private boolean backPending;
     private AlertDialog loadError;
     private long lastRendererFailure;
     private GeolocationPermissions.Callback locationCallback;
@@ -164,6 +165,7 @@ public final class LauncherActivity extends Activity {
             journalExport.cancelRead();
             view.destroy();
             web = null;
+            backPending = false;
             long now = android.os.SystemClock.elapsedRealtime();
             if (lastRendererFailure != 0 && now - lastRendererFailure < 10000) {
                 finish();
@@ -494,8 +496,33 @@ public final class LauncherActivity extends Activity {
     }
 
     private void goBack() {
-        if (fullScreen != null) hideFullScreen();
-        else if (web != null && web.canGoBack()) web.goBack();
+        if (fullScreen != null) {
+            hideFullScreen();
+            return;
+        }
+        if (backPending) return;
+        WebView current = web;
+        if (current == null || !NavigationPolicy.appPage(current.getUrl())) {
+            navigateBack(current);
+            return;
+        }
+
+        // MorelScout's full-screen radar uses a modal dialog rather than the Fullscreen API.
+        backPending = true;
+        current.evaluateJavascript("(()=>{const open=document.querySelectorAll('dialog[open]');"
+                + "const d=open[open.length-1];if(!d)return false;"
+                + "if(typeof d.requestClose==='function')d.requestClose();"
+                + "else if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();"
+                + "return true})()", handled -> {
+            backPending = false;
+            if (web == current && !isDestroyed() && !isFinishing() && !"true".equals(handled)) {
+                navigateBack(current);
+            }
+        });
+    }
+
+    private void navigateBack(WebView current) {
+        if (current != null && current.canGoBack()) current.goBack();
         else finish();
     }
 }

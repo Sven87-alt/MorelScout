@@ -112,5 +112,7 @@ jobs:
           adb shell input keyevent 82
           adb install "$(find artifacts -name app-debug.apk -print -quit)"
           adb install "$(find tests -name app-debug-androidTest.apk -print -quit)"
+          adb shell pm grant app.morelscout.android android.permission.ACCESS_COARSE_LOCATION
+          adb shell pm grant app.morelscout.android android.permission.ACCESS_FINE_LOCATION
           timeout 240 adb shell am instrument -w app.morelscout.android.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/device-smoke.log"
           grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/device-smoke.log"

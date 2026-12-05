@@ -48,6 +48,12 @@ public final class WebViewSmoke extends Instrumentation {
             for (String section : new String[]{"radar", "fundbuch", "community", "profil", "arten", "wissen"}) {
                 tapRoute(web, section);
                 waitFor(web, visible(section), 15);
+                if (section.equals("radar")) {
+                    evaluate(web, "document.getElementById('radar-fullscreen').click()");
+                    waitFor(web, "document.getElementById('radar-map-modal').open", 15);
+                    injectBack();
+                    waitFor(web, visible("radar") + " && !document.getElementById('radar-map-modal').open", 15);
+                }
             }
             AtomicReference<Boolean> canGoBack = new AtomicReference<>();
             runOnMainSync(() -> canGoBack.set(web.canGoBack()));
