@@ -1178,10 +1178,10 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
-    const categories = ['morels','lookalikes','plants','trees','companionFungi'];
+    const categories = ['morels','morelRelatives','lookalikes','plants','trees','companionFungi'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
-        const control = button(t('filter.' + choice), () => {
+        const control = button(choice === 'morelRelatives' ? (document.documentElement.lang.split('-')[0] === 'de' ? 'Morchelverwandte' : 'Morel relatives') : t('filter.' + choice), () => {
           lexiconNavigate(choice);
         });
         if (container === plantFilters) {

@@ -224,7 +224,7 @@ export default {
   "weather.failed": "Wetter- oder Bodendaten derzeit nicht verfügbar.",
   "filter.all": "Alle",
   "filter.morels": "Morcheln",
-  "filter.lookalikes": "Verwechslung",
+  "filter.lookalikes": "Lorcheln",
   "filter.habitat": "Zeigerpflanzen",
   "filter.season": "Saison",
   "filter.gallery": "Galerie",
