@@ -164,11 +164,11 @@ try {
     await evaluate("document.querySelector('#journal-new-entry').scrollIntoView({block:'center'})");
     await visible('#journal-new-entry','new journal entry');
     await click('#journal-new-entry');
-    await visible('#entry-form h2','journal form');
+    await visible('#entry-form label:has(select[name=searchOutcome])','journal form');
     await traverse(-1);
     await waitFor(()=>evaluate("document.querySelector('#entry-form').hidden"),'Journal archive did not return');
     await traverse(1);
-    await visible('#entry-form h2','journal form after Forward');
+    await visible('#entry-form label:has(select[name=searchOutcome])','journal form after Forward');
     await evaluate(`(()=>{
       const f=document.querySelector('#entry-form'), set=(name,value)=>{f.elements.namedItem(name).value=value;};
       set('searchOutcome','none');

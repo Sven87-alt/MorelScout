@@ -1677,7 +1677,7 @@ const updateJournalTabs=()=>{archiveTab.setAttribute('aria-pressed',String(journ
 function revealJournalForm() {
   journal.hidden = false;
   requestAnimationFrame(() => {
-    if (!journal.hidden && location.hash === '#fundbuch') $('entry-title').scrollIntoView({block:'center'});
+    if (!journal.hidden && location.hash === '#fundbuch') fields.searchOutcome.closest('label').scrollIntoView({block:'center'});
   });
 }
 function openJournalTab(entryId = null) {
@@ -1987,7 +1987,7 @@ function initObservationForm() {
   const mapCopy=node('span');mapCopy.append(node('strong',formText('Fundort','Find location','Lieu de découverte', 'tr.ui.location')),locationStatus);mapButton.replaceChildren(formIcon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0'),mapCopy,node('span','›'));mapButton.classList.add('journal-location-tile');
   const dateLabel=fields.date.closest('label');dateLabel.querySelector('span').prepend(formIcon('M3 5h18v16H3Z M3 10h18 M7 2v6 M17 2v6'));
   const countWrap=node('div','','journal-stepper');fields.count.before(countWrap);const step=(delta)=>{const b=node('button',delta<0?'−':'+');b.type='button';b.setAttribute('aria-label',delta<0?formText('Anzahl verringern','Decrease quantity','Diminuer la quantité','tr.form.decrease'):formText('Anzahl erhöhen','Increase quantity','Augmenter la quantité','tr.form.increase'));b.onclick=()=>{fields.count.value=Math.max(1,(Number(fields.count.value)||1)+delta);fields.count.dispatchEvent(new Event('input',{bubbles:true}));};return b;};countWrap.append(step(-1),fields.count,step(1));
-  const closeForm=node('button','×','journal-form-close');closeForm.type='button';closeForm.setAttribute('aria-label',formText('Formular schließen','Close form','Fermer le formulaire', 'tr.ui.closeForm'));closeForm.onclick=closeJournalTab;journal.querySelector('h2').append(closeForm);
+  const closeForm=node('button','×','journal-form-close');closeForm.type='button';closeForm.setAttribute('aria-label',formText('Formular schließen','Close form','Fermer le formulaire', 'tr.ui.closeForm'));closeForm.onclick=closeJournalTab;closeForm.style.alignSelf='flex-end';journal.querySelector('h2').after(closeForm);
   const mainPickers=[['kind','M4 13a8 8 0 0 1 16 0H4Z M10 13v7h4v-7'],['habitat','M12 2 5 12h4l-5 7h16l-5-7h4Z M12 19v3'],['development','M4 20Q3 4 20 4Q20 21 4 20 M4 20 15 9']];
   for(const [key,d] of mainPickers){const label=fields[key].closest('label');label.classList.add('journal-main-picker');label.querySelector('span').prepend(formIcon(d));}
   optional.classList.add('journal-optional-tile');optional.querySelector('summary').prepend(formIcon('M4 6h12 M4 12h12 M4 18h8 M19 15v6 M16 18h6'));
@@ -2059,7 +2059,7 @@ function initObservationForm() {
   const outcomeSelect=node('select');outcomeSelect.name='searchOutcome';
   outcomeSelect.add(new Option(language==='tr'?'Başarılı buluntu':language==='fr'?'Trouvaille réussie':language==='en'?'Successful find':'Erfolgreicher Fund','found'));
   outcomeSelect.add(new Option(language==='tr'?'Sonuçsuz arama':language==='fr'?'Sortie sans résultat':language==='en'?'Unsuccessful visit':'Erfolgloser Durchgang','none'));
-  outcomeLabel.append(outcomeSelect);outcomeLabel.style.cssText='display:grid;gap:12px;padding:16px;border:1px solid #526b55;border-radius:12px;background:#102d22;color:#e5c373;font-weight:700';outcomeLabel.firstChild.prepend(formIcon('M4 5h16v14H4Z M8 12l3 3 5-6'));outcomeSelect.style.cssText='min-height:48px;border-radius:10px;color:inherit';journal.querySelector('h2').after(outcomeLabel);
+  outcomeLabel.append(outcomeSelect);outcomeLabel.style.cssText='display:grid;gap:12px;padding:16px;border:1px solid #526b55;border-radius:12px;background:#102d22;color:#e5c373;font-weight:700';outcomeLabel.firstChild.prepend(formIcon('M4 5h16v14H4Z M8 12l3 3 5-6'));outcomeSelect.style.cssText='min-height:48px;border-radius:10px;color:inherit';closeForm.after(outcomeLabel);
   const syncOutcome=()=>{const none=outcomeSelect.value==='none';fields.count.min=none?'0':'1';if(none)fields.count.value='0';else if(Number(fields.count.value)<1)fields.count.value='1';fields.count.readOnly=none;for(const el of [photo,fields.removePhotos.closest('label'),fields.count.closest('label')]){el.hidden=none;el.style.display=none?'none':'';}fields.photos.disabled=none;fields.removePhotos.disabled=none;for(const b of countWrap.querySelectorAll('button'))b.disabled=none;development.hidden=none;development.style.display=none?'none':'';fields.development.disabled=none;fields.kind.required=!none;fields.kind.disabled=none;const kindLabel=fields.kind.closest('label');kindLabel.hidden=none;kindLabel.style.display=none?'none':'';if(none){$('other-kind-label').hidden=true;fields.otherKind.disabled=true;}else syncOtherKind();if(none)fields.publishChoice.value='private';const publicRadio=choicesVisibility.querySelector('input[value="public"]');publicRadio.disabled=none;publicRadio.closest('label').hidden=none;publicRadio.closest('label').style.display=none?'none':'flex';syncVisibility();};
   outcomeSelect.addEventListener('change',syncOutcome);journal.addEventListener('reset',()=>queueMicrotask(syncOutcome));
   fields.kind.addEventListener('change',syncOtherKind);
