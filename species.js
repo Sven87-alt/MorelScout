@@ -38,15 +38,24 @@ export const species = [
   ["plants", "hepatica", "Hepatica nobilis", []],
   ["plants", "woodMercury", "Mercurialis perennis", []],
   ["plants", "bilberry", "Vaccinium myrtillus", []],
+  ["plants", "cowslip", "Primula veris", []],
+  ["plants", "mezereon", "Daphne mezereum", []],
+  ["plants", "whiteHelleborine", "Cephalanthera damasonium", []],
+  ["plants", "marshMarigold", "Caltha palustris", []],
+  ["plants", "touchMeNot", "Impatiens noli-tangere", []],
+  ["plants", "meadowsweet", "Filipendula ulmaria", []],
+  ["plants", "heather", "Calluna vulgaris", []],
+  ["plants", "wavyHairGrass", "Deschampsia flexuosa", []],
+  ["plants", "sheepSorrel", "Rumex acetosella", []],
 ];
 
 export const indicatorGroups = ['limeIndicators','wetIndicators','seasonIndicators','blackIndicators','acidIndicators'];
 const groups = {
-  limeIndicators: ['wildGarlic','hepatica','woodMercury','primrose','orchid'],
-  wetIndicators: ['wildGarlic','celandine','butterbur','horsetail','alder','arum','autumnCrocus'],
+  limeIndicators: ['wildGarlic','hepatica','woodMercury','primrose','orchid','cowslip','mezereon','whiteHelleborine'],
+  wetIndicators: ['wildGarlic','celandine','butterbur','horsetail','alder','arum','autumnCrocus','marshMarigold','touchMeNot','meadowsweet'],
   seasonIndicators: ['apple','sloe','pear','stoneFruit','dandelion','anemone','celandine','wildCherry','hepatica','ivy','lilyOfValley'],
   blackIndicators: ['coltsfoot','butterbur','foxglove'],
-  acidIndicators: ['bilberry'],
+  acidIndicators: ['bilberry','heather','wavyHairGrass','sheepSorrel'],
 };
 export function speciesForFilter(filter) {
   if (filter === 'all') return species;
