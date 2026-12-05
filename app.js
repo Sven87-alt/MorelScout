@@ -1225,6 +1225,20 @@ function renderSpecies(filter = lexiconFilter) {
           if (value !== key) facts.append(node('dt',t('lexicon.'+label)),node('dd',value));
         }
         content.push(facts);
+        if (category === 'plants') {
+          const ecology = node('section','','plant-ecology-profile');
+          const german = document.documentElement.lang.split('-')[0] === 'de';
+          ecology.append(node('h3',german?'Ökologisches Standortprofil':'Ecological habitat profile'));
+          const groups = indicatorGroups.filter(group => speciesForFilter(group).some(row => row[1] === id));
+          const tags = node('div','','plant-ecology-tags');
+          for (const group of groups) tags.append(node('span',t('filter.'+group)));
+          ecology.append(tags);
+          const source = node('a',german?'Botanische Referenz: FloraWeb (BfN)':'Botanical reference: FloraWeb (BfN)');
+          source.href='https://www.floraweb.de/';
+          source.target='_blank';source.rel='noopener noreferrer';
+          ecology.append(node('p',german?'Standortindikatoren beschreiben ökologische Ansprüche, nicht die Wahrscheinlichkeit eines Morchelfundes.':'Habitat indicators describe ecological preferences, not morel occurrence probability.'),source);
+          content.push(ecology);
+        }
       } else {
         content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
       }
