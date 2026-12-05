@@ -1511,12 +1511,12 @@ function renderEntries() {
     const all=[...species.values()];
     const y=accordion('year:'+year,'archive-year',year,findCount(all.reduce((n,g)=>n+g.items.length,0)),i===0);
     const misses=unsuccessful.get(year)||[];
-    const summary=y.querySelector('summary');
+    const summary=y.querySelector('summary');summary.style.cssText='display:flex;align-items:center;gap:8px;list-style:none';const archiveStyle=node('style');archiveStyle.textContent='.archive-year:has(>summary>.archive-controls)>summary::after,.archive-year:has(>summary>.archive-controls)>summary::before,.archive-year:has(>summary>.archive-controls)>summary::-webkit-details-marker{display:none!important;content:none!important}';summary.append(archiveStyle);
     const findPanel=node('details');findPanel.dataset.archiveKey='finds:'+year;findPanel.open=opened.has(findPanel.dataset.archiveKey)||(firstRender&&i===0);
     const missPanel=node('details');missPanel.dataset.archiveKey='misses:'+year;missPanel.open=opened.has(missPanel.dataset.archiveKey);
     for(const panel of [findPanel,missPanel]){const marker=node('summary');marker.hidden=true;panel.append(marker);}
-    const controls=node('span');controls.style.cssText='display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:nowrap';
-    const control=(label,panel)=>{const b=node('button',label);b.type='button';b.style.cssText='font:inherit;font-size:.75rem;line-height:1.2;color:inherit;background:transparent;border:0;padding:4px;white-space:normal';b.setAttribute('aria-expanded',String(panel.open&&y.open));b.onclick=e=>{e.preventDefault();e.stopPropagation();if(!y.open){y.open=true;panel.open=true;}else panel.open=!panel.open;b.setAttribute('aria-expanded',String(panel.open));};return b;};
+    const controls=node('span','','archive-controls');controls.style.cssText='display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap;min-width:0';
+    const control=(label,panel)=>{const b=node('button',label);b.type='button';b.style.cssText='font:inherit;font-size:.75rem;line-height:1.2;color:inherit;background:transparent;border:0;padding:4px;white-space:normal;display:flex;align-items:center;gap:4px';if(controls.children.length)b.style.borderLeft='1px solid #607a57';const arrow=node('span',panel.open&&y.open?'▴':'▾');arrow.setAttribute('aria-hidden','true');b.append(arrow);b.setAttribute('aria-expanded',String(panel.open&&y.open));b.onclick=e=>{e.preventDefault();e.stopPropagation();if(!y.open){y.open=true;panel.open=true;}else panel.open=!panel.open;b.setAttribute('aria-expanded',String(panel.open));arrow.textContent=panel.open?'▴':'▾';};return b;};
     controls.append(control(findCount(all.reduce((n,g)=>n+g.items.length,0)),findPanel),control(format(misses.length,0)+' '+labels('Erfolglose Durchgänge','Unsuccessful visits','Sorties sans résultat','outcome.none'),missPanel));
     summary.querySelector('.archive-meta').replaceWith(controls);
     if(misses.length)missPanel.append(...misses.map(makeEntry));else missPanel.append(node('p',labels('Noch keine erfolglosen Durchgänge dokumentiert.','No unsuccessful visits recorded.','Aucune sortie sans résultat enregistrée.','outcome.none')));
@@ -1687,7 +1687,7 @@ journal.onsubmit = async event => {
   save.disabled = true;
   try {
     const unsuccessful=data.get('searchOutcome')==='none';
-    const photos = await readPhotos(fields.photos.files);
+    const photos = unsuccessful?[]:await readPhotos(fields.photos.files);
     if (revision !== journalRevision || entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
     const entry = {
       id:entryId || crypto.randomUUID(),
@@ -1698,7 +1698,7 @@ journal.onsubmit = async event => {
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
       visibility:unsuccessful?'private':previous?.visibility ?? 'private',
       ...(previous?.communityOwner ? {communityOwner:previous.communityOwner} : {}),
-      photos:photos.length || data.has('removePhotos') ? photos : previous?.photos || [],
+      photos:unsuccessful?[]:(photos.length || data.has('removePhotos') ? photos : previous?.photos || []),
     };
     if(unsuccessful){if(previous?.communityOwner)throw Error('Published finds cannot be converted to unsuccessful visits.');delete entry.observation.development;}
     if (entry.outcome === 'found') {
@@ -2013,8 +2013,8 @@ function initObservationForm() {
   const outcomeSelect=node('select');outcomeSelect.name='searchOutcome';
   outcomeSelect.add(new Option(language==='tr'?'Başarılı buluntu':language==='fr'?'Trouvaille réussie':language==='en'?'Successful find':'Erfolgreicher Fund','found'));
   outcomeSelect.add(new Option(language==='tr'?'Sonuçsuz arama':language==='fr'?'Sortie sans résultat':language==='en'?'Unsuccessful visit':'Erfolgloser Durchgang','none'));
-  outcomeLabel.append(outcomeSelect);journal.querySelector('h2').after(outcomeLabel);
-  const syncOutcome=()=>{const none=outcomeSelect.value==='none';fields.count.min=none?'0':'1';if(none)fields.count.value='0';else if(Number(fields.count.value)<1)fields.count.value='1';fields.count.readOnly=none;for(const b of countWrap.querySelectorAll('button'))b.disabled=none;development.hidden=none;development.style.display=none?'none':'';fields.development.disabled=none;fields.kind.required=!none;if(none)fields.publishChoice.value='private';const publicRadio=choicesVisibility.querySelector('input[value="public"]');publicRadio.disabled=none;publicRadio.closest('label').hidden=none;publicRadio.closest('label').style.display=none?'none':'flex';syncVisibility();};
+  outcomeLabel.append(outcomeSelect);outcomeLabel.style.cssText='display:grid;gap:12px;padding:16px;border:1px solid #526b55;border-radius:12px;background:#102d22;color:#e5c373;font-weight:700';outcomeLabel.firstChild.prepend(formIcon('M4 5h16v14H4Z M8 12l3 3 5-6'));outcomeSelect.style.cssText='min-height:48px;border-radius:10px;color:inherit';journal.querySelector('h2').after(outcomeLabel);
+  const syncOutcome=()=>{const none=outcomeSelect.value==='none';fields.count.min=none?'0':'1';if(none)fields.count.value='0';else if(Number(fields.count.value)<1)fields.count.value='1';fields.count.readOnly=none;for(const el of [photo,fields.removePhotos.closest('label'),fields.count.closest('label')]){el.hidden=none;el.style.display=none?'none':'';}fields.photos.disabled=none;fields.removePhotos.disabled=none;for(const b of countWrap.querySelectorAll('button'))b.disabled=none;development.hidden=none;development.style.display=none?'none':'';fields.development.disabled=none;fields.kind.required=!none;if(none)fields.publishChoice.value='private';const publicRadio=choicesVisibility.querySelector('input[value="public"]');publicRadio.disabled=none;publicRadio.closest('label').hidden=none;publicRadio.closest('label').style.display=none?'none':'flex';syncVisibility();};
   outcomeSelect.addEventListener('change',syncOutcome);journal.addEventListener('reset',()=>queueMicrotask(syncOutcome));
   fields.kind.addEventListener('change',syncOtherKind);
   syncOtherKind();syncOutcome();
