@@ -1478,3 +1478,23 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 .morel-guide-card .woodland-species-caption{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .morel-guide-card .woodland-species-caption strong{color:#e8c66b;font-size:1rem;line-height:1.25;font-weight:650;}
 .morel-guide-card .woodland-species-caption small{font-weight:400;font-size:.85rem;line-height:1.35;}
+
+/* Knowledge: one image and one arrow per topic, compact article galleries. */
+#wissen #knowledge-contents[hidden]{display:none!important}
+#wissen #knowledge-contents a.morel-guide-card{display:grid;grid-template-columns:76px minmax(0,1fr) 12px;grid-template-rows:auto;align-items:center;align-content:center;gap:12px;padding:8px 12px 8px 8px;min-height:94px;height:auto;box-sizing:border-box;background:#08271a;text-align:left}
+#wissen #knowledge-contents a.morel-guide-card::before,#wissen #knowledge-contents a.morel-guide-card::after{content:none!important;display:none!important}
+#wissen #knowledge-contents a.morel-guide-card>img{grid-area:1/1;width:76px;height:76px;max-width:100%;object-fit:cover;border-radius:9px;margin:0}
+#wissen #knowledge-contents a.morel-guide-card>.woodland-species-caption{grid-area:1/2;position:static;background:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+#wissen #knowledge-contents a.morel-guide-card strong{color:#edc563;font-size:15px;line-height:1.25;font-weight:650}
+#wissen #knowledge-contents a.morel-guide-card small{color:#c4d2c2;font-size:12px;line-height:1.35;font-weight:400}
+#wissen #knowledge-contents a.morel-guide-card>.lexicon-arrow{grid-area:1/3;position:static;transform:none;color:#edc563;margin:0}
+#wissen #knowledge .knowledge-group article.card{padding:14px;background:#102e20;border:1px solid #526b50;border-radius:12px;min-width:0}
+#wissen #knowledge .knowledge-group article h3{font-size:19px;line-height:1.25;margin:0 0 10px;color:#edc563}
+#wissen #knowledge .knowledge-group article h4{font-size:15px;line-height:1.35;color:#edc563;margin:14px 0 7px}
+#wissen #knowledge .knowledge-group article p,#wissen #knowledge .knowledge-group article li{font-size:14px;line-height:1.55;color:#d4dfd1}
+#wissen #knowledge .knowledge-group article p{margin:0 0 10px}
+#wissen #knowledge .phenology-phase{padding-top:12px;margin:14px 0}
+#wissen #knowledge .knowledge-group article :is(.lexicon-gallery,.knowledge-gallery,.habitat-photo-grid,.gallery){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:8px;max-width:360px;margin:10px 0 14px;align-items:start}
+#wissen #knowledge .knowledge-group article :is(.lexicon-gallery,.knowledge-gallery,.habitat-photo-grid,.gallery) figure{margin:0;min-width:0;max-width:120px;width:100%}
+#wissen #knowledge .knowledge-group article :is(.lexicon-gallery,.knowledge-gallery,.habitat-photo-grid,.gallery) img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:8px;display:block}
+#wissen #knowledge .knowledge-group article figcaption{font-size:11px;line-height:1.3;color:#c4d2c2;margin-top:4px;overflow-wrap:anywhere}
