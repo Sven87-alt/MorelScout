@@ -1034,7 +1034,7 @@ async function scanHabitats(fit,retain=false) {
       const section=node('section');section.append(node('h3',language==='tr'?t('tr.ui.historicalFinds'):language==='de'?'Dokumentierte historische Fundstellen':'Documented historical finds'));
       section.append(node('p',language==='tr'?t('tr.ui.historicalNoGuarantee'):language==='de'?'Historische Nachweise, keine aktuelle Fundgarantie.':'Historical evidence, not a guarantee of current finds.'));
       for(const site of sites.slice(0,100)){
-        const link=node('a',language==='tr'?t('tr.ui.navigateHere'):language==='de'?'Hierhin navigieren':'Navigate here','habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:site.point.join(',')});link.target='_blank';link.rel='noopener noreferrer';
+        const link=node('a',t('ui.app.navigateHere'),'habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:site.point.join(',')});link.target='_blank';link.rel='noopener noreferrer';
         section.append(card(site.name,node('p',format(site.km)+' km · ± '+site.u+' m'),button(language==='tr'?t('tr.ui.showOnMap'):language==='de'?'Auf Karte zeigen':'Show on map',()=>{selectRadarCursor(site.point);maps.radar.map.setView(site.point,15);}),link));
       }
       if(!sites.length)section.append(node('p',language==='tr'?t('tr.ui.noAccurateRecords'):language==='de'?'Keine ausreichend genauen historischen Fundstellen im Suchradius.':'No sufficiently accurate historical finds within radius.'));
@@ -1265,27 +1265,30 @@ function renderSpecies(filter, selectedDetail) {
             const tags=node('div','','plant-ecology-tags');
             for(const group of indicatorGroups.filter(group=>speciesForFilter(group).some(row=>row[1]===id))) tags.append(node('span',t('filter.'+group)));
             const profiles={"maple":["","1","",""],"willow":["","","",""],"wildGarlic":["2","12","2","0"],"primrose":["","","",""],"orchid":["","","",""],"ash":["12","12","12","12"],"alder":["","23","","12"],"elm":["12","12","12","12"],"oak":["","","","12"],"poplar":["","12","","2"],"wildCherry":["12","1","12","12"],"birch":["","","01","2"],"celandine":["12","12","2","01"],"anemone":["012","1","12","01"],"horsetail":["","","",""],"ivy":["","1","12","01"],"lilyOfValley":["","01","01","01"],"autumnCrocus":["12","12","12","12"],"conifers":["","","",""],"arum":["12","1","2","01"],"sloe":["12","01","12","12"],"apple":["12","1","12","2"],"pear":["12","01","12","2"],"stoneFruit":["","","","2"],"dandelion":["","12","2","12"],"coltsfoot":["2","12","","2"],"butterbur":["12","23","2","12"],"foxglove":["","","","12"],"hepatica":["2","01","1","1"],"woodMercury":["2","","2","0"],"bilberry":["0","1","0","01"],"cowslip":["12","01","01","12"],"mezereon":["12","1","12","01"],"whiteHelleborine":["12","01","01","01"],"marshMarigold":["","23","12","12"],"touchMeNot":["","12","2","01"],"meadowsweet":["","23","12","12"],"heather":["0","01","0","2"],"wavyHairGrass":["0","01","0","12"],"sheepSorrel":["0","01","0","2"]};
-            const axes=language==='tr'?[['Toprak tepkimesi',['Asitli','Nötr','Bazca zengin']],['Toprak nemi',['Kuru','Hafif nemli','Nemli','Islak']],['Besin düzeyi',['Düşük','Orta','Yüksek']],['Işık',['Gölgeli','Yarı gölgeli','Güneşli']]]:german?[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]]:[['Soil reaction',['Acidic','Neutral','Base-rich']],['Soil moisture',['Dry','Fresh','Moist','Wet']],['Nutrients',['Low','Medium','High']],['Light',['Shade','Partial shade','Sun']]];
+            const axes = [
+              ['reaction',['acid','neutral','base']], ['moisture',['dry','fresh','moist','wet']],
+              ['nutrients',['low','medium','high']], ['light',['shade','partial','sun']],
+            ].map(([label,choices])=>[t('species.ecology.'+label),choices.map(choice=>t('species.ecology.'+choice))]);
             const profile=profiles[id]||['','','',''];
             const facts=node('dl','','plant-profile-grid');
             for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],...axes.slice(0,2).map(([label,labels],i)=>[label,labels.filter((_,j)=>profile[i].includes(String(j))).join(' / ')])]){
-              const cell=node('div');cell.append(node('dt',label),node('dd',v||(language==='tr'?t('tr.ui.speciesDependent'):german?'Artabhängig':'Species-dependent')));facts.append(cell);
+              const cell=node('div');cell.append(node('dt',label),node('dd',v||(t('species.ecology.species'))));facts.append(cell);
             }
             const ecology=node('section','','plant-ecology-profile');
-            ecology.append(node('h3',language==='tr'?t('tr.ui.ecologicalHabitat'):german?'Ökologisches Standortprofil':'Ecological habitat profile'));
+            ecology.append(node('h3',t('species.ecology.title')));
             axes.forEach(([label,labels],i)=>{
               const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));
               const scale=node('div','','plant-qualitative-scale');
               labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',profile[i].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});
-              if(profile[i])line.append(scale);else line.append(node('p',language==='tr'?t('tr.ui.speciesVariable'):german?'Artabhängig / variabel':'Species-dependent / variable'));
+              if(profile[i])line.append(scale);else line.append(node('p',t('species.ecology.variable')));
               ecology.append(line);
             });
-            ecology.append(node('p',language==='tr'?t('tr.ui.ecologicalCaveat'):german?'Qualitative Orientierung zu typischen Standortansprüchen; keine Messwerte oder Fundprognose.':'Qualitative guide to typical habitat preferences; not measurements or occurrence predictions.'));
+            ecology.append(node('p',t('species.ecology.caveat')));
             content.push(tags,facts,ecology);
-            for(const [field,label] of [['recognition',language==='tr'?t('lexicon.recognize'):german?'Erkennungsmerkmale':'Identification'],['search',language==='tr'?t('lexicon.search'):german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
+            for(const [field,label] of [['recognition',t('lexicon.recognize')],['search',t('lexicon.search')]]){
               if(value(field)){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value(field)));content.push(section);}
             }
-            const source=node('section','','plant-profile-source');source.append(node('h3',language==='tr'?t('tr.ui.ecologicalReference'):german?'Wissenschaftliche Grundlage':'Scientific reference'));
+            const source=node('section','','plant-profile-source');source.append(node('h3',t('species.plantReference')));
             const link=node('a','FloraWeb (BfN)');link.href='https://www.floraweb.de/';link.target='_blank';link.rel='noopener noreferrer';source.append(link);content.push(source);
           } else {
           const facts = node('dl','','lexicon-facts');
@@ -1946,7 +1949,7 @@ function initializeCommunity() {
       if(outcome!=='published')throw Error('Unexpected habitat report status');
       habitatStatus.textContent=t('ui.app.habitatReported');
       const radar=maps.radar?.map;if(radar){radar.setView(coords,Math.max(14,radar.getZoom()));await refreshPublicFindings(radar);}
-    }catch(error){habitatStatus.textContent=t('ui.app.reportFailed');}
+    }catch(error){console.warn('Habitat report failed',error);habitatStatus.textContent=t('ui.app.reportFailed');}
     finally{habitatButton.disabled=false;}
   });document.querySelector('.radar-map-frame').after(habitatButton,habitatStatus);habitatButton.style.cssText='display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:44px;border-radius:12px;background:#e8bc60;color:#142a20;font-size:15px;font-weight:700;white-space:normal;position:static;height:auto;';
   if (!communityEnabled) status.textContent = t('community.disabled');
@@ -2060,7 +2063,7 @@ function initObservationForm() {
   const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
   const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?t('ui.app.publicReportsAreOptionalGriddedAndCannotNormallyBeWithd'):t('ui.app.theFindRemainsPrivate');submit.textContent=pub?t('ui.app.publishFind'):t('ui.app.saveFind');};
   choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
-  const outcomeLabel=node('label');outcomeLabel.append(node('span',language==='tr'?'Arama sonucu':language==='fr'?'Résultat de la recherche':language==='en'?'Search result':'Suchergebnis'));
+  const outcomeLabel=node('label');outcomeLabel.append(node('span',t('outcome.label')));
   const outcomeSelect=node('select');outcomeSelect.name='searchOutcome';
   outcomeSelect.add(new Option(language==='tr'?'Başarılı buluntu':language==='fr'?'Trouvaille réussie':language==='en'?'Successful find':'Erfolgreicher Fund','found'));
   outcomeSelect.add(new Option(language==='tr'?'Sonuçsuz arama':language==='fr'?'Sortie sans résultat':language==='en'?'Unsuccessful visit':'Erfolgloser Durchgang','none'));
