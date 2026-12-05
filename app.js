@@ -1191,9 +1191,16 @@ function renderSpecies(filter = lexiconFilter) {
     control.setAttribute('aria-pressed', String(control.dataset.speciesFilter === (selectedGroup ? 'plants' : filter)));
   }
   for (const control of plantFilters.children) {
+    if (!control.dataset.speciesFilter) continue;
     control.setAttribute('aria-pressed', String(control.dataset.speciesFilter === filter));
   }
 
+  if (!plantFilters.querySelector('.habitat-indicator-note')) {
+    const notes = {de:'Viele Morchelarten bevorzugen kalk- und basenreiche Böden. Habitatzeiger liefern natürliche Hinweise auf die Bodenbeschaffenheit, geeignete Lebensräume und saisonale Wachstumsbedingungen. Sie sind jedoch keine Garantie für ein Morchelvorkommen.',en:'Many morel species prefer calcareous or base-rich soils. Habitat indicators provide clues about soil, habitats and seasonal conditions, but do not guarantee morel occurrence.'};
+    const lang = document.documentElement.lang.split('-')[0];
+    const note = node('p',notes[lang] || notes.en,'habitat-indicator-note');
+    plantFilters.append(note);
+  }
   const choices=speciesForFilter(filter);
   const awaitingIndicatorGroup = filter === 'plants';
   $('lexicon-count').textContent=choices.length+' '+(t('ui.app.species'));
