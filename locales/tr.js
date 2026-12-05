@@ -331,7 +331,7 @@ export default {
   "weather.failed": "Hava durumu veya toprak verileri şu anda kullanılamıyor.",
   "filter.all": "Hepsi",
   "filter.morels": "Kuzu göbeği mantarı",
-  "filter.lookalikes": "Benzerleri",
+  "filter.lookalikes": "Yalancı kuzugöbeği",
   "filter.habitat": "Gösterge tesisleri",
   "filter.season": "Sezon",
   "filter.gallery": "Galeri",

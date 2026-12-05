@@ -23,7 +23,7 @@ export const species = [
   ["plants", "anemone", "Anemone nemorosa", []],
   ["plants", "horsetail", "Equisetum spp.", []],
   ["plants", "ivy", "Hedera helix", []],
-  ["morelRelatives", "veinedCup", "Disciotis venosa", [1747, 1780, 1781, 2343]],
+  ["morels", "veinedCup", "Disciotis venosa", [1747, 1780, 1781, 2343]],
   ["morelRelatives", "thimbleConica", "Verpa conica", []],
   ["plants", "lilyOfValley", "Convallaria majalis", []],
   ["plants", "autumnCrocus", "Colchicum autumnale", []],

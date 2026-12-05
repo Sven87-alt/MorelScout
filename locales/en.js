@@ -244,7 +244,7 @@ export default {
   "weather.failed": "Weather or soil data is currently unavailable.",
   "filter.all": "All",
   "filter.morels": "Morels",
-  "filter.lookalikes": "Lookalikes",
+  "filter.lookalikes": "False morels",
   "filter.habitat": "Indicator plants",
   "filter.season": "Season",
   "filter.gallery": "Gallery",
