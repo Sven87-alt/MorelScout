@@ -2275,7 +2275,16 @@ function syncJournalAccount() {
 
 window.addEventListener('morelscout-member-identity',syncJournalAccount);
 syncJournalAccount();
-window.addEventListener('hashchange', route);
+let lastHistoryRoute=null;
+function restoreHistoryRoute(){
+  const hash=location.hash;
+  if(lastHistoryRoute===hash)return;
+  lastHistoryRoute=hash;
+  queueMicrotask(()=>{lastHistoryRoute=null;});
+  route();
+}
+window.addEventListener('popstate',restoreHistoryRoute);
+window.addEventListener('hashchange',restoreHistoryRoute);
 window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
