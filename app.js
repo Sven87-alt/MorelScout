@@ -169,10 +169,6 @@ function gallery(photos, title, editorial = false) {
   const element = node('div', '', editorial ? 'gallery knowledge-gallery' : 'gallery');
   photos.forEach(src => {
     const image = previewImage(src,title,undefined,editorial);
-    const open = () => openPhoto(src,image.alt);
-    image.tabIndex = 0;
-    image.onclick = open;
-    image.onkeydown = event => { if (event.key === 'Enter') open(); };
     element.append(image);
   });
   return element;
@@ -1093,8 +1089,7 @@ function lexiconGallery(photos, name, habitat = false) {
     const figure = node('figure');
     const photoName = speciesName || name;
     const label = caption ? photoName+' · '+caption : photoName;
-    const zoom = button('',() => openPhoto(path,label,author ? author+' · '+license : caption),'lexicon-zoom');
-    zoom.setAttribute('aria-label',t('lexicon.zoom',{name:label}));
+    const zoom = node('div','','lexicon-zoom');
     const fullImage = node('img');
     fullImage.src = path;
     fullImage.alt = label;
