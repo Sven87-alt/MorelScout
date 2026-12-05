@@ -1269,10 +1269,10 @@ function renderSpecies(filter, selectedDetail) {
       const toggle = node('button','','woodland-species-cover');
       toggle.type = 'button';
       toggle.setAttribute('aria-expanded','false');
-      const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'wildkirsche.webp',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
+      const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'assets/file_0000000088b881f4b74d0427e320e16a.png',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
       const treeCover = filter === 'trees' ? treeCovers[id] : id === 'stGeorgesMushroom' ? '1796482576524.jpg' : null;
       const coverPhoto = treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos)[0];
-      if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,coverPhoto.mobile || coverPhoto.preview));
+      if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,id === 'wildCherry' ? coverPhoto.path : coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
