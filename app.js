@@ -26,7 +26,7 @@ import {groups, phenologyPhases, references} from './knowledge.js';
 import {indicatorGroups, species, speciesForFilter} from './species.js';
 import {searchPlaces} from './radar.js';
 import {cachedHabitatNavigationWays, findHabitats, habitatCategory, habitatColors, habitatNavigationTarget, loadHabitatDetails} from './habitat.js';
-import {mergeEntries, readEntries, readPhotos, writeEntries, journalDeletions, rememberJournalDeletions, mergeJournalSync, fetchFindEnvironment, normalizeLocationEvidence, findLocationQuality} from './journal.js';
+import {mergeEntries, readEntries, readPhotos, writeEntries, journalDeletions, rememberJournalDeletions, mergeJournalSync, fetchFindEnvironment, normalizeLocationEvidence, findLocationQuality, filterJournalVisits} from './journal.js';
 
 const $ = id => document.getElementById(id);
 const updateSeason = initializeSeasonView($('season-result'));
@@ -1459,7 +1459,11 @@ function renderEntries() {
   journalFilterOptions('journal-filter-kind',[...new Set(entries.map(e=>e.kind).filter(Boolean))].sort().map(v=>[v,turkishSpeciesLabel(v)]),t('ui.app.allSpecies'));
   journalFilterOptions('journal-filter-year',[...new Set(entries.map(e=>e.date.slice(0,4)))].sort().reverse().map(v=>[v,v]),t('ui.app.allYears'));
   journalFilterOptions('journal-filter-month',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1))]),t('ui.app.allMonths'));
-  const filtered=finds.filter(e=>(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date));
+  const {finds:filtered, unsuccessful:filteredMisses} = filterJournalVisits(entries, {
+    kind:$('journal-filter-kind').value,
+    year:$('journal-filter-year').value,
+    month:$('journal-filter-month').value,
+  });
   const host=$('entries');
   const opened=new Set([...host.querySelectorAll('details[open][data-archive-key]')].map(d=>d.dataset.archiveKey));
   const firstRender=!host.dataset.archiveReady;
@@ -1501,7 +1505,7 @@ function renderEntries() {
     const summary=node('summary');summary.append(node('span',displayDate(entry.date)),node('span',format(entry.count,0)),node('span',entry.observation?.development?t('value.'+entry.observation.development):'–'));wrap.append(summary,detail);return wrap;
   };
   const unsuccessful=new Map();
-  for(const entry of entries.filter(e=>visitOutcome(e)==='none'&&(!$('journal-filter-kind').value||e.kind===$('journal-filter-kind').value)&&(!$('journal-filter-year').value||e.date.startsWith($('journal-filter-year').value))&&(!$('journal-filter-month').value||e.date.slice(5,7)===$('journal-filter-month').value)).sort((a,b)=>b.date.localeCompare(a.date))){
+  for(const entry of filteredMisses){
     const year=entry.date.slice(0,4);
     if(!unsuccessful.has(year))unsuccessful.set(year,[]);
     unsuccessful.get(year).push(entry);
@@ -1518,7 +1522,7 @@ function renderEntries() {
     const missPanel=node('details');missPanel.dataset.archiveKey='misses:'+year;missPanel.open=opened.has(missPanel.dataset.archiveKey);
     for(const panel of [findPanel,missPanel]){const marker=node('summary');marker.hidden=true;panel.append(marker);}
     const controls=node('span','','archive-controls');controls.style.cssText='display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap;min-width:0';
-    const control=(label,panel)=>{const b=node('button',label);b.type='button';b.style.cssText='font:inherit;font-size:.75rem;line-height:1.2;color:inherit;background:transparent;border:0;padding:4px;white-space:normal;display:flex;align-items:center;gap:4px';if(controls.children.length)b.style.borderLeft='1px solid #607a57';const arrow=node('span',panel.open&&y.open?'▴':'▾');arrow.setAttribute('aria-hidden','true');b.append(arrow);b.setAttribute('aria-expanded',String(panel.open&&y.open));b.onclick=e=>{e.preventDefault();e.stopPropagation();if(!y.open){y.open=true;panel.open=true;}else panel.open=!panel.open;b.setAttribute('aria-expanded',String(panel.open));arrow.textContent=panel.open?'▴':'▾';};return b;};
+    const control=(label,panel)=>{const b=node('button',label);b.type='button';b.style.cssText='font:inherit;font-size:.75rem;line-height:1.2;color:inherit;background:transparent;border:0;padding:4px;white-space:normal;display:flex;align-items:center;gap:4px';if(controls.children.length)b.style.borderLeft='1px solid #607a57';const arrow=node('span',panel.open&&y.open?'▴':'▾');arrow.setAttribute('aria-hidden','true');b.append(arrow);const syncExpanded=()=>{const open=panel.open&&y.open;b.setAttribute('aria-expanded',String(open));arrow.textContent=open?'▴':'▾';};syncExpanded();y.addEventListener('toggle',syncExpanded);panel.addEventListener('toggle',syncExpanded);b.onclick=e=>{e.preventDefault();e.stopPropagation();if(!y.open){y.open=true;panel.open=true;}else panel.open=!panel.open;syncExpanded();};return b;};
     controls.append(control(findCount(all.reduce((n,g)=>n+g.items.length,0)),findPanel),control(format(misses.length,0)+' '+labels('Erfolglose Durchgänge','Unsuccessful visits','Sorties sans résultat','outcome.none'),missPanel));
     summary.querySelector('.archive-meta').replaceWith(controls);
     if(misses.length)missPanel.append(...misses.map(makeEntry));else missPanel.append(node('p',labels('Noch keine erfolglosen Durchgänge dokumentiert.','No unsuccessful visits recorded.','Aucune sortie sans résultat enregistrée.','outcome.none')));

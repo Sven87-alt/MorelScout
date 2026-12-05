@@ -111,6 +111,22 @@ export function writeEntries(userId, entries) {
   localStorage.setItem(accountJournalKey(userId), JSON.stringify(entries));
 }
 
+export function filterJournalVisits(entries, {kind, year, month} = {}) {
+  const finds = [];
+  const unsuccessful = [];
+  const matching = entries.filter(entry =>
+    (!kind || entry.kind === kind) &&
+    (!year || entry.date.slice(0, 4) === year) &&
+    (!month || entry.date.slice(5, 7) === month)
+  ).sort((a, b) => b.date.localeCompare(a.date));
+  for (const entry of matching) {
+    const outcome = visitOutcome(entry);
+    if (outcome === 'found') finds.push(entry);
+    if (outcome === 'none') unsuccessful.push(entry);
+  }
+  return {finds, unsuccessful};
+}
+
 export function mergeEntries(current, backup) {
   const raw = Array.isArray(backup) ? backup : backup?.version === 1 && backup.entries;
   if (!Array.isArray(raw)) throw new Error('Unknown backup format');

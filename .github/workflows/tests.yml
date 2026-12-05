@@ -9,13 +9,22 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - run: |
-          for file in *.js locales/*.js scripts/*.mjs; do
+          package-manager-cache: false
+      - name: Check JavaScript syntax
+        run: |
+          for file in *.js locales/*.js scripts/*.mjs tests/*.test.mjs; do
             node --check "$file" || exit 1
           done
-      - run: node --test tests/*.test.mjs
+      - name: Run application tests
+        run: node --test tests/*.test.mjs
