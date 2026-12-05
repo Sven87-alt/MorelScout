@@ -54,12 +54,14 @@ public final class WebViewSmoke extends Instrumentation {
             if (!Boolean.TRUE.equals(canGoBack.get())) {
                 throw new AssertionError("No native back history after six user-activated routes");
             }
-            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+            injectBack();
             waitFor(web, visible("arten"), 15);
             result.putString("stream", "\nMorelScout WebView smoke: PASS\n");
             code = Activity.RESULT_OK;
         } catch (Throwable failure) {
-            result.putString("stream", "\nMorelScout WebView smoke: FAIL\n"
+            android.view.accessibility.AccessibilityNodeInfo window = getUiAutomation().getRootInActiveWindow();
+            result.putString("stream", "\nMorelScout WebView smoke: FAIL\nActive window: "
+                    + (window == null ? "(none)" : window.getPackageName()) + "\n"
                     + android.util.Log.getStackTraceString(failure));
         } finally {
             if (activity != null) {
@@ -88,13 +90,27 @@ public final class WebViewSmoke extends Instrumentation {
                     action, point[0], point[1], 0);
             event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
             try {
-                sendPointerSync(event);
+                if (!getUiAutomation().injectInputEvent(event, true)) {
+                    throw new AssertionError("Android did not accept navigation touch");
+                }
             } finally {
                 event.recycle();
             }
         }
         waitFor(web, "location.hash === '#" + section + "'", 10);
         evaluate(web, "document.getElementById('__morelRouteProbe')?.remove()");
+    }
+
+    private void injectBack() {
+        long downTime = SystemClock.uptimeMillis();
+        for (int action : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+            KeyEvent event = new KeyEvent(downTime, SystemClock.uptimeMillis(), action,
+                    KeyEvent.KEYCODE_BACK, 0, 0, android.view.KeyCharacterMap.VIRTUAL_KEYBOARD,
+                    0, KeyEvent.FLAG_FROM_SYSTEM, InputDevice.SOURCE_KEYBOARD);
+            if (!getUiAutomation().injectInputEvent(event, true)) {
+                throw new AssertionError("Android did not accept Back input");
+            }
+        }
     }
 
     private static String visible(String section) {
