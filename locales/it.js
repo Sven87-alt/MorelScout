@@ -1,6 +1,6 @@
 export default {
   "lexicon.aiIllustrationTitle": "Illustrazione micologica",
-  "lexicon.aiIllustrationOrigin": "Illustrazione assistita da IA · Non è una foto originale del ritrovamento",
+  "lexicon.aiIllustrationOrigin": "Rappresentazione schematica dei caratteri tipici della specie.",
   "lexicon.aiIllustration": "Illustrazione micologica generata con IA",
   "lexicon.aiIllustrationSafety": "L’illustrazione non consente un’identificazione sicura né di decidere se consumare il fungo.",
   "species.ecology.title": "Profilo ecologico dell’habitat",

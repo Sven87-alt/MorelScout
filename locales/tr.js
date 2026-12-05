@@ -1,6 +1,6 @@
 export default {
   "lexicon.aiIllustrationTitle": "Mikolojik illüstrasyon",
-  "lexicon.aiIllustrationOrigin": "Yapay zekâ destekli çizim · Orijinal buluntu fotoğrafı değildir",
+  "lexicon.aiIllustrationOrigin": "Türün karakteristik özelliklerinin şematik gösterimi.",
   "lexicon.aiIllustration": "Yapay zekâyla oluşturulmuş mikolojik çizim",
   "lexicon.aiIllustrationSafety": "Güvenli tür teşhisi veya tüketim kararı için bu çizime dayanma.",
   "species.ecology.title": "Ekolojik habitat profili",

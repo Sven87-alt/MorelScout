@@ -1,6 +1,6 @@
 export default {
   "lexicon.aiIllustrationTitle": "Mycological illustration",
-  "lexicon.aiIllustrationOrigin": "AI-assisted illustration · Not an original field photo",
+  "lexicon.aiIllustrationOrigin": "Schematic representation of characteristic species features.",
   "lexicon.aiIllustration": "AI-generated mycological illustration",
   "lexicon.aiIllustrationSafety": "Do not rely on this illustration to identify a mushroom or decide whether to eat it.",
   "species.ecology.title": "Ecological habitat profile",

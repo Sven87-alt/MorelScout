@@ -1,6 +1,6 @@
 export default {
   "lexicon.aiIllustrationTitle": "Mykologische Illustration",
-  "lexicon.aiIllustrationOrigin": "KI-gestützte Darstellung · Kein Originalfundfoto",
+  "lexicon.aiIllustrationOrigin": "Schematische Darstellung charakteristischer Artmerkmale.",
   "lexicon.aiIllustration": "KI-generierte mykologische Illustration",
   "lexicon.aiIllustrationSafety": "Keine Grundlage für eine sichere Bestimmung oder Verzehrentscheidung.",
   "species.ecology.title": "Ökologisches Standortprofil",

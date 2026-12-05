@@ -1,6 +1,6 @@
 export default {
   "lexicon.aiIllustrationTitle": "Mykologická ilustrácia",
-  "lexicon.aiIllustrationOrigin": "Ilustrácia s využitím AI · Nie je pôvodnou fotografiou nálezu",
+  "lexicon.aiIllustrationOrigin": "Schematické znázornenie charakteristických znakov druhu.",
   "lexicon.aiIllustration": "Mykologická ilustrácia vytvorená pomocou AI",
   "lexicon.aiIllustrationSafety": "Ilustrácia neslúži na bezpečné určenie huby ani na rozhodovanie o jej konzumácii.",
   "species.ecology.title": "Ekologický profil biotopu",
