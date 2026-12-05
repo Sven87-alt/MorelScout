@@ -1,0 +1,74 @@
+name: Optimize illustration previews
+on:
+  push:
+    paths:
+      - '.github/workflows/optimize-illustrations.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: python -m pip install Pillow
+      - name: Generate uncropped illustration previews
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+          paths = list(Path('assets').glob('file_*.png')) + list(Path('assets').glob('habitat-*.png'))
+          paths += [Path(x) for x in 'esche.webp erle.webp ulme.webp eiche.webp pappel.webp wildkirsche.webp birke.webp ahorn.webp weide.webp kulturapfel.webp 1796482439431.jpg 1796482576524.jpg'.split()]
+          for p in paths:
+              with Image.open(p) as im:
+                  im = ImageOps.exif_transpose(im).convert('RGB')
+                  for width in (240,480,1200):
+                      out = Path('previews/illustrations') / str(width) / p.with_suffix('.webp')
+                      out.parent.mkdir(parents=True, exist_ok=True)
+                      frame = im.copy()
+                      frame.thumbnail((width,width), Image.Resampling.LANCZOS)
+                      frame.save(out, 'WEBP', quality=82, method=6)
+                      print(p, p.stat().st_size, out, out.stat().st_size)
+          PY
+      - name: Wire previews and refresh cache
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('app.js')
+          s=p.read_text()
+          old='  if (customPreview) {'
+          new="""  const illustrationPreview = /^(assets\\/(file_[a-f0-9]+|habitat-[a-z0-9-]+)\\.png|(?:esche|erle|ulme|eiche|pappel|wildkirsche|birke|ahorn|weide|kulturapfel)\\.webp|179648(?:2439431|2576524)\\.jpg)$/.test(src);
+            if (illustrationPreview && !customPreview) {
+              const url = width => 'previews/illustrations/'+width+'/'+src.replace(/\\.[^.]+$/,'.webp');
+              image.sizes = sizes;
+              image.srcset = [240,480,1200].map(width => url(width)+' '+width+'w').join(', ');
+              image.onerror = () => { image.onerror = null; image.removeAttribute('srcset'); image.src = src; };
+              image.src = url(480);
+            } else if (customPreview) {"""
+          if 'const illustrationPreview =' not in s:
+              assert s.count(old)==1
+              p.write_text(s.replace(old,new))
+              import re
+              sw=Path('sw.js')
+              old_cache=re.search(r"const cacheName = '([^']+)'",sw.read_text()).group(1)
+              new_cache=old_cache+'-images1'
+              for file in (sw,Path('index.html')):
+                  data=file.read_text()
+                  assert old_cache in data
+                  file.write_text(data.replace(old_cache,new_cache))
+          PY
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --check app.js && node --test tests/*.test.mjs
+      - run: node tests/lexicon-visibility.mjs
+      - name: Commit tested changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add previews/illustrations app.js sw.js index.html
+          git diff --cached --quiet || git commit -m "Optimize illustration loading with responsive WebP previews"
+          git push origin HEAD:main
