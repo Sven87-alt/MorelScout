@@ -1090,13 +1090,13 @@ const lexiconSources = {
 
 function lexiconGallery(photos, name, habitat = false) {
   const grid = node('div','','lexicon-gallery');
-  for (const {path,caption,preview,file,author,license,speciesName,illustration,mobile,width} of photos) {
+  for (const {path,caption,preview,file,author,license,speciesName,illustration,mobile,width,botanical} of photos) {
     const figure = node('figure');
     const photoName = speciesName || name;
     const label = illustration ? photoName+' · '+t('lexicon.aiIllustration') : caption ? photoName+' · '+caption : photoName;
     const zoom = node('div','','lexicon-zoom');
     const fullImage = node('img');
-    if (illustration) {
+    if (illustration && mobile && width) {
       fullImage.sizes = '(max-width:760px) calc(100vw - 32px), 760px';
       fullImage.srcset = mobile+' 800w, '+path+' '+width+'w';
     }
@@ -1110,7 +1110,7 @@ function lexiconGallery(photos, name, habitat = false) {
     if (habitat) figure.append(node('div',photoName,'habitat-photo-label'));
     if (illustration) {
       const caption = node('figcaption','','mycology-illustration-caption');
-      caption.append(node('span','✎ '+t('lexicon.aiIllustrationTitle'),'mycology-illustration-title'),node('span',t('lexicon.aiIllustrationOrigin'),'mycology-illustration-origin'));
+      caption.append(node('span',botanical ? (document.documentElement.lang.split('-')[0] === 'de' ? '✎ Botanische Illustration' : '✎ Botanical illustration') : '✎ '+t('lexicon.aiIllustrationTitle'),'mycology-illustration-title'),node('span',t('lexicon.aiIllustrationOrigin'),'mycology-illustration-origin'));
       caption.title = t('lexicon.aiIllustrationSafety');
       figure.append(caption);
     } else if (author) {
@@ -1275,12 +1275,6 @@ function renderSpecies(filter, selectedDetail) {
       if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
-      if (treeCover) {
-        const illustrationCaption = node('small','','mycology-illustration-caption');
-        illustrationCaption.append(node('span',document.documentElement.lang.split('-')[0] === 'de' ? '✎ Botanische Illustration' : '✎ Botanical illustration','mycology-illustration-title'),node('span',t('lexicon.aiIllustrationOrigin'),'mycology-illustration-origin'));
-        illustrationCaption.title = t('lexicon.aiIllustrationSafety');
-        caption.append(illustrationCaption);
-      }
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
       toggle.append(caption,node('span','›','lexicon-arrow'));
@@ -1348,7 +1342,7 @@ function renderSpecies(filter, selectedDetail) {
           }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
         }
         if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
-        const profilePhotos = illustratedProfilePhotos(id,photos);
+        const profilePhotos = treeCover ? [{path:treeCover,illustration:true,botanical:true},...photos.filter(photo=>photo.path!==treeCover)] : illustratedProfilePhotos(id,photos);
         if (profilePhotos.length) content.push(lexiconGallery(profilePhotos,name));
         content.push(lexiconCredits(id,latin,photos));
         const detail = node('div','','woodland-species-detail');
@@ -1362,7 +1356,7 @@ function renderSpecies(filter, selectedDetail) {
           const show=()=>{figures.forEach((f,i)=>f.hidden=i!==current);count.textContent=(current+1)+' / '+figures.length; captions.forEach((c,i)=>{if(c)c.hidden=i!==current;});};
           controls.append(button('‹',()=>{current=(current+figures.length-1)%figures.length;show();}),count,button('›',()=>{current=(current+1)%figures.length;show();}));
           const captions=figures.map(f=>f.querySelector('.mycology-illustration-caption'));
-          galleryEl.classList.add('lexicon-slider');galleryEl.append(controls,...captions.filter(Boolean));show();
+          galleryEl.classList.add('lexicon-slider');galleryEl.append(controls);show();
         }
         detail.hidden=false;
         if(plant||morelProfile){

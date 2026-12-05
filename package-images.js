@@ -210,13 +210,6 @@ export const packageImages = [
     "hauptbild": false
   },
   {
-    "datei": "leyahoeni-bud-5866633_1920.png",
-    "pfad": "bilder/archiv/knospenzeichnung/leyahoeni-bud-5866633_1920.png",
-    "gruppe": "archiv/knospenzeichnung",
-    "status": "Illustration oder Archiv",
-    "hauptbild": false
-  },
-  {
     "datei": "artellliii72-morels-6241791_1920.jpg",
     "pfad": "bilder/pilze/fruehjahrslorchel/artellliii72-morels-6241791_1920.jpg",
     "gruppe": "pilze/fruehjahrslorchel",

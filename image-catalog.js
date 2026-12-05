@@ -34,7 +34,6 @@ const assignments = {
   'pilze/kaeppchenmorchel':'halfFree',
   'pilze/gelbe_riesenlorchel':'giantFalseMorel',
   'illustrationen/maigloeckchen':'lilyOfValley',
-  'archiv/knospenzeichnung':'ash',
 };
 
 const availableImages = [...plantImages, ...packageImages];
