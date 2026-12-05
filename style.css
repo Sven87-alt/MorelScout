@@ -1426,3 +1426,18 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #arten #indicator-filters:not([hidden]){display:flex;flex-direction:column;align-items:stretch;overflow:visible;gap:6px;width:100%;box-sizing:border-box}
 #arten #indicator-filters[hidden]{display:none!important}
 #arten #indicator-filters button{flex:0 0 auto;width:100%;white-space:normal;text-align:left;min-height:32px;padding:8px 12px;box-sizing:border-box}
+
+
+/* Habitat indicator cards: scoped to the lexicon subnavigation. */
+#arten #indicator-filters:not([hidden]){gap:7px;margin:8px 0 12px}
+#arten #indicator-filters button{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 32px 10px 12px;border-radius:12px;background:#193b29;border:1px solid #718b60;font-size:13px;font-weight:600;color:#f0f0df}
+#arten #indicator-filters button::before{content:'◇';color:#e9c35d;font-size:20px;line-height:1;width:24px;text-align:center;flex:none}
+#arten #indicator-filters button[data-species-filter="wetIndicators"]::before{content:'♧'}
+#arten #indicator-filters button[data-species-filter="seasonIndicators"]::before{content:'✿'}
+#arten #indicator-filters button[data-species-filter="blackIndicators"]::before{content:'♠'}
+#arten #indicator-filters button[data-species-filter="acidIndicators"]::before{content:'❧'}
+#arten #indicator-filters button::after{content:'›';position:absolute;right:12px;color:#e9c35d;font-size:22px}
+#arten #indicator-filters button[aria-pressed=true]{background:#e9c35d;color:#10271b}
+#arten #indicator-filters button[aria-pressed=true]::before,#arten #indicator-filters button[aria-pressed=true]::after{color:#10271b}
+#arten .habitat-indicator-note{margin:3px 0 0;padding:10px 12px;border:1px solid #718b60;border-radius:10px;background:#142e20;color:#d2dfce;font-size:12px;line-height:1.45}
+#arten .habitat-indicator-note::before{content:'ⓘ ';color:#e9c35d;font-weight:700}
