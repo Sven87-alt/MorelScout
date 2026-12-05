@@ -2119,7 +2119,7 @@ function renderChapter([id, count, sources]) {
         if(position!==index)continue;
         const figure=node('figure','','habitat-book-figure');
         const img=node('img');img.src='assets/habitat-'+name+'.png';img.alt=language==='de'?caption:'Illustrative habitat';img.loading='lazy';img.decoding='async';
-        figure.append(img,node('figcaption',language==='de'?caption+' · KI-Darstellung':'AI-generated habitat illustration'));
+        figure.append(img,node('figcaption',language==='de'?caption:'Habitat illustration'));
         section.append(figure);
       }
       section.append(paragraph);chapter.append(section);
