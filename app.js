@@ -840,9 +840,13 @@ function route() {
   const lexiconRoute = id.startsWith('arten/');
   const current = knowledgeGroup ? 'wissen' : radarSeason ? 'radar' : (companion || lexiconRoute) ? 'arten'
     : ['radar','arten','wissen','fundbuch','community','profil','ueber-morelscout'].includes(id) ? id : 'start';
-  if (companion) renderSpecies('companionFungi');
-  else if (lexiconRoute) {const [,filter,detail]=id.split('/');renderSpecies(filter,detail);}
-  else if (current === 'arten') renderSpecies('morels');
+  if(current==='arten'){
+    $('arten').hidden=false;
+    const [,filter,detail]=id.split('/');
+    const validFilters=['morels','morelRelatives','lookalikes','plants','trees','companionFungi',...indicatorGroups];
+    const chosen=companion?'companionFungi':validFilters.includes(filter)?filter:'morels';
+    try{renderSpecies(chosen,detail);}catch(error){console.error('Lexicon route failed',error);history.replaceState(null,'','#arten');renderSpecies('morels');}
+  }
   if (current === 'wissen') {
     renderKnowledge();
     const selected = knowledgeGroup ? id : null;
@@ -1347,7 +1351,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
         detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
       toggle.onclick=()=>lexiconNavigate(filter,id);
-      if(selectedDetail===id)queueMicrotask(openDetail);
+      if(selectedDetail===id){const expectedHash=location.hash;queueMicrotask(()=>{if(location.hash===expectedHash&&tile.isConnected)openDetail();});}
       if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
       tile.append(toggle,detail);
       return tile;
@@ -2132,8 +2136,6 @@ function renderChapter([id, count, sources]) {
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
   if (id === 'plants') paragraphs.splice(0, paragraphs.length, ...paragraphs.flatMap((p,i) => [node('h4',t(key + '.heading' + (i+1))),p]));
   const chapter = node('article', '', 'card');
-  const companionLink = node('a',t('knowledge.plants.companionLink'));
-  companionLink.href = '#arten/companionFungi/stGeorgesMushroom';
   const illustrations = {
     yellowHabitats:['yellowMorel'], floodplain:['ash','wildGarlic'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
@@ -2180,7 +2182,7 @@ function renderChapter([id, count, sources]) {
       }
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
-    ...(id === 'plants' ? [node('h4',t('filter.companionFungi')),companionLink] : []),
+    
     ...(id === 'phenology' ? phenologyPhases.map(renderPhenologyPhase) : []));
   return chapter;
 }
@@ -2275,16 +2277,7 @@ function syncJournalAccount() {
 
 window.addEventListener('morelscout-member-identity',syncJournalAccount);
 syncJournalAccount();
-let lastHistoryRoute=null;
-function restoreHistoryRoute(){
-  const hash=location.hash;
-  if(lastHistoryRoute===hash)return;
-  lastHistoryRoute=hash;
-  queueMicrotask(()=>{lastHistoryRoute=null;});
-  route();
-}
-window.addEventListener('popstate',restoreHistoryRoute);
-window.addEventListener('hashchange',restoreHistoryRoute);
+window.addEventListener('hashchange',route);
 window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
