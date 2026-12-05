@@ -1471,3 +1471,10 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #arten .plant-profile-source a{color:#f1f5ef}
 
 #arten .plant-qualitative-scale{display:flex;gap:5px;margin-top:8px}#arten .plant-qualitative-scale>div{flex:1;min-width:0;display:grid;gap:5px;text-align:center}#arten .plant-qualitative-scale span{height:8px;border-radius:8px;background:#354b3c}#arten .plant-qualitative-scale span.filled{background:#97b76e}#arten .plant-qualitative-scale small{font-size:clamp(9px,2.7vw,12px);color:#c2d1bd;overflow-wrap:anywhere}
+
+/* Morel guide cards only */
+.woodland-species-cover.morel-guide-card{display:grid;grid-template-columns:88px minmax(0,1fr) 16px;align-items:center;gap:12px;padding:8px;min-height:106px;text-align:left;width:100%;}
+.morel-guide-card>img{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block;}
+.morel-guide-card .woodland-species-caption{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.morel-guide-card .woodland-species-caption strong{color:#e8c66b;font-size:1rem;line-height:1.25;font-weight:650;}
+.morel-guide-card .woodland-species-caption small{font-weight:400;font-size:.85rem;line-height:1.35;}
