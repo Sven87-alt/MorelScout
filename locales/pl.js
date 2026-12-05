@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustrationTitle": "Ilustracja mykologiczna",
+  "lexicon.aiIllustrationOrigin": "Ilustracja wspomagana przez AI · Nie jest zdjęciem terenowym",
   "lexicon.aiIllustration": "Ilustracja mykologiczna wygenerowana przez AI",
   "lexicon.aiIllustrationSafety": "Nie używaj tej ilustracji do pewnego oznaczania grzybów ani do podejmowania decyzji o ich spożyciu.",
   "species.ecology.title": "Profil ekologiczny siedliska",

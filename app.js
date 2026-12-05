@@ -1102,7 +1102,10 @@ function lexiconGallery(photos, name, habitat = false) {
     figure.append(zoom);
     if (habitat) figure.append(node('div',photoName,'habitat-photo-label'));
     if (illustration) {
-      figure.append(node('figcaption',t('lexicon.aiIllustration')+' · '+t('lexicon.aiIllustrationSafety')));
+      const caption = node('figcaption','','mycology-illustration-caption');
+      caption.append(node('span','✎ '+t('lexicon.aiIllustrationTitle'),'mycology-illustration-title'),node('span',t('lexicon.aiIllustrationOrigin'),'mycology-illustration-origin'));
+      caption.title = t('lexicon.aiIllustrationSafety');
+      figure.append(caption);
     } else if (author) {
       const credit = node('figcaption');
       const source = node('a',author);
@@ -1341,9 +1344,10 @@ function renderSpecies(filter, selectedDetail) {
           const figures=[...galleryEl.children];let current=0;
           const controls=node('div','','lexicon-photo-controls');
           const count=node('span');
-          const show=()=>{figures.forEach((f,i)=>f.hidden=i!==current);count.textContent=(current+1)+' / '+figures.length;};
+          const show=()=>{figures.forEach((f,i)=>f.hidden=i!==current);count.textContent=(current+1)+' / '+figures.length; captions.forEach((c,i)=>{if(c)c.hidden=i!==current;});};
           controls.append(button('‹',()=>{current=(current+figures.length-1)%figures.length;show();}),count,button('›',()=>{current=(current+1)%figures.length;show();}));
-          galleryEl.classList.add('lexicon-slider');galleryEl.append(controls);show();
+          const captions=figures.map(f=>f.querySelector('.mycology-illustration-caption'));
+          galleryEl.classList.add('lexicon-slider');galleryEl.append(controls,...captions.filter(Boolean));show();
         }
         detail.hidden=false;
         if(plant||morelProfile){

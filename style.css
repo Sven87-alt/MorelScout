@@ -1570,3 +1570,5 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #ueber-morelscout .founder-closing { padding:10px 4px; font-size:1.05em; }
 #ueber-morelscout .about-bottom { display:block; margin:8px 0 0; }
 #ueber-morelscout .about-date { text-align:center; }
+
+#arten .mycology-illustration-caption{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;margin:4px 0 8px;grid-column:1/-1;font-size:.82rem;line-height:1.4}#arten .mycology-illustration-caption[hidden]{display:none!important}.mycology-illustration-title{color:#e5c16c}.mycology-illustration-origin{color:#a3b9ac;font-size:.75rem}

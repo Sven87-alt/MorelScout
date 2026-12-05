@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustrationTitle": "Mykologická ilustrace",
+  "lexicon.aiIllustrationOrigin": "Ilustrace s využitím AI · Nejde o původní fotografii nálezu",
   "lexicon.aiIllustration": "Mykologická ilustrace vytvořená pomocí AI",
   "lexicon.aiIllustrationSafety": "Ilustrace není podkladem pro spolehlivé určení houby ani pro rozhodnutí o její konzumaci.",
   "species.ecology.title": "Ekologický profil stanoviště",

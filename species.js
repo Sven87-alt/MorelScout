@@ -1,7 +1,7 @@
 // Category, translation ID, scientific name and original photo IDs.
 export const species = [
-  ["morels", "yellowMorel", "Morchella esculenta agg.", [1771, 1773, 1778, 1753, 1926, 1822]],
-  ["morels", "blackMorel", "Morchella sect. Distantes", [1777, 2015]],
+  ["morels", "yellowMorel", "Morchella esculenta agg.", [1771, 1778, 1753, 1926]],
+  ["morels", "blackMorel", "Morchella sect. Distantes", [1777]],
   ["companionFungi", "stGeorgesMushroom", "Calocybe gambosa", []],
   ["morels", "halfFree", "Morchella semilibera", []],
   ["lookalikes", "falseMorel", "Gyromitra esculenta", []],
@@ -23,7 +23,7 @@ export const species = [
   ["plants", "anemone", "Anemone nemorosa", []],
   ["plants", "horsetail", "Equisetum spp.", []],
   ["plants", "ivy", "Hedera helix", []],
-  ["morelRelatives", "veinedCup", "Disciotis venosa", [1747, 1780, 1781, 2343]],
+  ["morelRelatives", "veinedCup", "Disciotis venosa", [1780, 2343]],
   ["morelRelatives", "thimbleConica", "Verpa conica", []],
   ["plants", "lilyOfValley", "Convallaria majalis", []],
   ["plants", "autumnCrocus", "Colchicum autumnale", []],

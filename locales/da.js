@@ -1,4 +1,6 @@
 export default {
+  "lexicon.aiIllustrationTitle": "Mykologisk illustration",
+  "lexicon.aiIllustrationOrigin": "AI-assisteret illustration · Ikke et originalt fundfoto",
   "lexicon.aiIllustration": "Mykologisk illustration genereret med AI",
   "lexicon.aiIllustrationSafety": "Brug ikke illustrationen til sikker artsbestemmelse eller til at afgøre, om svampen kan spises.",
   "species.ecology.title": "Økologisk levestedsprofil",
