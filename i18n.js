@@ -21,19 +21,20 @@ export const languages = Object.freeze({
 
 const preferenceKey = 'morelscout.language';
 const fallback = 'de';
-function complete(catalog) {
-  return catalog && Object.keys(de).every(key => typeof catalog[key] === 'string' && catalog[key].trim());
+function usable(catalog) {
+  // CI checks full key coverage. New source messages must not hide an installed language.
+  return catalog && typeof catalog['nav.label'] === 'string' && catalog['nav.label'].trim();
 }
 
 export async function loadLanguageCatalog(code) {
   const definition = languages[code];
   const catalog = definition.messages ?? (await definition.load()).default;
-  if (!complete(catalog)) throw Error('Incomplete language catalog '+code);
+  if (!usable(catalog)) throw Error('Incomplete language catalog '+code);
   return catalog;
 }
 
 export const availableLanguages = Object.keys(languages)
-  .filter(code => languages[code].load || complete(languages[code].messages));
+  .filter(code => languages[code].load || usable(languages[code].messages));
 
 export function selectLanguage(preference, requested = []) {
   if (availableLanguages.includes(preference)) return preference;
@@ -99,3 +100,4 @@ export function translateDocument(root) {
     }
   }
 }
+
