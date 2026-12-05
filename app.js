@@ -2154,6 +2154,13 @@ window.addEventListener('pageshow', refreshStandaloneLanguage);
 resetForm();
 showSearchPoint();
 renderEntries();
+function seasonBookFigure(path,caption) {
+  const figure=node('figure','','habitat-book-figure');
+  const img=previewImage(path,caption,undefined,true);
+  figure.append(img,node('figcaption',caption));
+  return figure;
+}
+
 function renderPhenologyPhase({id,paragraphs,cues,photos}) {
   const key = 'knowledge.phenology.'+id;
   const section = node('section','','phenology-phase');
@@ -2161,18 +2168,21 @@ function renderPhenologyPhase({id,paragraphs,cues,photos}) {
   title.id = 'phenology-'+id;
   section.setAttribute('aria-labelledby',title.id);
   section.append(title);
-  for (let i = 1; i <= paragraphs; i++) {
-    if (cues && i === 2) {
+  const rows=Math.max(paragraphs,photos?.length||0);
+  for (let i=0;i<rows;i++) {
+    if (cues && i===1) {
       section.append(node('p',t(key+'.cues')));
-      const list = node('ul');
-      list.append(...cues.map(cue => node('li',t(key+'.'+cue))));
+      const list=node('ul');
+      list.append(...cues.map(cue=>node('li',t(key+'.'+cue))));
       section.append(list);
     }
-    section.append(node('p',t(key+'.p'+i)));
-  }
-  if (photos?.length) {
-    const images = photos.map(([caption,path]) => ({path,caption:t('knowledge.phenology.photo.'+caption)}));
-    section.append(lexiconGallery(images,title.textContent));
+    const row=node('div','','habitat-book-section');
+    if(photos?.[i]) {
+      const [caption,path]=photos[i];
+      row.append(seasonBookFigure(path,t('knowledge.phenology.photo.'+caption)));
+    }
+    if(i<paragraphs) row.append(node('p',t(key+'.p'+(i+1))));
+    section.append(row);
   }
   return section;
 }
@@ -2197,6 +2207,30 @@ function renderChapter([id, count, sources]) {
     cup:[['floodplain','Feuchter Laubwald',0]],
     floodplain:[['floodplain','Auwald mit offenen Bodenstellen',0],['ditch','Erhöhte Uferbereiche',2]]
   };
+  if(id==='plants') {
+    chapter.classList.add('habitat-book');
+    chapter.append(node('h3',t(key+'.title')));
+    const garlic=imagesFor('wildGarlic')[0];
+    const crocus=imagesFor('autumnCrocus');
+    const leaves=crocus.find(photo=>photo.pfad.endsWith('Herbstzeitlose-Blattvergleich.jpg'));
+    const bloom=crocus.find(photo=>photo.pfad.endsWith('goranh-autumn-crocus-3712937_1920.jpg'));
+    const first=node('div','','habitat-book-section');
+    if(garlic) first.append(seasonBookFigure(garlic.pfad,t('species.wildGarlic.name')));
+    first.append(...paragraphs.slice(0,2));chapter.append(first);
+    const second=node('div','','habitat-book-section');
+    second.append(...paragraphs.slice(2));chapter.append(second);
+    chapter.append(node('h4',t('species.autumnCrocus.name')));
+    const selected=[leaves,bloom].filter(Boolean);
+    const pair=node('div','','gallery knowledge-gallery');
+    for(const photo of selected) {
+      const figure=node('figure');
+      figure.append(previewImage(photo.pfad,t('species.autumnCrocus.name'),undefined,true));
+      if(photo.author) figure.append(node('figcaption',photo.author+' · '+photo.license));
+      pair.append(figure);
+    }
+    chapter.append(pair,...packageGallery('lilyIllustration'),node('h4',t('filter.companionFungi')),node('p',t('knowledge.plants.companionText')));
+    return chapter;
+  }
   if(compact) {
     chapter.classList.add('habitat-book');
     chapter.append(node('h3',t(key+'.title')));
