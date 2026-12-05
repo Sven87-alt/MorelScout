@@ -939,7 +939,7 @@ export default {
   "lexicon.fir.search": "Lichte Nadelwaldränder können für Spitzmorcheln interessant sein. Einzelne Tannen allein sagen wenig aus.",
   "lexicon.conifers.recognition": "Nadelbäume besitzen nadel- oder schuppenförmige Blätter. Fichten tragen meist spitze Einzelnadeln, Tannen überwiegend flache Nadeln und Kiefern Nadeln in Bündeln.",
   "lexicon.conifers.habitat": "Nadel- und Mischwälder, je nach Baumart auch Parks und Pflanzungen.",
-  "lexicon.conifers.search": "Spitzmorcheln kommen in Fichten-, Tannen- und auch Kiefernbeständen vor. Besonders interessante Suchräume sind lichte Waldwege, Böschungen und Übergänge zu Waldwiesen oder Lichtungen. Achte auf frische, gut durchlüftete Böden und ausreichend Licht. Auch Holzlagerplätze und Nadelholzmulch können geeignete Standorte sein. Die Standortansprüche unterscheiden sich zwischen den Spitzmorchelarten.",
+  "lexicon.conifers.search": "Spitzmorcheln kommen in Fichten-, Tannen- und auch Kiefernbeständen vor. Besonders interessante Suchräume sind lichte Waldwege, Böschungen und Übergänge zu Waldwiesen oder Lichtungen. Achte auf frische, gut durchlüftete Böden und ausreichend Licht. Auch Holzlagerplätze und Mulchbeete können geeignete Standorte sein. Die Standortansprüche unterscheiden sich zwischen den Spitzmorchelarten.",
   "lexicon.lilyOfValley.recognition": "Breite Blätter, nickende weiße Glocken an einer Seite des Stängels, später rote Beeren.",
   "lexicon.lilyOfValley.habitat": "Laub- und Mischwälder, oft im Halbschatten.",
   "lexicon.lilyOfValley.search": "Kann mögliche Morchelhabitate begleiten. Als Morchelzeiger ist es unzuverlässig.",
