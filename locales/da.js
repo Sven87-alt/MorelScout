@@ -313,7 +313,7 @@ export default {
   "profile.languageReload": "Siden genindlæses, når du skifter sprog.",
   "profile.unsaved": "Hvis du ændrer sproget, kasseres de ikke gemte ændringer.",
   "profile.languageError": "Sprogpræferencerne kunne ikke gemmes.",
-  "footer.notice": "MorelScout 0.8.1 Beta",
+  "footer.notice": "MorelScout 0.8.2 Beta",
   "common.close": "- Lige der.",
   "map.unavailable": "GPS og koordinatindlæsning er stadig tilgængelige.",
   "map.partial": "Kort: nogle kortplader er ikke tilgængelige",

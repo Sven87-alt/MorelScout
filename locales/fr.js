@@ -313,7 +313,7 @@ export default {
   "profile.languageReload": "La page se recharge après le changement de langue.",
   "profile.unsaved": "Le changement de langue éliminera les modifications non enregistrées dans votre découverte.",
   "profile.languageError": "La préférence de langue n'a pas pu être enregistrée.",
-  "footer.notice": "MorelScout 0.8.1 Beta",
+  "footer.notice": "MorelScout 0.8.2 Beta",
   "common.close": "- Je suis proche .",
   "map.unavailable": "La carte est actuellement indisponible, le GPS et les coordonnées sont toujours disponibles.",
   "map.partial": "Carte: certaines tuiles de carte ne sont pas disponibles",

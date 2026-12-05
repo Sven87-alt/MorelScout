@@ -11,15 +11,14 @@ test('the offline shell includes all page and transitive scripts, including vers
   runInNewContext(readFileSync(new URL('sw.js', root), 'utf8'), {
     URL, Request, Response, console,
     self: {registration: {scope}, addEventListener: (type, handler) => handlers.set(type, handler), skipWaiting() {}},
-    fetch: async () => { throw Error('Offline'); },
+    fetch: async url => {
+      assert.ok(url.searchParams.get('__morelscout_shell'),url.href);
+      const path = new URL(url.pathname.slice(new URL(scope).pathname.length) || 'index.html', root);
+      assert.ok(existsSync(path), url.href);
+      return new Response(readFileSync(path));
+    },
     caches: {open: async () => ({
-      addAll: async requests => {
-        for (const {url} of requests) {
-          const path = new URL(url.slice(scope.length) || 'index.html', root);
-          assert.ok(existsSync(path), url);
-          cached.set(url, new Response(readFileSync(path)));
-        }
-      },
+      put: async (url,response) => cached.set(url.href,response.clone()),
       match: async request => cached.get(request.url ?? request.href)?.clone(),
     })},
   });
@@ -44,4 +43,27 @@ test('the offline shell includes all page and transitive scripts, including vers
       entries.push(new URL(match[1], url));
     }
   }
+});
+
+test('a mismatched deployment leaves the incumbent cache and user storage alone', async () => {
+  const handlers = new Map(), deleted = [];
+  let activated = false;
+  runInNewContext(readFileSync(new URL('sw.js', root), 'utf8'), {
+    URL, Request, Response, console,
+    self: {
+      registration:{scope:'https://test.invalid/MorelScout/'},
+      addEventListener:(type,handler)=>handlers.set(type,handler),
+      skipWaiting(){activated=true;},
+    },
+    fetch:async()=>new Response('<meta name="morelscout-shell" content="morelscout-shell-0.8.1-beta.2">'),
+    caches:{
+      open:async()=>({put:async()=>assert.fail('stale application document was cached')}),
+      delete:async key=>deleted.push(key),
+    },
+  });
+  let installation;
+  handlers.get('install')({waitUntil:promise=>{installation=promise;}});
+  await assert.rejects(installation,/does not match/);
+  assert.equal(activated,false);
+  assert.deepEqual(deleted,['morelscout-shell-0.8.2-beta.1']);
 });

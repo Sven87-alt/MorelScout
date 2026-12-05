@@ -313,7 +313,7 @@ export default {
   "profile.languageReload": "Po změně jazyka se stránka znovu načte.",
   "profile.unsaved": "Změna jazyka vyřadí neuložené změny ve vašem nálezu.",
   "profile.languageError": "Nešlo uložit jazykovou preferenci.",
-  "footer.notice": "MorelScout 0.8.1 Beta",
+  "footer.notice": "MorelScout 0.8.2 Beta",
   "common.close": "- Uzavřete .",
   "map.unavailable": "Mapa není dostupná, ale GPS a souřadnice jsou stále k dispozici.",
   "map.partial": "Mapa: některé mapové dlaždice nejsou k dispozici",

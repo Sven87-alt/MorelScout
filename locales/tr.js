@@ -325,7 +325,7 @@ export default {
   "profile.languageReload": "Dili değiştirmek sayfayı yeniden yükler.",
   "profile.unsaved": "Dili değiştirirsen buluntu günlüğündeki kaydedilmemiş değişiklikler kaybolur. Dil değiştirilsin mi?",
   "profile.languageError": "Dil tercihi kaydedilemedi.",
-  "footer.notice": "MorelScout 0.8.1 Beta",
+  "footer.notice": "MorelScout 0.8.2 Beta",
   "common.close": "Kapat",
   "map.unavailable": "Harita şu anda kullanılamıyor. GPS ve koordinat girişi hâlâ mevcuttur.",
   "map.partial": "Haritası: bazı harita döşemeleri kullanılamıyor",
