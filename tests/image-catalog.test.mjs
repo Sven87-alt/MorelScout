@@ -35,11 +35,12 @@ test('every gallery source has both responsive preview variants', () => {
   }
 });
 
-test('the lily illustration and bud drawing belong to plant profiles in the published lexicon', () => {
+test('the lily illustration remains and the obsolete ash bud drawing is removed', () => {
   const lily = species.find(([,id]) => id === 'lilyOfValley');
   assert.deepEqual(lily.slice(0,3),['plants','lilyOfValley','Convallaria majalis']);
   assert.equal(imagesFor('lilyOfValley')[0].gruppe,'illustrationen/maigloeckchen');
-  assert.ok(imagesFor('ash').some(image => image.gruppe === 'archiv/knospenzeichnung'));
+  assert.ok(!imagesFor('ash').some(image => image.gruppe === 'archiv/knospenzeichnung'));
+  assert.ok(!existsSync(new URL('../bilder/archiv/knospenzeichnung/leyahoeni-bud-5866633_1920.png',import.meta.url)));
 });
 
 test('each plant profile has practical fields in both languages and safety-critical entries have warnings', async () => {
