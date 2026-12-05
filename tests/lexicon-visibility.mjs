@@ -158,7 +158,7 @@ try {
     console.log(category+' visibility verified');
   }
   await evaluate("location.hash='#fundbuch'");
-  await visible('#fundbuch h1','journal heading');
+  await visible(base?'#journal-member-invite':'#fundbuch h1',base?'guest journal sign-in':'journal heading');
   if(!base){
     await waitFor(()=>evaluate("document.querySelector('#journal-new-entry').checkVisibility()"),'Journal account did not load');
     await evaluate("document.querySelector('#journal-new-entry').scrollIntoView({block:'center'})");
