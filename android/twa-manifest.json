@@ -17,7 +17,7 @@
   "signingKey": {"path": "local-upload-key.keystore", "alias": "morelscout"},
   "splashScreenFadeOutDuration": 300,
   "appVersion": "0.8.2",
-  "appVersionCode": 1,
+  "appVersionCode": 2,
   "fallbackType": "customtabs",
   "features": {"locationDelegation": {"enabled": true}},
   "minSdkVersion": 24,
