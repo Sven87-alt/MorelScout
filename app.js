@@ -1254,7 +1254,8 @@ function renderSpecies(filter, selectedDetail) {
       const toggle = node('button','','woodland-species-cover');
       toggle.type = 'button';
       toggle.setAttribute('aria-expanded','false');
-      if (photos.length) toggle.append(previewImage(photos[0].path,name,'(max-width:760px) 90vw, 420px',true,photos[0].preview));
+      const coverPhoto = illustratedProfilePhotos(id,photos)[0];
+      if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
