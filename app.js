@@ -1195,13 +1195,18 @@ function renderSpecies(filter, selectedDetail) {
           lexiconNavigate(choice);
         });
         if (container === plantFilters) {
-          const representatives = {limeIndicators:'wildGarlic',wetIndicators:'celandine',seasonIndicators:'apple',blackIndicators:'coltsfoot',acidIndicators:'bilberry'};
-          const representative = species.find(row => row[1] === representatives[choice]);
-          const photo = representative && lexiconPhotos(representative[1],representative[3])[0];
+          const categoryCovers = {
+            limeIndicators:'assets/file_00000000d3388210ba90da1f603f4b41.png',
+            wetIndicators:'assets/file_000000007b5c81f4b6206a6c99fcb782.png',
+            seasonIndicators:'assets/file_000000006fc88210911e9489b871c9ca.png',
+            blackIndicators:'assets/file_00000000bbb48210b67bc5e7447bf064.png',
+            acidIndicators:'assets/file_0000000024a881f4915cc7162d8073b2.png'
+          };
+          const cover = categoryCovers[choice];
           const caption = node('span','','habitat-category-caption');
           caption.append(node('strong',t('filter.'+choice)),node('small',speciesForFilter(choice).length+' '+t('ui.app.species')));
           control.replaceChildren();
-          if (photo) control.append(previewImage(photo.path,t('species.'+representative[1]+'.name'), '130px',true,photo.preview));
+          if (cover) control.append(previewImage(cover,t('filter.'+choice), '130px',true));
           else control.append(node('span','◇','habitat-category-placeholder'));
           control.append(caption,node('span','›','lexicon-arrow'));
         }
