@@ -1487,6 +1487,10 @@ function renderEntries() {
   const makeEntry=entry=>{
     const actions = node('div', '', 'actions');
     if(!entry.communityOwner&&entry.visibility==='private')actions.append(button(t('journal.edit'), () => startEditing(entry)),button(t('journal.delete'), () => deleteEntry(entry)));
+    if(visitOutcome(entry)==='none'){
+      const detail=card(t('outcome.none'),node('p',displayDate(entry.date)),...(entry.notes?[node('p',entry.notes)]:[]),actions);
+      return detail;
+    }
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - 30);
     const age = entry.date < cutoff.toLocaleDateString('sv-SE') ? t('journal.historical') : t('public.current');
