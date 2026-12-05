@@ -2092,15 +2092,6 @@ function renderChapter([id, count, sources]) {
   const key = 'knowledge.' + id;
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
   if (id === 'plants') paragraphs.splice(0, paragraphs.length, ...paragraphs.flatMap((p,i) => [node('h4',t(key + '.heading' + (i+1))),p]));
-  const sourceList = node('ul');
-  for (const source of sources) {
-    const [author,year,title,url] = references[source];
-    const item = node('li');
-    const link = node('a', title);
-    link.href = url;
-    item.append(author+' ('+(year ?? t('bio.undated'))+'). ',link);
-    sourceList.append(item);
-  }
   const chapter = node('article', '', 'card');
   const companionLink = node('a',t('knowledge.plants.companionLink'));
   companionLink.href = '#arten-begleitpilze';
@@ -2139,8 +2130,7 @@ function renderChapter([id, count, sources]) {
       return illustrations.length ? [node('h4',t('species.'+group+'.name')), ...illustrations] : [];
     }),
     ...(id === 'plants' ? [node('h4',t('filter.companionFungi')),companionLink] : []),
-    ...(id === 'phenology' ? phenologyPhases.map(renderPhenologyPhase) : []),
-    ...(sources.length ? [node('h4',t('bio.label')), sourceList] : []));
+    ...(id === 'phenology' ? phenologyPhases.map(renderPhenologyPhase) : []));
   return chapter;
 }
 
@@ -2170,6 +2160,22 @@ function renderKnowledge() {
     section.hidden = true;
     contents.append(link);
   }
+  const bibliography=node('details','','knowledge-bibliography');
+  bibliography.append(node('summary',t('bio.label')));
+  for(const [,items] of groups){
+    for(const [id,,sources] of items){
+      if(!sources.length)continue;
+      bibliography.append(node('h4',t('knowledge.'+id+'.title')));
+      const list=node('ul');
+      for(const source of sources){
+        const [author,year,title,url]=references[source];
+        const item=node('li');const link=node('a',title);link.href=url;
+        item.append(author+' ('+(year ?? t('bio.undated'))+'). ',link);list.append(item);
+      }
+      bibliography.append(list);
+    }
+  }
+  contents.append(bibliography);
 }
 refreshExperiences = initExperiences({node,button,card,gallery,displayDate,getSession:memberSession});
 function syncJournalAccount() {
