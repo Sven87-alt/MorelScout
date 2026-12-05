@@ -26,6 +26,12 @@ public final class NavigationPolicyTest {
         }) check(!NavigationPolicy.appPage(invalid), invalid);
         check(!NavigationPolicy.appOrigin(NavigationPolicy.HOME), "origin has no app path");
         check(!NavigationPolicy.appOrigin("https://sven87-alt.github.io/#a"), "origin has no fragment");
-        System.out.println("NavigationPolicy: 18 checks passed");
+        check(NavigationPolicy.allowedFrame("about:blank"), "empty embedded frame");
+        check(NavigationPolicy.allowedFrame("about:srcdoc"), "inline embedded frame");
+        check(NavigationPolicy.allowedFrame("https://challenges.cloudflare.com/"), "HTTPS widget frame");
+        check(!NavigationPolicy.allowedFrame("http://challenges.cloudflare.com/"), "plaintext frame");
+        check(!NavigationPolicy.allowedFrame("content://example/private"), "local content frame");
+        check(!NavigationPolicy.appPage("about:blank"), "empty frame cannot replace MorelScout");
+        System.out.println("NavigationPolicy: 24 checks passed");
     }
 }

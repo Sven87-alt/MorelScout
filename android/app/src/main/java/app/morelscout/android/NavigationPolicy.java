@@ -22,6 +22,10 @@ final class NavigationPolicy {
         return null;
     }
 
+    static boolean allowedFrame(String value) {
+        return "about:blank".equals(value) || "about:srcdoc".equals(value) || https(value) != null;
+    }
+
     static boolean appPage(String value) {
         URI uri = https(value);
         if (!appHost(uri)) return false;

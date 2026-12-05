@@ -131,7 +131,7 @@ public final class LauncherActivity extends Activity {
     private final class SiteClient extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (!request.isForMainFrame()) {
-                return !"https".equalsIgnoreCase(request.getUrl().getScheme());
+                return !NavigationPolicy.allowedFrame(request.getUrl().toString());
             }
             String url = request.getUrl().toString();
             if (NavigationPolicy.appPage(url)) return false;
@@ -240,7 +240,7 @@ public final class LauncherActivity extends Activity {
                     String url = request.getUrl().toString();
                     if (NavigationPolicy.appPage(url)) web.loadUrl(url);
                     else if (NavigationPolicy.https(url) != null) openBrowser(url);
-                    child.post(dispose);
+                    content.post(dispose);
                     return true;
                 }
             });
