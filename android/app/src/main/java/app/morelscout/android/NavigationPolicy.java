@@ -22,6 +22,22 @@ final class NavigationPolicy {
         return null;
     }
 
+    static boolean contactDraft(String value) {
+        if (value == null) return false;
+        try {
+            URI uri = new URI(value);
+            if (!"mailto".equalsIgnoreCase(uri.getScheme()) || uri.getRawFragment() != null) return false;
+            String address = uri.getRawSchemeSpecificPart();
+            String[] parts = address.split("\\?", 2);
+            if (!"morelscout@gmx.de".equalsIgnoreCase(parts[0])) return false;
+            if (parts.length == 1) return true;
+            String[] fields = parts[1].split("&", -1);
+            return fields.length == 2 && fields[0].startsWith("subject=") && fields[1].startsWith("body=");
+        } catch (URISyntaxException ignored) {
+            return false;
+        }
+    }
+
     static boolean allowedFrame(String value) {
         return "about:blank".equals(value) || "about:srcdoc".equals(value) || https(value) != null;
     }

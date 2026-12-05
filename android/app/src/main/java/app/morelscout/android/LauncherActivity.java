@@ -135,7 +135,7 @@ public final class LauncherActivity extends Activity {
             }
             String url = request.getUrl().toString();
             if (NavigationPolicy.appPage(url)) return false;
-            if (request.hasGesture() && NavigationPolicy.https(url) != null) openBrowser(url);
+            if (request.hasGesture() && NavigationPolicy.appPage(view.getUrl())) openExternal(url);
             return true;
         }
 
@@ -239,7 +239,7 @@ public final class LauncherActivity extends Activity {
                     if (!request.isForMainFrame()) return true;
                     String url = request.getUrl().toString();
                     if (NavigationPolicy.appPage(url)) web.loadUrl(url);
-                    else if (NavigationPolicy.https(url) != null) openBrowser(url);
+                    else openExternal(url);
                     content.post(dispose);
                     return true;
                 }
@@ -288,13 +288,15 @@ public final class LauncherActivity extends Activity {
         fullScreenCallback = null;
     }
 
-    private void openBrowser(String url) {
-        Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        browser.addCategory(Intent.CATEGORY_BROWSABLE);
+    private void openExternal(String url) {
+        boolean contact = NavigationPolicy.contactDraft(url);
+        if (!contact && NavigationPolicy.https(url) == null) return;
+        Intent intent = new Intent(contact ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, Uri.parse(url));
+        if (!contact) intent.addCategory(Intent.CATEGORY_BROWSABLE);
         try {
-            startActivity(browser);
+            startActivity(intent);
         } catch (ActivityNotFoundException ignored) {
-            notifyUser("Kein Browser verfügbar.");
+            notifyUser(contact ? "Keine E-Mail-App verfügbar." : "Kein Browser verfügbar.");
         }
     }
 

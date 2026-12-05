@@ -32,6 +32,13 @@ public final class NavigationPolicyTest {
         check(!NavigationPolicy.allowedFrame("http://challenges.cloudflare.com/"), "plaintext frame");
         check(!NavigationPolicy.allowedFrame("content://example/private"), "local content frame");
         check(!NavigationPolicy.appPage("about:blank"), "empty frame cannot replace MorelScout");
-        System.out.println("NavigationPolicy: 24 checks passed");
+        check(NavigationPolicy.contactDraft("mailto:morelscout@gmx.de"), "published contact address");
+        check(NavigationPolicy.contactDraft("mailto:morelscout@gmx.de?subject=MorelScout&body=Hallo%0AWelt"),
+                "existing contact form");
+        check(!NavigationPolicy.contactDraft("mailto:another@example.com"), "different recipient");
+        check(!NavigationPolicy.contactDraft("mailto:morelscout@gmx.de?subject=x&body=y&bcc=z"),
+                "additional recipients");
+        check(!NavigationPolicy.appPage("mailto:morelscout@gmx.de"), "contact is never a WebView page");
+        System.out.println("NavigationPolicy: 29 checks passed");
     }
 }

@@ -18,7 +18,7 @@ Die TWA verwendet ein extern signiertes Bundle. Die WebView nutzt dieselbe Struk
 
 - Standortzugriff wird für den MorelScout-Ursprung bei Bedarf angefragt. Android kann ungefähren oder präzisen Standort gewähren. Die App fordert keine Hintergrundberechtigung an.
 - Fotoeingaben bieten die System-Dateiauswahl und eine vorhandene Kamera-App. Der Kamera wird nur Schreib- und Lesezugriff auf die temporäre Aufnahmedatei gegeben. Fundbuch-Sicherungen werden über den Android-Dialog zum Speichern bzw. Öffnen von Dateien übertragen.
-- Android-Zurück schließt zunächst den HTML-Vollbildmodus, dann folgt der WebView der Seitenhistorie einschließlich Hash-Routen und Fundbuch-Dialogen mit History-State. Externe HTTPS-Links öffnen sich nach Benutzerinteraktion über Android.
+- Android-Zurück schließt zunächst den HTML-Vollbildmodus, dann folgt der WebView der Seitenhistorie einschließlich Hash-Routen und Fundbuch-Dialogen mit History-State. Externe HTTPS-Links öffnen sich nach Benutzerinteraktion über Android. Das Kontaktformular übergibt den Entwurf an eine installierte E-Mail-App.
 - Cookies, DOM Storage und Service-Worker-Cache gehören zum WebView-Profil. Der in Chrome bzw. der TWA vorhandene Login und lokal gespeicherte Funde liegen in einem anderen Profil. Vor einem Update das Fundbuch in der TWA exportieren, danach in der WebView importieren und sich erneut anmelden. Der erste Start samt Installation des Service Workers braucht Internet. WebView-Daten bleiben vom Android-Systembackup und der automatischen Geräteübertragung ausgenommen.
 - Geräteabnahme mit den Testfällen im technischen Prüfbericht durchführen. Für schreibende Konto- und Community-Tests eine getrennte Testumgebung verwenden.
 
