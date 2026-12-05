@@ -1445,3 +1445,27 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #arten .plant-ecology-profile{padding:12px;border:1px solid #718b60;border-radius:13px;background:#142e20;display:grid;gap:8px}#arten .plant-ecology-profile h3{margin:0;color:#e9c35d;font-size:16px}#arten .plant-ecology-tags{display:flex;flex-wrap:wrap;gap:5px}#arten .plant-ecology-tags span{padding:5px 8px;border-radius:8px;background:#294631;color:#e1ead9;font-size:12px}#arten .plant-ecology-profile p{margin:0;font-size:12px;line-height:1.45}#arten .plant-ecology-profile a{color:#e9c35d;font-size:12px}
 
 #arten #indicator-filters button{background:#0b2b1b;border:1px solid #718b60;border-radius:13px;padding:4px;gap:9px;min-height:72px}#arten #indicator-filters button::before,#arten #indicator-filters button::after{display:none}#arten #indicator-filters button img,#arten .habitat-category-placeholder{width:26%;height:64px;max-width:130px;object-fit:cover;border-radius:10px;flex-shrink:0}#arten .habitat-category-placeholder{display:grid;place-items:center;background:#193728;color:#e9c35d;font-size:24px}#arten .habitat-category-caption{flex:1;min-width:0;display:grid;gap:3px;padding:4px}#arten .habitat-category-caption strong{font-size:14px;line-height:1.2}#arten .habitat-category-caption small{font-size:11px;font-weight:400}#arten #indicator-filters button[aria-pressed=true] .lexicon-arrow{color:#10271b}
+
+/* Botanical detail reference layout only */
+#arten .plant-profile-detail{background:#102e21;border-radius:16px;padding:14px;display:grid;gap:18px;color:#f1f5ef}
+#arten .plant-profile-detail .lexicon-gallery{margin:0;width:100%}
+#arten .plant-profile-detail .lexicon-gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px}
+#arten .plant-profile-title h1{font-size:clamp(23px,6vw,32px);line-height:1.15;color:#e9c35d;margin:0 0 10px}
+#arten .plant-profile-title em{font-size:18px;color:#b9cbbd}
+#arten .plant-profile-detail .plant-ecology-tags{gap:7px}
+#arten .plant-profile-detail .plant-ecology-tags span{font-size:13px;padding:8px 10px;border-radius:9px}
+#arten .plant-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin:0;padding:16px 0 0;border-top:1px solid #385546}
+#arten .plant-profile-grid dt{color:#afc0b5;font-size:14px;margin:0 0 5px}
+#arten .plant-profile-grid dd{margin:0;font-size:16px;line-height:1.45}
+#arten .plant-profile-detail .plant-ecology-profile{background:transparent;padding:12px;gap:12px}
+#arten .plant-profile-detail .plant-ecology-profile h3,#arten .plant-profile-text h3{color:#f1f5ef;font-size:17px;margin:0 0 7px}
+#arten .plant-scale-label{font-size:14px;color:#afc0b5}
+#arten .plant-scale-row{display:flex;align-items:center;gap:6px;margin-top:8px}
+#arten .plant-scale{display:flex;flex:1;gap:4px}
+#arten .plant-scale span{flex:1;height:8px;background:#354b3c;border-radius:8px}
+#arten .plant-scale span.filled{background:#8eae6a}
+#arten .plant-scale-value{color:#e9c35d;font-size:14px}
+#arten .plant-profile-text p{font-size:16px;line-height:1.55;margin:0}
+#arten .plant-profile-source{border-top:1px solid #385546;padding-top:16px}
+#arten .plant-profile-source h3{color:#e9c35d;font-size:17px;margin:0 0 10px}
+#arten .plant-profile-source a{color:#f1f5ef}
