@@ -1238,24 +1238,28 @@ function renderSpecies(filter = lexiconFilter) {
       const content = [];
       if (latin) content.push(node('em',latin));
       if (plant) {
-        if (category === 'plants') {
+        if (plant) {
           const german = document.documentElement.lang.split('-')[0] === 'de';
           const value = field => {const key='lexicon.'+id+'.'+field;const v=t(key);return v===key?'':v;};
           const tags=node('div','','plant-ecology-tags');
           for(const group of indicatorGroups.filter(group=>speciesForFilter(group).some(row=>row[1]===id))) tags.append(node('span',t('filter.'+group)));
+          const profiles={"wildGarlic":["12","12","2","01"],"primrose":["","0123","","012"],"orchid":["","","",""],"ash":["12","12","12","12"],"alder":["","23","","12"],"elm":["12","12","12","12"],"oak":["","","","12"],"poplar":["","12","","2"],"wildCherry":["12","1","12","12"],"birch":["","","01","2"],"celandine":["12","12","2","01"],"anemone":["012","1","12","01"],"horsetail":["","","",""],"ivy":["","1","12","01"],"lilyOfValley":["01","01","01","01"],"autumnCrocus":["12","12","12","12"],"conifers":["","","",""],"arum":["12","1","2","01"],"sloe":["12","01","12","12"],"apple":["12","1","12","2"],"pear":["12","01","12","2"],"stoneFruit":["","","","2"],"dandelion":["12","12","2","12"],"coltsfoot":["12","12","12","2"],"butterbur":["12","23","2","12"],"foxglove":["","","","12"],"hepatica":["12","01","1","01"],"woodMercury":["12","1","12","01"],"bilberry":["0","1","0","01"],"cowslip":["12","01","01","12"],"mezereon":["12","1","12","01"],"whiteHelleborine":["12","01","01","01"],"marshMarigold":["","23","12","12"],"touchMeNot":["12","12","2","01"],"meadowsweet":["","23","12","12"],"heather":["0","01","0","2"],"wavyHairGrass":["0","01","0","12"],"sheepSorrel":["0","01","0","2"]};
+          const axes=german?[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]]:[['Soil reaction',['Acidic','Neutral','Base-rich']],['Soil moisture',['Dry','Fresh','Moist','Wet']],['Nutrients',['Low','Medium','High']],['Light',['Shade','Partial shade','Sun']]];
+          const profile=profiles[id]||['','','',''];
           const facts=node('dl','','plant-profile-grid');
-          for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],[german?'Bodenreaktion':'Soil reaction',value('soilReaction')],[german?'Bodenfeuchte':'Soil moisture',value('soilMoisture')]]){
-            const cell=node('div');cell.append(node('dt',label),node('dd',v||'–'));facts.append(cell);
+          for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],...axes.slice(0,2).map(([label,labels],i)=>[label,labels.filter((_,j)=>profile[i].includes(String(j))).join(' / ')])]){
+            const cell=node('div');cell.append(node('dt',label),node('dd',v||(german?'Artabhängig':'Species-dependent')));facts.append(cell);
           }
           const ecology=node('section','','plant-ecology-profile');
-          ecology.append(node('h3',german?'Ökologisches Bodenprofil':'Ecological soil profile'));
-          for(const [field,label] of [['ellenbergR',german?'Bodenreaktion':'Soil reaction'],['ellenbergF',german?'Bodenfeuchte':'Soil moisture'],['ellenbergN',german?'Nährstoffversorgung':'Nutrient availability']]){
-            const raw=value(field),n=Number(raw),max=field==='ellenbergF'?12:9,valid=raw!==''&&Number.isInteger(n)&&n>=1&&n<=max;
+          ecology.append(node('h3',german?'Ökologisches Standortprofil':'Ecological habitat profile'));
+          axes.forEach(([label,labels],i)=>{
             const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));
-            const scale=node('div','','plant-scale');for(let j=1;j<=max;j++)scale.append(node('span','',valid&&j<=n?'filled':''));
-            const row=node('div','','plant-scale-row');row.append(scale,node('span',valid?n+'/'+max:'–','plant-scale-value'));line.append(row);ecology.append(line);
-          }
-          ecology.append(node('p',german?'Ellenberg-Zeigerwerte; fehlende Werte sind nicht hinterlegt.':'Ellenberg indicator values; missing values are not recorded.'));
+            const scale=node('div','','plant-qualitative-scale');
+            labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',profile[i].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});
+            if(profile[i])line.append(scale);else line.append(node('p',german?'Artabhängig / variabel':'Species-dependent / variable'));
+            ecology.append(line);
+          });
+          ecology.append(node('p',german?'Qualitative Orientierung zu typischen Standortansprüchen; keine Messwerte oder Fundprognose.':'Qualitative guide to typical habitat preferences; not measurements or occurrence predictions.'));
           content.push(tags,facts,ecology);
           for(const [field,label] of [['recognition',german?'Erkennungsmerkmale':'Identification'],['search',german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
             if(value(field)){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value(field)));content.push(section);}
@@ -1303,7 +1307,7 @@ function renderSpecies(filter = lexiconFilter) {
           galleryEl.classList.add('lexicon-slider');galleryEl.append(controls);show();
         }
         detail.hidden=false;
-        if(category==='plants'){
+        if(plant){
           detail.classList.add('plant-profile-detail');
           const duplicate=detail.querySelector(':scope > em');if(duplicate)duplicate.remove();
           const title=node('div','','plant-profile-title');title.append(node('h1',name),node('em',latin));
