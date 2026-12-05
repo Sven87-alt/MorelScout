@@ -833,6 +833,7 @@ function memberPrompt(){if(document.getElementById('member-required-dialog'))ret
 function route() {
   const id = location.hash.slice(1);
   if(id==='fundbuch'){const host=$('fundbuch');const member=journalOwner;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',language==='tr'?t('tr.journal.invite'):document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
+  if(id.startsWith('arten/morelGuide')){history.replaceState(null,'','#wissen');return route();}
   const knowledgeGroup = groups.some(([group]) => id === 'wissen-' + group);
   const radarSeason = id === 'radar-season';
   const companion = id === 'arten-begleitpilze';
@@ -845,10 +846,11 @@ function route() {
   if (current === 'wissen') {
     renderKnowledge();
     const selected = knowledgeGroup ? id : null;
+    $('knowledge-contents').hidden=!!selected;
     for (const [group] of groups) {
       const section = $('wissen-'+group);
       section.hidden = section.id !== selected;
-      if (!section.hidden && !section.dataset.chaptersLoaded) { section.append(...groups.find(([key])=>key===group)[1].map(renderChapter)); section.dataset.chaptersLoaded='true'; }
+      if (!section.hidden && !section.dataset.chaptersLoaded) { const back=node('a','‹ '+t('nav.knowledge'),'lexicon-back');back.href='#wissen';section.append(back,...groups.find(([key])=>key===group)[1].map(renderChapter)); section.dataset.chaptersLoaded='true'; }
     }
     for (const link of $('knowledge-contents').querySelectorAll('a')) {
       if (link.hash === '#'+selected) link.setAttribute('aria-current','page');
@@ -1176,10 +1178,10 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
-    const categories = ['morels','morelGuide','lookalikes','plants','trees','companionFungi'];
+    const categories = ['morels','lookalikes','plants','trees','companionFungi'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
-        const control = button(choice==='morelGuide'?(document.documentElement.lang.split('-')[0]==='de'?'Morcheln finden':'Finding morels'):t('filter.' + choice), () => {
+        const control = button(t('filter.' + choice), () => {
           lexiconNavigate(choice);
         });
         if (container === plantFilters) {
@@ -1214,37 +1216,6 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
     const lang = document.documentElement.lang.split('-')[0];
     const note = node('p',lang==='tr'?t('tr.ui.habitatIndicatorNote'):notes[lang] || notes.en,'habitat-indicator-note');
     plantFilters.append(note);
-  }
-  if(filter==='morelGuide'){
-    const german=document.documentElement.lang.split('-')[0]==='de';
-    for(const el of listParts)el.hidden=true;
-    document.getElementById('habitat-group-back')?.remove();
-    const page=node('div','','woodland-species-detail plant-profile-detail');
-    const heading=node('div','','plant-profile-title');
-    heading.append(node('h1',german?'Morcheln finden':'Finding morels'));
-    page.append(heading,node('p',german?'Morcheln wachsen, wo sie wollen. Deshalb ist es schwer, sie zu lokalisieren. Aber wenn man einige Tricks und wichtige Standortmerkmale kennt, lässt sich die Suche gezielter gestalten.':'Morels can be difficult to locate. Knowing their habitat and seasonal conditions can help you search more effectively.'));
-    const sections=german?[["Wärme und Sonne","Morcheln erscheinen im Frühjahr, wenn sich der Boden erwärmt. Suche zu Saisonbeginn an sonnigen, windgeschützten Waldrändern, Lichtungen und süd- bis südwestexponierten Hängen. Bei zunehmender Trockenheit können halbschattige Standorte günstiger sein."],["Boden und Feuchtigkeit","Viele Morchelarten bevorzugen basenreiche, lockere und gut durchlüftete Böden. Ausreichende Feuchtigkeit ist wichtig; dauerhaft vernässte oder ausgetrocknete Böden sind häufig weniger günstig. Die Ansprüche unterscheiden sich je nach Art."],["Lebensräume und Begleitbäume","Speisemorcheln, Käppchenmorcheln und Verpeln sind häufig in lichten Laubwäldern, Auen und an Gehölzrändern zu suchen. Alte Obstwiesen sind besonders für Speisemorcheln interessant. Spitzmorcheln können an Nadel- und Mischwaldwegen, Lichtungen und Mulchbeeten vorkommen."],["Saison und Zeigerpflanzen","Beobachte den örtlichen Frühjahrsfortschritt. Die Apfelblüte kann regional mit der Hauptsaison zusammenfallen. Habitatzeiger helfen, geeignete Böden und Lebensräume zu erkennen."],["Gezielt suchen","Kontrolliere geeignete Standorte mehrmals im Saisonverlauf. Suche langsam, aus verschiedenen Blickwinkeln und auch zwischen lockerem Bewuchs. Notiere Funddatum, Wetter und Lebensraum im Fundbuch. Auch gute Standorte liefern nicht jedes Jahr Funde."]]:[['Warmth and shelter','Early in spring, sheltered sunny sites can warm quickly. In dry weather, partial shade may retain moisture.'],['Soil and moisture','Many morels prefer base-rich, well-drained soil with adequate moisture; requirements vary by species.'],['Habitats','Explore woodland edges, floodplain woods, orchards and suitable forest paths according to species.'],['Season','Observe local spring development and revisit promising habitats.'],['Search carefully','Record finds and habitat conditions. Suitable habitat does not guarantee a find.']];
-    const reps=['blackMorel','woodMercury','ash','anemone','yellowMorel'];
-    const guideImages=['waerme','boden','lebensraum','saison','suche'];
-    const summaries=german?['Wärme, Sonneneinstrahlung und Windschutz','Bodenreaktion, Durchlüftung und Feuchtigkeit','Typische Fundorte und Begleitbäume','Frühjahrsentwicklung und Habitatzeiger','Suchstrategien und Funddokumentation']:['Warmth and shelter','Soil and moisture','Habitats and trees','Seasonal indicators','Search strategies'];
-    sections.forEach(([label,body],i)=>{
-      const openArticle=()=>{
-        const article=node('div','','woodland-species-detail plant-profile-detail');
-        article.append(node('h1',label),node('p',body));
-        detailView.replaceChildren(button('‹ '+(german?'Morcheln finden':'Finding morels'),()=>lexiconBack('#arten/morelGuide'),'lexicon-back'),article);
-        detailView.scrollIntoView({block:'start'});
-      };
-      const card=button(label,()=>lexiconNavigate('morelGuide','topic-'+i),'woodland-species-cover');
-      if(selectedDetail==='topic-'+i)page.dataset.openTopic=String(i);
-      card.dataset.guideTopic=String(i);
-      card.addEventListener('lexicon-open-topic',openArticle);
-      const rep=species.find(row=>row[1]===reps[i]);const photo=rep&&lexiconPhotos(rep[1],rep[3])[0];
-      const caption=node('span','','woodland-species-caption');caption.append(node('strong',label),node('small',summaries[i]));
-      card.classList.add('morel-guide-card');const img=node('img');img.alt='';img.loading='lazy';img.onerror=()=>{img.onerror=null;if(photo)img.src=photo.path;else img.style.visibility='hidden';};img.src='assets/morel-guide-'+guideImages[i]+'.webp';card.replaceChildren(img,caption,node('span','›','lexicon-arrow'));
-      const tile=node('article','','woodland-species-tile');tile.append(card);page.append(tile);
-    });
-    detailView.replaceChildren(button('‹ '+t('ui.app.speciesGuide'),()=>lexiconBack('#arten'),'lexicon-back'),page);
-    detailView.hidden=false;if(page.dataset.openTopic!==undefined)page.querySelector('[data-guide-topic="'+page.dataset.openTopic+'"]').dispatchEvent(new Event('lexicon-open-topic'));detailView.scrollIntoView({block:'start'});return;
   }
   const choices=speciesForFilter(filter);
   const awaitingIndicatorGroup = filter === 'plants';
@@ -1323,7 +1294,7 @@ function renderSpecies(filter = lexiconFilter, selectedDetail) {
             for(const [label,value] of [['Erkennungsmerkmale',p[7]],['Lebensraum und Begleitbäume',p[6]],[['falseMorel','giantFalseMorel'].includes(id)?'Vorkommen und Wachstumsbedingungen':'Hinweise zur Suche',p[8]],['Verwechslungsmöglichkeiten',p[9]]]){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value));content.push(section);}
 
           }else{const section=node('section','','plant-profile-text');section.append(node('h3','Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
-          content.push(button(german?'Morcheln finden ›':'Finding morels ›',()=>lexiconNavigate('morelGuide'),'lexicon-back'));
+          content.push(button(german?'Morcheln finden ›':'Finding morels ›',()=>{location.hash='wissen';},'lexicon-back'));
         }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
       }
       if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
@@ -2180,7 +2151,18 @@ function renderKnowledge() {
     const title = t('knowledge.group.'+group);
     const section = $('wissen-'+group);
     const link = node('a');
-    link.append(node('strong',title),node('small',t('home.knowledge.'+group)));
+    const german=language==='de';
+    const label=group==='warmth'?(german?'Wärme und Sonne':'Warmth and sun'):title;
+    const subtitle=group==='warmth'?(german?'Sonneneinstrahlung, Hanglage und Windschutz':'Sun exposure, slope and shelter'):t('home.knowledge.'+group);
+    const images={warmth:'waerme',conditions:'boden',sites:'lebensraum',season:'saison',field:'suche'};
+    const reps={warmth:'blackMorel',conditions:'woodMercury',sites:'ash',season:'anemone',field:'yellowMorel'};
+    const img=node('img');img.alt='';img.loading='lazy';
+    const rep=species.find(row=>row[1]===reps[group]);const photo=rep&&lexiconPhotos(rep[1],rep[3])[0];
+    img.onerror=()=>{img.onerror=null;if(photo)img.src=photo.path;else img.style.visibility='hidden';};
+    img.src='assets/morel-guide-'+images[group]+'.webp';
+    const caption=node('span','','woodland-species-caption');caption.append(node('strong',label),node('small',subtitle));
+    link.classList.add('woodland-species-cover','morel-guide-card');
+    link.append(img,caption,node('span','›','lexicon-arrow'));
     link.id = section.id+'-tab';
     link.href = '#' + section.id;
     link.addEventListener('click',event=>{if(location.hash===link.hash){event.preventDefault();location.hash='wissen';}});
