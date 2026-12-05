@@ -1172,10 +1172,10 @@ function renderSpecies(filter = lexiconFilter) {
   const mainFilters = $('filters');
   const plantFilters = $('indicator-filters');
   if (!mainFilters.childElementCount) {
-    const categories = ['morels','lookalikes','plants','trees','companionFungi'];
+    const categories = ['morels','morelGuide','lookalikes','plants','trees','companionFungi'];
     for (const [container, choices] of [[mainFilters, categories], [plantFilters, indicatorGroups]]) {
       for (const choice of choices) {
-        const control = button(t('filter.' + choice), () => {
+        const control = button(choice==='morelGuide'?(document.documentElement.lang.split('-')[0]==='de'?'Morcheln finden':'Finding morels'):t('filter.' + choice), () => {
           if (choice !== 'companionFungi' && location.hash === '#arten-begleitpilze') {
             history.replaceState(history.state,'','#arten');
           }
@@ -1214,6 +1214,19 @@ function renderSpecies(filter = lexiconFilter) {
     const note = node('p',lang==='tr'?t('tr.ui.habitatIndicatorNote'):notes[lang] || notes.en,'habitat-indicator-note');
     plantFilters.append(note);
   }
+  if(filter==='morelGuide'){
+    const german=document.documentElement.lang.split('-')[0]==='de';
+    for(const el of listParts)el.hidden=true;
+    document.getElementById('habitat-group-back')?.remove();
+    const page=node('div','','woodland-species-detail plant-profile-detail');
+    const heading=node('div','','plant-profile-title');
+    heading.append(node('h1',german?'Morcheln finden':'Finding morels'));
+    page.append(heading,node('p',german?'Morcheln wachsen, wo sie wollen. Deshalb ist es schwer, sie zu lokalisieren. Aber wenn man einige Tricks und wichtige Standortmerkmale kennt, lässt sich die Suche gezielter gestalten.':'Morels can be difficult to locate. Knowing their habitat and seasonal conditions can help you search more effectively.'));
+    const sections=german?[["Wärme und Sonne","Morcheln erscheinen im Frühjahr, wenn sich der Boden erwärmt. Suche zu Saisonbeginn an sonnigen, windgeschützten Waldrändern, Lichtungen und süd- bis südwestexponierten Hängen. Bei zunehmender Trockenheit können halbschattige Standorte günstiger sein."],["Boden und Feuchtigkeit","Viele Morchelarten bevorzugen basenreiche, lockere und gut durchlüftete Böden. Ausreichende Feuchtigkeit ist wichtig; dauerhaft vernässte oder ausgetrocknete Böden sind häufig weniger günstig. Die Ansprüche unterscheiden sich je nach Art."],["Lebensräume und Begleitbäume","Speisemorcheln, Käppchenmorcheln und Verpeln sind häufig in lichten Laubwäldern, Auen und an Gehölzrändern zu suchen. Alte Obstwiesen sind besonders für Speisemorcheln interessant. Spitzmorcheln können an Nadel- und Mischwaldwegen, Lichtungen und Mulchbeeten vorkommen."],["Saison und Zeigerpflanzen","Beobachte den örtlichen Frühjahrsfortschritt. Die Apfelblüte kann regional mit der Hauptsaison zusammenfallen. Habitatzeiger helfen, geeignete Böden und Lebensräume zu erkennen."],["Gezielt suchen","Kontrolliere geeignete Standorte mehrmals im Saisonverlauf. Suche langsam, aus verschiedenen Blickwinkeln und auch zwischen lockerem Bewuchs. Notiere Funddatum, Wetter und Lebensraum im Fundbuch. Auch gute Standorte liefern nicht jedes Jahr Funde."]]:[['Warmth and shelter','Early in spring, sheltered sunny sites can warm quickly. In dry weather, partial shade may retain moisture.'],['Soil and moisture','Many morels prefer base-rich, well-drained soil with adequate moisture; requirements vary by species.'],['Habitats','Explore woodland edges, floodplain woods, orchards and suitable forest paths according to species.'],['Season','Observe local spring development and revisit promising habitats.'],['Search carefully','Record finds and habitat conditions. Suitable habitat does not guarantee a find.']];
+    for(const [label,body] of sections){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',body));page.append(section);}
+    detailView.replaceChildren(button('‹ '+t('ui.app.speciesGuide'),()=>renderSpecies('morels'),'lexicon-back'),page);
+    detailView.hidden=false;detailView.scrollIntoView({block:'start'});return;
+  }
   const choices=speciesForFilter(filter);
   const awaitingIndicatorGroup = filter === 'plants';
   $('lexicon-count').textContent=choices.length+' '+(t('ui.app.species'));
@@ -1232,6 +1245,7 @@ function renderSpecies(filter = lexiconFilter) {
     .map(([category,id,latin,originals]) => {
       const name = t('species.'+id+'.name');
       const plant = ['plants','trees','habitat'].includes(category);
+      const morelProfile=['yellowMorel','blackMorel','halfFree','thimbleCap','thimbleConica','veinedCup'].includes(id);
       const warningKey = 'lexicon.'+id+'.warning';
       const warning = t(warningKey);
       const photos = lexiconPhotos(id,originals);
@@ -1276,7 +1290,7 @@ function renderSpecies(filter = lexiconFilter) {
         content.push(facts);
         }
       } else {
-        content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
+        if(morelProfile){const section=node('section','','plant-profile-text');section.append(node('h3',document.documentElement.lang.split('-')[0]==='de'?'Merkmale und Lebensraum':'Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section,button(document.documentElement.lang.split('-')[0]==='de'?'Morcheln finden ›':'Finding morels ›',()=>renderSpecies('morelGuide'),'lexicon-back'));}else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
       }
       if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
       if (photos.length) content.push(lexiconGallery(photos,name));
@@ -1307,7 +1321,7 @@ function renderSpecies(filter = lexiconFilter) {
           galleryEl.classList.add('lexicon-slider');galleryEl.append(controls);show();
         }
         detail.hidden=false;
-        if(plant){
+        if(plant||morelProfile){
           detail.classList.add('plant-profile-detail');
           const duplicate=detail.querySelector(':scope > em');if(duplicate)duplicate.remove();
           const title=node('div','','plant-profile-title');title.append(node('h1',name),node('em',latin));
