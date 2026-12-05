@@ -1181,6 +1181,17 @@ function renderSpecies(filter = lexiconFilter) {
           }
           renderSpecies(choice);
         });
+        if (container === plantFilters) {
+          const representatives = {limeIndicators:'wildGarlic',wetIndicators:'celandine',seasonIndicators:'apple',blackIndicators:'coltsfoot',acidIndicators:'bilberry'};
+          const representative = species.find(row => row[1] === representatives[choice]);
+          const photo = representative && lexiconPhotos(representative[1],representative[3])[0];
+          const caption = node('span','','habitat-category-caption');
+          caption.append(node('strong',t('filter.'+choice)),node('small',speciesForFilter(choice).length+' '+t('ui.app.species')));
+          control.replaceChildren();
+          if (photo) control.append(previewImage(photo.path,t('species.'+representative[1]+'.name'), '130px',true,photo.preview));
+          else control.append(node('span','◇','habitat-category-placeholder'));
+          control.append(caption,node('span','›','lexicon-arrow'));
+        }
         control.dataset.speciesFilter = choice;
         container.append(control);
       }
