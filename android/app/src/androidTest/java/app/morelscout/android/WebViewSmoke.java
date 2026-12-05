@@ -5,7 +5,9 @@ import android.app.Instrumentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
@@ -44,8 +46,13 @@ public final class WebViewSmoke extends Instrumentation {
                     + "localStorage.getItem('__morelscout_android_smoke__') === 'ok'", 60);
             evaluate(web, "localStorage.removeItem('__morelscout_android_smoke__')");
             for (String section : new String[]{"radar", "fundbuch", "community", "profil", "arten", "wissen"}) {
-                evaluate(web, "location.hash = '" + section + "'");
+                tapRoute(web, section);
                 waitFor(web, visible(section), 15);
+            }
+            AtomicReference<Boolean> canGoBack = new AtomicReference<>();
+            runOnMainSync(() -> canGoBack.set(web.canGoBack()));
+            if (!Boolean.TRUE.equals(canGoBack.get())) {
+                throw new AssertionError("No native back history after six user-activated routes");
             }
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
             waitFor(web, visible("arten"), 15);
@@ -61,6 +68,33 @@ public final class WebViewSmoke extends Instrumentation {
             }
             finish(code, result);
         }
+    }
+
+    private void tapRoute(WebView web, String section) throws InterruptedException {
+        // Chromium can skip script-only history entries on a browser Back action.
+        evaluate(web, "(()=>{const a=document.createElement('a');a.id='__morelRouteProbe';"
+                + "a.href='#" + section + "';a.textContent='Navigate';"
+                + "a.style.cssText='position:fixed;inset:0;display:block;z-index:2147483647';"
+                + "document.body.appendChild(a)})()");
+        int[] point = new int[2];
+        runOnMainSync(() -> {
+            web.getLocationOnScreen(point);
+            point[0] += web.getWidth() / 2;
+            point[1] += web.getHeight() / 2;
+        });
+        long downTime = SystemClock.uptimeMillis();
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(),
+                    action, point[0], point[1], 0);
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            try {
+                sendPointerSync(event);
+            } finally {
+                event.recycle();
+            }
+        }
+        waitFor(web, "location.hash === '#" + section + "'", 10);
+        evaluate(web, "document.getElementById('__morelRouteProbe')?.remove()");
     }
 
     private static String visible(String section) {
