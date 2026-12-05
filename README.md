@@ -1,4 +1,4 @@
-# MorelScout 0.7.0 Beta
+# MorelScout 0.8.0 Beta
 
 Statische Progressive Web App für die Erkundung von Morchel-Lebensräumen und ein lokales Fundbuch. Sie benötigt keinen Build und keine Paketinstallation.
 

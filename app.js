@@ -265,7 +265,7 @@ function configureMap(key, map, click) {
   map.on('click', event => {
     const wrapped = event.latlng.wrap();
     if(key==='journal' && $('journal-map-dialog').open && journalOwner){
-      if(journal.hidden){resetForm();journal.hidden=false;}
+      if(journal.hidden){resetForm();openJournalTab();}
       click([wrapped.lat,wrapped.lng]);
       $('journal-map-dialog').close();
       requestAnimationFrame(()=>journal.scrollIntoView({block:'start'}));
@@ -869,7 +869,7 @@ function route() {
   document.body.classList.toggle('home-active',current === 'start');
   if (current === 'start') { $('home-location').textContent = searchLocation.label || ''; updateTerrain(); }
   if (activeMap === 'radar') updateTerrain();
-  if (activeMap === 'journal') renderEntries();
+  if (activeMap === 'journal') {restoreJournalTab();renderEntries();}
   else refreshSeason();
   if (activeMap && (activeMap !== 'journal' || journalOwner)) ensureMap(activeMap,activeMap === 'radar' ? selectRadarCursor : setJournalPoint);
   syncViewport();
@@ -1244,67 +1244,6 @@ function renderSpecies(filter, selectedDetail) {
       const warningKey = 'lexicon.'+id+'.warning';
       const warning = t(warningKey);
       const photos = lexiconPhotos(id,originals);
-      const content = [];
-      if (latin) content.push(node('em',latin));
-      if (plant) {
-        if (plant) {
-          const german = document.documentElement.lang.split('-')[0] === 'de';
-          const value = field => {const key='lexicon.'+id+'.'+field;const v=t(key);return v===key?'':v;};
-          const tags=node('div','','plant-ecology-tags');
-          for(const group of indicatorGroups.filter(group=>speciesForFilter(group).some(row=>row[1]===id))) tags.append(node('span',t('filter.'+group)));
-          const profiles={"maple":["","1","",""],"willow":["","","",""],"wildGarlic":["2","12","2","0"],"primrose":["","","",""],"orchid":["","","",""],"ash":["12","12","12","12"],"alder":["","23","","12"],"elm":["12","12","12","12"],"oak":["","","","12"],"poplar":["","12","","2"],"wildCherry":["12","1","12","12"],"birch":["","","01","2"],"celandine":["12","12","2","01"],"anemone":["012","1","12","01"],"horsetail":["","","",""],"ivy":["","1","12","01"],"lilyOfValley":["","01","01","01"],"autumnCrocus":["12","12","12","12"],"conifers":["","","",""],"arum":["12","1","2","01"],"sloe":["12","01","12","12"],"apple":["12","1","12","2"],"pear":["12","01","12","2"],"stoneFruit":["","","","2"],"dandelion":["","12","2","12"],"coltsfoot":["2","12","","2"],"butterbur":["12","23","2","12"],"foxglove":["","","","12"],"hepatica":["2","01","1","1"],"woodMercury":["2","","2","0"],"bilberry":["0","1","0","01"],"cowslip":["12","01","01","12"],"mezereon":["12","1","12","01"],"whiteHelleborine":["12","01","01","01"],"marshMarigold":["","23","12","12"],"touchMeNot":["","12","2","01"],"meadowsweet":["","23","12","12"],"heather":["0","01","0","2"],"wavyHairGrass":["0","01","0","12"],"sheepSorrel":["0","01","0","2"]};
-          const axes=language==='tr'?[['Toprak tepkimesi',['Asitli','Nötr','Bazca zengin']],['Toprak nemi',['Kuru','Hafif nemli','Nemli','Islak']],['Besin düzeyi',['Düşük','Orta','Yüksek']],['Işık',['Gölgeli','Yarı gölgeli','Güneşli']]]:german?[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]]:[['Soil reaction',['Acidic','Neutral','Base-rich']],['Soil moisture',['Dry','Fresh','Moist','Wet']],['Nutrients',['Low','Medium','High']],['Light',['Shade','Partial shade','Sun']]];
-          const profile=profiles[id]||['','','',''];
-          const facts=node('dl','','plant-profile-grid');
-          for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],...axes.slice(0,2).map(([label,labels],i)=>[label,labels.filter((_,j)=>profile[i].includes(String(j))).join(' / ')])]){
-            const cell=node('div');cell.append(node('dt',label),node('dd',v||(language==='tr'?t('tr.ui.speciesDependent'):german?'Artabhängig':'Species-dependent')));facts.append(cell);
-          }
-          const ecology=node('section','','plant-ecology-profile');
-          ecology.append(node('h3',language==='tr'?t('tr.ui.ecologicalHabitat'):german?'Ökologisches Standortprofil':'Ecological habitat profile'));
-          axes.forEach(([label,labels],i)=>{
-            const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));
-            const scale=node('div','','plant-qualitative-scale');
-            labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',profile[i].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});
-            if(profile[i])line.append(scale);else line.append(node('p',language==='tr'?t('tr.ui.speciesVariable'):german?'Artabhängig / variabel':'Species-dependent / variable'));
-            ecology.append(line);
-          });
-          ecology.append(node('p',language==='tr'?t('tr.ui.ecologicalCaveat'):german?'Qualitative Orientierung zu typischen Standortansprüchen; keine Messwerte oder Fundprognose.':'Qualitative guide to typical habitat preferences; not measurements or occurrence predictions.'));
-          content.push(tags,facts,ecology);
-          for(const [field,label] of [['recognition',language==='tr'?t('lexicon.recognize'):german?'Erkennungsmerkmale':'Identification'],['search',language==='tr'?t('lexicon.search'):german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
-            if(value(field)){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value(field)));content.push(section);}
-          }
-          const source=node('section','','plant-profile-source');source.append(node('h3',language==='tr'?t('tr.ui.ecologicalReference'):german?'Wissenschaftliche Grundlage':'Scientific reference'));
-          const link=node('a','FloraWeb (BfN)');link.href='https://www.floraweb.de/';link.target='_blank';link.rel='noopener noreferrer';source.append(link);content.push(source);
-        } else {
-        const facts = node('dl','','lexicon-facts');
-        for (const [field,label] of [['recognition','recognize'],['habitat','where'],['search','search'],['bloom','bloom']]) {
-          const key = 'lexicon.'+id+'.'+field;
-          const value = t(key);
-          if (value !== key) facts.append(node('dt',t('lexicon.'+label)),node('dd',value));
-        }
-        content.push(facts);
-        }
-      } else {
-        if(morelProfile){
-          const german=document.documentElement.lang.split('-')[0]==='de';
-          const p=({"stGeorgesMushroom":["April–Juni, regional abweichend","Wiesen, Hecken, grasige Waldränder","12","1","","12","Wiesen, Weiden, Parks, Hecken und grasige Waldränder, häufig auf basenreichen Böden. Nicht an bestimmte Begleitbäume gebunden.","Weißlicher bis cremefarbener, fleischiger Hut, dicht stehende helle Lamellen und kräftiger Stiel. Das Fleisch riecht häufig nach Mehl oder frischer Gurke.","Maipilze erscheinen häufig gegen Ende der Morchelsaison. Die Wachstumszeiten können sich überschneiden. Geeignete Standorte auch nach Morcheln absuchen und für das nächste Frühjahr vormerken. Ein Maipilzfund allein ist kein verlässlicher Morchelzeiger.","Verwechslungsgefahr insbesondere mit dem giftigen Ziegelroten Risspilz und anderen hellen Lamellenpilzen. Geruch, Farbe und Fotos allein reichen nicht zur sicheren Bestimmung."],"yellowMorel":["März–Mai","Laubwald, Auen, Obstwiesen","12","1","12","12","Lichte Laub- und Auwälder, alte Streuobstwiesen und Heckenränder, häufig bei Eschen, Ulmen, Eichen und Obstbäumen.","Der rundliche bis eiförmige Hut besitzt unregelmäßige, durch Rippen begrenzte Waben. Hut und Stiel bilden einen innen hohlen Fruchtkörper; der Hutrand ist mit dem Stiel verwachsen.","Suche auf frischen, häufig basen- und nährstoffreichen, gut durchlüfteten Böden. Zu Saisonbeginn sind sonnige, windgeschützte Stellen und süd- bis südwestexponierte Hänge interessant. Bei Trockenheit lohnt sich auch der Halbschatten. Die Apfelblüte kann regional die Hauptsaison anzeigen.","Giftige Frühjahrslorcheln besitzen meist hirnartig gewundene statt regelmäßig begrenzter Waben und einen gekammerten Innenraum. Verpeln tragen ihren Hut nur an der Stielspitze. Kein Einzelmerkmal erlaubt eine sichere Verzehrfreigabe."],"blackMorel":["März–Mai, regional früher","Nadel- und Mischwald, Mulchbeete","","1","","12","Nadel- und Mischwälder, Waldwege, Böschungen, Lichtungen und Mulchbeete, unter anderem bei Fichten, Tannen, Kiefern und regional Birken.","Der meist kegelige Hut besitzt ausgeprägte Längsrippen und quer verbundene Waben. Die Rippen können mit zunehmendem Alter nachdunkeln. Hut und Stiel sind innen hohl.","Suche auf frischen, gut durchlüfteten Böden an lichten Waldwegen und Übergängen zu Waldwiesen. Früh im Frühjahr sind sonnige, windgeschützte Böschungen interessant; bei Trockenheit auch halbschattige Stellen. Die Kalkansprüche unterscheiden sich zwischen den Arten.","Giftige Lorcheln können ähnlich gefärbt sein, besitzen jedoch meist gewundene statt wabenartig gegliederter Hüte. Eine sichere Bestimmung erfordert mehrere Merkmale."],"halfFree":["März–Mai","Laubwald, Auen, Gebüsche","12","12","12","12","Frische, nährstoffreiche Laub- und Auwälder, Gebüsche und lichte Gehölzränder.","Der wabenartige Hut ist etwa auf halber Höhe mit dem Stiel verwachsen; der untere Hutrand hängt frei. Der Fruchtkörper ist innen hohl.","Suche im Frühjahr auf gut durchlüfteten, häufig basenreichen Böden an geschützten, wärmebegünstigten Auenrändern. Bei Trockenheit sind halbschattige Stellen interessant.","Bei Verpeln ist der Hut nur an der Stielspitze befestigt. Auch giftige Frühjahrspilze müssen ausgeschlossen werden; Einzelmerkmale reichen nicht aus."],"thimbleCap":["März–Mai, regional früher","Auen, Gebüsche, Laubwald","12","12","","12","Lichte Auwälder, Gebüsche und Gehölzränder, unter anderem bei Pappeln und Weiden.","Der längliche, stark runzelige Hut ist nur an der Stielspitze befestigt. Junge Stiele können watteartig gefüllt sein.","Suche früh im Frühjahr auf frischen, häufig basenreichen Böden an sonnigen, windgeschützten Stellen. Bei Trockenheit lohnt sich der Halbschatten.","Käppchenmorcheln besitzen einen etwa auf halber Höhe angewachsenen Wabenhut. Auch Lorcheln müssen ausgeschlossen werden. Keine Verzehrfreigabe anhand des Profils."],"thimbleConica":["April–Mai, regional abweichend","Hecken, lichte Laubwälder","12","1","","12","Lichte Laubwälder, Gebüsche, Hecken und Auenränder.","Der glatte bis leicht runzelige, glockenförmige Hut ist nur an der Stielspitze befestigt.","Suche im Frühjahr auf frischen, häufig basenreichen Böden an sonnigen bis halbschattigen, windgeschützten Gehölzsäumen.","Die Böhmische Verpel besitzt einen deutlich stärker runzeligen Hut; die Käppchenmorchel einen Wabenhut mit teilweise angewachsenem Hutrand. Keine Verzehrfreigabe anhand des Profils."],"veinedCup":["März–Mai","Laubwald, Auen","12","12","12","01","Frische bis feuchte, nährstoffreiche Laub- und Auwälder sowie Gebüschränder.","Schalenförmiger Schlauchpilz mit häufig geaderter Innenfläche und chlorartigem Geruch. Er gehört nicht zur Gattung Morchella.","Suche im Frühjahr an geschützten, lichten bis halbschattigen Stellen mit gut durchlüftetem Boden. Gemeinsame Lebensräume mit Speise- und Käppchenmorcheln können einen Suchhinweis liefern.","Andere Becherlinge können ähnlich aussehen. Geruch und Form allein reichen nicht zur sicheren Bestimmung."],"falseMorel":["März–Mai","Nadel- und Mischwald, sandige Böden","01","01","","12","Vor allem Kiefernwälder, lichte Waldwege, sandige Böschungen und gestörte Böden.","Unregelmäßig hirnartig gewundener, brauner Hut ohne echte Waben; Innenraum häufig gekammert.","Kann im Frühjahr in ähnlichen Suchgebieten wie Spitzmorcheln auftreten, besonders in Kiefernbeständen. Das gemeinsame Habitat ist kein sicherer Morchelzeiger.","Lebensgefährlich giftig. Enthält Gyromitrin; auch nach Zubereitung besteht Vergiftungsgefahr. Nicht verzehren. Echte Morcheln besitzen typischerweise abgegrenzte Waben."],"giantFalseMorel":["März–Mai","Laub- und Mischwald, Totholzumgebung","","12","","01","Laub- und Mischwälder, häufig in der Nähe von Totholz und Laubgehölzen.","Breiter, hellbrauner bis ockerfarbener, unregelmäßig gelappter und gewundener Hut; kräftiger heller Stiel.","Frische Waldstandorte im Frühjahr können sich mit Morchelhabitaten überschneiden. Die Art ist kein zuverlässiger Morchelzeiger.","Nicht verzehren. Giftigkeit und Verwechslungsrisiken innerhalb der Lorchelgruppe sind erheblich. Eine sichere Bestimmung ist anhand einzelner Merkmale nicht möglich."]})[id];
-          if(german){
-            const facts=node('dl','','plant-profile-grid');
-            for(const [label,value] of [['Fruktifikationszeit',p[0]],['Lebensraum',p[1]]]){const cell=node('div');cell.append(node('dt',label),node('dd',value));facts.append(cell);}
-            content.push(facts);
-            const ecology=node('section','','plant-ecology-profile');ecology.append(node('h3','Ökologisches Standortprofil'));
-            const axes=[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]];
-            axes.forEach(([label,labels],i)=>{const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));const scale=node('div','','plant-qualitative-scale');labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',p[i+2].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});line.append(p[i+2]?scale:node('p','Artabhängig / variabel'));ecology.append(line);});
-            ecology.append(node('p','Qualitative Orientierung; keine Messwerte oder Fundprognose.'));content.push(ecology);
-            for(const [label,value] of [['Erkennungsmerkmale',p[7]],['Lebensraum und Begleitbäume',p[6]],[['falseMorel','giantFalseMorel'].includes(id)?'Vorkommen und Wachstumsbedingungen':'Hinweise zur Suche',p[8]],['Verwechslungsmöglichkeiten',p[9]]]){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value));content.push(section);}
-
-          }else{const section=node('section','','plant-profile-text');section.append(node('h3',language==='tr'?t('tr.ui.identificationHabitat'):'Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
-          content.push(button(language==='tr'?t('tr.ui.findingMorels'):german?'Morcheln finden ›':'Finding morels ›',()=>{location.hash='wissen';},'lexicon-back'));
-        }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
-      }
-      if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
-      if (photos.length) content.push(lexiconGallery(photos,name));
-      content.push(lexiconCredits(id,latin,photos));
       const tile = node('article','','woodland-species-tile');
       const toggle = node('button','','woodland-species-cover');
       toggle.type = 'button';
@@ -1315,11 +1254,71 @@ function renderSpecies(filter, selectedDetail) {
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
       if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
       toggle.append(caption,node('span','›','lexicon-arrow'));
-      const detail = node('div','','woodland-species-detail');
-      detail.hidden = true;
-      detail.append(...content);
       const openDetail = () => {
         
+        const content = [];
+        if (latin) content.push(node('em',latin));
+        if (plant) {
+          if (plant) {
+            const german = document.documentElement.lang.split('-')[0] === 'de';
+            const value = field => {const key='lexicon.'+id+'.'+field;const v=t(key);return v===key?'':v;};
+            const tags=node('div','','plant-ecology-tags');
+            for(const group of indicatorGroups.filter(group=>speciesForFilter(group).some(row=>row[1]===id))) tags.append(node('span',t('filter.'+group)));
+            const profiles={"maple":["","1","",""],"willow":["","","",""],"wildGarlic":["2","12","2","0"],"primrose":["","","",""],"orchid":["","","",""],"ash":["12","12","12","12"],"alder":["","23","","12"],"elm":["12","12","12","12"],"oak":["","","","12"],"poplar":["","12","","2"],"wildCherry":["12","1","12","12"],"birch":["","","01","2"],"celandine":["12","12","2","01"],"anemone":["012","1","12","01"],"horsetail":["","","",""],"ivy":["","1","12","01"],"lilyOfValley":["","01","01","01"],"autumnCrocus":["12","12","12","12"],"conifers":["","","",""],"arum":["12","1","2","01"],"sloe":["12","01","12","12"],"apple":["12","1","12","2"],"pear":["12","01","12","2"],"stoneFruit":["","","","2"],"dandelion":["","12","2","12"],"coltsfoot":["2","12","","2"],"butterbur":["12","23","2","12"],"foxglove":["","","","12"],"hepatica":["2","01","1","1"],"woodMercury":["2","","2","0"],"bilberry":["0","1","0","01"],"cowslip":["12","01","01","12"],"mezereon":["12","1","12","01"],"whiteHelleborine":["12","01","01","01"],"marshMarigold":["","23","12","12"],"touchMeNot":["","12","2","01"],"meadowsweet":["","23","12","12"],"heather":["0","01","0","2"],"wavyHairGrass":["0","01","0","12"],"sheepSorrel":["0","01","0","2"]};
+            const axes=language==='tr'?[['Toprak tepkimesi',['Asitli','Nötr','Bazca zengin']],['Toprak nemi',['Kuru','Hafif nemli','Nemli','Islak']],['Besin düzeyi',['Düşük','Orta','Yüksek']],['Işık',['Gölgeli','Yarı gölgeli','Güneşli']]]:german?[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]]:[['Soil reaction',['Acidic','Neutral','Base-rich']],['Soil moisture',['Dry','Fresh','Moist','Wet']],['Nutrients',['Low','Medium','High']],['Light',['Shade','Partial shade','Sun']]];
+            const profile=profiles[id]||['','','',''];
+            const facts=node('dl','','plant-profile-grid');
+            for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],...axes.slice(0,2).map(([label,labels],i)=>[label,labels.filter((_,j)=>profile[i].includes(String(j))).join(' / ')])]){
+              const cell=node('div');cell.append(node('dt',label),node('dd',v||(language==='tr'?t('tr.ui.speciesDependent'):german?'Artabhängig':'Species-dependent')));facts.append(cell);
+            }
+            const ecology=node('section','','plant-ecology-profile');
+            ecology.append(node('h3',language==='tr'?t('tr.ui.ecologicalHabitat'):german?'Ökologisches Standortprofil':'Ecological habitat profile'));
+            axes.forEach(([label,labels],i)=>{
+              const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));
+              const scale=node('div','','plant-qualitative-scale');
+              labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',profile[i].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});
+              if(profile[i])line.append(scale);else line.append(node('p',language==='tr'?t('tr.ui.speciesVariable'):german?'Artabhängig / variabel':'Species-dependent / variable'));
+              ecology.append(line);
+            });
+            ecology.append(node('p',language==='tr'?t('tr.ui.ecologicalCaveat'):german?'Qualitative Orientierung zu typischen Standortansprüchen; keine Messwerte oder Fundprognose.':'Qualitative guide to typical habitat preferences; not measurements or occurrence predictions.'));
+            content.push(tags,facts,ecology);
+            for(const [field,label] of [['recognition',language==='tr'?t('lexicon.recognize'):german?'Erkennungsmerkmale':'Identification'],['search',language==='tr'?t('lexicon.search'):german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
+              if(value(field)){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value(field)));content.push(section);}
+            }
+            const source=node('section','','plant-profile-source');source.append(node('h3',language==='tr'?t('tr.ui.ecologicalReference'):german?'Wissenschaftliche Grundlage':'Scientific reference'));
+            const link=node('a','FloraWeb (BfN)');link.href='https://www.floraweb.de/';link.target='_blank';link.rel='noopener noreferrer';source.append(link);content.push(source);
+          } else {
+          const facts = node('dl','','lexicon-facts');
+          for (const [field,label] of [['recognition','recognize'],['habitat','where'],['search','search'],['bloom','bloom']]) {
+            const key = 'lexicon.'+id+'.'+field;
+            const value = t(key);
+            if (value !== key) facts.append(node('dt',t('lexicon.'+label)),node('dd',value));
+          }
+          content.push(facts);
+          }
+        } else {
+          if(morelProfile){
+            const german=document.documentElement.lang.split('-')[0]==='de';
+            const p=({"stGeorgesMushroom":["April–Juni, regional abweichend","Wiesen, Hecken, grasige Waldränder","12","1","","12","Wiesen, Weiden, Parks, Hecken und grasige Waldränder, häufig auf basenreichen Böden. Nicht an bestimmte Begleitbäume gebunden.","Weißlicher bis cremefarbener, fleischiger Hut, dicht stehende helle Lamellen und kräftiger Stiel. Das Fleisch riecht häufig nach Mehl oder frischer Gurke.","Maipilze erscheinen häufig gegen Ende der Morchelsaison. Die Wachstumszeiten können sich überschneiden. Geeignete Standorte auch nach Morcheln absuchen und für das nächste Frühjahr vormerken. Ein Maipilzfund allein ist kein verlässlicher Morchelzeiger.","Verwechslungsgefahr insbesondere mit dem giftigen Ziegelroten Risspilz und anderen hellen Lamellenpilzen. Geruch, Farbe und Fotos allein reichen nicht zur sicheren Bestimmung."],"yellowMorel":["März–Mai","Laubwald, Auen, Obstwiesen","12","1","12","12","Lichte Laub- und Auwälder, alte Streuobstwiesen und Heckenränder, häufig bei Eschen, Ulmen, Eichen und Obstbäumen.","Der rundliche bis eiförmige Hut besitzt unregelmäßige, durch Rippen begrenzte Waben. Hut und Stiel bilden einen innen hohlen Fruchtkörper; der Hutrand ist mit dem Stiel verwachsen.","Suche auf frischen, häufig basen- und nährstoffreichen, gut durchlüfteten Böden. Zu Saisonbeginn sind sonnige, windgeschützte Stellen und süd- bis südwestexponierte Hänge interessant. Bei Trockenheit lohnt sich auch der Halbschatten. Die Apfelblüte kann regional die Hauptsaison anzeigen.","Giftige Frühjahrslorcheln besitzen meist hirnartig gewundene statt regelmäßig begrenzter Waben und einen gekammerten Innenraum. Verpeln tragen ihren Hut nur an der Stielspitze. Kein Einzelmerkmal erlaubt eine sichere Verzehrfreigabe."],"blackMorel":["März–Mai, regional früher","Nadel- und Mischwald, Mulchbeete","","1","","12","Nadel- und Mischwälder, Waldwege, Böschungen, Lichtungen und Mulchbeete, unter anderem bei Fichten, Tannen, Kiefern und regional Birken.","Der meist kegelige Hut besitzt ausgeprägte Längsrippen und quer verbundene Waben. Die Rippen können mit zunehmendem Alter nachdunkeln. Hut und Stiel sind innen hohl.","Suche auf frischen, gut durchlüfteten Böden an lichten Waldwegen und Übergängen zu Waldwiesen. Früh im Frühjahr sind sonnige, windgeschützte Böschungen interessant; bei Trockenheit auch halbschattige Stellen. Die Kalkansprüche unterscheiden sich zwischen den Arten.","Giftige Lorcheln können ähnlich gefärbt sein, besitzen jedoch meist gewundene statt wabenartig gegliederter Hüte. Eine sichere Bestimmung erfordert mehrere Merkmale."],"halfFree":["März–Mai","Laubwald, Auen, Gebüsche","12","12","12","12","Frische, nährstoffreiche Laub- und Auwälder, Gebüsche und lichte Gehölzränder.","Der wabenartige Hut ist etwa auf halber Höhe mit dem Stiel verwachsen; der untere Hutrand hängt frei. Der Fruchtkörper ist innen hohl.","Suche im Frühjahr auf gut durchlüfteten, häufig basenreichen Böden an geschützten, wärmebegünstigten Auenrändern. Bei Trockenheit sind halbschattige Stellen interessant.","Bei Verpeln ist der Hut nur an der Stielspitze befestigt. Auch giftige Frühjahrspilze müssen ausgeschlossen werden; Einzelmerkmale reichen nicht aus."],"thimbleCap":["März–Mai, regional früher","Auen, Gebüsche, Laubwald","12","12","","12","Lichte Auwälder, Gebüsche und Gehölzränder, unter anderem bei Pappeln und Weiden.","Der längliche, stark runzelige Hut ist nur an der Stielspitze befestigt. Junge Stiele können watteartig gefüllt sein.","Suche früh im Frühjahr auf frischen, häufig basenreichen Böden an sonnigen, windgeschützten Stellen. Bei Trockenheit lohnt sich der Halbschatten.","Käppchenmorcheln besitzen einen etwa auf halber Höhe angewachsenen Wabenhut. Auch Lorcheln müssen ausgeschlossen werden. Keine Verzehrfreigabe anhand des Profils."],"thimbleConica":["April–Mai, regional abweichend","Hecken, lichte Laubwälder","12","1","","12","Lichte Laubwälder, Gebüsche, Hecken und Auenränder.","Der glatte bis leicht runzelige, glockenförmige Hut ist nur an der Stielspitze befestigt.","Suche im Frühjahr auf frischen, häufig basenreichen Böden an sonnigen bis halbschattigen, windgeschützten Gehölzsäumen.","Die Böhmische Verpel besitzt einen deutlich stärker runzeligen Hut; die Käppchenmorchel einen Wabenhut mit teilweise angewachsenem Hutrand. Keine Verzehrfreigabe anhand des Profils."],"veinedCup":["März–Mai","Laubwald, Auen","12","12","12","01","Frische bis feuchte, nährstoffreiche Laub- und Auwälder sowie Gebüschränder.","Schalenförmiger Schlauchpilz mit häufig geaderter Innenfläche und chlorartigem Geruch. Er gehört nicht zur Gattung Morchella.","Suche im Frühjahr an geschützten, lichten bis halbschattigen Stellen mit gut durchlüftetem Boden. Gemeinsame Lebensräume mit Speise- und Käppchenmorcheln können einen Suchhinweis liefern.","Andere Becherlinge können ähnlich aussehen. Geruch und Form allein reichen nicht zur sicheren Bestimmung."],"falseMorel":["März–Mai","Nadel- und Mischwald, sandige Böden","01","01","","12","Vor allem Kiefernwälder, lichte Waldwege, sandige Böschungen und gestörte Böden.","Unregelmäßig hirnartig gewundener, brauner Hut ohne echte Waben; Innenraum häufig gekammert.","Kann im Frühjahr in ähnlichen Suchgebieten wie Spitzmorcheln auftreten, besonders in Kiefernbeständen. Das gemeinsame Habitat ist kein sicherer Morchelzeiger.","Lebensgefährlich giftig. Enthält Gyromitrin; auch nach Zubereitung besteht Vergiftungsgefahr. Nicht verzehren. Echte Morcheln besitzen typischerweise abgegrenzte Waben."],"giantFalseMorel":["März–Mai","Laub- und Mischwald, Totholzumgebung","","12","","01","Laub- und Mischwälder, häufig in der Nähe von Totholz und Laubgehölzen.","Breiter, hellbrauner bis ockerfarbener, unregelmäßig gelappter und gewundener Hut; kräftiger heller Stiel.","Frische Waldstandorte im Frühjahr können sich mit Morchelhabitaten überschneiden. Die Art ist kein zuverlässiger Morchelzeiger.","Nicht verzehren. Giftigkeit und Verwechslungsrisiken innerhalb der Lorchelgruppe sind erheblich. Eine sichere Bestimmung ist anhand einzelner Merkmale nicht möglich."]})[id];
+            if(german){
+              const facts=node('dl','','plant-profile-grid');
+              for(const [label,value] of [['Fruktifikationszeit',p[0]],['Lebensraum',p[1]]]){const cell=node('div');cell.append(node('dt',label),node('dd',value));facts.append(cell);}
+              content.push(facts);
+              const ecology=node('section','','plant-ecology-profile');ecology.append(node('h3','Ökologisches Standortprofil'));
+              const axes=[['Bodenreaktion',['Sauer','Neutral','Basenreich']],['Bodenfeuchte',['Trocken','Frisch','Feucht','Nass']],['Nährstoffversorgung',['Arm','Mittel','Reich']],['Lichtverhältnisse',['Schattig','Halbschattig','Sonnig']]];
+              axes.forEach(([label,labels],i)=>{const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));const scale=node('div','','plant-qualitative-scale');labels.forEach((name,j)=>{const cell=node('div');cell.append(node('span','',p[i+2].includes(String(j))?'filled':''),node('small',name));scale.append(cell);});line.append(p[i+2]?scale:node('p','Artabhängig / variabel'));ecology.append(line);});
+              ecology.append(node('p','Qualitative Orientierung; keine Messwerte oder Fundprognose.'));content.push(ecology);
+              for(const [label,value] of [['Erkennungsmerkmale',p[7]],['Lebensraum und Begleitbäume',p[6]],[['falseMorel','giantFalseMorel'].includes(id)?'Vorkommen und Wachstumsbedingungen':'Hinweise zur Suche',p[8]],['Verwechslungsmöglichkeiten',p[9]]]){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value));content.push(section);}
+
+            }else{const section=node('section','','plant-profile-text');section.append(node('h3',language==='tr'?t('tr.ui.identificationHabitat'):'Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
+            content.push(button(language==='tr'?t('tr.ui.findingMorels'):german?'Morcheln finden ›':'Finding morels ›',()=>{location.hash='wissen';},'lexicon-back'));
+          }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
+        }
+        if (warning !== warningKey) content.push(node('p',warning,'species-toxicity'));
+        if (photos.length) content.push(lexiconGallery(photos,name));
+        content.push(lexiconCredits(id,latin,photos));
+        const detail = node('div','','woodland-species-detail');
+        detail.append(...content);
         const heading=node('header','','lexicon-detail-heading');heading.append(node('h1',name),node('em',latin));
         const galleryEl=detail.querySelector('.lexicon-gallery');
         if(galleryEl){
@@ -1348,7 +1347,7 @@ function renderSpecies(filter, selectedDetail) {
       toggle.onclick=()=>lexiconNavigate(filter,id);
       if(selectedDetail===id)showSelectedDetail=openDetail;
       if (id === 'yellowMorel' || id === 'veinedCup') tile.classList.add('woodland-wide');
-      tile.append(toggle,detail);
+      tile.append(toggle);
       return tile;
     }));
   showSelectedDetail?.();
@@ -1393,7 +1392,7 @@ function renderJournalSeason(finds){
   const content=node('div');const draw=()=>{const rows=finds.filter(e=>e.date.startsWith(select.value+'-'));const months=Array(12).fill(0),sites=new Map();for(const e of rows){const m=Number(e.date.slice(5,7))-1;if(m>=0&&m<12)months[m]++;const key=e.lat+','+e.lon;sites.set(key,(sites.get(key)||0)+1);}
   const metrics=node('div','','journal-season-metrics');for(const [v,l] of [[rows.length,t('ui.app.finds')],[new Set(rows.map(e=>speciesForName(e.kind)??e.kind.trim().toLowerCase()).filter(Boolean)).size,t('ui.app.species2')],[sites.size,t('ui.app.locations')]]){const tile=node('div');tile.append(node('strong',String(v)),node('small',l));metrics.append(tile);}
   const chart=node('div','','journal-month-chart');const max=Math.max(1,...months);months.forEach((v,i)=>{const label=new Intl.DateTimeFormat(locale,{month:'short'}).format(new Date(2026,i,1));const col=node('div');const bar=node('span','','journal-month-bar');bar.style.height=Math.max(2,v/max*100)+'px';if(v===max&&v>0)bar.classList.add('peak');col.title=label+': '+v;col.setAttribute('aria-label',col.title);col.append(node('small',String(v)),bar,node('small',label.slice(0,1)));chart.append(col);});
-  const first=rows.filter(e=>['yellow','black','half'].includes(speciesForName(e.kind))||/morchel/i.test(e.kind)&&!/lorchel|becherling/i.test(e.kind)).sort((a,b)=>a.date.localeCompare(b.date))[0];const best=Math.max(...months);const bestMonths=months.map((v,i)=>v===best&&v>0?new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1)):null).filter(Boolean);
+  const first=rows.filter(e=>['yellow','black','halfFree'].includes(speciesForName(e.kind))||/morchel/i.test(e.kind)&&!/lorchel|becherling/i.test(e.kind)).sort((a,b)=>a.date.localeCompare(b.date))[0];const best=Math.max(...months);const bestMonths=months.map((v,i)=>v===best&&v>0?new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2026,i,1)):null).filter(Boolean);
   const highlights=node('div','','journal-season-highlights');for(const [label,value] of [[t('ui.app.bestMonth'),best?bestMonths.join(', ')+' · '+best:'–'],[t('ui.app.firstMorelFind'),first?displayDate(first.date):'–'],[t('ui.app.bestLocation'),sites.size?Math.max(...sites.values())+' '+t('ui.app.recordedFinds'):'–']]){const line=node('div');const glyph=node('span','','journal-highlight-icon');glyph.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+['<path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v5m-5 2h10"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>','<path d="M20 9c0 6-8 12-8 12S4 15 4 9a8 8 0 1 1 16 0Z"/><circle cx="12" cy="9" r="3"/>'][highlights.children.length]+'</svg>';const copy=node('div');copy.append(node('strong',label),node('small',value));line.append(glyph,copy);highlights.append(line);}content.replaceChildren(metrics,node('h3',t('ui.app.findsByMonth')),chart,node('h3',t('ui.app.personalHighlights')),highlights);};select.onchange=draw;host.replaceChildren(select,content);draw();
 }
 function drawJournalSeasonBars(finds, reset=false) {
@@ -1621,8 +1620,9 @@ function commitEntries(next, message) {
   }
 }
 
-function startEditing(entry) {
-  journal.hidden=false;
+function startEditing(entry, recordHistory = true) {
+  if(recordHistory)openJournalTab(entry.id);
+  else journal.hidden=false;
   editing = entry.id;
   journalDirty = false;
   journal.reset();
@@ -1674,9 +1674,31 @@ $('cancel-edit').onclick = ()=>{resetForm();closeJournalTab();};
 const journalTabs=node('div','','journal-view-tabs'), archiveTab=node('button',language==='tr'?t('tr.ui.myFinds'):language==='fr'?'Mes trouvailles':language==='en'?'My finds':'Meine Funde'), newTab=$('journal-new-entry');
 archiveTab.type='button';newTab.textContent=language==='tr'?t('tr.ui.newFind'):language==='fr'?'Nouvelle trouvaille':language==='en'?'Record find':'Fund erfassen';journalTabs.append(archiveTab,newTab);journal.before(journalTabs);
 const updateJournalTabs=()=>{archiveTab.setAttribute('aria-pressed',String(journal.hidden));newTab.setAttribute('aria-pressed',String(!journal.hidden));};
-function closeJournalTab(){journal.hidden=true;if(location.hash==='#fundbuch'&&history.state?.journalForm===true)history.back();}
-archiveTab.onclick=closeJournalTab;newTab.onclick=()=>{if(journal.hidden&&location.hash==='#fundbuch'){history.pushState({...history.state,journalForm:true},'',location.href);}journal.hidden=false;};
-window.addEventListener('popstate',()=>{if(location.hash==='#fundbuch'){journal.hidden=history.state?.journalForm!==true;}});
+function openJournalTab(entryId = null) {
+  if (location.hash === '#fundbuch' && !history.state?.journalForm) {
+    history.pushState({journalForm:true,entryId},'',location.href);
+  }
+  journal.hidden = false;
+}
+function closeJournalTab() {
+  journal.hidden = true;
+  if (location.hash === '#fundbuch' && history.state?.journalForm) history.back();
+}
+function restoreJournalTab() {
+  if (location.hash !== '#fundbuch' || !journalOwner) return;
+  const state = history.state;
+  if (!state?.journalForm) { journal.hidden = true; return; }
+  const entry = entries.find(item => item.id === state.entryId);
+  if (state.entryId && !entry) { journal.hidden = true; return; }
+  if (entry && editing !== entry.id) startEditing(entry,false);
+  else {
+    if (!entry && editing) resetForm();
+    journal.hidden = false;
+  }
+}
+archiveTab.onclick=closeJournalTab;
+newTab.onclick=()=>{if(journal.hidden){resetForm();openJournalTab();}};
+window.addEventListener('popstate',restoreJournalTab);
 new MutationObserver(updateJournalTabs).observe(journal,{attributes:true,attributeFilter:['hidden']});updateJournalTabs();
 const filterToggle=node('button',language==='tr'?t('tr.ui.filters'):language==='fr'?'Filtres':language==='en'?'Filters':'Filter','journal-filter-toggle');filterToggle.type='button';const filterHost=document.querySelector('.journal-filters');filterHost.hidden=true;filterToggle.setAttribute('aria-expanded','false');filterToggle.onclick=()=>{filterHost.hidden=!filterHost.hidden;filterToggle.setAttribute('aria-expanded',String(!filterHost.hidden));};filterHost.before(filterToggle);
 const mapOpen=$('journal-preview-open');document.querySelector('.journal-new-hero').append(mapOpen);mapOpen.replaceChildren();const mapSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');mapSvg.setAttribute('viewBox','0 0 24 24');mapSvg.setAttribute('width','24');mapSvg.setAttribute('height','24');mapSvg.setAttribute('fill','none');mapSvg.setAttribute('stroke','currentColor');mapSvg.setAttribute('stroke-width','1.7');const mapPath=document.createElementNS(mapSvg.namespaceURI,'path');mapPath.setAttribute('d','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15');mapSvg.append(mapPath);mapOpen.append(mapSvg);const mapLabel=node('span');mapLabel.id='journal-preview-label';mapLabel.hidden=true;mapOpen.append(mapLabel);
@@ -1733,7 +1755,7 @@ journal.onsubmit = async event => {
     if(entry.date>clock())throw Error(language==='fr'?'Date future invalide':t('ui.app.futureFindDateIsInvalid'));
     entry.environment=previous?.date===entry.date&&previous.lat===entry.lat&&previous.lon===entry.lon?previous.environment:null;
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
-    if(revision!==journalRevision||entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
+    if(journal.hidden||revision!==journalRevision||entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
     const wantsPublic=!unsuccessful&&data.get('publishChoice')==='public';
     if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(t('ui.app.publicReportingIsCurrentlyUnavailableSavePrivately'));if(!speciesForName(entry.kind))throw Error(t('ui.app.thisSpeciesCannotYetBePublished'));}
@@ -1970,12 +1992,6 @@ function initObservationForm() {
   for(const [code,variant] of Object.entries(communitySpecies)) if(code!=='habitat') fields.kind.add(new Option(t(variant.label),code));
   fields.kind.add(new Option(t('kind.other'),'other'));
   const chipStyle='border:1px solid #71815d;border-radius:20px;padding:8px 12px;font-size:.85rem';
-  function chipsFor(select){
-    const row=node('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin:8px 0';
-    const refresh=()=>{for(const b of row.children){const active=[...select.selectedOptions].some(o=>o.value===b.dataset.value);b.setAttribute('aria-pressed',String(active));b.style.background=active?'#e5c373':'#203d2e';b.style.color=active?'#11291f':'#e5c373';}};
-    for(const option of select.options){if(!option.value)continue;const b=node('button',option.textContent);b.type='button';b.dataset.value=option.value;b.style.cssText=chipStyle;b.onclick=()=>{if(multi)option.selected=!option.selected;else select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));};row.append(b);}
-    select.hidden=true;select.style.display='none';select.after(row);select.addEventListener('change',refresh);journal.addEventListener('reset',()=>queueMicrotask(refresh));journal.addEventListener('morel-habitat-refresh',()=>queueMicrotask(refresh));refresh();
-  }
   // Native select boxes keep single-choice fields compact.
   fields.kind.insertBefore(new Option(t('ui.app.selectSpecies'),''),fields.kind.firstChild);fields.kind.required=true;fields.kind.value='';
   const vegetation=fields.plants, tree=fields.trees;

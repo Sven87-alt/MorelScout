@@ -59,19 +59,19 @@ test('location keeps a selected search point distinct from the viewport and GPS 
   assert.equal(normalizeLocation({point:[91,0]}).source,'manual');
 });
 
-test('the 0.7.0 beta uses consistent version labels and a distinct offline cache', () => {
-  const name = 'MorelScout 0.7.0 Beta';
+test('the 0.8.0 beta uses consistent version labels and a distinct offline cache', () => {
+  const name = 'MorelScout 0.8.0 Beta';
   const file = path => readFileSync(new URL('../'+path,import.meta.url), 'utf8');
   assert.ok(file('index.html').includes('<title>'+name+'</title>'));
-  assert.ok(file('index.html').includes('<small>0.7.0 Beta</small>'));
+  assert.ok(file('index.html').includes('<small>0.8.0 Beta</small>'));
   for (const path of ['manifest.json','manifest.webmanifest']) {
     const manifest = JSON.parse(file(path));
     assert.equal(manifest.name,name);
     assert.equal(manifest.short_name,'MorelScout');
     assert.equal(manifest.start_url,'./');
   }
-  for (const language of ['de','en','fr','nl','pl','cs','da']) {
+  for (const language of ['de','en','fr','nl','pl','cs','da','it','sk','tr']) {
     assert.ok(file('locales/'+language+'.js').includes('"footer.notice": "'+name+'"'));
   }
-  assert.match(file('sw.js'),/morelscout-shell-0\.7\.0-beta\./);
+  assert.match(file('sw.js'),/morelscout-shell-0\.8\.0-beta\./);
 });

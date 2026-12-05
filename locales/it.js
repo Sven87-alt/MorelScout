@@ -260,7 +260,7 @@ export default {
   "profile.languageReload": "Il cambio di lingua ricarica la pagina.",
   "profile.unsaved": "Se cambi lingua, perderai le modifiche non salvate al ritrovamento. Vuoi cambiare lingua?",
   "profile.languageError": "Impossibile salvare la lingua scelta.",
-  "footer.notice": "MorelScout 0.7.0 Beta",
+  "footer.notice": "MorelScout 0.8.0 Beta",
   "common.close": "Chiudi",
   "map.unavailable": "La mappa non è al momento disponibile. Puoi comunque usare il GPS o inserire le coordinate.",
   "map.partial": "Mappa: alcune tessere non sono disponibili",

@@ -260,7 +260,7 @@ export default {
   "profile.languageReload": "Pri zmene jazyka sa stránka načíta znova.",
   "profile.unsaved": "Zmenou jazyka zahodíte neuložené zmeny nálezu. Chcete zmeniť jazyk?",
   "profile.languageError": "Predvoľbu jazyka sa nepodarilo uložiť.",
-  "footer.notice": "MorelScout 0.7.0 Beta",
+  "footer.notice": "MorelScout 0.8.0 Beta",
   "common.close": "Zavrieť",
   "map.unavailable": "Mapa momentálne nie je dostupná. Stále môžete použiť GPS alebo zadať súradnice.",
   "map.partial": "Mapa: niektoré mapové dlaždice nie sú dostupné",
