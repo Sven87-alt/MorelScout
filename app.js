@@ -2228,7 +2228,12 @@ function renderChapter([id, count, sources]) {
       if(photo.author) figure.append(node('figcaption',photo.author+' · '+photo.license));
       pair.append(figure);
     }
-    chapter.append(pair,...packageGallery('lilyIllustration'),node('h4',t('filter.companionFungi')),node('p',t('knowledge.plants.companionText')));
+    chapter.append(pair,...packageGallery('lilyIllustration'),node('h4',t('filter.companionFungi')));
+    const companion=node('div','','habitat-book-section');
+    const mayPhoto=seasonBookFigure('bilder/pilzpaket/stGeorgesMushroom/1.jpg',t('species.stGeorgesMushroom.name'));
+    mayPhoto.append(node('figcaption','Holger Krisp · CC BY 4.0'));
+    companion.append(mayPhoto,node('p',t('knowledge.plants.companionText')));
+    chapter.append(companion);
     return chapter;
   }
   if(compact) {
