@@ -1,0 +1,55 @@
+name: Android WebView
+on:
+  push:
+    branches: [android-webview]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Web tests
+        run: node --test tests/*.test.mjs
+      - name: Native navigation policy tests
+        run: |
+          javac -d "$RUNNER_TEMP/policy" android/app/src/main/java/app/morelscout/android/NavigationPolicy.java android/tests/NavigationPolicyTest.java
+          java -cp "$RUNNER_TEMP/policy" app.morelscout.android.NavigationPolicyTest
+      - name: Build and lint
+        working-directory: android
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.1.0'
+          bash ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:lintRelease
+      - name: Validate release bundle
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$RUNNER_TEMP/bundletool.jar"
+          bundle=android/app/build/outputs/bundle/release/app-release.aab
+          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle="$bundle"
+          manifest=$(java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle="$bundle")
+          grep -F 'package="app.morelscout.android"' <<< "$manifest"
+          grep -F 'android:versionCode="3"' <<< "$manifest"
+          grep -F 'android:targetSdkVersion="36"' <<< "$manifest"
+          unzip -Z1 "$bundle" > "$RUNNER_TEMP/bundle-entries"
+          if grep -Eq '\.so$' "$RUNNER_TEMP/bundle-entries"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morelscout-webview
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/reports/lint-results-release.html
+          if-no-files-found: error

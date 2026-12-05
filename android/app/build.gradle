@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application' version '8.9.1'
+}
+
+android {
+    namespace 'app.morelscout.android'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.morelscout.android'
+        minSdk 24
+        targetSdk 36
+        versionCode providers.gradleProperty('morelScoutVersionCode').orElse('3').get().toInteger()
+        versionName '0.8.2'
+    }
+}
