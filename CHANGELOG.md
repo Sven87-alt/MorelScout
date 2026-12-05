@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 Beta — 2026-12-05
+
+- Bereits installierte PWAs prüfen beim Öffnen, Wiederaufnehmen und Wiederverbinden automatisch auf Aktualisierungen.
+- Der Service Worker hält Dokument und Programmmodule aus demselben Cache-Stand zusammen.
+- Bei einem Startfehler bleibt die statische Startansicht erreichbar. Die Aktualisierung ändert keine Nutzerdaten.
+
 ## 0.8.1 Beta — 2026-12-05
 
 - Habitatmeldungen werden serverseitig auf Koordinaten, Inhalt und Wiederholungen geprüft. Auffällige Meldungen erscheinen erst nach Freigabe auf der Karte.

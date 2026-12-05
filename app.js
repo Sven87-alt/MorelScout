@@ -2328,26 +2328,6 @@ window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#commu
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
 route();
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration => {
-    let lastUpdate = 0;
-    const updateOnResume = () => {
-      if (document.hidden || Date.now() - lastUpdate < 60000) return;
-      lastUpdate = Date.now();
-      registration.update().catch(() => { /* Keep using the offline shell. */ });
-    };
-    if (standalone.matches || navigator.standalone) {
-      document.addEventListener('visibilitychange',updateOnResume);
-    }
-    const warmPhotos = () => setTimeout(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      registration.active?.postMessage('cache-original-photos');
-    },15000);
-    if (document.readyState === 'complete') warmPhotos();
-    else window.addEventListener('load',warmPhotos,{once:true});
-  }).catch(error => console.warn('Offline mode unavailable',error));
-}
-
 // Move the same live map and its controls into a top-layer dialog.
 {const control=$('radar-fullscreen'),frame=control.closest('.radar-map-frame'),dialog=$('radar-map-modal'),radar=$('radar'),radius=$('radius').closest('.radar-radius-overlay');const nodes=[frame,radius,$('habitat-panel'),$('radar').querySelector('.radar-search-card'),$('habitat-detail')];let slots=[];let previousOverflow='';const resize=(focusSearch=false)=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{const radarMap=maps.radar,map=radarMap?.map;if(!map)return;map.invalidateSize({pan:false});if(focusSearch&&dialog.open)map.setView(point,16,{animate:false});}));};const restore=()=>{if(!slots.length)return;for(const [el,slot] of slots)slot.replaceWith(el);slots=[];document.body.style.overflow=previousOverflow;control.setAttribute('aria-pressed','false');control.setAttribute('aria-label',t('ui.app.expandMap'));control.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';resize();};control.onclick=()=>{if(dialog.open){dialog.close();return;}previousOverflow=document.body.style.overflow;slots=nodes.map(el=>{const slot=document.createComment('radar fullscreen slot');el.before(slot);return [el,slot];});dialog.append(frame);frame.append(radius);for(const el of nodes.slice(2))dialog.append(el);dialog.showModal();document.body.style.overflow='hidden';control.setAttribute('aria-pressed','true');control.setAttribute('aria-label',t('ui.app.closeFullscreen'));control.textContent='✕';dialog.scrollTop=0;resize(true);};dialog.addEventListener('close',restore);window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});}
 
