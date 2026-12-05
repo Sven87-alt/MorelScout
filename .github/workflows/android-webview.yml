@@ -93,10 +93,21 @@ jobs:
           set -euo pipefail
           sdkmanager 'emulator' 'system-images;android-36;google_apis;x86_64'
           sudo chmod a+rw /dev/kvm
-          echo no | avdmanager create avd --name morelscout --package 'system-images;android-36;google_apis;x86_64' --force
-          "$ANDROID_HOME/emulator/emulator" -avd morelscout -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd_path="$ANDROID_AVD_HOME/morelscout.avd"
+          avdmanager create avd --name morelscout --package 'system-images;android-36;google_apis;x86_64' --path "$avd_path" --force <<< no
+          test -f "$avd_path/config.ini"
+          if [ ! -f "$ANDROID_AVD_HOME/morelscout.ini" ]; then
+            printf '%s\n' 'avd.ini.encoding=UTF-8' "path=$avd_path" 'target=android-36' > "$ANDROID_AVD_HOME/morelscout.ini"
+          fi
+          emulator="$ANDROID_HOME/emulator/emulator"
+          "$emulator" -list-avds | grep -Fx morelscout
+          "$emulator" -avd morelscout -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          export MORELSCOUT_EMULATOR_PID=$!
           trap 'adb emu kill || true; tail -n 50 "$RUNNER_TEMP/emulator.log"' EXIT
-          timeout 240 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do kill -0 "$MORELSCOUT_EMULATOR_PID" || exit 1; sleep 2; done'
           adb shell input keyevent 82
           adb install "$(find artifacts -name app-debug.apk -print -quit)"
           adb install "$(find tests -name app-debug-androidTest.apk -print -quit)"
