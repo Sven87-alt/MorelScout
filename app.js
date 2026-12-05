@@ -1229,6 +1229,31 @@ function renderSpecies(filter = lexiconFilter) {
       const content = [];
       if (latin) content.push(node('em',latin));
       if (plant) {
+        if (category === 'plants') {
+          const german = document.documentElement.lang.split('-')[0] === 'de';
+          const value = field => {const key='lexicon.'+id+'.'+field;const v=t(key);return v===key?'':v;};
+          const tags=node('div','','plant-ecology-tags');
+          for(const group of indicatorGroups.filter(group=>speciesForFilter(group).some(row=>row[1]===id))) tags.append(node('span',t('filter.'+group)));
+          const facts=node('dl','','plant-profile-grid');
+          for(const [label,v] of [[t('lexicon.bloom'),value('bloom')],[t('lexicon.where'),value('habitat')],[german?'Bodenreaktion':'Soil reaction',value('soilReaction')],[german?'Bodenfeuchte':'Soil moisture',value('soilMoisture')]]){
+            const cell=node('div');cell.append(node('dt',label),node('dd',v||'–'));facts.append(cell);
+          }
+          const ecology=node('section','','plant-ecology-profile');
+          ecology.append(node('h3',german?'Ökologisches Bodenprofil':'Ecological soil profile'));
+          for(const [field,label] of [['ellenbergR',german?'Bodenreaktion':'Soil reaction'],['ellenbergF',german?'Bodenfeuchte':'Soil moisture'],['ellenbergN',german?'Nährstoffversorgung':'Nutrient availability']]){
+            const raw=value(field),n=Number(raw),max=field==='ellenbergF'?12:9,valid=raw!==''&&Number.isInteger(n)&&n>=1&&n<=max;
+            const line=node('div','','plant-scale-line');line.append(node('span',label,'plant-scale-label'));
+            const scale=node('div','','plant-scale');for(let j=1;j<=max;j++)scale.append(node('span','',valid&&j<=n?'filled':''));
+            const row=node('div','','plant-scale-row');row.append(scale,node('span',valid?n+'/'+max:'–','plant-scale-value'));line.append(row);ecology.append(line);
+          }
+          ecology.append(node('p',german?'Ellenberg-Zeigerwerte; fehlende Werte sind nicht hinterlegt.':'Ellenberg indicator values; missing values are not recorded.'));
+          content.push(tags,facts,ecology);
+          for(const [field,label] of [['recognition',german?'Erkennungsmerkmale':'Identification'],['search',german?'Bedeutung für die Morchelsuche':'Relevance to morel searching']]){
+            if(value(field)){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value(field)));content.push(section);}
+          }
+          const source=node('section','','plant-profile-source');source.append(node('h3',german?'Wissenschaftliche Grundlage':'Scientific reference'));
+          const link=node('a','FloraWeb (BfN)');link.href='https://www.floraweb.de/';link.target='_blank';link.rel='noopener noreferrer';source.append(link);content.push(source);
+        } else {
         const facts = node('dl','','lexicon-facts');
         for (const [field,label] of [['recognition','recognize'],['habitat','where'],['search','search'],['bloom','bloom']]) {
           const key = 'lexicon.'+id+'.'+field;
@@ -1236,19 +1261,6 @@ function renderSpecies(filter = lexiconFilter) {
           if (value !== key) facts.append(node('dt',t('lexicon.'+label)),node('dd',value));
         }
         content.push(facts);
-        if (category === 'plants') {
-          const ecology = node('section','','plant-ecology-profile');
-          const german = document.documentElement.lang.split('-')[0] === 'de';
-          ecology.append(node('h3',german?'Ökologisches Standortprofil':'Ecological habitat profile'));
-          const groups = indicatorGroups.filter(group => speciesForFilter(group).some(row => row[1] === id));
-          const tags = node('div','','plant-ecology-tags');
-          for (const group of groups) tags.append(node('span',t('filter.'+group)));
-          ecology.append(tags);
-          const source = node('a',german?'Botanische Referenz: FloraWeb (BfN)':'Botanical reference: FloraWeb (BfN)');
-          source.href='https://www.floraweb.de/';
-          source.target='_blank';source.rel='noopener noreferrer';
-          ecology.append(node('p',german?'Standortindikatoren beschreiben ökologische Ansprüche, nicht die Wahrscheinlichkeit eines Morchelfundes.':'Habitat indicators describe ecological preferences, not morel occurrence probability.'),source);
-          content.push(ecology);
         }
       } else {
         content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
@@ -1282,8 +1294,16 @@ function renderSpecies(filter = lexiconFilter) {
           galleryEl.classList.add('lexicon-slider');galleryEl.append(controls);show();
         }
         detail.hidden=false;
-        if(galleryEl)detail.prepend(galleryEl);
-        detailView.replaceChildren(heading,detail);
+        if(category==='plants'){
+          detail.classList.add('plant-profile-detail');
+          const duplicate=detail.querySelector(':scope > em');if(duplicate)duplicate.remove();
+          const title=node('div','','plant-profile-title');title.append(node('h1',name),node('em',latin));
+          detail.prepend(title);if(galleryEl)detail.prepend(galleryEl);
+          detailView.replaceChildren(back,detail);
+        }else{
+          if(galleryEl)detail.prepend(galleryEl);
+          detailView.replaceChildren(heading,detail);
+        }
         for(const el of listParts)el.hidden=true;
         detailView.hidden=false;detailView.scrollIntoView({block:'start'});
       };
