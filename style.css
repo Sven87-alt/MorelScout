@@ -1441,3 +1441,5 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #arten #indicator-filters button[aria-pressed=true]::before,#arten #indicator-filters button[aria-pressed=true]::after{color:#10271b}
 #arten .habitat-indicator-note{margin:3px 0 0;padding:10px 12px;border:1px solid #718b60;border-radius:10px;background:#142e20;color:#d2dfce;font-size:12px;line-height:1.45}
 #arten .habitat-indicator-note::before{content:'ⓘ ';color:#e9c35d;font-weight:700}
+
+#arten .plant-ecology-profile{padding:12px;border:1px solid #718b60;border-radius:13px;background:#142e20;display:grid;gap:8px}#arten .plant-ecology-profile h3{margin:0;color:#e9c35d;font-size:16px}#arten .plant-ecology-tags{display:flex;flex-wrap:wrap;gap:5px}#arten .plant-ecology-tags span{padding:5px 8px;border-radius:8px;background:#294631;color:#e1ead9;font-size:12px}#arten .plant-ecology-profile p{margin:0;font-size:12px;line-height:1.45}#arten .plant-ecology-profile a{color:#e9c35d;font-size:12px}
