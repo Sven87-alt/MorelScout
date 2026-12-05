@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Mapa satelitarna",
+  "map.base.street": "Mapa ulic",
+  "map.base.regions": "Regiony występowania smardzów",
+  "map.base.showStreet": "Pokaż mapę ulic",
+  "map.base.showSatellite": "Pokaż mapę satelitarną",
+  "map.historical.title": "Udokumentowane znaleziska historyczne",
+  "map.historical.noGuarantee": "Dawne stwierdzenia nie gwarantują aktualnych znalezisk.",
+  "map.historical.show": "Pokaż na mapie",
+  "map.historical.noAccurate": "Brak dostatecznie dokładnych znalezisk historycznych w promieniu wyszukiwania.",
   "journal.choiceFound": "Udane znalezisko",
   "journal.choiceUnsuccessful": "Poszukiwanie bez znalezisk",
   "journal.unsuccessfulVisits": "Poszukiwania bez znalezisk",

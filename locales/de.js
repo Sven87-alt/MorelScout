@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Satellitenkarte",
+  "map.base.street": "Straßenkarte",
+  "map.base.regions": "Morchelregionen",
+  "map.base.showStreet": "Straßenkarte anzeigen",
+  "map.base.showSatellite": "Satellitenkarte anzeigen",
+  "map.historical.title": "Dokumentierte historische Fundstellen",
+  "map.historical.noGuarantee": "Historische Nachweise, keine aktuelle Fundgarantie.",
+  "map.historical.show": "Auf Karte zeigen",
+  "map.historical.noAccurate": "Keine ausreichend genauen historischen Fundstellen im Suchradius.",
   "journal.choiceFound": "Erfolgreicher Fund",
   "journal.choiceUnsuccessful": "Erfolgloser Durchgang",
   "journal.unsuccessfulVisits": "Erfolglose Durchgänge",

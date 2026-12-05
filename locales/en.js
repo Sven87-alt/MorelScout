@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Satellite map",
+  "map.base.street": "Street map",
+  "map.base.regions": "Morel regions",
+  "map.base.showStreet": "Show street map",
+  "map.base.showSatellite": "Show satellite map",
+  "map.historical.title": "Documented historical finds",
+  "map.historical.noGuarantee": "Historical records do not guarantee current finds.",
+  "map.historical.show": "Show on map",
+  "map.historical.noAccurate": "No sufficiently accurate historical finds within the search radius.",
   "journal.choiceFound": "Successful find",
   "journal.choiceUnsuccessful": "Unsuccessful visit",
   "journal.unsuccessfulVisits": "Unsuccessful visits",

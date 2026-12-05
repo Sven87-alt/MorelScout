@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Satelitní mapa",
+  "map.base.street": "Mapa ulic",
+  "map.base.regions": "Oblasti výskytu smržů",
+  "map.base.showStreet": "Zobrazit mapu ulic",
+  "map.base.showSatellite": "Zobrazit satelitní mapu",
+  "map.historical.title": "Doložené historické nálezy",
+  "map.historical.noGuarantee": "Historické doklady nezaručují současný nález.",
+  "map.historical.show": "Zobrazit na mapě",
+  "map.historical.noAccurate": "V okruhu hledání nejsou dostatečně přesné historické nálezy.",
   "journal.choiceFound": "Úspěšný nález",
   "journal.choiceUnsuccessful": "Vycházka bez nálezu",
   "journal.unsuccessfulVisits": "Vycházky bez nálezu",

@@ -250,7 +250,7 @@ function configureMap(key, map, click) {
       if(mode===1)tiles.addTo(map);
       if(mode===2)regionalTiles.addTo(map);
       map.getContainer().style.background='';
-      const label=mode===0?(language==='tr'?t('tr.map.satellite'):'Satellitenkarte'):mode===1?(language==='tr'?t('tr.map.street'):'Straßenkarte'):(language==='tr'?t('tr.map.regions'):'Morchelregionen');
+      const label=t(['map.base.satellite','map.base.street','map.base.regions'][mode]);
       toggle.title=label;toggle.setAttribute('aria-label',label);
       toggle.setAttribute('aria-pressed',String(mode!==1));
       map.fire('morelregionsmode',{only:mode===2});
@@ -297,7 +297,7 @@ function configureMap(key, map, click) {
   if (key === 'journal') {
     const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
     const control=L.control({position:'topright'});
-    control.onAdd=()=>{const toggle=node('button','','journal-basemap-toggle');toggle.type='button';toggle.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>';let satellite=false;const label=()=>{toggle.title=language==='tr'?(satellite?t('tr.ui.streetMap'):t('tr.ui.satelliteMap')):language==='de'?(satellite?'Straßenkarte anzeigen':'Satellitenkarte anzeigen'):(satellite?'Show street map':'Show satellite map');toggle.setAttribute('aria-label',toggle.title);};label();L.DomEvent.disableClickPropagation(toggle);L.DomEvent.on(toggle,'click',()=>{satellite=!satellite;map.removeLayer(satellite?tiles:imagery);(satellite?imagery:tiles).addTo(map);label();});return toggle;};control.addTo(map);
+    control.onAdd=()=>{const toggle=node('button','','journal-basemap-toggle');toggle.type='button';toggle.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>';let satellite=false;const label=()=>{toggle.title=t(satellite?'map.base.showStreet':'map.base.showSatellite');toggle.setAttribute('aria-label',toggle.title);};label();L.DomEvent.disableClickPropagation(toggle);L.DomEvent.on(toggle,'click',()=>{satellite=!satellite;map.removeLayer(satellite?tiles:imagery);(satellite?imagery:tiles).addTo(map);label();});return toggle;};control.addTo(map);
     const dummy=node('button');dummy.innerHTML='<svg viewBox="0 0 24 24"></svg>';installHistoricalFinds(L,map,dummy,()=>language,()=>{},()=>[],true);
   }
   if (communityEnabled) {maps[key].publicSites = L.layerGroup().addTo(map);maps[key].reportedHabitats=L.layerGroup().addTo(map);}
@@ -1038,13 +1038,13 @@ async function scanHabitats(fit,retain=false) {
     try{
       const sites=await maps.radar?.map.morelHistoricalSearch?.(point,Number($('radius').value));
       if(habitatResults!==result||!sites)return;
-      const section=node('section');section.append(node('h3',language==='tr'?t('tr.ui.historicalFinds'):language==='de'?'Dokumentierte historische Fundstellen':'Documented historical finds'));
-      section.append(node('p',language==='tr'?t('tr.ui.historicalNoGuarantee'):language==='de'?'Historische Nachweise, keine aktuelle Fundgarantie.':'Historical evidence, not a guarantee of current finds.'));
+      const section=node('section');section.append(node('h3',t('map.historical.title')));
+      section.append(node('p',t('map.historical.noGuarantee')));
       for(const site of sites.slice(0,100)){
         const link=node('a',t('ui.app.navigateHere'),'habitat-navigation-link');link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:site.point.join(',')});link.target='_blank';link.rel='noopener noreferrer';
-        section.append(card(site.name,node('p',format(site.km)+' km · ± '+site.u+' m'),button(language==='tr'?t('tr.ui.showOnMap'):language==='de'?'Auf Karte zeigen':'Show on map',()=>{selectRadarCursor(site.point);maps.radar.map.setView(site.point,15);}),link));
+        section.append(card(site.name,node('p',format(site.km)+' km · ± '+site.u+' m'),button(t('map.historical.show'),()=>{selectRadarCursor(site.point);maps.radar.map.setView(site.point,15);}),link));
       }
-      if(!sites.length)section.append(node('p',language==='tr'?t('tr.ui.noAccurateRecords'):language==='de'?'Keine ausreichend genauen historischen Fundstellen im Suchradius.':'No sufficiently accurate historical finds within radius.'));
+      if(!sites.length)section.append(node('p',t('map.historical.noAccurate')));
       $('habitats').append(section);$('habitats').closest('details').open=true;
     }catch(error){console.warn('Historical radius search unavailable',error);}
   } catch (error) {

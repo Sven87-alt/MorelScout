@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Satellietkaart",
+  "map.base.street": "Stratenkaart",
+  "map.base.regions": "Morieljeregio’s",
+  "map.base.showStreet": "Stratenkaart tonen",
+  "map.base.showSatellite": "Satellietkaart tonen",
+  "map.historical.title": "Gedocumenteerde historische vondsten",
+  "map.historical.noGuarantee": "Historische waarnemingen bieden geen garantie op nieuwe vondsten.",
+  "map.historical.show": "Op de kaart tonen",
+  "map.historical.noAccurate": "Geen nauwkeurige historische vondsten binnen de zoekstraal.",
   "journal.choiceFound": "Geslaagde vondst",
   "journal.choiceUnsuccessful": "Zoektocht zonder vondst",
   "journal.unsuccessfulVisits": "Zoektochten zonder vondst",

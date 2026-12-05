@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Mappa satellitare",
+  "map.base.street": "Mappa stradale",
+  "map.base.regions": "Regioni delle spugnole",
+  "map.base.showStreet": "Mostra la mappa stradale",
+  "map.base.showSatellite": "Mostra la mappa satellitare",
+  "map.historical.title": "Ritrovamenti storici documentati",
+  "map.historical.noGuarantee": "Le segnalazioni storiche non garantiscono ritrovamenti attuali.",
+  "map.historical.show": "Mostra sulla mappa",
+  "map.historical.noAccurate": "Nessun ritrovamento storico abbastanza preciso nel raggio di ricerca.",
   "journal.choiceFound": "Ritrovamento riuscito",
   "journal.choiceUnsuccessful": "Uscita senza ritrovamenti",
   "journal.unsuccessfulVisits": "Uscite senza ritrovamenti",

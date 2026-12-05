@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Satelitná mapa",
+  "map.base.street": "Mapa ulíc",
+  "map.base.regions": "Oblasti výskytu smrčkov",
+  "map.base.showStreet": "Zobraziť mapu ulíc",
+  "map.base.showSatellite": "Zobraziť satelitnú mapu",
+  "map.historical.title": "Zdokumentované historické nálezy",
+  "map.historical.noGuarantee": "Historické doklady nezaručujú súčasný nález.",
+  "map.historical.show": "Zobraziť na mape",
+  "map.historical.noAccurate": "V okruhu vyhľadávania nie sú dostatočne presné historické nálezy.",
   "journal.choiceFound": "Úspešný nález",
   "journal.choiceUnsuccessful": "Vychádzka bez nálezu",
   "journal.unsuccessfulVisits": "Vychádzky bez nálezu",

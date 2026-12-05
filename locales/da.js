@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Satellitkort",
+  "map.base.street": "Vejkort",
+  "map.base.regions": "Morkelregioner",
+  "map.base.showStreet": "Vis vejkort",
+  "map.base.showSatellite": "Vis satellitkort",
+  "map.historical.title": "Dokumenterede historiske fund",
+  "map.historical.noGuarantee": "Historiske fund garanterer ikke nye fund.",
+  "map.historical.show": "Vis på kort",
+  "map.historical.noAccurate": "Ingen tilstrækkeligt præcise historiske fund inden for søgeradius.",
   "journal.choiceFound": "Vellykket fund",
   "journal.choiceUnsuccessful": "Tur uden fund",
   "journal.unsuccessfulVisits": "Ture uden fund",

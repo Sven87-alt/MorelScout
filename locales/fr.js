@@ -1,4 +1,13 @@
 export default {
+  "map.base.satellite": "Carte satellite",
+  "map.base.street": "Plan des rues",
+  "map.base.regions": "Régions à morilles",
+  "map.base.showStreet": "Afficher le plan des rues",
+  "map.base.showSatellite": "Afficher la carte satellite",
+  "map.historical.title": "Observations historiques documentées",
+  "map.historical.noGuarantee": "Les observations historiques ne garantissent pas de nouvelles trouvailles.",
+  "map.historical.show": "Afficher sur la carte",
+  "map.historical.noAccurate": "Aucune observation historique assez précise dans le rayon de recherche.",
   "journal.choiceFound": "Trouvaille réussie",
   "journal.choiceUnsuccessful": "Sortie sans résultat",
   "journal.unsuccessfulVisits": "Sorties sans résultat",
