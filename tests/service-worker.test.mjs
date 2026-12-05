@@ -65,5 +65,8 @@ test('a mismatched deployment leaves the incumbent cache and user storage alone'
   handlers.get('install')({waitUntil:promise=>{installation=promise;}});
   await assert.rejects(installation,/does not match/);
   assert.equal(activated,false);
-  assert.deepEqual(deleted,['morelscout-shell-0.8.2-beta.2']);
+  const shellVersion = readFileSync(new URL('index.html', root), 'utf8')
+    .match(/<meta name="morelscout-shell" content="([^"]+)">/)[1];
+  assert.notEqual(shellVersion,'morelscout-shell-0.8.1-beta.2');
+  assert.deepEqual(deleted,[shellVersion]);
 });
