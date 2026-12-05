@@ -1621,6 +1621,8 @@ function startEditing(entry) {
   fields.kind.value = speciesForName(entry.kind) ?? 'other';
   fields.otherKind.value = speciesForName(entry.kind) ? '' : entry.kind;
   syncOtherKind();
+  fields.searchOutcome.value=visitOutcome(entry)==='none'?'none':'found';
+  fields.searchOutcome.dispatchEvent(new Event('change'));
   setJournalPoint([entry.lat,entry.lon]);
   fields.lat.value = entry.lat;
   fields.lon.value = entry.lon;
@@ -1684,19 +1686,21 @@ journal.onsubmit = async event => {
   const save = journal.querySelector('button:not([type])');
   save.disabled = true;
   try {
+    const unsuccessful=data.get('searchOutcome')==='none';
     const photos = await readPhotos(fields.photos.files);
     if (revision !== journalRevision || entryId !== editing || (entryId && !entries.some(entry => entry.id === entryId))) return;
     const entry = {
       id:entryId || crypto.randomUUID(),
-      date:data.get('date'), kind:(data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
+      date:data.get('date'), kind:(!data.get('kind')&&unsuccessful?'':data.get('kind') === 'other' ? (data.get('otherKind') || '').trim() : ({yellow:'Speisemorchel-Gruppe',black:'Spitzmorchel-Gruppe',halfFree:'Käppchenmorchel',cup:'Aderiger Morchelbecherling',thimbleCap:'Böhmische Verpel',thimbleConica:'Fingerhutverpel'}[data.get('kind')] ?? data.get('kind')).trim()),
       locationEvidence:normalizeLocationEvidence(locationEvidence),
-      outcome:'found', observation:observationData({...previous?.observation,...Object.fromEntries(['soilType','aspect','trees','development','moisture','event'].map(k=>[k,['soilType','event'].includes(k)?data.getAll(k).filter(Boolean).join(';'):data.get(k)]))}),
-      count:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
+      outcome:unsuccessful?'none':'found', observation:observationData({...previous?.observation,...Object.fromEntries(['soilType','aspect','trees','development','moisture','event'].map(k=>[k,['soilType','event'].includes(k)?data.getAll(k).filter(Boolean).join(';'):data.get(k)]))}),
+      count:unsuccessful?0:Number(data.get('count')), lat:Number(data.get('lat')), lon:Number(data.get('lon')),
       habitat:data.get('habitat'), plants:data.get('plants'), notes:data.get('notes'),
-      visibility:previous?.visibility ?? 'private',
+      visibility:unsuccessful?'private':previous?.visibility ?? 'private',
       ...(previous?.communityOwner ? {communityOwner:previous.communityOwner} : {}),
       photos:photos.length || data.has('removePhotos') ? photos : previous?.photos || [],
     };
+    if(unsuccessful){if(previous?.communityOwner)throw Error('Published finds cannot be converted to unsuccessful visits.');delete entry.observation.development;}
     if (entry.outcome === 'found') {
       if (!entry.kind) throw new Error(t('journal.needKind'));
       if (entry.count < 1) throw new Error(t('outcome.needCount'));
@@ -1708,7 +1712,7 @@ journal.onsubmit = async event => {
     if(!entry.environment){try{entry.environment=await fetchFindEnvironment(entry);}catch(error){console.warn('Find weather unavailable',error);}}
     if(revision!==journalRevision||entryId!==editing||(entryId&&!entries.some(e=>e.id===entryId)))return;
     const next = previous ? entries.map(item => item.id === entry.id ? entry : item) : [entry, ...entries];
-    const wantsPublic=data.get('publishChoice')==='public';
+    const wantsPublic=!unsuccessful&&data.get('publishChoice')==='public';
     if(wantsPublic){if(!communityEnabled||!communitySession)throw Error(t('ui.app.publicReportingIsCurrentlyUnavailableSavePrivately'));if(!speciesForName(entry.kind))throw Error(t('ui.app.thisSpeciesCannotYetBePublished'));}
     if (commitEntries(next, t('journal.saved'))) {resetForm();journal.hidden=true;if(wantsPublic)await shareEntry(entry.id,speciesForName(entry.kind));}
   } catch (error) {
@@ -2005,8 +2009,15 @@ function initObservationForm() {
   const submit=journal.querySelector('button:not([type]),button[type="submit"]');submit.before(visibility);
   const syncVisibility=()=>{const pub=fields.publishChoice.value==='public';hint.textContent=pub?t('ui.app.publicReportsAreOptionalGriddedAndCannotNormallyBeWithd'):t('ui.app.theFindRemainsPrivate');submit.textContent=pub?t('ui.app.publishFind'):t('ui.app.saveFind');};
   choicesVisibility.addEventListener('change',syncVisibility);journal.addEventListener('reset',()=>queueMicrotask(syncVisibility));syncVisibility();
+  const outcomeLabel=node('label');outcomeLabel.append(node('span',language==='tr'?'Arama sonucu':language==='fr'?'Résultat de la recherche':language==='en'?'Search result':'Suchergebnis'));
+  const outcomeSelect=node('select');outcomeSelect.name='searchOutcome';
+  outcomeSelect.add(new Option(language==='tr'?'Başarılı buluntu':language==='fr'?'Trouvaille réussie':language==='en'?'Successful find':'Erfolgreicher Fund','found'));
+  outcomeSelect.add(new Option(language==='tr'?'Sonuçsuz arama':language==='fr'?'Sortie sans résultat':language==='en'?'Unsuccessful visit':'Erfolgloser Durchgang','none'));
+  outcomeLabel.append(outcomeSelect);journal.querySelector('h2').after(outcomeLabel);
+  const syncOutcome=()=>{const none=outcomeSelect.value==='none';fields.count.min=none?'0':'1';if(none)fields.count.value='0';else if(Number(fields.count.value)<1)fields.count.value='1';fields.count.readOnly=none;for(const b of countWrap.querySelectorAll('button'))b.disabled=none;development.hidden=none;development.style.display=none?'none':'';fields.development.disabled=none;fields.kind.required=!none;if(none)fields.publishChoice.value='private';const publicRadio=choicesVisibility.querySelector('input[value="public"]');publicRadio.disabled=none;publicRadio.closest('label').hidden=none;publicRadio.closest('label').style.display=none?'none':'flex';syncVisibility();};
+  outcomeSelect.addEventListener('change',syncOutcome);journal.addEventListener('reset',()=>queueMicrotask(syncOutcome));
   fields.kind.addEventListener('change',syncOtherKind);
-  syncOtherKind();
+  syncOtherKind();syncOutcome();
 }
 
 function refreshSeason(reloadPublic = false) {
