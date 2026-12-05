@@ -12,6 +12,7 @@ export const references = {
 };
 
 export const groups = [
+  ['warmth', [['microclimate',2,['topography']]]],
   ['sites', [
     ['yellowHabitats',3,['richard']],
     ['floodplain',3,[]],
@@ -22,7 +23,6 @@ export const groups = [
   ['conditions', [
     ['geology',2,['soilgrids']],
     ['water',2,['era5']],
-    ['microclimate',2,['topography']],
   ]],
   ['season', [
     ['phenology',2,['dwd']],
