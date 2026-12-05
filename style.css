@@ -1469,3 +1469,5 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #arten .plant-profile-source{border-top:1px solid #385546;padding-top:16px}
 #arten .plant-profile-source h3{color:#e9c35d;font-size:17px;margin:0 0 10px}
 #arten .plant-profile-source a{color:#f1f5ef}
+
+#arten .plant-qualitative-scale{display:flex;gap:5px;margin-top:8px}#arten .plant-qualitative-scale>div{flex:1;min-width:0;display:grid;gap:5px;text-align:center}#arten .plant-qualitative-scale span{height:8px;border-radius:8px;background:#354b3c}#arten .plant-qualitative-scale span.filled{background:#97b76e}#arten .plant-qualitative-scale small{font-size:clamp(9px,2.7vw,12px);color:#c2d1bd;overflow-wrap:anywhere}
