@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 Beta — 2026-12-05
+
+- Habitatmeldungen werden serverseitig auf Koordinaten, Inhalt und Wiederholungen geprüft. Auffällige Meldungen erscheinen erst nach Freigabe auf der Karte.
+- Habitatdialog, Meldestatus und Habitatbeschriftungen verwenden die ausgewählte Sprache.
+- Versionsangaben und Offline-Cache wurden aktualisiert.
+
 ## 0.8.0 Beta — 2026-12-05
 
 - Das Artenlexikon stellt sichtbare Kategorien und Steckbriefe bei Zurück und Vorwärts wieder her. Entfernte appinterne Zurück-Schaltflächen bleiben entfernt.
