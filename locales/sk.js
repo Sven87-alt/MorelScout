@@ -657,6 +657,8 @@ export default {
   "species.veinedCup.description": "Vreckatá huba miskovitého tvaru s často žilnatou vnútornou plochou a pachom pripomínajúcim chlór. Rastie na jar vo vlhkých listnatých porastoch bohatých na živiny.",
   "species.thimbleConica.name": "Smrčkovec náprstkovitý",
   "species.thimbleConica.description": "Zvonovitý až náprstkovitý klobúk je prirastený na vrchole hlúbika. Druh rastie okrem iného v krovinách a listnatých porastoch.",
+  "species.thimbleConica.featuresTitle": "Osobitosti",
+  "species.thimbleConica.features": "Smrčkovec náprstkovitý (Verpa conica) môže mať povrch klobúka takmer hladký alebo výrazne vráskavý. V časti odbornej literatúry sa exempláre s výraznými mozgovitými záhybmi označujú aj ako vráskavá varieta smrčkovca náprstkovitého (Verpa conica var. cerebriformis). Taxonomické zaradenie nie je jednotné. Možno si ho zameniť so smrčkovcom českým (Verpa bohemica).",
   "species.arum.name": "Áron škvrnitý",
   "species.arum.description": "Jarný geofyt vlhkých, často živinami bohatých listnatých lesov a živých plotov. Možno zaznamenať pučanie listov a kvitnutie. Súvislosť medzi áronom, stopami diviakov a smrčkami je nepotvrdená hypotéza. Rastlina je jedovatá.",
   "species.nettle.name": "Pŕhľava dvojdomá",

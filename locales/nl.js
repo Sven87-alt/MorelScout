@@ -660,6 +660,8 @@ export default {
   "species.veinedCup.description": "Ascomycete in de vorm van een beker met een vaak gevenvormig binnenste oppervlak en een chloorachtige geur. Het komt in het voorjaar voor in vochtige, voedingsrijke groenblaadjes.",
   "species.thimbleConica.name": "Glad vingerhoedje",
   "species.thimbleConica.description": "De klok- tot vingervingervormige pet bevestigt zich aan het uiteinde van de stam. Deze soort komt voor in struiken en breedbladeren, onder andere in habitats.",
+  "species.thimbleConica.featuresTitle": "Bijzonderheden",
+  "species.thimbleConica.features": "Het glad vingerhoedje (Verpa conica) kan een vrijwel glad of duidelijk gerimpeld hoedoppervlak hebben. In een deel van de vakliteratuur worden exemplaren met uitgesproken hersenachtige plooien ook aangeduid als gerimpeld vingerhoedje (Verpa conica var. cerebriformis). De taxonomische indeling is niet eenduidig. Verwarring met het vingerhoedje (Verpa bohemica) is mogelijk.",
   "species.arum.name": "Gevlekte aronskelk",
   "species.arum.description": "Voorjaarsplant van vochtig, vaak voedselrijk loofbos en hagen. Bladontplooiing en bloei kunnen worden genoteerd. Een verband met wroetsporen van wilde zwijnen en morieljes is onbevestigd. De plant is giftig.",
   "species.nettle.name": "Grote brandnetel",

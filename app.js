@@ -1338,6 +1338,11 @@ function renderSpecies(filter, selectedDetail) {
               for(const [label,value] of [['Erkennungsmerkmale',p[7]],['Lebensraum und Begleitbäume',p[6]],[['falseMorel','giantFalseMorel'].includes(id)?'Vorkommen und Wachstumsbedingungen':'Hinweise zur Suche',p[8]],['Verwechslungsmöglichkeiten',p[9]]]){const section=node('section','','plant-profile-text');section.append(node('h3',label),node('p',value));content.push(section);}
 
             }else{const section=node('section','','plant-profile-text');section.append(node('h3',language==='tr'?t('tr.ui.identificationHabitat'):'Identification and habitat'),node('p',t('species.'+id+'.description')));content.push(section);}
+            if (id === 'thimbleConica') {
+              const section = node('section','','plant-profile-text');
+              section.append(node('h3',t('species.thimbleConica.featuresTitle')),node('p',t('species.thimbleConica.features')));
+              content.push(section);
+            }
             content.push(button(language==='tr'?t('tr.ui.findingMorels'):german?'Morcheln finden ›':'Finding morels ›',()=>{location.hash='wissen';},'lexicon-back'));
           }else content.push(node('p',t(category === 'gallery' ? 'lexicon.galleryText' : 'species.'+id+'.description')));
         }

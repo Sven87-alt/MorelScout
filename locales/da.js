@@ -660,6 +660,8 @@ export default {
   "species.veinedCup.description": "Ascomycet, kopformet, med en ofte venetisk indre overflade og en klorlignende lugt, forekommer om foråret i fugtige, næringsrige bredbladede stænger.",
   "species.thimbleConica.name": "Glat klokkemorkel",
   "species.thimbleConica.description": "Den klokkeformede hætte sidder fast ved spidsen af stammen.",
+  "species.thimbleConica.featuresTitle": "Særlige kendetegn",
+  "species.thimbleConica.features": "Glat klokkemorkel (Verpa conica) kan have en næsten glat eller tydeligt rynket hatoverflade. I dele af faglitteraturen omtales eksemplarer med kraftige, hjernelignende folder også som den rynkede varietet af glat klokkemorkel (Verpa conica var. cerebriformis). Den taksonomiske placering er ikke entydig. Den kan forveksles med bøhmisk klokkemorkel (Verpa bohemica).",
   "species.arum.name": "Plettet arum",
   "species.arum.description": "Forårsplante i fugtig, ofte næringsrig løvskov og levende hegn. Bladudspring og blomstring kan registreres. Sammenhængen med vildsvinespor og morkler er ubekræftet. Planten er giftig.",
   "species.nettle.name": "Stor nælde",

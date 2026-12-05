@@ -674,6 +674,8 @@ export default {
   "species.veinedCup.description": "Genellikle damarlı bir iç yüzeye ve klor benzeri bir kokuya sahip, fincan şeklinde ascomycete. İlkbaharda nemli, besin açısından zengin geniş yapraklı meşcerelerde oluşur.",
   "species.thimbleConica.name": "Yüksük şapkalı Verpa",
   "species.thimbleConica.description": "Çan-yüksük şeklindeki kapak gövde ucuna takılır. Bu tür, diğer habitatların yanı sıra çalılıklarda ve geniş yapraklı meşcerelerde bulunur.",
+  "species.thimbleConica.featuresTitle": "Ayırt edici özellikler",
+  "species.thimbleConica.features": "Yüksük şapkalı Verpa (Verpa conica), yüzeyi büyük ölçüde düz ya da belirgin biçimde kırışık bir şapkaya sahip olabilir. Beyin kıvrımlarını andıran belirgin kırışıklıklara sahip örnekler, bazı uzmanlık kaynaklarında yüksük şapkalı Verpa’nın kırışık varyetesi (Verpa conica var. cerebriformis) olarak da adlandırılır. Taksonomik sınıflandırma konusunda görüş birliği yoktur. Buruşuk şapkalı Verpa (Verpa bohemica) ile karıştırılabilir.",
   "species.arum.name": "Benekli yılanyastığı",
   "species.arum.description": "Nemli, çoğunlukla besince zengin yaprak döken ormanlarda ve çalılıklarda görülen bir ilkbahar geofitidir. Yapraklanma ve çiçeklenme kaydedilebilir. Yılanyastığı, yaban domuzu izleri ve kuzu göbeği mantarı arasında bir ilişki olduğu varsayımı doğrulanmamıştır. Bitki zehirlidir.",
   "species.nettle.name": "Isırgan otu",

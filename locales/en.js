@@ -661,6 +661,8 @@ export default {
   "species.veinedCup.description": "Cup-shaped ascomycete with an often veined inner surface and a chlorine-like smell. Occurs in spring in moist, nutrient-rich broadleaf stands.",
   "species.thimbleConica.name": "Thimble morel",
   "species.thimbleConica.description": "The bell- to thimble-shaped cap attaches at the stem tip. This species occurs in scrub and broadleaf stands, among other habitats.",
+  "species.thimbleConica.featuresTitle": "Special features",
+  "species.thimbleConica.features": "The thimble morel (Verpa conica) can have a largely smooth or distinctly wrinkled cap surface. Some specialist publications refer to specimens with pronounced brain-like folds as the wrinkled thimble morel (Verpa conica var. cerebriformis). Its taxonomic classification is not uniform. It can be confused with the wrinkled thimble-cap (Verpa bohemica).",
   "species.arum.name": "Lords-and-ladies",
   "species.arum.description": "A spring geophyte of moist, often nutrient-rich broadleaf woodland and hedges. Leaf emergence and flowering can be recorded. A link between arum, wild boar signs and morels is an unconfirmed hypothesis. The plant is poisonous.",
   "species.nettle.name": "Common nettle",

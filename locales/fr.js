@@ -660,6 +660,8 @@ export default {
   "species.veinedCup.description": "Ascomycète en forme de tasse, à surface interne souvent veineuse et à odeur de chlore, se produit au printemps dans les tiges à feuilles larges humides et riches en nutriments.",
   "species.thimbleConica.name": "Verpe conique",
   "species.thimbleConica.description": "Le bouchon en forme de cloche et de doigt se fixe à la pointe de la tige. Cette espèce se trouve dans les arbustes et les stands à feuilles larges, entre autres habitats.",
+  "species.thimbleConica.featuresTitle": "Particularités",
+  "species.thimbleConica.features": "La verpe conique (Verpa conica) peut présenter une surface du chapeau presque lisse ou nettement ridée. Certains ouvrages spécialisés désignent les spécimens aux plis prononcés rappelant des circonvolutions cérébrales sous le nom de verpe conique ridée (Verpa conica var. cerebriformis). Son classement taxonomique varie selon les sources. Une confusion avec la verpe de Bohême (Verpa bohemica) est possible.",
   "species.arum.name": "Gouet tacheté",
   "species.arum.description": "Plante printanière des bois feuillus humides, souvent riches en nutriments, et des haies. On peut noter la sortie des feuilles et la floraison. Un lien avec les traces de sanglier et les morilles reste une hypothèse. La plante est toxique.",
   "species.nettle.name": "Grande ortie",

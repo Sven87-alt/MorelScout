@@ -660,6 +660,8 @@ export default {
   "species.veinedCup.description": "Askomycet ve tvaru šálku s často žilnatým vnitřním povrchem a chlórovým pachem.",
   "species.thimbleConica.name": "Kačenka náprstkovitá",
   "species.thimbleConica.description": "Tento druh se nachází v křoví a v širokobladových stojících, mimo jiné v jiných biotopích.",
+  "species.thimbleConica.featuresTitle": "Zvláštnosti",
+  "species.thimbleConica.features": "Kačenka náprstkovitá (Verpa conica) může mít povrch klobouku téměř hladký nebo výrazně vrásčitý. V části odborné literatury se exempláře s výraznými mozkovitými záhyby označují také jako vrásčitá varieta kačenky náprstkovité (Verpa conica var. cerebriformis). Taxonomické zařazení není jednotné. Je možná záměna s kačenkou českou (Verpa bohemica).",
   "species.arum.name": "Árón plamatý",
   "species.arum.description": "Jarní rostlina vlhkých, často živinami bohatých listnatých lesů a křovin. Lze zaznamenat rašení listů a kvetení. Souvislost se stopami prasat divokých a se smrži je nepotvrzená. Rostlina je jedovatá.",
   "species.nettle.name": "Kopřiva dvoudomá",

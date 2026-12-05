@@ -660,6 +660,8 @@ export default {
   "species.veinedCup.description": "Askomycet w kształcie kubka, często z żyłami, ze zapachem chloru.",
   "species.thimbleConica.name": "Naparstniczka stożkowata",
   "species.thimbleConica.description": "Wśród innych miejsc zamieszkania występuje w krzakach i liściastych stodołach.",
+  "species.thimbleConica.featuresTitle": "Cechy szczególne",
+  "species.thimbleConica.features": "Naparstniczka stożkowata (Verpa conica) może mieć kapelusz o powierzchni niemal gładkiej lub wyraźnie pomarszczonej. W części literatury specjalistycznej okazy o silnych, mózgowatych fałdach określa się również jako pomarszczoną odmianę naparstniczki stożkowatej (Verpa conica var. cerebriformis). Jej klasyfikacja taksonomiczna nie jest jednolita. Można ją pomylić z naparstniczką czeską (Verpa bohemica).",
   "species.arum.name": "Obrazki plamiste",
   "species.arum.description": "Wiosenna roślina wilgotnych, często żyznych lasów liściastych i zarośli. Można notować rozwój liści i kwitnienie. Związek ze śladami dzików i smardzami pozostaje hipotezą. Roślina jest trująca.",
   "species.nettle.name": "Pokrzywa zwyczajna",

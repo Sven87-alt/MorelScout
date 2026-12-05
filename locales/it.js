@@ -657,6 +657,8 @@ export default {
   "species.veinedCup.description": "Ascomicete a forma di coppa con superficie interna spesso venata e odore che ricorda il cloro. Cresce in primavera nei boschi umidi di latifoglie su suoli ricchi di nutrienti.",
   "species.thimbleConica.name": "Verpa a ditale",
   "species.thimbleConica.description": "Il cappello a campana o a ditale è attaccato all’apice del gambo. Cresce, tra l’altro, in arbusteti e boschi di latifoglie.",
+  "species.thimbleConica.featuresTitle": "Particolarità",
+  "species.thimbleConica.features": "La verpa a ditale (Verpa conica) può presentare una superficie del cappello quasi liscia o nettamente rugosa. In parte della letteratura specialistica, gli esemplari con pieghe cerebriformi molto marcate sono indicati anche come varietà rugosa della verpa a ditale (Verpa conica var. cerebriformis). L’inquadramento tassonomico non è univoco. È possibile confonderla con la verpa boema (Verpa bohemica).",
   "species.arum.name": "Gigaro maculato",
   "species.arum.description": "Geofita primaverile dei boschi umidi di latifoglie, spesso ricchi di nutrienti, e delle siepi. Si possono registrare la comparsa delle foglie e la fioritura. Il legame tra gigaro, tracce di cinghiale e spugnole è un’ipotesi non confermata. La pianta è velenosa.",
   "species.nettle.name": "Ortica comune",
