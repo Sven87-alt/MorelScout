@@ -134,7 +134,14 @@ function previewImage(src, title, sizes = '(max-width: 300px) calc(90vw - 62px),
   image.loading = 'lazy';
   const preview = /^(photos|bilder)\/.+\.(jpg|png)$/.test(src)
     ? src.replace(/\.(jpg|png)$/,'.webp') : null;
-  if (customPreview) {
+  const illustrationPreview = /^(assets\/(file_[a-f0-9]+|habitat-[a-z0-9-]+)\.png|(?:esche|erle|ulme|eiche|pappel|wildkirsche|birke|ahorn|weide|kulturapfel)\.webp|179648(?:2439431|2576524)\.jpg)$/.test(src);
+  if (illustrationPreview && !customPreview) {
+    const url = width => 'previews/illustrations/'+width+'/'+src.replace(/\.[^.]+$/,'.webp');
+    image.sizes = sizes;
+    image.srcset = [240,480,1200].map(width => url(width)+' '+width+'w').join(', ');
+    image.onerror = () => { image.onerror = null; image.removeAttribute('srcset'); image.src = src; };
+    image.src = url(480);
+  } else if (customPreview) {
     image.src = customPreview;
   } else if (preview) {
     const cropped = editorial && (editorialPreviews.has(src) || src.startsWith('bilder/begleitpflanzen/') || src.startsWith('bilder/commons-zeigerpflanzen/'));
