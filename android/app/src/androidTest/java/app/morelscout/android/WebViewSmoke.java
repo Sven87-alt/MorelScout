@@ -85,15 +85,18 @@ public final class WebViewSmoke extends Instrumentation {
             }
             injectBack();
             waitFor(web, visible("arten"), 15);
-            checks.append("PASS: site, local storage, route navigation and Android Back\\n");
+            checks.append("PASS: site, local storage, route navigation and Android Back\n");
             if (local) {
                 boolean account = check(checks, "offline login and session refresh", () -> testLocalAccount(web));
                 passed &= account;
                 if (account) {
                     passed &= check(checks, "native JSON import and export", () -> testJournal(web));
-                    passed &= check(checks, "gallery, camera output and offline JPEG upload", () -> testPhotos(web));
+                    passed &= check(checks, "gallery and offline JPEG upload", () -> testGallery(web));
+                    passed &= check(checks, "camera output and offline JPEG upload", () -> testCamera(web));
                     passed &= check(checks, "offline logout", () -> {
-                        evaluate(web, "import('./member-account.js').then(account=>account.logout())");
+                        tapRoute(web, "profil");
+                        waitFor(web, "!!document.querySelector('#profile-account-footer button.secondary')", 10);
+                        tapControl(web, "document.querySelector('#profile-account-footer button.secondary')");
                         waitFor(web, "localStorage.getItem('morelscout-member-refresh') === null", 15);
                     });
                 }
@@ -141,20 +144,22 @@ public final class WebViewSmoke extends Instrumentation {
         waitFor(web, "Math.abs(window.__fix-50.1109)<0.02", 30);
     }
 
-    @android.annotation.TargetApi(33)
-    private void testPhotos(WebView web) throws Exception {
+    private void testGallery(WebView web) throws Exception {
         Uri galleryUri = Uri.parse("content://morelscout.acceptance.documents/photo.jpg");
         ActivityMonitor gallery = documentMonitor(Intent.ACTION_GET_CONTENT, galleryUri);
         try {
             preparePhotoInput(web, "gallery");
             tapControl(web, "document.getElementById('__photoProbe')");
             clickSystemControl(null, "Fotos auswählen");
-            waitFor(web, "window.__photoResult === 'gallery'", 15);
+            awaitPhoto(web, "gallery");
             if (gallery.getHits() != 1) throw new AssertionError("Native gallery picker was not opened");
         } finally {
             removeMonitor(gallery);
         }
+    }
 
+    @android.annotation.TargetApi(33)
+    private void testCamera(WebView web) throws Exception {
         java.util.concurrent.atomic.AtomicBoolean wroteCapture = new java.util.concurrent.atomic.AtomicBoolean();
         ActivityMonitor camera = new ActivityMonitor() {
             @Override public ActivityResult onStartActivity(Intent intent) {
@@ -174,23 +179,34 @@ public final class WebViewSmoke extends Instrumentation {
             preparePhotoInput(web, "camera");
             tapControl(web, "document.getElementById('__photoProbe')");
             clickSystemControl(null, "Kamera");
-            waitFor(web, "window.__photoResult === 'camera'", 15);
+            awaitPhoto(web, "camera");
             if (!wroteCapture.get()) throw new AssertionError("Native camera intent did not receive an output URI");
         } finally {
             removeMonitor(camera);
         }
     }
 
+    private void awaitPhoto(WebView web, String source) throws InterruptedException {
+        waitFor(web, "!!window.__photoResult", 15);
+        String result = evaluate(web, "window.__photoResult");
+        if (!result.equals(org.json.JSONObject.quote(source))) {
+            throw new AssertionError("Photo result: " + result);
+        }
+    }
+
     private void preparePhotoInput(WebView web, String source) throws Exception {
-        evaluate(web, "(()=>{document.getElementById('__photoProbe')?.remove();"
+        evaluate(web, "(()=>{document.getElementById('__photoProbe')?.remove();window.__photoResult=null;"
                 + "const input=document.createElement('input'); input.id='__photoProbe';"
                 + "input.type='file';input.accept='image/jpeg';document.body.appendChild(input);"
-                + "input.onchange=async()=>{const {readPhotos}=await import('./journal.js');"
-                + "const [value]=await readPhotos(input.files);if(!value)return;"
-                + "const blob=await(await fetch(value)).blob();"
+                + "input.oncancel=()=>window.__photoResult='file chooser cancelled';"
+                + "input.onchange=async()=>{try{const file=input.files[0];"
+                + "if(!file||!file.size)throw Error('empty returned file');"
+                + "const marker=new Uint8Array(await file.slice(0,2).arrayBuffer());"
+                + "if(marker[0]!==255||marker[1]!==216)throw Error('file is not JPEG');"
                 + "const path='/__acceptance/storage/v1/object/forum-photos/fixture/" + source + ".jpg';"
-                + "const res=await fetch(path,{method:'POST',headers:{Authorization:'Bearer offline-access'},body:blob});"
-                + "if(res.ok)window.__photoResult='" + source + "'}})()");
+                + "const res=await fetch(path,{method:'POST',headers:{Authorization:'Bearer offline-access'},body:file});"
+                + "if(!res.ok)throw Error('upload HTTP '+res.status+' for '+file.type);"
+                + "window.__photoResult='" + source + "'}catch(e){window.__photoResult=e.message}}})()");
     }
 
     private void clickSystemControl(String idSuffix, String label) {
