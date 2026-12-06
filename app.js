@@ -1090,20 +1090,20 @@ const lexiconSources = {
 
 function lexiconGallery(photos, name, habitat = false) {
   const grid = node('div','','lexicon-gallery');
-  for (const {path,caption,preview,file,author,license,speciesName,illustration,mobile,width,botanical} of photos) {
+  for (const {path,caption,file,author,credit: attribution,license,licenseUrl,commonsUrl,change,speciesName,illustration,mobile,width,botanical} of photos) {
     const figure = node('figure');
     const photoName = speciesName || name;
     const label = illustration ? photoName+' · '+t('lexicon.aiIllustration') : caption ? photoName+' · '+caption : photoName;
     const zoom = node('div','','lexicon-zoom');
     const fullImage = node('img');
+    fullImage.loading = 'lazy';
+    fullImage.decoding = 'async';
     if (illustration && mobile && width) {
       fullImage.sizes = '(max-width:760px) calc(100vw - 32px), 760px';
       fullImage.srcset = mobile+' 800w, '+path+' '+width+'w';
     }
     fullImage.src = path;
     fullImage.alt = label;
-    fullImage.loading = 'lazy';
-    fullImage.decoding = 'async';
     fullImage.classList.add('ms-documentary-photo');
     zoom.append(fullImage);
     figure.append(zoom);
@@ -1115,14 +1115,15 @@ function lexiconGallery(photos, name, habitat = false) {
       figure.append(caption);
     } else if (author) {
       const credit = node('figcaption');
-      const source = node('a',author);
-      source.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file).replaceAll('%2C',',');
+      const source = node('a',commonsUrl ? attribution || author : author);
+      source.href = commonsUrl || 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file).replaceAll('%2C',',');
       const licenseLink = node('a',license);
       const [variant,version] = String(license||'').replace(/^CC /,'').toLowerCase().split(' ');
-      if(variant)licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
+      if (licenseUrl) licenseLink.href = licenseUrl;
+      else if(variant)licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
         : 'https://creativecommons.org/licenses/'+variant+'/'+version+'/';
       if (caption) credit.append(caption,' · ');
-      credit.append(source,' · ',licenseLink,' · '+t('lexicon.fungusPreviewEdited'));
+      credit.append(source,' · ',licenseLink,' · '+(change || t('lexicon.fungusPreviewEdited')));
       figure.append(credit);
     } else if (caption) figure.append(node('figcaption',caption));
     grid.append(figure);
@@ -1174,11 +1175,16 @@ function lexiconCredits(id, latin, photos) {
 }
 
 function lexiconPhotos(id, originals = []) {
+  const catalogPhotos = imagesFor(id)
+    .filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei))
+    .map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,
+      licenseUrl:image.licenseUrl,commonsUrl:image.commonsUrl,change:image.change,reviewRequired:image.reviewRequired,
+      caption:image.caption || (image.captionKey ? t(image.captionKey) : image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
+        : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : '')}));
   const existing = [
-    ...imagesFor(id).filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei)).map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,reviewRequired:image.reviewRequired,
-      caption:image.captionKey ? t(image.captionKey) : image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
-        : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : ''})),
+    ...catalogPhotos.filter(photo => !photo.commonsUrl),
     ...originals.map(photo => ({path:'photos/'+photo+'.jpg',id:photo})),
+    ...catalogPhotos.filter(photo => photo.commonsUrl),
   ];
   const images = fungiImages[id];
   if (!images) return existing;
@@ -1271,7 +1277,7 @@ function renderSpecies(filter, selectedDetail) {
       toggle.setAttribute('aria-expanded','false');
       const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'assets/file_0000000088b881f4b74d0427e320e16a.png',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
       const treeCover = filter === 'trees' ? treeCovers[id] : id === 'stGeorgesMushroom' ? '1796482576524.jpg' : null;
-      const coverPhoto = treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos)[0];
+      const coverPhoto = treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos.filter(photo => !photo.commonsUrl))[0];
       if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,id === 'wildCherry' ? coverPhoto.path : coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
@@ -2321,7 +2327,7 @@ function renderKnowledge() {
     const images={warmth:'waerme',conditions:'boden',sites:'lebensraum',season:'saison',field:'suche'};
     const reps={warmth:'blackMorel',conditions:'woodMercury',sites:'ash',season:'anemone',field:'yellowMorel'};
     const img=node('img');img.alt='';img.loading='lazy';
-    const rep=species.find(row=>row[1]===reps[group]);const photo=rep&&lexiconPhotos(rep[1],rep[3])[0];
+    const rep=species.find(row=>row[1]===reps[group]);const photo=rep&&lexiconPhotos(rep[1],rep[3]).find(photo=>!photo.commonsUrl);
     img.onerror=()=>{img.onerror=null;if(photo)img.src=photo.path;else img.style.visibility='hidden';};
     img.src='assets/morel-guide-'+images[group]+'.webp';
     const caption=node('span','','woodland-species-caption');caption.append(node('strong',label),node('small',subtitle));

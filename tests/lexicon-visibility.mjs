@@ -8,6 +8,8 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {once} from 'node:events';
 import {indicatorGroups,speciesForFilter} from '../species.js';
 import {lexiconCategories,lexiconHash} from '../view-history.js';
+import {commonsPlantImages} from '../plant-images.js';
+import {imagesFor} from '../image-catalog.js';
 
 const root=resolve(import.meta.dirname,'..');
 const base=process.env.MORELSCOUT_TEST_URL;
@@ -124,6 +126,21 @@ try {
     await call('Page.navigateToHistoryEntry',{entryId:history.entries[history.currentIndex+direction].id});
   };
   await visible('#species .woodland-species-cover','initial morels');
+  const checkedPhotos=new Set();
+  let slowestPhoto=0;
+  if(!base){
+    const newPaths=commonsPlantImages.map(photo=>new URL(photo.pfad,url).href);
+    assert.equal(await evaluate(`performance.getEntriesByType('resource').filter(entry=>${JSON.stringify(newPaths)}.includes(entry.name)).length`),0);
+    for(const legalPage of ['rechtliches.html','rechtliches-tr.html']){
+      const legal=await (await fetch(url+legalPage)).text();
+      const sources=legal.split('id="pflanzen-bildnachweise"')[1]?.split('</details>')[0]||'';
+      assert.equal((sources.match(/<li>/g)||[]).length,commonsPlantImages.length);
+      for(const {commonsUrl,licenseUrl} of commonsPlantImages){
+        assert.ok(sources.includes('href="'+commonsUrl+'"'),commonsUrl);
+        assert.ok(sources.includes('href="'+licenseUrl+'"'),licenseUrl);
+      }
+    }
+  }
   let checked=0;
   for(const category of [...lexiconCategories,...indicatorGroups]){
     const parent=category==='morels'?'#arten':lexiconHash(category);
@@ -144,6 +161,36 @@ try {
         await waitFor(()=>evaluate('location.hash==='+JSON.stringify(lexiconHash(category,id))), 'Missing profile URL for '+id);
         await visible('#lexicon-detail-view h1','profile heading for '+id);
         await visible('#lexicon-detail-view .woodland-species-detail','profile content for '+id);
+        if(!base && phase==='initial'){
+          const gallery='#lexicon-detail-view .lexicon-slider';
+          for(const photo of imagesFor(id).filter(image=>image.commonsUrl && !checkedPhotos.has(image.pfad))){
+            const imageSelector=gallery+' img[src="'+photo.pfad+'"]';
+            const image=JSON.stringify(imageSelector);
+            assert.equal(await evaluate(`document.querySelector(${image})?.loading`),'lazy',photo.pfad);
+            const steps=await evaluate(`(()=>{
+              const figures=Array.from(document.querySelectorAll(${JSON.stringify(gallery+' > figure')}));
+              return (figures.indexOf(document.querySelector(${image}).closest('figure'))-figures.findIndex(figure=>!figure.hidden)+figures.length)%figures.length;
+            })()`);
+            for(let step=0;step<steps;step++) await click(gallery+' .lexicon-photo-controls button:last-child');
+            await evaluate(`document.querySelector(${image}).scrollIntoView({block:'center'})`);
+            await waitFor(()=>evaluate(`(()=>{
+              const img=document.querySelector(${image});
+              return img.complete && img.naturalWidth>0 && img.checkVisibility();
+            })()`),'Photo did not load in its profile: '+photo.pfad);
+            const result=await evaluate(`(()=>{
+              const img=document.querySelector(${image});
+              const {left,right}=img.getBoundingClientRect();
+              const links=Array.from(img.closest('figure').querySelectorAll('figcaption a'),link=>link.href);
+              const resource=performance.getEntriesByName(img.src).at(-1);
+              return {fits:left>=-1 && right<=innerWidth+1,links,duration:resource?.duration};
+            })()`);
+            assert.equal(result.fits,true,photo.pfad);
+            assert.deepEqual(result.links,[photo.commonsUrl,photo.licenseUrl]);
+            assert.ok(Number.isFinite(result.duration),photo.pfad);
+            slowestPhoto=Math.max(slowestPhoto,result.duration);
+            checkedPhotos.add(photo.pfad);
+          }
+        }
         await evaluate('window.scrollTo(0,document.documentElement.scrollHeight)');
         await traverse(-1);
         await verifyList(category,parent);
@@ -184,6 +231,10 @@ try {
     await visible(selector,hash+' section');
   }
   assert.deepEqual(errors,[]);
+  if(!base){
+    assert.equal(checkedPhotos.size,commonsPlantImages.length);
+    console.log(checkedPhotos.size+' supplemental photos checked at 360 px; longest local image request '+Math.round(slowestPhoto)+' ms.');
+  }
   console.log(checked+' profile return paths verified with visible destination content.');
 } finally {
   socket?.close();
