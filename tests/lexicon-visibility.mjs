@@ -159,11 +159,15 @@ try {
       for(const phase of ['initial','forward']){
         if(phase==='forward')await traverse(1);
         await waitFor(()=>evaluate('location.hash==='+JSON.stringify(lexiconHash(category,id))), 'Missing profile URL for '+id);
+        const supplemental=imagesFor(id).filter(image=>image.commonsUrl);
+        if(supplemental.length){
+          await evaluate("document.querySelector('#lexicon-detail-view h1').scrollIntoView({block:'center'})");
+        }
         await visible('#lexicon-detail-view h1','profile heading for '+id);
         await visible('#lexicon-detail-view .woodland-species-detail','profile content for '+id);
         if(!base && phase==='initial'){
           const gallery='#lexicon-detail-view .lexicon-slider';
-          for(const photo of imagesFor(id).filter(image=>image.commonsUrl && !checkedPhotos.has(image.pfad))){
+          for(const photo of supplemental.filter(image=>!checkedPhotos.has(image.pfad))){
             const imageSelector=gallery+' img[src="'+photo.pfad+'"]';
             const image=JSON.stringify(imageSelector);
             assert.equal(await evaluate(`document.querySelector(${image})?.loading`),'lazy',photo.pfad);
