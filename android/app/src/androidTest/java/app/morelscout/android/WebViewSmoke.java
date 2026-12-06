@@ -3,6 +3,11 @@ package app.morelscout.android;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -16,7 +21,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Read-only smoke test of the deployed Pages application inside the real Android WebView. */
+/** Exercises both the isolated acceptance APK and the read-only Pages smoke build. */
 public final class WebViewSmoke extends Instrumentation {
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
@@ -28,19 +33,30 @@ public final class WebViewSmoke extends Instrumentation {
         Activity activity = null;
         int code = Activity.RESULT_CANCELED;
         try {
+            boolean local = getTargetContext().getPackageName().endsWith(".webviewtest");
+            String origin = local ? "https://appassets.androidplatform.net" : "https://sven87-alt.github.io";
+            if (local && getTargetContext().checkSelfPermission(android.Manifest.permission.INTERNET) == 0) {
+                throw new AssertionError("Acceptance APK has Internet permission");
+            }
             activity = startActivitySync(new Intent(getTargetContext(), LauncherActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     .setAction(Intent.ACTION_VIEW)
-                    .setData(android.net.Uri.parse("https://sven87-alt.github.io/MorelScout/#start")));
+                    .setData(android.net.Uri.parse(origin + "/MorelScout/#start")));
             AtomicReference<WebView> view = new AtomicReference<>();
             Activity launched = activity;
             runOnMainSync(() -> view.set(findWebView(launched.findViewById(android.R.id.content))));
             WebView web = view.get();
             if (web == null) throw new AssertionError("Native WebView missing");
-            waitFor(web, "location.origin === 'https://sven87-alt.github.io' && "
+            waitFor(web, "location.origin === '" + origin + "' && "
                     + "document.readyState === 'complete' && !!document.querySelector('#start')", 60);
-            evaluate(web, "navigator.serviceWorker.ready.then(r=>window.__morelWorker=!!r.active)");
-            waitFor(web, "window.__morelWorker === true", 90);
+            if (local) {
+                waitFor(web, "document.querySelector('main').hasAttribute('data-routed')", 30);
+                evaluate(web, "fetch('https://example.invalid/').then(r=>window.__blocked=r.status===403)");
+                waitFor(web, "window.__blocked === true", 10);
+            } else {
+                evaluate(web, "navigator.serviceWorker.ready.then(r=>window.__morelWorker=!!r.active)");
+                waitFor(web, "window.__morelWorker === true", 90);
+            }
             evaluate(web, "window.__smokeBeforeReload=true; localStorage.setItem('__morelscout_android_smoke__','ok'); location.reload()");
             waitFor(web, "!window.__smokeBeforeReload && document.readyState === 'complete' && !!document.querySelector('#start') && "
                     + "localStorage.getItem('__morelscout_android_smoke__') === 'ok'", 60);
@@ -62,6 +78,7 @@ public final class WebViewSmoke extends Instrumentation {
             }
             injectBack();
             waitFor(web, visible("arten"), 15);
+            if (local) testLocalAccountAndJournal(web);
             result.putString("stream", "\nMorelScout WebView smoke: PASS\n");
             code = Activity.RESULT_OK;
         } catch (Throwable failure) {
@@ -78,12 +95,87 @@ public final class WebViewSmoke extends Instrumentation {
         }
     }
 
+    private void testLocalAccountAndJournal(WebView web) throws Exception {
+        tapRoute(web, "profil");
+        waitFor(web, "!!document.querySelector('#member-account input[type=email]')", 10);
+        evaluate(web, "(()=>{const f=document.querySelector('#member-account form');"
+                + "f.querySelector('input[type=email]').value='abnahme@morelscout.invalid';"
+                + "f.querySelector('input[type=password]').value='MorelScout-Test-36';f.requestSubmit()})()");
+        waitFor(web, "localStorage.getItem('morelscout-member-refresh') === 'offline-refresh'", 15);
+        evaluate(web, "window.__reloading=true;location.reload()");
+        waitFor(web, "!window.__reloading && Number(localStorage.getItem('morelscout-test-fixtures.refreshes')) >= 1", 25);
+        tapRoute(web, "fundbuch");
+        waitFor(web, "document.getElementById('journal-member-invite')?.hidden === true", 15);
+        Uri sample = Uri.parse("content://morelscout.acceptance.documents/import.json");
+        ActivityMonitor importer = documentMonitor(Intent.ACTION_GET_CONTENT, sample);
+        try {
+            tapControl(web, "document.getElementById('restore')");
+            waitFor(web, "Array.from(document.querySelectorAll('#entries .card')).some("
+                    + "card=>card.textContent.includes('Android-Importprobe'))", 20);
+            if (importer.getHits() != 1) throw new AssertionError("Native JSON picker was not opened");
+        } finally {
+            removeMonitor(importer);
+        }
+        Uri exported = Uri.parse("content://morelscout.acceptance.documents/export.json");
+        ActivityMonitor exporter = documentMonitor(Intent.ACTION_CREATE_DOCUMENT, exported);
+        try {
+            tapControl(web, "document.getElementById('backup')");
+            long deadline = SystemClock.elapsedRealtime() + 20000;
+            do {
+                try (InputStream input = getContext().getContentResolver().openInputStream(exported)) {
+                    if (input != null) {
+                        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                        byte[] buffer = new byte[4096];
+                        int n;
+                        while ((n = input.read(buffer)) != -1) bytes.write(buffer, 0, n);
+                        String contents = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+                        if (!contents.isEmpty()) {
+                            org.json.JSONObject bundle = new org.json.JSONObject(contents);
+                            if (bundle.getJSONArray("entries").getJSONObject(0).getString("id").equals("android-import")
+                                    && exporter.getHits() == 1) return;
+                        }
+                    }
+                } catch (java.io.FileNotFoundException | org.json.JSONException ignored) {
+                    // The native export copies the file asynchronously.
+                }
+                SystemClock.sleep(250);
+            } while (SystemClock.elapsedRealtime() < deadline);
+            throw new AssertionError("Native document export did not write the imported entry; picker hits: "
+                    + exporter.getHits());
+        } finally {
+            removeMonitor(exporter);
+        }
+    }
+
+    private ActivityMonitor documentMonitor(String action, Uri result) throws Exception {
+        IntentFilter filter = new IntentFilter(action);
+        filter.addCategory(Intent.CATEGORY_OPENABLE);
+        filter.addDataType("*/*");
+        return addMonitor(filter, new ActivityResult(Activity.RESULT_OK,
+                new Intent().setData(result).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION)), true);
+    }
+
+    private void tapControl(WebView web, String element) throws InterruptedException {
+        evaluate(web, "(()=>{const target=" + element + ";const button=document.createElement('button');"
+                + "button.id='__morelControlProbe';button.textContent='Accept';"
+                + "button.style.cssText='position:fixed;inset:0;display:block;z-index:2147483647';"
+                + "button.onclick=()=>{button.remove();target.click()};document.body.appendChild(button)})()");
+        tapCenter(web);
+    }
+
     private void tapRoute(WebView web, String section) throws InterruptedException {
         // Chromium can skip script-only history entries on a browser Back action.
         evaluate(web, "(()=>{const a=document.createElement('a');a.id='__morelRouteProbe';"
                 + "a.href='#" + section + "';a.textContent='Navigate';"
                 + "a.style.cssText='position:fixed;inset:0;display:block;z-index:2147483647';"
                 + "document.body.appendChild(a)})()");
+        tapCenter(web);
+        waitFor(web, "location.hash === '#" + section + "'", 10);
+        evaluate(web, "document.getElementById('__morelRouteProbe')?.remove()");
+    }
+
+    private void tapCenter(WebView web) {
         int[] point = new int[2];
         runOnMainSync(() -> {
             web.getLocationOnScreen(point);
@@ -103,8 +195,6 @@ public final class WebViewSmoke extends Instrumentation {
                 event.recycle();
             }
         }
-        waitFor(web, "location.hash === '#" + section + "'", 10);
-        evaluate(web, "document.getElementById('__morelRouteProbe')?.remove()");
     }
 
     private void injectBack() {

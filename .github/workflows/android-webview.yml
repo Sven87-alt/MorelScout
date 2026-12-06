@@ -23,6 +23,8 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
@@ -39,13 +41,21 @@ jobs:
           node tests/lexicon-visibility.mjs
       - name: Native navigation policy tests
         run: |
-          javac -d "$RUNNER_TEMP/policy" android/app/src/main/java/app/morelscout/android/NavigationPolicy.java android/tests/NavigationPolicyTest.java
+          javac -d "$RUNNER_TEMP/policy" android/app/src/main/java/app/morelscout/android/NavigationPolicy.java android/app/src/release/java/app/morelscout/android/SiteOrigin.java android/tests/NavigationPolicyTest.java
           java -cp "$RUNNER_TEMP/policy" app.morelscout.android.NavigationPolicyTest
       - name: Build and lint
         working-directory: android
         run: |
           sdkmanager 'platforms;android-36' 'build-tools;36.1.0'
-          bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease :app:lintRelease
+          bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease :app:lintRelease :app:lintDebug
+          bash ./gradlew --no-daemon -PmorelScoutTestBuildType=productionSmoke :app:assembleProductionSmoke :app:assembleProductionSmokeAndroidTest
+          sdk_tools="$ANDROID_HOME/build-tools/36.1.0"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$sdk_tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/acceptance.apk.txt"
+          grep -F "package: name='app.morelscout.android.webviewtest'" "$RUNNER_TEMP/acceptance.apk.txt"
+          grep -Fx "application-label:'MorelScout WebView Test'" "$RUNNER_TEMP/acceptance.apk.txt"
+          if grep -F 'android.permission.INTERNET' "$RUNNER_TEMP/acceptance.apk.txt"; then exit 1; fi
+          "$sdk_tools/apksigner" verify "$apk"
       - name: Validate release bundle
         run: |
           curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$RUNNER_TEMP/bundletool.jar"
@@ -64,11 +74,15 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/reports/lint-results-release.html
+            android/app/build/reports/lint-results-debug.html
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: morelscout-emulator-test
-          path: android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          path: |
+            android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            android/app/build/outputs/apk/productionSmoke/app-productionSmoke.apk
+            android/app/build/outputs/apk/androidTest/productionSmoke/app-productionSmoke-androidTest.apk
           if-no-files-found: error
 
   device-smoke:
@@ -87,7 +101,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - name: Run read-only WebView smoke test on Android 16
+      - name: Run isolated acceptance and read-only Pages smoke on Android 16
         shell: bash
         run: |
           set -euo pipefail
@@ -112,6 +126,13 @@ jobs:
           adb shell input keyevent 82
           adb install "$(find artifacts -name app-debug.apk -print -quit)"
           adb install "$(find tests -name app-debug-androidTest.apk -print -quit)"
+          adb shell pm grant app.morelscout.android.webviewtest android.permission.ACCESS_COARSE_LOCATION
+          adb shell pm grant app.morelscout.android.webviewtest android.permission.ACCESS_FINE_LOCATION
+          timeout 240 adb shell am instrument -w app.morelscout.android.webviewtest.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/acceptance.log"
+          grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/acceptance.log"
+          adb uninstall app.morelscout.android.webviewtest.test
+          adb install "$(find tests -name app-productionSmoke.apk -print -quit)"
+          adb install "$(find tests -name app-productionSmoke-androidTest.apk -print -quit)"
           adb shell pm grant app.morelscout.android android.permission.ACCESS_COARSE_LOCATION
           adb shell pm grant app.morelscout.android android.permission.ACCESS_FINE_LOCATION
           timeout 240 adb shell am instrument -w app.morelscout.android.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/device-smoke.log"

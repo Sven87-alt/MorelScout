@@ -6,6 +6,28 @@ android {
     namespace 'app.morelscout.android'
     compileSdk 36
 
+    testBuildType providers.gradleProperty('morelScoutTestBuildType').orElse('debug').get()
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.webviewtest'
+            resValue 'string', 'app_name', 'MorelScout WebView Test'
+        }
+        release {
+            resValue 'string', 'app_name', 'MorelScout'
+        }
+        productionSmoke {
+            initWith debug
+            applicationIdSuffix null
+            resValue 'string', 'app_name', 'MorelScout'
+        }
+    }
+
+    sourceSets {
+        debug.assets.srcDir(layout.buildDirectory.dir('acceptance-assets'))
+        productionSmoke.java.srcDir('src/release/java')
+    }
+
     defaultConfig {
         applicationId 'app.morelscout.android'
         minSdk 24
@@ -15,3 +37,20 @@ android {
         versionName '0.8.2'
     }
 }
+
+def acceptanceAssets = tasks.register('prepareAcceptanceAssets', Sync) {
+    into layout.buildDirectory.dir('acceptance-assets')
+    from(rootProject.projectDir.parentFile) {
+        include '*.js', '*.html', '*.css', '*.json', '*.png', '*.svg', '*.webp'
+        include 'locales/**', 'vendor/**', 'assets/**', '**/manifest.json'
+        exclude 'android/**', 'historical-data/**/tiles/**'
+        exclude 'config.js', 'sw.js', 'pwa-bootstrap.js'
+        into 'site'
+        filesMatching('index.html') {
+            filter { line -> line.replace('<script defer src="pwa-bootstrap.js"></script>',
+                    '<script src="acceptance.js"></script>') }
+        }
+    }
+    from('src/debug/site') { into 'site' }
+}
+tasks.matching { it.name == 'preDebugBuild' }.configureEach { dependsOn acceptanceAssets }
