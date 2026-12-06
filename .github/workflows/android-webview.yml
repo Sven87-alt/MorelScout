@@ -132,10 +132,11 @@ jobs:
           adb install "$(find tests -name app-debug-androidTest.apk -print -quit)"
           (for tick in {1..70}; do adb emu geo fix 8.6821 50.1109 >/dev/null; sleep 2; done) &
           geo_pid=$!
+          acceptance_status=0
           if ! timeout 240 adb shell am instrument -w app.morelscout.android.webviewtest.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/acceptance.log" ||
              ! grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/acceptance.log"; then
             adb logcat -d -t 1000 -s MorelScoutAcceptance chromium
-            exit 1
+            acceptance_status=1
           fi
           kill "$geo_pid" 2>/dev/null || true
           adb uninstall app.morelscout.android.webviewtest.test
@@ -145,3 +146,4 @@ jobs:
           adb shell pm grant app.morelscout.android android.permission.ACCESS_FINE_LOCATION
           timeout 240 adb shell am instrument -w app.morelscout.android.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/device-smoke.log"
           grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/device-smoke.log"
+          test "$acceptance_status" -eq 0

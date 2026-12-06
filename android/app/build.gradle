@@ -42,7 +42,7 @@ def acceptanceAssets = tasks.register('prepareAcceptanceAssets', Sync) {
     into layout.buildDirectory.dir('acceptance-assets')
     from(rootProject.projectDir.parentFile) {
         include '*.js', '*.html', '*.css', '*.json', '*.png', '*.svg', '*.webp'
-        include 'locales/**', 'vendor/**', 'assets/**', '**/manifest.json'
+        include 'locales/**', 'vendor/**', 'assets/**', 'historical-data/**/*.js', '**/manifest.json'
         exclude 'android/**', 'historical-data/**/tiles/**'
         exclude 'config.js', 'sw.js', 'pwa-bootstrap.js'
         exclude { entry -> !entry.directory && entry.path.startsWith('assets/') && entry.size > 1_000_000 }
