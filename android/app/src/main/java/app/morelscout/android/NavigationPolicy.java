@@ -4,7 +4,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 final class NavigationPolicy {
-    static final String HOST = SiteOrigin.HOST;
+    static final String HOST = "sven87-alt.github.io";
     static final String ORIGIN = "https://" + HOST;
     static final String HOME = ORIGIN + "/MorelScout/";
 

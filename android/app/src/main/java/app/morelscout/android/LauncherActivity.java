@@ -29,7 +29,6 @@ import android.webkit.WebResourceError;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -131,10 +130,6 @@ public final class LauncherActivity extends Activity {
     }
 
     private final class SiteClient extends WebViewClient {
-        @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-            return AcceptanceSite.intercept(LauncherActivity.this, request);
-        }
-
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (!request.isForMainFrame()) {
                 return !NavigationPolicy.allowedFrame(request.getUrl().toString());
@@ -194,15 +189,6 @@ public final class LauncherActivity extends Activity {
     }
 
     private final class SiteChrome extends WebChromeClient {
-        @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
-            if (AcceptanceSite.LOCAL && message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
-                android.util.Log.w("MorelScoutAcceptance", message.sourceId() + ":" + message.lineNumber()
-                        + " " + message.message());
-                return true;
-            }
-            return super.onConsoleMessage(message);
-        }
-
         @Override public void onPermissionRequest(PermissionRequest request) {
             request.deny();
         }
@@ -305,7 +291,6 @@ public final class LauncherActivity extends Activity {
     }
 
     private void openExternal(String url) {
-        if (AcceptanceSite.LOCAL) return;
         boolean contact = NavigationPolicy.contactDraft(url);
         if (!contact && NavigationPolicy.https(url) == null) return;
         Intent intent = new Intent(contact ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, Uri.parse(url));

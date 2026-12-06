@@ -22,12 +22,10 @@ Die TWA verwendet ein extern signiertes Bundle. Die WebView nutzt dieselbe Struk
 - Cookies, DOM Storage und Service-Worker-Cache gehören zum WebView-Profil. Der in Chrome bzw. der TWA vorhandene Login und lokal gespeicherte Funde liegen in einem anderen Profil. Vor einem Update das Fundbuch in der TWA exportieren, danach in der WebView importieren und sich erneut anmelden. Der erste Start samt Installation des Service Workers braucht Internet. WebView-Daten bleiben vom Android-Systembackup und der automatischen Geräteübertragung ausgenommen.
 - Geräteabnahme mit den Testfällen im technischen Prüfbericht durchführen. Für schreibende Konto- und Community-Tests eine getrennte Testumgebung verwenden.
 
-## Praktische Abnahme mit der Test-APK
+## Praktische Abnahme mit der Online-Test-APK
 
-`app-debug.apk` heißt **MorelScout WebView Test** und trägt die Application-ID `app.morelscout.android.webviewtest`. Sie kann parallel zur TWA installiert werden. Der Debug-Build enthält einen lokalen Stand der bestehenden Web-Oberfläche, keine Internetberechtigung und keine produktiven Backend-Schlüssel. Externe Links bleiben in diesem Build geschlossen. Live-Kacheln und Live-Radar-Dienste stehen in der Offline-Abnahme nicht zur Verfügung.
+`app-debug.apk` heißt **MorelScout WebView Test** und trägt die Application-ID `app.morelscout.android.webviewtest`. Sie kann parallel zur vorhandenen TWA installiert werden. Debug und Release laden dieselbe produktive GitHub-Pages-Adresse mit dem gleichen WebView-Code. Webinhalte, Kartenbestände und Backend-Antworten werden regulär online geladen. Es werden keine Webinhalte oder Testdaten in die APK eingebettet.
 
-Für Konto, Fundbuch und Community stehen im Testgerät lokale Testdaten bereit. Das feste Testkonto lautet `abnahme@morelscout.invalid`, das Testpasswort `MorelScout-Test-36`. Die Sitzung, Fundbuch-Synchronisierung und Bild-Uploads werden lokal nachgebildet. Eine Test-Registrierung mit E-Mail-Versand gibt es nicht. Foto- und Funddaten bleiben im Testprofil des Geräts. Für die Abnahme synthetische Fotos und Koordinaten verwenden.
+Die automatisierte Prüfung verwendet ein frisches, anonymes WebView-Profil. Sie prüft GPS, Oberfläche, Radar und öffentliche Daten ohne Anmeldung, Upload oder Datenänderungen im produktiven Backend. Für schreibende Funktionsprüfungen ist eine separat eingerichtete Staging-Umgebung mit eigenem Pages-Ursprung und eigener Supabase-Konfiguration erforderlich. Die produktive Online-APK ist für solche Tests ungeeignet.
 
-Der CI-interne Buildtyp `productionSmoke` prüft die produktive Pages-Site lesend auf einem frischen Emulator. Er wird separat von der Test-APK gebaut und gehört nicht zu den zur Installation vorgesehenen Artefakten. Das Release-AAB lädt weiterhin GitHub Pages und behält die produktive ID.
-
-
+Die Test-App hat keinen verifizierten Android-App-Link für produktive Links und verwendet ein eigenes WebView-Profil. Bei einem Wechsel von einer älteren Test-APK mit anderer Debug-Signatur zuerst benötigte Daten exportieren. Android kann eine Neuinstallation des Testpakets verlangen. Die produktive TWA bleibt parallel installiert.
