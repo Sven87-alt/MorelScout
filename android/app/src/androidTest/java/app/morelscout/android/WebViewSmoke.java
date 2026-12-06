@@ -45,6 +45,9 @@ public final class WebViewSmoke extends Instrumentation {
             waitFor(web, "!window.__smokeBeforeReload && document.readyState === 'complete' && !!document.querySelector('#start') && "
                     + "localStorage.getItem('__morelscout_android_smoke__') === 'ok'", 60);
             evaluate(web, "localStorage.removeItem('__morelscout_android_smoke__')");
+            evaluate(web, "navigator.geolocation.getCurrentPosition(p=>window.__morelGps=p.coords.latitude,"
+                    + "e=>window.__morelGpsError=e.code,{maximumAge:0,timeout:25000,enableHighAccuracy:true})");
+            waitFor(web, "Math.abs(window.__morelGps-49.12)<0.02", 35);
             for (String section : new String[]{"radar", "fundbuch", "community", "profil", "arten", "wissen"}) {
                 tapRoute(web, section);
                 waitFor(web, visible(section), 15);

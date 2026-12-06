@@ -37,6 +37,7 @@ jobs:
           for file in *.js locales/*.js scripts/*.mjs tests/*.test.mjs; do
             node --check "$file" || exit 1
           done
+          node --check android/tests/online-parity.mjs
           node --test tests/*.test.mjs
           node tests/lexicon-visibility.mjs
       - name: Native navigation policy tests
@@ -87,6 +88,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - uses: actions/download-artifact@v4
         with:
           name: morelscout-webview
@@ -125,5 +133,21 @@ jobs:
           adb install "$(find tests -name app-debug-androidTest.apk -print -quit)"
           adb shell pm grant app.morelscout.android.webviewtest android.permission.ACCESS_COARSE_LOCATION
           adb shell pm grant app.morelscout.android.webviewtest android.permission.ACCESS_FINE_LOCATION
+          (for tick in {1..70}; do adb emu geo fix 8.85 49.12 >/dev/null; sleep 2; done) &
+          geo_pid=$!
           timeout 300 adb shell am instrument -w app.morelscout.android.webviewtest.test/app.morelscout.android.WebViewSmoke | tee "$RUNNER_TEMP/device-smoke.log"
           grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/device-smoke.log"
+          kill "$geo_pid" 2>/dev/null || true
+          adb shell pm clear app.morelscout.android.webviewtest
+          adb shell am start -n app.morelscout.android.webviewtest/app.morelscout.android.LauncherActivity
+          pid="$(adb shell pidof app.morelscout.android.webviewtest | tr -d '\r')"
+          adb forward tcp:9223 "localabstract:webview_devtools_remote_${pid}"
+          MORELSCOUT_PARITY_REPORT="$RUNNER_TEMP/online-parity.json" node android/tests/online-parity.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: morelscout-online-parity
+          path: |
+            ${{ runner.temp }}/online-parity.json
+            ${{ runner.temp }}/device-smoke.log
+          if-no-files-found: warn
