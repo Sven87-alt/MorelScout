@@ -61,6 +61,7 @@ public final class WebViewSmoke extends Instrumentation {
             waitFor(web, "!window.__smokeBeforeReload && document.readyState === 'complete' && !!document.querySelector('#start') && "
                     + "localStorage.getItem('__morelscout_android_smoke__') === 'ok'", 60);
             evaluate(web, "localStorage.removeItem('__morelscout_android_smoke__')");
+            if (local) testLocation(web);
             for (String section : new String[]{"radar", "fundbuch", "community", "profil", "arten", "wissen"}) {
                 tapRoute(web, section);
                 waitFor(web, visible(section), 15);
@@ -79,9 +80,10 @@ public final class WebViewSmoke extends Instrumentation {
             injectBack();
             waitFor(web, visible("arten"), 15);
             if (local) {
-                testLocation(web);
                 testLocalAccountAndJournal(web);
                 testPhotos(web);
+                evaluate(web, "import('./member-account.js').then(account=>account.logout())");
+                waitFor(web, "localStorage.getItem('morelscout-member-refresh') === null", 15);
             }
             result.putString("stream", "\nMorelScout WebView smoke: PASS\n");
             code = Activity.RESULT_OK;

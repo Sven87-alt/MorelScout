@@ -71,7 +71,13 @@
       const offset = Number(target.searchParams.get('offset')) || 0;
       return json(Object.values(entries).slice(offset, offset + 50));
     }
-    if (path.startsWith('/storage/v1/object/forum-photos/') && method === 'POST' && authorized) {
+    const forumPhoto = path.startsWith('/storage/v1/object/forum-photos/');
+    const avatar = path.endsWith('/member-avatars/' + user.id + '/avatar.jpg') && path.startsWith('/storage/v1/object/');
+    if (avatar && method === 'GET' && authorized) {
+      const encoded = data('photos').avatar;
+      return encoded ? localFetch(encoded) : json({error: 'No avatar'}, 404);
+    }
+    if ((forumPhoto || avatar) && method === 'POST' && authorized) {
       const photo = await request.blob();
       if (!photo.size || photo.type !== 'image/jpeg') return json({error: 'invalid photo'}, 400);
       const encoded = await new Promise((resolve, reject) => {
@@ -81,7 +87,7 @@
         reader.readAsDataURL(photo);
       });
       const photos = data('photos');
-      photos[path.slice('/storage/v1/object/forum-photos/'.length)] = encoded;
+      photos[avatar ? 'avatar' : path.slice('/storage/v1/object/forum-photos/'.length)] = encoded;
       save('photos', photos);
       return empty();
     }
