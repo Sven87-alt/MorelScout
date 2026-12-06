@@ -167,9 +167,15 @@ async function examine(client, variant, viewport) {
     await evaluate("document.getElementById('radar-history').click()");
     await wait("document.getElementById('radar-history').getAttribute('aria-pressed')==='true'", 'history enabled');
     const seen = await wait(`document.querySelectorAll('#map .history-cluster,#map .historical-soft-region,#map .swissfungi-soft-region').length`, 'historical cluster or regional markers', 60000);
+    const sample = await evaluate(`__onlineRadar.morelHistoricalSearch([49.12,8.85],50)
+      .then(records=>({count:records.length,point:records[0]?.point}))`);
+    assert.ok(sample.count>0,'No public historical point in the sample region');
+    await evaluate(`void __onlineRadar.setView(${JSON.stringify(sample.point)},15,{animate:false})`);
+    const exact = await wait("document.querySelectorAll('#map .morel-map-pin').length", 'individual historical pins at zoom 15', 60000);
     await evaluate("document.getElementById('radar-history').click()");
     await wait("document.getElementById('radar-history').getAttribute('aria-pressed')==='false'", 'history disabled');
-    return seen;
+    await evaluate("void __onlineRadar.setView([49.12,8.85],11,{animate:false})");
+    return {overview:seen,exact,searchRecords:sample.count};
   });
   await check('habitat zoom transition', async () => {
     await evaluate(`(()=>{
@@ -177,9 +183,12 @@ async function examine(client, variant, viewport) {
       document.getElementById('radar-fullscreen').click();
     })()`);
     await wait("document.getElementById('radar-map-modal').open && __onlineRadar.getZoom()>=15", 'full-screen radar positioned');
-    await evaluate("document.getElementById('scan').click();__onlineRadar.setView([49.12,8.85],11,{animate:false})");
+    await evaluate("document.getElementById('scan').click();void __onlineRadar.setView([49.12,8.85],11,{animate:false})");
     const overview = await wait("document.querySelectorAll('#map .habitat-cluster').length", 'live habitat clusters', 65000);
-    await evaluate("__onlineRadar.setZoom(14,{animate:false})");
+    const clearedDuringZoom = await evaluate(`(()=>{
+      __onlineRadar.setZoom(14,{animate:false});
+      return !document.querySelector('#map .habitat-cluster,#map .habitat-symbol');
+    })()`);
     const detailed = await wait("document.querySelectorAll('#map .habitat-cluster').length", 'clusters at zoom 14', 45000);
     const clicked = await evaluate(`(()=>{
       const cluster=[...document.querySelectorAll('#map .habitat-cluster')].find(el=>{
@@ -193,9 +202,9 @@ async function examine(client, variant, viewport) {
     await wait('__onlineRadar.getZoom()>=15', 'cluster click zooms in');
     const markers = await wait("document.querySelectorAll('#map .habitat-symbol').length", 'individual habitat markers at zoom 15', 45000);
     const paths = await evaluate("document.querySelectorAll('#map svg path.leaflet-interactive').length");
-    await evaluate("__onlineRadar.setZoom(11,{animate:false})");
+    await evaluate("void __onlineRadar.setZoom(11,{animate:false})");
     const zoomOut = await wait("document.querySelectorAll('#map .habitat-cluster').length", 'clusters restored after zooming out', 45000);
-    return {overview,detailed,markers,paths,zoomOut};
+    return {overview,detailed,markers,paths,zoomOut,clearedDuringZoom};
   });
   await check('anonymous community and account views', async () => {
     await evaluate("document.getElementById('radar-map-modal')?.close();location.hash='community'");
