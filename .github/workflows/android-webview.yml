@@ -37,6 +37,7 @@ jobs:
           for file in *.js locales/*.js scripts/*.mjs tests/*.test.mjs; do
             node --check "$file" || exit 1
           done
+          node --check android/app/src/debug/site/acceptance.js
           node --test tests/*.test.mjs
           node tests/lexicon-visibility.mjs
       - name: Native navigation policy tests
@@ -55,6 +56,9 @@ jobs:
           grep -F "package: name='app.morelscout.android.webviewtest'" "$RUNNER_TEMP/acceptance.apk.txt"
           grep -Fx "application-label:'MorelScout WebView Test'" "$RUNNER_TEMP/acceptance.apk.txt"
           if grep -F 'android.permission.INTERNET' "$RUNNER_TEMP/acceptance.apk.txt"; then exit 1; fi
+          unzip -p "$apk" assets/site/config.js > "$RUNNER_TEMP/acceptance-config.js"
+          grep -F '/__acceptance' "$RUNNER_TEMP/acceptance-config.js"
+          if grep -E '\.supabase\.co|sb_publishable_' "$RUNNER_TEMP/acceptance-config.js"; then exit 1; fi
           "$sdk_tools/apksigner" verify "$apk"
       - name: Validate release bundle
         run: |
