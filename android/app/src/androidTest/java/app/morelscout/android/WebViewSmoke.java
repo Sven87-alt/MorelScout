@@ -31,6 +31,7 @@ public final class WebViewSmoke extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         Activity activity = null;
+        StringBuilder checks = new StringBuilder();
         int code = Activity.RESULT_CANCELED;
         try {
             boolean local = getTargetContext().getPackageName().endsWith(".webviewtest");
@@ -61,7 +62,12 @@ public final class WebViewSmoke extends Instrumentation {
             waitFor(web, "!window.__smokeBeforeReload && document.readyState === 'complete' && !!document.querySelector('#start') && "
                     + "localStorage.getItem('__morelscout_android_smoke__') === 'ok'", 60);
             evaluate(web, "localStorage.removeItem('__morelscout_android_smoke__')");
-            if (local) testLocation(web);
+            boolean passed = true;
+            if (local) {
+                passed = check(checks, "GPS permission and emulated fix", () -> testLocation(web));
+                android.view.accessibility.AccessibilityNodeInfo window = getUiAutomation().getRootInActiveWindow();
+                if (window != null && window.getPackageName().toString().contains("permissioncontroller")) injectBack();
+            }
             for (String section : new String[]{"radar", "fundbuch", "community", "profil", "arten", "wissen"}) {
                 tapRoute(web, section);
                 waitFor(web, visible(section), 15);
@@ -79,17 +85,24 @@ public final class WebViewSmoke extends Instrumentation {
             }
             injectBack();
             waitFor(web, visible("arten"), 15);
+            checks.append("PASS: site, local storage, route navigation and Android Back\\n");
             if (local) {
-                testLocalAccountAndJournal(web);
-                testPhotos(web);
-                evaluate(web, "import('./member-account.js').then(account=>account.logout())");
-                waitFor(web, "localStorage.getItem('morelscout-member-refresh') === null", 15);
+                boolean account = check(checks, "offline login and session refresh", () -> testLocalAccount(web));
+                passed &= account;
+                if (account) {
+                    passed &= check(checks, "native JSON import and export", () -> testJournal(web));
+                    passed &= check(checks, "gallery, camera output and offline JPEG upload", () -> testPhotos(web));
+                    passed &= check(checks, "offline logout", () -> {
+                        evaluate(web, "import('./member-account.js').then(account=>account.logout())");
+                        waitFor(web, "localStorage.getItem('morelscout-member-refresh') === null", 15);
+                    });
+                }
             }
-            result.putString("stream", "\nMorelScout WebView smoke: PASS\n");
-            code = Activity.RESULT_OK;
+            result.putString("stream", "\n" + checks + "MorelScout WebView smoke: " + (passed ? "PASS" : "FAIL") + "\n");
+            if (passed) code = Activity.RESULT_OK;
         } catch (Throwable failure) {
             android.view.accessibility.AccessibilityNodeInfo window = getUiAutomation().getRootInActiveWindow();
-            result.putString("stream", "\nMorelScout WebView smoke: FAIL\nActive window: "
+            result.putString("stream", "\n" + checks + "MorelScout WebView smoke: FAIL\nActive window: "
                     + (window == null ? "(none)" : window.getPackageName()) + "\n"
                     + android.util.Log.getStackTraceString(failure));
         } finally {
@@ -101,13 +114,30 @@ public final class WebViewSmoke extends Instrumentation {
         }
     }
 
+    @FunctionalInterface
+    private interface Check {
+        void run() throws Exception;
+    }
+
+    private static boolean check(StringBuilder checks, String label, Check task) {
+        try {
+            task.run();
+            checks.append("PASS: ").append(label).append('\n');
+            return true;
+        } catch (Exception | AssertionError failure) {
+            checks.append("FAIL: ").append(label).append('\n')
+                    .append(android.util.Log.getStackTraceString(failure)).append('\n');
+            return false;
+        }
+    }
+
     private void testLocation(WebView web) throws Exception {
         android.accessibilityservice.AccessibilityServiceInfo info = getUiAutomation().getServiceInfo();
         info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
         getUiAutomation().setServiceInfo(info);
         evaluate(web, "navigator.geolocation.getCurrentPosition(p=>window.__fix=p.coords.latitude,"
                 + "e=>window.__gpsError=e.code,{maximumAge:0,timeout:25000,enableHighAccuracy:true})");
-        clickSystemControl("permission_allow_foreground_only_button", null);
+        clickSystemControl("permission_allow_foreground_only_button", "While using the app");
         waitFor(web, "Math.abs(window.__fix-50.1109)<0.02", 30);
     }
 
@@ -168,19 +198,34 @@ public final class WebViewSmoke extends Instrumentation {
         do {
             android.view.accessibility.AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
             if (root != null) {
-                java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes = idSuffix == null
-                        ? root.findAccessibilityNodeInfosByText(label)
-                        : root.findAccessibilityNodeInfosByViewId(root.getPackageName() + ":id/" + idSuffix);
-                for (android.view.accessibility.AccessibilityNodeInfo node : nodes) {
-                    if (node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return;
-                }
+                if (clickMatchingNode(root, idSuffix, label)) return;
             }
             SystemClock.sleep(250);
         } while (SystemClock.elapsedRealtime() < end);
         throw new AssertionError("Android control was not available: " + idSuffix + " " + label);
     }
 
-    private void testLocalAccountAndJournal(WebView web) throws Exception {
+    private boolean clickMatchingNode(android.view.accessibility.AccessibilityNodeInfo node,
+                                      String idSuffix, String label) {
+        if (node == null) return false;
+        String id = node.getViewIdResourceName();
+        CharSequence text = node.getText();
+        boolean matches = idSuffix != null && id != null && id.endsWith(":id/" + idSuffix)
+                || label != null && text != null && label.equalsIgnoreCase(text.toString());
+        if (matches) {
+            for (android.view.accessibility.AccessibilityNodeInfo item = node;
+                 item != null; item = item.getParent()) {
+                if (item.isEnabled() && item.isClickable()
+                        && item.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return true;
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            if (clickMatchingNode(node.getChild(i), idSuffix, label)) return true;
+        }
+        return false;
+    }
+
+    private void testLocalAccount(WebView web) throws Exception {
         tapRoute(web, "profil");
         waitFor(web, "!!document.querySelector('#member-account input[type=email]')", 10);
         evaluate(web, "(()=>{const f=document.querySelector('#member-account form');"
@@ -189,6 +234,9 @@ public final class WebViewSmoke extends Instrumentation {
         waitFor(web, "localStorage.getItem('morelscout-member-refresh') === 'offline-refresh'", 15);
         evaluate(web, "window.__reloading=true;location.reload()");
         waitFor(web, "!window.__reloading && Number(localStorage.getItem('morelscout-test-fixtures.refreshes')) >= 1", 25);
+    }
+
+    private void testJournal(WebView web) throws Exception {
         tapRoute(web, "fundbuch");
         waitFor(web, "document.getElementById('journal-member-invite')?.hidden === true", 15);
         Uri sample = Uri.parse("content://morelscout.acceptance.documents/import.json");
