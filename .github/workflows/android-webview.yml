@@ -139,7 +139,7 @@ jobs:
           grep -F 'MorelScout WebView smoke: PASS' "$RUNNER_TEMP/device-smoke.log"
           kill "$geo_pid" 2>/dev/null || true
           adb shell pm clear app.morelscout.android.webviewtest
-          adb shell am start -n app.morelscout.android.webviewtest/app.morelscout.android.LauncherActivity
+          adb shell am start -W -n app.morelscout.android.webviewtest/app.morelscout.android.LauncherActivity
           pid="$(adb shell pidof app.morelscout.android.webviewtest | tr -d '\r')"
           adb forward tcp:9223 "localabstract:webview_devtools_remote_${pid}"
           MORELSCOUT_PARITY_REPORT="$RUNNER_TEMP/online-parity.json" node android/tests/online-parity.mjs

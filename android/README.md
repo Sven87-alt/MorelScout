@@ -29,3 +29,5 @@ Die TWA verwendet ein extern signiertes Bundle. Die WebView nutzt dieselbe Struk
 Die automatisierte Prüfung verwendet ein frisches, anonymes WebView-Profil. Sie prüft GPS, Oberfläche, Radar und öffentliche Daten ohne Anmeldung, Upload oder Datenänderungen im produktiven Backend. Für schreibende Funktionsprüfungen ist eine separat eingerichtete Staging-Umgebung mit eigenem Pages-Ursprung und eigener Supabase-Konfiguration erforderlich. Die produktive Online-APK ist für solche Tests ungeeignet.
 
 Die Test-App hat keinen verifizierten Android-App-Link für produktive Links und verwendet ein eigenes WebView-Profil. Bei einem Wechsel von einer älteren Test-APK mit anderer Debug-Signatur zuerst benötigte Daten exportieren. Android kann eine Neuinstallation des Testpakets verlangen. Die produktive TWA bleibt parallel installiert.
+
+Die CI vergleicht Android WebView und Chrome mit mobiler Viewport-Emulation am Live-Stand. Ein Vergleich mit einer Play-signierten TWA-Installation auf einem physischen Gerät bleibt Teil der Geräteabnahme.

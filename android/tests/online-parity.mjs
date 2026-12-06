@@ -175,9 +175,9 @@ async function examine(client, variant, viewport) {
     await evaluate(`(()=>{
       const radius=document.getElementById('radius');radius.value='50';radius.dispatchEvent(new Event('input',{bubbles:true}));
       document.getElementById('radar-fullscreen').click();
-      document.getElementById('scan').click();
-      __onlineRadar.setView([49.12,8.85],11,{animate:false});
     })()`);
+    await wait("document.getElementById('radar-map-modal').open && __onlineRadar.getZoom()>=15", 'full-screen radar positioned');
+    await evaluate("document.getElementById('scan').click();__onlineRadar.setView([49.12,8.85],11,{animate:false})");
     const overview = await wait("document.querySelectorAll('#map .habitat-cluster').length", 'live habitat clusters', 65000);
     await evaluate("__onlineRadar.setZoom(14,{animate:false})");
     const detailed = await wait("document.querySelectorAll('#map .habitat-cluster').length", 'clusters at zoom 14', 45000);
