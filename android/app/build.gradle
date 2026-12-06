@@ -45,6 +45,7 @@ def acceptanceAssets = tasks.register('prepareAcceptanceAssets', Sync) {
         include 'locales/**', 'vendor/**', 'assets/**', '**/manifest.json'
         exclude 'android/**', 'historical-data/**/tiles/**'
         exclude 'config.js', 'sw.js', 'pwa-bootstrap.js'
+        exclude { entry -> !entry.directory && entry.path.startsWith('assets/') && entry.size > 1_000_000 }
         into 'site'
         filesMatching('index.html') {
             filter { line -> line.replace('<script defer src="pwa-bootstrap.js"></script>',
