@@ -12,7 +12,7 @@ android {
             resValue 'string', 'app_name', 'MorelScout WebView Test'
         }
         release {
-            resValue 'string', 'app_name', 'MorelScout'
+            resValue 'string', 'app_name', 'MorelScout – Morchelradar'
         }
     }
 
