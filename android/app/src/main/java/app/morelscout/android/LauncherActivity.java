@@ -194,6 +194,15 @@ public final class LauncherActivity extends Activity {
     }
 
     private final class SiteChrome extends WebChromeClient {
+        @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+            if (AcceptanceSite.LOCAL && message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                android.util.Log.w("MorelScoutAcceptance", message.sourceId() + ":" + message.lineNumber()
+                        + " " + message.message());
+                return true;
+            }
+            return super.onConsoleMessage(message);
+        }
+
         @Override public void onPermissionRequest(PermissionRequest request) {
             request.deny();
         }

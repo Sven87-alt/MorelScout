@@ -34,6 +34,7 @@ final class AcceptanceSite {
         try {
             return new WebResourceResponse(mime, "UTF-8", context.getAssets().open("site/" + path));
         } catch (IOException ignored) {
+            if (lower.endsWith(".js")) android.util.Log.w("MorelScoutAcceptance", "Missing script: " + path);
             return error(404, "Not Found");
         }
     }
