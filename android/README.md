@@ -22,4 +22,12 @@ Die TWA verwendet ein extern signiertes Bundle. Die WebView nutzt dieselbe Struk
 - Cookies, DOM Storage und Service-Worker-Cache gehören zum WebView-Profil. Der in Chrome bzw. der TWA vorhandene Login und lokal gespeicherte Funde liegen in einem anderen Profil. Vor einem Update das Fundbuch in der TWA exportieren, danach in der WebView importieren und sich erneut anmelden. Der erste Start samt Installation des Service Workers braucht Internet. WebView-Daten bleiben vom Android-Systembackup und der automatischen Geräteübertragung ausgenommen.
 - Geräteabnahme mit den Testfällen im technischen Prüfbericht durchführen. Für schreibende Konto- und Community-Tests eine getrennte Testumgebung verwenden.
 
-Der Branch-Workflow baut Debug-APK und Release-AAB, führt Android Lint und Tests aus und stellt Build-Artefakte bereit.
+## Praktische Abnahme mit der Test-APK
+
+`app-debug.apk` heißt **MorelScout WebView Test** und trägt die Application-ID `app.morelscout.android.webviewtest`. Sie kann parallel zur TWA installiert werden. Der Debug-Build enthält einen lokalen Stand der bestehenden Web-Oberfläche, keine Internetberechtigung und keine produktiven Backend-Schlüssel. Externe Links bleiben in diesem Build geschlossen. Live-Kacheln und Live-Radar-Dienste stehen in der Offline-Abnahme nicht zur Verfügung.
+
+Für Konto, Fundbuch und Community stehen im Testgerät lokale Testdaten bereit. Das feste Testkonto lautet `abnahme@morelscout.invalid`, das Testpasswort `MorelScout-Test-36`. Die Sitzung, Fundbuch-Synchronisierung und Bild-Uploads werden lokal nachgebildet. Eine Test-Registrierung mit E-Mail-Versand gibt es nicht. Foto- und Funddaten bleiben im Testprofil des Geräts. Für die Abnahme synthetische Fotos und Koordinaten verwenden.
+
+Der CI-interne Buildtyp `productionSmoke` prüft die produktive Pages-Site lesend auf einem frischen Emulator. Er wird separat von der Test-APK gebaut und gehört nicht zu den zur Installation vorgesehenen Artefakten. Das Release-AAB lädt weiterhin GitHub Pages und behält die produktive ID.
+
+

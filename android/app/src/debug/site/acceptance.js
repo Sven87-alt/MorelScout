@@ -33,7 +33,7 @@
 
   window.fetch = async (input, options) => {
     const target = new URL(input instanceof Request ? input.url : input, location.href);
-    if (target.protocol === 'blob:' && target.origin === location.origin) return localFetch(input, options);
+    if (target.protocol === 'data:' || (target.protocol === 'blob:' && target.origin === location.origin)) return localFetch(input, options);
     if (target.origin !== location.origin) return json({error: 'Offline acceptance build'}, 403);
     if (!target.pathname.startsWith('/__acceptance/')) return localFetch(input, options);
     const path = target.pathname.slice('/__acceptance'.length);

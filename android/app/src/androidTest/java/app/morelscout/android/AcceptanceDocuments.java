@@ -22,6 +22,9 @@ public final class AcceptanceDocuments extends ContentProvider {
                     + "\"lat\":50.1109,\"lon\":8.6821,\"kind\":\"Morchel\","
                     + "\"notes\":\"Android-Importprobe\",\"date\":\"2026-04-15\",\"count\":1}]}")
                     .getBytes(StandardCharsets.UTF_8));
+            try (FileOutputStream photo = new FileOutputStream(new File(getContext().getCacheDir(), "photo.jpg"))) {
+                writePhoto(photo);
+            }
             return true;
         } catch (IOException error) {
             return false;
@@ -30,7 +33,7 @@ public final class AcceptanceDocuments extends ContentProvider {
 
     private File file(Uri uri) {
         String name = uri.getLastPathSegment();
-        if (!"import.json".equals(name) && !"export.json".equals(name)) {
+        if (!"import.json".equals(name) && !"export.json".equals(name) && !"photo.jpg".equals(name)) {
             throw new IllegalArgumentException("Invalid fixture URI");
         }
         return new File(getContext().getCacheDir(), name);
@@ -41,8 +44,7 @@ public final class AcceptanceDocuments extends ContentProvider {
     }
 
     @Override public String getType(Uri uri) {
-        file(uri);
-        return "application/json";
+        return file(uri).getName().endsWith(".jpg") ? "image/jpeg" : "application/json";
     }
 
     @Override public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
@@ -57,6 +59,19 @@ public final class AcceptanceDocuments extends ContentProvider {
             else row.add(null);
         }
         return cursor;
+    }
+
+    static void writePhoto(java.io.OutputStream output) {
+        android.graphics.Bitmap image = android.graphics.Bitmap.createBitmap(24, 24,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        image.eraseColor(android.graphics.Color.GREEN);
+        try {
+            if (!image.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, output)) {
+                throw new AssertionError("Could not encode synthetic photo");
+            }
+        } finally {
+            image.recycle();
+        }
     }
 
     @Override public Uri insert(Uri uri, ContentValues values) {

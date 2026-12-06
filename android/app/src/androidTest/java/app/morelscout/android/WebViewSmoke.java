@@ -78,7 +78,11 @@ public final class WebViewSmoke extends Instrumentation {
             }
             injectBack();
             waitFor(web, visible("arten"), 15);
-            if (local) testLocalAccountAndJournal(web);
+            if (local) {
+                testLocation(web);
+                testLocalAccountAndJournal(web);
+                testPhotos(web);
+            }
             result.putString("stream", "\nMorelScout WebView smoke: PASS\n");
             code = Activity.RESULT_OK;
         } catch (Throwable failure) {
@@ -93,6 +97,85 @@ public final class WebViewSmoke extends Instrumentation {
             }
             finish(code, result);
         }
+    }
+
+    private void testLocation(WebView web) throws Exception {
+        android.accessibilityservice.AccessibilityServiceInfo info = getUiAutomation().getServiceInfo();
+        info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+        getUiAutomation().setServiceInfo(info);
+        evaluate(web, "navigator.geolocation.getCurrentPosition(p=>window.__fix=p.coords.latitude,"
+                + "e=>window.__gpsError=e.code,{maximumAge:0,timeout:25000,enableHighAccuracy:true})");
+        clickSystemControl("permission_allow_foreground_only_button", null);
+        waitFor(web, "Math.abs(window.__fix-50.1109)<0.02", 30);
+    }
+
+    @android.annotation.TargetApi(33)
+    private void testPhotos(WebView web) throws Exception {
+        Uri galleryUri = Uri.parse("content://morelscout.acceptance.documents/photo.jpg");
+        ActivityMonitor gallery = documentMonitor(Intent.ACTION_GET_CONTENT, galleryUri);
+        try {
+            preparePhotoInput(web, "gallery");
+            tapControl(web, "document.getElementById('__photoProbe')");
+            clickSystemControl(null, "Fotos auswählen");
+            waitFor(web, "window.__photoResult === 'gallery'", 15);
+            if (gallery.getHits() != 1) throw new AssertionError("Native gallery picker was not opened");
+        } finally {
+            removeMonitor(gallery);
+        }
+
+        java.util.concurrent.atomic.AtomicBoolean wroteCapture = new java.util.concurrent.atomic.AtomicBoolean();
+        ActivityMonitor camera = new ActivityMonitor() {
+            @Override public ActivityResult onStartActivity(Intent intent) {
+                if (!android.provider.MediaStore.ACTION_IMAGE_CAPTURE.equals(intent.getAction())) return null;
+                Uri output = intent.getParcelableExtra(android.provider.MediaStore.EXTRA_OUTPUT, Uri.class);
+                try (java.io.OutputStream image = getTargetContext().getContentResolver().openOutputStream(output)) {
+                    AcceptanceDocuments.writePhoto(image);
+                    wroteCapture.set(true);
+                    return new ActivityResult(Activity.RESULT_OK, null);
+                } catch (java.io.IOException error) {
+                    throw new AssertionError(error);
+                }
+            }
+        };
+        addMonitor(camera);
+        try {
+            preparePhotoInput(web, "camera");
+            tapControl(web, "document.getElementById('__photoProbe')");
+            clickSystemControl(null, "Kamera");
+            waitFor(web, "window.__photoResult === 'camera'", 15);
+            if (!wroteCapture.get()) throw new AssertionError("Native camera intent did not receive an output URI");
+        } finally {
+            removeMonitor(camera);
+        }
+    }
+
+    private void preparePhotoInput(WebView web, String source) throws Exception {
+        evaluate(web, "(()=>{document.getElementById('__photoProbe')?.remove();"
+                + "const input=document.createElement('input'); input.id='__photoProbe';"
+                + "input.type='file';input.accept='image/jpeg';document.body.appendChild(input);"
+                + "input.onchange=async()=>{const {readPhotos}=await import('./journal.js');"
+                + "const [value]=await readPhotos(input.files);if(!value)return;"
+                + "const blob=await(await fetch(value)).blob();"
+                + "const path='/__acceptance/storage/v1/object/forum-photos/fixture/" + source + ".jpg';"
+                + "const res=await fetch(path,{method:'POST',headers:{Authorization:'Bearer offline-access'},body:blob});"
+                + "if(res.ok)window.__photoResult='" + source + "'}})()");
+    }
+
+    private void clickSystemControl(String idSuffix, String label) {
+        long end = SystemClock.elapsedRealtime() + 12000;
+        do {
+            android.view.accessibility.AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+            if (root != null) {
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes = idSuffix == null
+                        ? root.findAccessibilityNodeInfosByText(label)
+                        : root.findAccessibilityNodeInfosByViewId(root.getPackageName() + ":id/" + idSuffix);
+                for (android.view.accessibility.AccessibilityNodeInfo node : nodes) {
+                    if (node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return;
+                }
+            }
+            SystemClock.sleep(250);
+        } while (SystemClock.elapsedRealtime() < end);
+        throw new AssertionError("Android control was not available: " + idSuffix + " " + label);
     }
 
     private void testLocalAccountAndJournal(WebView web) throws Exception {
