@@ -127,6 +127,7 @@ try {
   };
   await visible('#species .woodland-species-cover','initial morels');
   const checkedPhotos=new Set();
+  const checkedCovers=new Set();
   let slowestPhoto=0;
   if(!base){
     const newPaths=commonsPlantImages.map(photo=>new URL(photo.pfad,url).href);
@@ -155,11 +156,30 @@ try {
     if(category==='plants')continue;
     for(const [index,[,id]] of speciesForFilter(category).entries()){
       const card='#species article:nth-child('+(index+1)+') button';
+      const supplemental=imagesFor(id).filter(image=>image.commonsUrl);
+      if(supplemental.length){
+        const covers=supplemental.filter(photo=>photo.cardCover);
+        assert.equal(covers.length,1,id+' must have exactly one card photo');
+        const cardImage=JSON.stringify(card+' img');
+        await evaluate(`document.querySelector(${JSON.stringify(card)}).scrollIntoView({block:'center'})`);
+        await waitFor(()=>evaluate(`(()=>{
+          const img=document.querySelector(${cardImage});
+          return img?.complete && img.naturalWidth>0;
+        })()`),'Missing loaded card photo for '+id);
+        const preview=await evaluate(`(()=>{
+          const img=document.querySelector(${cardImage});
+          const {left,right,top,bottom,width,height}=img.getBoundingClientRect();
+          return {path:img.getAttribute('src'),closed:document.querySelector('#lexicon-detail-view').hidden,
+            visible:img.checkVisibility() && left>=-1 && right<=innerWidth+1 && bottom>0 && top<innerHeight && width>0 && height>0,
+            loading:img.loading};
+        })()`);
+        assert.deepEqual(preview,{path:covers[0].pfad,closed:true,visible:true,loading:'lazy'},id);
+        checkedCovers.add(id);
+      }
       await click(card);
       for(const phase of ['initial','forward']){
         if(phase==='forward')await traverse(1);
         await waitFor(()=>evaluate('location.hash==='+JSON.stringify(lexiconHash(category,id))), 'Missing profile URL for '+id);
-        const supplemental=imagesFor(id).filter(image=>image.commonsUrl);
         if(supplemental.length){
           await evaluate("document.querySelector('#lexicon-detail-view h1').scrollIntoView({block:'center'})");
         }
@@ -235,6 +255,8 @@ try {
     await visible(selector,hash+' section');
   }
   assert.deepEqual(errors,[]);
+  assert.equal(checkedCovers.size,15);
+  console.log(checkedCovers.size+' closed profile cards show their loaded cover photo at 360 px.');
   if(!base){
     assert.equal(checkedPhotos.size,commonsPlantImages.length);
     console.log(checkedPhotos.size+' supplemental photos checked at 360 px; longest local image request '+Math.round(slowestPhoto)+' ms.');

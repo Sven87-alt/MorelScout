@@ -8,24 +8,43 @@ const root = new URL('../', import.meta.url);
 test('the offline shell includes all page and transitive scripts, including versioned imports', async () => {
   const scope = 'https://test.invalid/MorelScout/';
   const handlers = new Map(), cached = new Map();
+  const previousShell = 'morelscout-shell-0.8.2-beta.16';
+  const deleted = [];
+  let newShell, claimed = false;
   runInNewContext(readFileSync(new URL('sw.js', root), 'utf8'), {
     URL, Request, Response, console,
-    self: {registration: {scope}, addEventListener: (type, handler) => handlers.set(type, handler), skipWaiting() {}},
+    self: {registration: {scope}, addEventListener: (type, handler) => handlers.set(type, handler), skipWaiting() {},
+      clients: {claim: async () => { claimed = true; }}},
     fetch: async url => {
       assert.ok(url.searchParams.get('__morelscout_shell'),url.href);
       const path = new URL(url.pathname.slice(new URL(scope).pathname.length) || 'index.html', root);
       assert.ok(existsSync(path), url.href);
       return new Response(readFileSync(path));
     },
-    caches: {open: async () => ({
-      put: async (url,response) => cached.set(url.href,response.clone()),
-      match: async request => cached.get(request.url ?? request.href)?.clone(),
-    })},
+    caches: {
+      keys: async () => [previousShell,newShell,'independent-user-cache'],
+      delete: async key => deleted.push(key),
+      open: async key => {
+        newShell = key;
+        return {
+          put: async (url,response) => cached.set(url.href,response.clone()),
+          match: async request => cached.get(request.url ?? request.href)?.clone(),
+        };
+      },
+    },
   });
 
   let installation;
   handlers.get('install')({waitUntil: promise => { installation = promise; }});
   await installation;
+  assert.notEqual(newShell,previousShell);
+  assert.ok(cached.has(new URL('plant-images.js',scope).href));
+  assert.ok(![...cached.keys()].some(url=>url.includes('/bilder/commons-zeigerpflanzen/')));
+  let activation;
+  handlers.get('activate')({waitUntil:promise=>{activation=promise;}});
+  await activation;
+  assert.deepEqual(deleted,[previousShell]);
+  assert.equal(claimed,true);
 
   const entries = Array.from(readFileSync(new URL('index.html', root), 'utf8')
     .matchAll(/<script[^>]+src="([^"]+)"/g), match => new URL(match[1], scope));

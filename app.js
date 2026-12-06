@@ -1178,7 +1178,7 @@ function lexiconPhotos(id, originals = []) {
   const catalogPhotos = imagesFor(id)
     .filter(image => !['pexels-anna-malysheva-61455485-12186572.jpg','pexels-eugene-golovesov-1810803-15784629.jpg'].includes(image.datei))
     .map(image => ({path:image.pfad,file:image.datei,credit:image.credit,author:image.author,license:image.license,
-      licenseUrl:image.licenseUrl,commonsUrl:image.commonsUrl,change:image.change,reviewRequired:image.reviewRequired,
+      licenseUrl:image.licenseUrl,commonsUrl:image.commonsUrl,change:image.change,reviewRequired:image.reviewRequired,cardCover:image.cardCover,
       caption:image.caption || (image.captionKey ? t(image.captionKey) : image.reviewRequired ? t('lexicon.plantPhotoUnconfirmed') : image.gruppe.startsWith('illustrationen/') ? t('lexicon.illustration')
         : image.gruppe.startsWith('archiv/') ? t('lexicon.drawing') : '')}));
   const existing = [
@@ -1277,8 +1277,8 @@ function renderSpecies(filter, selectedDetail) {
       toggle.setAttribute('aria-expanded','false');
       const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'assets/file_0000000088b881f4b74d0427e320e16a.png',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
       const treeCover = filter === 'trees' ? treeCovers[id] : id === 'stGeorgesMushroom' ? '1796482576524.jpg' : null;
-      const preferredPlantCovers = Object.fromEntries(Object.entries({sheepSorrel:'kleiner-sauerampfer-maennliche-blueten',wavyHairGrass:'draht-schmiele-habitus',heather:'besenheide-im-wald',bilberry:'heidelbeere-tatra',stoneFruit:'zierkirsche-bluete',meadowsweet:'maedesuess-blueten-und-blaetter',touchMeNot:'grosses-springkraut-habitus',marshMarigold:'sumpfdotterblume-blueten',whiteHelleborine:'weisses-waldvoeglein-bluetenstand',mezereon:'seidelbast-blueten',cowslip:'echte-schluesselblume-habitus',woodMercury:'wald-bingelkraut-trieb',hepatica:'leberbluemchen-bluete-und-blatt',maple:'spitzahorn-blueten',willow:'babylonische-trauerweide-habitus'}).map(([key,file])=>[key,`bilder/commons-zeigerpflanzen/${key}/${file}.webp`]));
-      const coverPhoto = treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos.filter(photo => !photo.commonsUrl))[0] || (plant ? photos.find(photo => photo.commonsUrl && photo.path === preferredPlantCovers[id]) || photos.find(photo => photo.commonsUrl) : undefined);
+      const cardCover = photos.find(photo => photo.cardCover);
+      const coverPhoto = cardCover ?? (treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos.filter(photo => !photo.commonsUrl))[0]);
       if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,id === 'wildCherry' ? coverPhoto.path : coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
