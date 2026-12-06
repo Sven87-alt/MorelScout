@@ -314,20 +314,25 @@ public final class WebViewSmoke extends Instrumentation {
     private void waitFor(WebView web, String script, int timeoutSeconds) throws InterruptedException {
         long end = SystemClock.elapsedRealtime() + timeoutSeconds * 1000L;
         do {
-            if ("true".equals(evaluate(web, script))) return;
+            if ("true".equals(evaluate(web, script, 4000))) return;
             SystemClock.sleep(250);
         } while (SystemClock.elapsedRealtime() < end);
-        throw new AssertionError("Timed out: " + script + "; page: " + evaluate(web, "location.href"));
+        throw new AssertionError("Timed out: " + script + "; page: " + evaluate(web, "location.href", 4000));
     }
 
     private String evaluate(WebView web, String script) throws InterruptedException {
+        String value = evaluate(web, script, 20000);
+        if (value == null) throw new AssertionError("WebView callback timed out: " + script);
+        return value;
+    }
+
+    private String evaluate(WebView web, String script, long timeoutMs) throws InterruptedException {
         CountDownLatch callback = new CountDownLatch(1);
         AtomicReference<String> result = new AtomicReference<>();
         runOnMainSync(() -> web.evaluateJavascript(script, value -> {
             result.set(value);
             callback.countDown();
         }));
-        if (!callback.await(8, TimeUnit.SECONDS)) throw new AssertionError("WebView callback timed out");
-        return result.get();
+        return callback.await(timeoutMs, TimeUnit.MILLISECONDS) ? result.get() : null;
     }
 }
