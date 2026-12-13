@@ -1575,17 +1575,10 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 
 
 /* 0.8.3 knowledge refinements — scoped to the knowledge view. */
-#wissen #knowledge [data-knowledge-chapter="blackHabitats"] {
-  margin-top: 20px;
-  position: relative;
-}
-#wissen #knowledge [data-knowledge-chapter="blackHabitats"]::before {
-  content: "";
-  position: absolute;
-  top: -11px;
-  inset-inline: 12px;
-  height: 1px;
-  background: #526b50;
+#wissen #knowledge .knowledge-plant-divider {
+  border-top: 1px solid #526b50;
+  padding-top: 14px;
+  margin-top: 18px;
 }
 #wissen #knowledge .knowledge-group article figcaption {
   font-size: .6875rem;
@@ -1606,3 +1599,6 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #wissen #knowledge [data-knowledge-chapter="plants"] .knowledge-gallery figure {
   max-width: none;
 }
+
+#arten #species .woodland-species-cover img { aspect-ratio: 1 / 1; flex-shrink: 0; object-fit: contain; border-radius: 9px; }
+#wissen #knowledge .knowledge-group article figcaption { font-size: .625rem; line-height: 1.4; }
