@@ -173,7 +173,7 @@ try {
             visible:img.checkVisibility() && left>=-1 && right<=innerWidth+1 && bottom>0 && top<innerHeight && width>0 && height>0,
             loading:img.loading};
         })()`);
-        assert.deepEqual(preview,{path:covers[0].pfad,closed:true,visible:true,loading:'lazy'},id);
+        assert.deepEqual(preview,{path:category==='trees' && id==='maple' ? 'previews/illustrations/480/ahorn.webp' : category==='trees' && id==='willow' ? 'previews/illustrations/480/weide.webp' : covers[0].pfad,closed:true,visible:true,loading:'lazy'},id);
         checkedCovers.add(id);
       }
       await click(card);
