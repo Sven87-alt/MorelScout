@@ -2259,16 +2259,15 @@ function renderChapter([id, count, sources]) {
     const second=node('div','','habitat-book-section');
     second.classList.add('knowledge-plant-divider');
     second.append(...paragraphs.slice(2));
-    chapter.append(node('h4',t('species.autumnCrocus.name')));
     const selected=[leaves,bloom].filter(Boolean);
-    const pair=node('div','','gallery knowledge-gallery');
+    const pair=node('div','','gallery knowledge-gallery autumn-crocus-gallery');
     for(const photo of selected) {
       const figure=node('figure');
       figure.append(previewImage(photo.pfad,t('species.autumnCrocus.name'),undefined,true));
-      if(photo.author) figure.append(node('figcaption',photo.author+' · '+photo.license));
+      if(photo.author) figure.append(node('figcaption',photo.author+' · '+photo.license,'plant-photo-credit'));
       pair.append(figure);
     }
-    chapter.append(pair,...packageGallery('lilyIllustration'),second,node('h4',t('filter.companionFungi')));
+    chapter.append(pair,node('p',t('species.autumnCrocus.name'),'plant-photo-label'),...packageGallery('lilyIllustration'),second,node('h4',t('filter.companionFungi')));
     const companion=node('div','','habitat-book-section');
     const mayPhoto=seasonBookFigure('bilder/pilzpaket/stGeorgesMushroom/1.jpg',t('species.stGeorgesMushroom.name'));
     mayPhoto.append(node('figcaption','Holger Krisp · CC BY 4.0'));
