@@ -1602,3 +1602,14 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 
 #arten #species .woodland-species-cover img { aspect-ratio: 1 / 1; flex-shrink: 0; object-fit: contain; border-radius: 9px; }
 #wissen #knowledge .knowledge-group article figcaption { font-size: .625rem; line-height: 1.4; }
+
+/* Compact, consistently aligned footer and plant captions. */
+#wissen #knowledge .plant-photo-label {font-size: .75rem; color: var(--muted); margin: 3px 0 12px;}
+#wissen #knowledge .autumn-crocus-gallery {gap: 8px; margin-bottom: 0;}
+#wissen #knowledge .autumn-crocus-gallery .plant-photo-credit {font-size: .625rem; line-height: 1.35;}
+body>footer {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px 10px;}
+body>footer>p:first-child,body>footer>.legal-footer-links,body>footer>.footer-feedback-row,body>footer>details[open] {grid-column:1/-1;}
+body>footer>.legal-footer-links {display:flex;flex-wrap:nowrap;justify-content:space-between;gap:8px;overflow-x:auto;max-width:100%;padding-bottom:8px;}
+body>footer>.legal-footer-links a {flex:0 0 auto;white-space:nowrap;font-size:10px;line-height:1.4;min-height:24px;}
+body>footer>.footer-about,body>footer>details>summary {font-size:11px;line-height:1.4;}
+body>footer>.footer-feedback-row {justify-content:flex-start;border-top:1px solid #405b48;padding-top:6px;gap:16px;}
