@@ -1250,7 +1250,7 @@ function renderSpecies(filter, selectedDetail) {
   }
   const choices=speciesForFilter(filter);
   const awaitingIndicatorGroup = filter === 'plants';
-  $('lexicon-count').textContent=choices.length+' '+(t('ui.app.species'));
+  $('lexicon-count').textContent=choices.length+' '+(language==='de' && choices.length===1 ? 'Art' : t('ui.app.species'));
   const groupBackId='habitat-group-back';
   document.getElementById(groupBackId)?.remove();
   if(selectedGroup){
@@ -1278,12 +1278,12 @@ function renderSpecies(filter, selectedDetail) {
       const treeCovers = {ash:'esche.webp',alder:'erle.webp',elm:'ulme.webp',oak:'eiche.webp',poplar:'pappel.webp',wildCherry:'assets/file_0000000088b881f4b74d0427e320e16a.png',birch:'birke.webp',maple:'ahorn.webp',willow:'weide.webp',conifers:'1796482439431.jpg',apple:'kulturapfel.webp'};
       const treeCover = filter === 'trees' ? treeCovers[id] : id === 'stGeorgesMushroom' ? '1796482576524.jpg' : null;
       const cardCover = photos.find(photo => photo.cardCover);
-      const coverPhoto = cardCover ?? (treeCover ? {path:treeCover} : illustratedProfilePhotos(id,photos.filter(photo => !photo.commonsUrl))[0]);
+      const coverPhoto = treeCover ? {path:treeCover} : (cardCover ?? illustratedProfilePhotos(id,photos.filter(photo => !photo.commonsUrl))[0]);
       if (coverPhoto) toggle.append(previewImage(coverPhoto.path,name,'(max-width:760px) 90vw, 420px',true,id === 'wildCherry' ? coverPhoto.path : coverPhoto.mobile || coverPhoto.preview));
       const caption = node('span','','woodland-species-caption');
       caption.append(node('strong',name),node('em',latin));
       if (photos[0]?.reviewRequired) caption.append(node('small',photos[0].caption));
-      if (warning !== warningKey) caption.append(node('small',warning,'woodland-warning'));
+      if (warning !== warningKey) caption.append(node('small',id==='stGeorgesMushroom' && language==='de' ? 'Verwechslungsgefahr mit giftigen Lamellenpilzen. Sicherheitshinweise im Artporträt beachten.' : warning,'woodland-warning'));
       toggle.append(caption,node('span','›','lexicon-arrow'));
       const openDetail = () => {
         
@@ -2257,7 +2257,8 @@ function renderChapter([id, count, sources]) {
     if(garlic) first.append(seasonBookFigure(garlic.pfad,t('species.wildGarlic.name')));
     first.append(...paragraphs.slice(0,2));chapter.append(first);
     const second=node('div','','habitat-book-section');
-    second.append(...paragraphs.slice(2));chapter.append(second);
+    second.classList.add('knowledge-plant-divider');
+    second.append(...paragraphs.slice(2));
     chapter.append(node('h4',t('species.autumnCrocus.name')));
     const selected=[leaves,bloom].filter(Boolean);
     const pair=node('div','','gallery knowledge-gallery');
@@ -2267,7 +2268,7 @@ function renderChapter([id, count, sources]) {
       if(photo.author) figure.append(node('figcaption',photo.author+' · '+photo.license));
       pair.append(figure);
     }
-    chapter.append(pair,...packageGallery('lilyIllustration'),node('h4',t('filter.companionFungi')));
+    chapter.append(pair,...packageGallery('lilyIllustration'),second,node('h4',t('filter.companionFungi')));
     const companion=node('div','','habitat-book-section');
     const mayPhoto=seasonBookFigure('bilder/pilzpaket/stGeorgesMushroom/1.jpg',t('species.stGeorgesMushroom.name'));
     mayPhoto.append(node('figcaption','Holger Krisp · CC BY 4.0'));
