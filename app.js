@@ -2230,6 +2230,7 @@ function renderChapter([id, count, sources]) {
   const paragraphs = Array.from({length:count}, (_, index) => node('p', t(key + '.p' + (index + 1))));
   if (id === 'plants') paragraphs.splice(0, paragraphs.length, ...paragraphs.flatMap((p,i) => [node('h4',t(key + '.heading' + (i+1))),p]));
   const chapter = node('article', '', 'card');
+  chapter.dataset.knowledgeChapter = id;
   const illustrations = {
     yellowHabitats:['yellowMorel'], floodplain:['ash','wildGarlic'],
     identification:['falseMorel','giantFalseMorel','thimbleCap'],
