@@ -270,7 +270,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         const center=L.latLng(cell.lat,cell.lon), delta=cell.radius/111320;
         const width=Math.max(2,Math.abs(map.project([cell.lat,cell.lon+delta/Math.max(.2,Math.cos(cell.lat*Math.PI/180))],zoom).x-map.project(center,zoom).x)*2);
         const height=Math.max(2,Math.abs(map.project([cell.lat+delta,cell.lon],zoom).y-map.project(center,zoom).y)*2);
-        L.marker(center,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'historical-soft-region',iconSize:[width,height],html:'<div style="width:100%;height:100%;pointer-events:none;opacity:.60;background:radial-gradient(ellipse at center,'+cell.color+' 0%,transparent 72%)"></div>'})}).addTo(nextRegions);
+        L.marker(center,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'historical-soft-region',iconSize:[width,height],html:'<div style="width:100%;height:100%;pointer-events:none;opacity:.85;background:radial-gradient(ellipse at center,'+({yellow:"#ff2020",black:"#1465ff",other:"#a044e8"}[cell.group]||cell.color)+' 0%,transparent 72%)"></div>'})}).addTo(nextRegions);
       }
       // SwissFungi aggregates are regional evidence, not individual finds.
       // Do not add their counts to historical totals: overlap with GBIF is unresolved.
@@ -283,7 +283,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
             const lat=Number(cell.latitude),lon=Number(cell.longitude);
             if(!Number.isFinite(lat)||!Number.isFinite(lon)||!b.intersects(L.latLngBounds([lat-.05,lon-.05],[lat+.05,lon+.05]))||cell.count<3)continue;
             // Soft radial shading, with no hard boundary or implied exact location.
-            const area=L.marker([lat,lon],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'swissfungi-soft-region',html:'<div style="width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(121,101,165,.60) 0%,rgba(121,101,165,.36) 35%,rgba(121,101,165,.13) 65%,rgba(121,101,165,0) 100%);"></div>',iconSize:[Math.max(1,map.project([lat,lon+.05],zoom).x-map.project([lat,lon-.05],zoom).x),Math.max(1,map.project([lat-.05,lon],zoom).y-map.project([lat+.05,lon],zoom).y)]})}).addTo(nextRegions);
+            const area=L.marker([lat,lon],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'swissfungi-soft-region',html:'<div style="width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(160,68,232,.85) 0%,rgba(160,68,232,.51) 35%,rgba(160,68,232,.184) 65%,rgba(160,68,232,0) 100%);"></div>',iconSize:[Math.max(1,map.project([lat,lon+.05],zoom).x-map.project([lat,lon-.05],zoom).x),Math.max(1,map.project([lat-.05,lon],zoom).y-map.project([lat+.05,lon],zoom).y)]})}).addTo(nextRegions);
             
             // Attribution remains visible in the layer legend; shading does not intercept map taps.
           }
