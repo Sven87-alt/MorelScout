@@ -1607,3 +1607,12 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #wissen #knowledge .plant-photo-label {font-size: .75rem; color: var(--muted); margin: 3px 0 12px;}
 #wissen #knowledge .autumn-crocus-gallery {gap: 8px; margin-bottom: 0;}
 #wissen #knowledge .autumn-crocus-gallery .plant-photo-credit {font-size: .625rem; line-height: 1.35;}
+
+
+/* Tester feedback: improve spacing in the knowledge view only. */
+#wissen #knowledge-contents { gap: 12px; }
+#wissen #knowledge .knowledge-group article.card { padding: 16px; }
+#wissen #knowledge .knowledge-group article p { margin-bottom: 14px; }
+#wissen #knowledge .knowledge-group article p,
+#wissen #knowledge .knowledge-group article li { line-height: 1.65; }
+#wissen #knowledge .knowledge-group article p:last-child { margin-bottom: 0; }
