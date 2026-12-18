@@ -1616,3 +1616,25 @@ body.home-active>footer>p:first-child:before{content:'';display:block;height:24p
 #wissen #knowledge .knowledge-group article p,
 #wissen #knowledge .knowledge-group article li { line-height: 1.65; }
 #wissen #knowledge .knowledge-group article p:last-child { margin-bottom: 0; }
+
+
+/* Radar: improve outdoor text contrast without changing layout or map layers. */
+#radar .radar-map-frame .radar-radius-overlay,
+#radar #radar-map-modal .radar-radius-overlay,
+#radar .radar-map-actions button,
+#radar .radar-compass button,
+#radar .leaflet-control-zoom a,
+#radar #radar-fullscreen {
+  background-color: #10271b !important;
+}
+#radar #habitat-detail .habitat-species-label,
+#radar #habitat-detail .habitat-detail-header small {
+  color: #e1ebe3 !important;
+}
+#radar .leaflet-control-attribution {
+  background: #0c1e16 !important;
+  color: #ffffff !important;
+}
+#radar .leaflet-control-attribution a {
+  color: #f5dda0 !important;
+}
