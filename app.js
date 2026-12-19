@@ -240,6 +240,29 @@ function configureMap(key, map, click) {
     const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
     const regionalTiles=L.tileLayer(tileUrl,{maxZoom:19,opacity:.65,attribution:'&copy; OpenStreetMap contributors',className:'morel-region-basemap'});
     const regionStyle=document.createElement('style');regionStyle.textContent='.morel-region-basemap{filter:grayscale(.85) saturate(.35) contrast(.8) brightness(1.15)}';document.head.append(regionStyle);
+    // Reflect actual Leaflet tile activity, without blocking map interaction.
+    const loadingControl=L.control({position:'topright'});
+    let loadingLabel, loadingTimer;
+    loadingControl.onAdd=()=>{
+      loadingLabel=document.createElement('div');
+      loadingLabel.setAttribute('role','status');
+      loadingLabel.setAttribute('aria-live','polite');
+      loadingLabel.hidden=true;
+      loadingLabel.style.cssText='background:#10271b;color:#fff;border:1px solid #e8bc60;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;pointer-events:none;max-width:220px;';
+      return loadingLabel;
+    };
+    loadingControl.addTo(map);
+    const updateTileLoading=()=>{
+      clearTimeout(loadingTimer);
+      const busy=[tiles,imagery,regionalTiles].some(layer=>map.hasLayer(layer)&&layer.isLoading());
+      if(!busy){loadingLabel.hidden=true;return;}
+      loadingTimer=setTimeout(()=>{
+        loadingLabel.textContent=language==='de'?'Kartendaten werden geladen …':'Loading map data …';
+        loadingLabel.hidden=false;
+      },250);
+    };
+    for(const layer of [tiles,imagery,regionalTiles]) layer.on('loading load add remove',updateTileLoading);
+    map.once('unload',()=>clearTimeout(loadingTimer));
     let baseMode=0;
     const toggle = $('radar-basemap');
     function switchBase(mode) {
