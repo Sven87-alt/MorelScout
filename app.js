@@ -202,7 +202,7 @@ function initMap(key, click) {
   let map;
   try {
     if (window.L) {
-      map = L.map(container, {zoomControl:false, fadeAnimation:key !== 'radar', ...(key==='radar'?{zoomSnap:0,zoomDelta:0.5,touchZoom:true}: {})});
+      map = L.map(container, {maxBounds:[[-85.05112878,-180],[85.05112878,180]],maxBoundsViscosity:1,zoomControl:false, fadeAnimation:key !== 'radar', ...(key==='radar'?{zoomSnap:0,zoomDelta:0.5,touchZoom:true}: {})});
       map.setView(searchLocation.center, searchLocation.zoom);
       configureMap(key, map, click);
       return;
@@ -233,12 +233,12 @@ function configureMap(key, map, click) {
   });
   map.on('popupclose',()=>map.getContainer().closest('.radar-map-frame')?.classList.remove('morel-popup-open'));
   L.control.zoom({position:key === 'radar' ? 'bottomright' : 'topleft',zoomInTitle:t('map.zoomIn'), zoomOutTitle:t('map.zoomOut')}).addTo(map);
-  const tiles = L.tileLayer(tileUrl, {
+  const tiles = L.tileLayer(tileUrl, {noWrap:true,
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
   if (key === 'radar') {
-    const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
-    const regionalTiles=L.tileLayer(tileUrl,{maxZoom:19,opacity:.65,attribution:'&copy; OpenStreetMap contributors',className:'morel-region-basemap'});
+    const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {noWrap:true,maxZoom:19, attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    const regionalTiles=L.tileLayer(tileUrl,{noWrap:true,maxZoom:19,opacity:.65,attribution:'&copy; OpenStreetMap contributors',className:'morel-region-basemap'});
     const regionStyle=document.createElement('style');regionStyle.textContent='.morel-region-basemap{filter:grayscale(.85) saturate(.35) contrast(.8) brightness(1.15)}';document.head.append(regionStyle);
     // Reflect actual Leaflet tile activity, without blocking map interaction.
     const loadingControl=L.control({position:'topright'});
@@ -318,7 +318,7 @@ function configureMap(key, map, click) {
   maps[key].zero = L.layerGroup().addTo(map);
   if (key === 'radar') { maps.radar.compass = installRadarCompass(L,map); installHistoricalFinds(L,map,$('radar-history'),()=>language,enabled=>syncRadarFindLayers(enabled),()=>[maps.radar.entries,maps.radar.publicSites,maps.radar.confirmedSites].filter(Boolean)); }
   if (key === 'journal') {
-    const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+    const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{noWrap:true,maxZoom:19,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
     const control=L.control({position:'topright'});
     control.onAdd=()=>{const toggle=node('button','','journal-basemap-toggle');toggle.type='button';toggle.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>';let satellite=false;const label=()=>{toggle.title=t(satellite?'map.base.showStreet':'map.base.showSatellite');toggle.setAttribute('aria-label',toggle.title);};label();L.DomEvent.disableClickPropagation(toggle);L.DomEvent.on(toggle,'click',()=>{satellite=!satellite;map.removeLayer(satellite?tiles:imagery);(satellite?imagery:tiles).addTo(map);label();});return toggle;};control.addTo(map);
     const dummy=node('button');dummy.innerHTML='<svg viewBox="0 0 24 24"></svg>';installHistoricalFinds(L,map,dummy,()=>language,()=>{},()=>[],true);
