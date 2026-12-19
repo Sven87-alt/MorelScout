@@ -190,7 +190,8 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     regionLayer.clearLayers();
     target.eachLayer(marker=>regionLayer.addLayer(marker));
   }
-  async function refresh(){
+  async function refresh(complete=false){
+    let finishOverview;
     const token=++revision, zoom=map.getZoom();if(!enabled){restore();layer.clearLayers();selectionLayer.clearLayers();selectedId=null;}
 
     status.textContent=translateUi('ui.historical-finds.loadingRecords');
@@ -210,7 +211,31 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       if(!manifest){manifest=await (manifestPromise ||= get('manifest.json').catch(error=>{manifestPromise=null;throw error;}));}
       if(token!==revision)return;
       const entries=Object.entries(manifest.tiles).filter(([key])=>{const [x,y]=key.split('_').map(Number);return x*.25<=b.getEast()&&(x+1)*.25>=b.getWest()&&y*.25<=b.getNorth()&&(y+1)*.25>=b.getSouth();});
-      const batches=[];let failed=0;const missing=entries.filter(([key])=>!cache.has(key));for(const [key] of entries){if(cache.has(key)){try{batches.push(await cache.get(key));}catch{failed++;}}}for(let i=0;i<missing.length;i+=32){if(token!==revision)return;const batch=await Promise.allSettled(missing.slice(i,i+32).map(async ([key,t])=>{if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);}));for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}}
+      const batches=[];let failed=0;
+      const missing=entries.filter(([key])=>!cache.has(key));
+      // At overview scales, render available records first, then complete the view.
+      const overview=zoom<9 && missing.length>0 && !complete;
+      const wanted=overview?entries.filter(([key])=>cache.has(key)):entries;
+      if(overview){
+        const pending=(async()=>{
+          for(let i=0;i<missing.length;i+=32){
+            if(token!==revision)return;
+            await Promise.allSettled(missing.slice(i,i+32).map(([key,t])=>{
+              if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));
+              return cache.get(key);
+            }));
+          }
+        })();
+        finishOverview=()=>pending.then(()=>{if(token===revision&&map.getZoom()===zoom)refresh(true);});
+      }
+      for(let i=0;i<wanted.length;i+=32){
+        if(token!==revision)return;
+        const batch=await Promise.allSettled(wanted.slice(i,i+32).map(([key,t])=>{
+          if(!cache.has(key))cache.set(key,get(t.file).catch(e=>{cache.delete(key);throw e;}));
+          return cache.get(key);
+        }));
+        for(const result of batch){if(result.status==='fulfilled')batches.push(result.value);else failed++;}
+      }
       if(token!==revision||map.getZoom()!==zoom)return;
       let count=0;const seen=new Set(), records=[];
       for(const r of batches.flat()){
@@ -314,7 +339,8 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
       if(token!==revision||map.getZoom()!==zoom)return;
       lastRegions={cells:regionalCells,species:species.value,accuracy:accuracy.value};
       layer.clearLayers();if(enabled)next.eachLayer(marker=>layer.addLayer(marker));regionLayer.clearLayers();nextRegions.eachLayer(marker=>regionLayer.addLayer(marker));
-      status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'');
+      if(finishOverview)finishOverview();
+      status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'')+(finishOverview?' · '+translateUi('ui.historical-finds.loadingRecords'):'');
     }catch(e){if(token===revision){restore();status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}}
   }
   map.morelHistoricalSearch=async(center,radiusKm)=>{
@@ -332,5 +358,5 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     return [...out.values()].sort((a,b)=>a.km-b.km);
   };
   if(!regionsOnly)button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
-  species.onchange=accuracy.onchange=refresh;map.on('zoomstart',()=>{++revision;clearTimeout(regroupTimer);regionLayer.clearLayers();layer.clearLayers();selectionLayer.clearLayers();restore();});map.on('moveend',()=>{clearTimeout(regroupTimer);previewRegions();regroupTimer=setTimeout(refresh,50);});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
+  species.onchange=accuracy.onchange=()=>refresh();map.on('zoomstart',()=>{++revision;clearTimeout(regroupTimer);regionLayer.clearLayers();layer.clearLayers();selectionLayer.clearLayers();restore();});map.on('moveend',()=>{clearTimeout(regroupTimer);previewRegions();regroupTimer=setTimeout(refresh,50);});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
 }
