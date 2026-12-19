@@ -93,10 +93,39 @@ async function cachedFetch(request, {preview,photo,navigation}) {
   return await cache.match(request) || (navigation && isAppDocument(request.url) && await cache.match(appURL)) || Response.error();
 }
 
+
+// Keep public, bundled map datasets separate from the application shell.
+// Only cache requested files; never bulk-download external map tiles.
+const mapDataCache = 'morelscout-map-data-v1';
+const mapDataLimit = 128;
+function isBundledMapData(path) {
+  return /^(?:historical-data|morel-occurrences-deutschland|habitat-data(?:-[a-z-]+)?)\//.test(path)
+    && /\.(?:json|geojson)$/.test(path.split('?')[0]);
+}
+async function refreshMapData(request, cache) {
+  const response = await fetch(request);
+  if (response.ok && response.type !== 'opaque') {
+    try {
+      await cache.put(request,response.clone());
+      const keys = await cache.keys();
+      for (const key of keys.slice(0,Math.max(0,keys.length-mapDataLimit))) await cache.delete(key);
+    } catch { /* Storage quota must not prevent online use. */ }
+  }
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   const path = request.url.slice(scope.length);
+  if (isBundledMapData(path)) {
+    const cachePromise = caches.open(mapDataCache).catch(()=>null);
+    const hitPromise = cachePromise.then(cache=>cache ? cache.match(request).catch(()=>null) : null);
+    const network = cachePromise.then(cache=>cache ? refreshMapData(request,cache) : fetch(request));
+    event.waitUntil(network.then(()=>{},()=>{}));
+    event.respondWith(hitPromise.then(hit=>hit || network));
+    return;
+  }
   const preview = path.startsWith('previews/v1/') || path.startsWith('previews/v2/');
   const photo = path.startsWith('bilder/') || path.startsWith('photos/') || path.startsWith('assets/mycology/');
   event.respondWith(cachedFetch(request,{preview,photo,navigation:request.mode === 'navigate'}));
