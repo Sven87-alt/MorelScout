@@ -163,6 +163,33 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     line(translateUi('ui.app.findRecordsDoNotGuaranteeFutureFindsObserveLocalAccessA'));
     return box;
   }
+  let lastRegions=null;
+  function drawRegions(regionalCells,zoom,bounds,target){
+      // Bound the number of gradient DOM elements at broad map scales.
+      const screenRegions=new Map();
+      const pixelStep=zoom<9?24:zoom<12?12:4;
+      for(const cell of regionalCells.values()){
+        if(!bounds.contains([cell.lat,cell.lon]))continue;
+        const p=map.project([cell.lat,cell.lon],zoom);
+        const key=Math.floor(p.x/pixelStep)+'/'+Math.floor(p.y/pixelStep)+'/'+cell.group;
+        const old=screenRegions.get(key);
+        if(!old||cell.radius>old.radius)screenRegions.set(key,cell);
+      }
+      for(const cell of screenRegions.values()){
+        const center=L.latLng(cell.lat,cell.lon), delta=cell.radius/111320;
+        const width=Math.max(2,Math.abs(map.project([cell.lat,cell.lon+delta/Math.max(.2,Math.cos(cell.lat*Math.PI/180))],zoom).x-map.project(center,zoom).x)*2);
+        const height=Math.max(2,Math.abs(map.project([cell.lat+delta,cell.lon],zoom).y-map.project(center,zoom).y)*2);
+        L.marker(center,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'historical-soft-region',iconSize:[Math.min(width,512),Math.min(height,512)],html:'<div style="width:100%;height:100%;pointer-events:none;opacity:.85;background:radial-gradient(ellipse at center,'+({yellow:"#ff2020",black:"#1465ff",other:"#a044e8"}[cell.group]||cell.color)+' 0%,transparent 72%)"></div>'})}).addTo(target);
+      }
+
+  }
+  function previewRegions(){
+    if(!lastRegions||lastRegions.species!==species.value||lastRegions.accuracy!==accuracy.value)return;
+    const target=L.layerGroup();
+    drawRegions(lastRegions.cells,map.getZoom(),map.getBounds().pad(.1),target);
+    regionLayer.clearLayers();
+    target.eachLayer(marker=>regionLayer.addLayer(marker));
+  }
   async function refresh(){
     const token=++revision, zoom=map.getZoom();if(!enabled){restore();layer.clearLayers();selectionLayer.clearLayers();selectedId=null;}
 
@@ -266,21 +293,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         const icon=L.divIcon({className:'history-cluster',html:'<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M13 21L12 29H20L19 21M16 2C9 4 5 15 8 19Q16 25 24 19C27 15 23 4 16 2Z" fill="#172a20"/><path d="M12 8L20 13 11 18M20 7L12 13 21 18M9 15H23" stroke="#eee7d4" stroke-width="1.6" fill="none"/></svg><span>'+items.length+'</span>',iconSize:[42,30],iconAnchor:[21,15]});
         L.marker(center,{icon,bubblingMouseEvents:false,title:translateUi('ui.historical-finds.records')}).addTo(next).on('click',()=>{if(map.getZoom()<15)map.setView(center,Math.min(15,map.getZoom()+2));});
       }
-      // Bound the number of gradient DOM elements at broad map scales.
-      const screenRegions=new Map();
-      const pixelStep=zoom<9?24:zoom<12?12:4;
-      for(const cell of regionalCells.values()){
-        const p=map.project([cell.lat,cell.lon],zoom);
-        const key=Math.floor(p.x/pixelStep)+'/'+Math.floor(p.y/pixelStep)+'/'+cell.group;
-        const old=screenRegions.get(key);
-        if(!old||cell.radius>old.radius)screenRegions.set(key,cell);
-      }
-      for(const cell of screenRegions.values()){
-        const center=L.latLng(cell.lat,cell.lon), delta=cell.radius/111320;
-        const width=Math.max(2,Math.abs(map.project([cell.lat,cell.lon+delta/Math.max(.2,Math.cos(cell.lat*Math.PI/180))],zoom).x-map.project(center,zoom).x)*2);
-        const height=Math.max(2,Math.abs(map.project([cell.lat+delta,cell.lon],zoom).y-map.project(center,zoom).y)*2);
-        L.marker(center,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'historical-soft-region',iconSize:[Math.min(width,512),Math.min(height,512)],html:'<div style="width:100%;height:100%;pointer-events:none;opacity:.85;background:radial-gradient(ellipse at center,'+({yellow:"#ff2020",black:"#1465ff",other:"#a044e8"}[cell.group]||cell.color)+' 0%,transparent 72%)"></div>'})}).addTo(nextRegions);
-      }
+      drawRegions(regionalCells,zoom,b,nextRegions);
       // SwissFungi aggregates are regional evidence, not individual finds.
       // Do not add their counts to historical totals: overlap with GBIF is unresolved.
       if(swissRecords){
@@ -299,6 +312,7 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
         }catch(e){console.warn('SwissFungi regions unavailable',e);}
       }
       if(token!==revision||map.getZoom()!==zoom)return;
+      lastRegions={cells:regionalCells,species:species.value,accuracy:accuracy.value};
       layer.clearLayers();if(enabled)next.eachLayer(marker=>layer.addLayer(marker));regionLayer.clearLayers();nextRegions.eachLayer(marker=>regionLayer.addLayer(marker));
       status.textContent=count+' '+translateUi('ui.historical-finds.historicalRecordsInMapView')+(failed?translateUi('ui.historical-finds.omeDataUnavailable'):'');
     }catch(e){if(token===revision){restore();status.textContent=translateUi('ui.historical-finds.couldNotLoadRecords');}}
@@ -318,5 +332,5 @@ export function installHistoricalFinds(L,map,button,language,onToggle=()=>{},ext
     return [...out.values()].sort((a,b)=>a.km-b.km);
   };
   if(!regionsOnly)button.onclick=()=>{enabled=!enabled;button.setAttribute('aria-pressed',String(enabled));panel.hidden=!enabled;onToggle(enabled);for(const id of ['radar-private-legend','radar-find-legend','radar-find-status']){const el=document.getElementById(id);if(el)el.hidden=!enabled;}refresh();};
-  species.onchange=accuracy.onchange=refresh;map.on('zoomstart',()=>{++revision;clearTimeout(regroupTimer);regionLayer.clearLayers();layer.clearLayers();selectionLayer.clearLayers();restore();});map.on('moveend',()=>{clearTimeout(regroupTimer);regroupTimer=setTimeout(refresh,150);});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
+  species.onchange=accuracy.onchange=refresh;map.on('zoomstart',()=>{++revision;clearTimeout(regroupTimer);regionLayer.clearLayers();layer.clearLayers();selectionLayer.clearLayers();restore();});map.on('moveend',()=>{clearTimeout(regroupTimer);previewRegions();regroupTimer=setTimeout(refresh,50);});map.on('morelregionsmode',()=>{button.disabled=false;});refresh();
 }
