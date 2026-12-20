@@ -1113,7 +1113,11 @@ const lexiconSources = {
 
 function lexiconGallery(photos, name, habitat = false) {
   const grid = node('div','','lexicon-gallery');
+  const credits = node('details','','lexicon-credits lexicon-image-credits');
+  const creditList = node('ol');
+  let photoIndex = 0;
   for (const {path,caption,file,author,credit: attribution,license,licenseUrl,commonsUrl,change,speciesName,illustration,mobile,width,botanical} of photos) {
+    photoIndex++;
     const figure = node('figure');
     const photoName = speciesName || name;
     const label = illustration ? photoName+' · '+t('lexicon.aiIllustration') : caption ? photoName+' · '+caption : photoName;
@@ -1137,7 +1141,7 @@ function lexiconGallery(photos, name, habitat = false) {
       caption.title = t('lexicon.aiIllustrationSafety');
       figure.append(caption);
     } else if (author) {
-      const credit = node('figcaption');
+      const credit = node('li');
       const source = node('a',commonsUrl ? attribution || author : author);
       source.href = commonsUrl || 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file).replaceAll('%2C',',');
       const licenseLink = node('a',license);
@@ -1145,11 +1149,16 @@ function lexiconGallery(photos, name, habitat = false) {
       if (licenseUrl) licenseLink.href = licenseUrl;
       else if(variant)licenseLink.href = variant === 'cc0' ? 'https://creativecommons.org/publicdomain/zero/1.0/'
         : 'https://creativecommons.org/licenses/'+variant+'/'+version+'/';
-      if (caption) credit.append(caption,' · ');
-      credit.append(source,' · ',licenseLink,' · '+(change || t('lexicon.fungusPreviewEdited')));
-      figure.append(credit);
+      credit.append(t('lexicon.photo',{id:photoIndex})+' · ',source,' · ',licenseLink,' · '+(change || t('lexicon.fungusPreviewEdited')));
+      creditList.append(credit);
+      if (caption) figure.append(node('figcaption',caption));
     } else if (caption) figure.append(node('figcaption',caption));
     grid.append(figure);
+  }
+  if (creditList.childElementCount) {
+    credits.append(node('summary',t('lexicon.credits')),creditList);
+    credits.style.gridColumn = '1 / -1';
+    grid.append(credits);
   }
   return grid;
 }
@@ -1385,7 +1394,9 @@ function renderSpecies(filter, selectedDetail) {
         const heading=node('header','','lexicon-detail-heading');heading.append(node('h1',name),node('em',latin));
         const galleryEl=detail.querySelector('.lexicon-gallery');
         if(galleryEl){
-          const figures=[...galleryEl.children];let current=0;
+          const imageCredits=galleryEl.querySelector(':scope > .lexicon-image-credits');
+          if(imageCredits) detail.append(imageCredits);
+          const figures=[...galleryEl.querySelectorAll(':scope > figure')];let current=0;
           const controls=node('div','','lexicon-photo-controls');
           const count=node('span');
           const show=()=>{figures.forEach((f,i)=>f.hidden=i!==current);count.textContent=(current+1)+' / '+figures.length; captions.forEach((c,i)=>{if(c)c.hidden=i!==current;});};
