@@ -2512,12 +2512,16 @@ $('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault(
 $('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('habitat-results-dialog').open)$('habitat-results-dialog').showModal();});
 
 
-// Content pinch zoom fallback for installed browser shells. Maps retain Leaflet gestures.
+// Content pinch zoom for installed browser shells. Maps retain Leaflet gestures.
 (function installContentPinchZoom(){
   if(!matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches && !document.referrer.startsWith('android-app://')) return;
   if(!CSS.supports('zoom','2')) return;
   const main=document.querySelector('main');
   if(!main)return;
+  // Reserve pinch gestures for the content handler, but retain one-finger scrolling.
+  for(const section of main.querySelectorAll(':scope > section:not(#radar)')){
+    section.style.touchAction='pan-x pan-y';
+  }
   let gesture=null, active=null, scale=1;
   const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
   function reset(){
@@ -2525,25 +2529,31 @@ $('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('ha
     active=null;gesture=null;scale=1;
   }
   window.addEventListener('hashchange',reset);
+  window.addEventListener('pagehide',reset);
   main.addEventListener('touchstart',event=>{
+    gesture=null;
     if(event.touches.length!==2)return;
     const section=event.target.closest('main > section');
     if(!section || section.id==='radar' || event.target.closest('.leaflet-container,dialog,input,textarea,select'))return;
-    if(active!==section){reset();active=section;}
+    if(!Array.from(event.touches).every(touch=>section.contains(touch.target)&&!touch.target.closest('.leaflet-container,dialog,input,textarea,select')))return;
+    if((window.visualViewport?.scale||1)>1.01)return;
     const start=distance(event.touches);
     if(start<10)return;
+    if(active!==section){reset();active=section;}
+    if(event.cancelable)event.preventDefault();
     gesture={start,scale};
-  },{passive:true});
+  },{passive:false});
   main.addEventListener('touchmove',event=>{
-    if(!gesture || event.touches.length!==2)return;
-    if(!event.cancelable)return;
-    event.preventDefault();
-    const next=Math.max(1,Math.min(2.5,gesture.scale*distance(event.touches)/gesture.start));
+    if(!gesture || event.touches.length!==2 || !active)return;
+    if(event.cancelable)event.preventDefault();
+    const raw=gesture.scale*distance(event.touches)/gesture.start;
+    const next=raw<1.04?1:Math.min(2.5,raw);
     const y=(event.touches[0].clientY+event.touches[1].clientY)/2;
     const top=active.getBoundingClientRect().top;
     const anchor=(y-top)/scale;
     scale=next;
-    active.style.zoom=String(scale);
+    if(scale===1)active.style.removeProperty('zoom');
+    else active.style.zoom=String(scale);
     window.scrollBy(0,active.getBoundingClientRect().top+anchor*scale-y);
   },{passive:false});
   for(const type of ['touchend','touchcancel'])main.addEventListener(type,()=>{gesture=null;},{passive:true});
