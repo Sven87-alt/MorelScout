@@ -2510,3 +2510,41 @@ $('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault(
  }
 
 $('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('habitat-results-dialog').open)$('habitat-results-dialog').showModal();});
+
+
+// Content pinch zoom fallback for installed browser shells. Maps retain Leaflet gestures.
+(function installContentPinchZoom(){
+  if(!matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches && !document.referrer.startsWith('android-app://')) return;
+  if(!CSS.supports('zoom','2')) return;
+  const main=document.querySelector('main');
+  if(!main)return;
+  let gesture=null, active=null, scale=1;
+  const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+  function reset(){
+    if(active)active.style.removeProperty('zoom');
+    active=null;gesture=null;scale=1;
+  }
+  window.addEventListener('hashchange',reset);
+  main.addEventListener('touchstart',event=>{
+    if(event.touches.length!==2)return;
+    const section=event.target.closest('main > section');
+    if(!section || section.id==='radar' || event.target.closest('.leaflet-container,dialog,input,textarea,select'))return;
+    if(active!==section){reset();active=section;}
+    const start=distance(event.touches);
+    if(start<10)return;
+    gesture={start,scale};
+  },{passive:true});
+  main.addEventListener('touchmove',event=>{
+    if(!gesture || event.touches.length!==2)return;
+    if(!event.cancelable)return;
+    event.preventDefault();
+    const next=Math.max(1,Math.min(2.5,gesture.scale*distance(event.touches)/gesture.start));
+    const y=(event.touches[0].clientY+event.touches[1].clientY)/2;
+    const top=active.getBoundingClientRect().top;
+    const anchor=(y-top)/scale;
+    scale=next;
+    active.style.zoom=String(scale);
+    window.scrollBy(0,active.getBoundingClientRect().top+anchor*scale-y);
+  },{passive:false});
+  for(const type of ['touchend','touchcancel'])main.addEventListener(type,()=>{gesture=null;},{passive:true});
+})();
