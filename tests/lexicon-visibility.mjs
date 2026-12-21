@@ -204,7 +204,17 @@ try {
             const result=await evaluate(`(()=>{
               const img=document.querySelector(${image});
               const {left,right}=img.getBoundingClientRect();
-              const links=Array.from(img.closest('figure').querySelectorAll('figcaption a'),link=>link.href);
+              const figure=img.closest('figure');
+               const credits=figure.closest('.woodland-species-detail').querySelector('details.lexicon-image-credits');
+               const rows=Array.from(credits?.querySelectorAll('ol > li')||[]);
+               const expectedSource=${JSON.stringify(photo.commonsUrl)};
+               const expectedLicense=${JSON.stringify(photo.licenseUrl)};
+               const row=rows.find(item=>{
+                 const urls=Array.from(item.querySelectorAll('a'),link=>link.href);
+                 return urls[0]===expectedSource && urls[1]===expectedLicense;
+               });
+               const links=Array.from(row?.querySelectorAll('a')||[],link=>link.href);
+               if(!credits?.querySelector('summary') || figure.querySelector('figcaption a')) throw Error('Image credits must be separately accessible');
               const resource=performance.getEntriesByName(img.src).at(-1);
               return {fits:left>=-1 && right<=innerWidth+1,links,duration:resource?.duration};
             })()`);
