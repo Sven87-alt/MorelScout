@@ -76,5 +76,7 @@ test('the 0.8.2 beta uses consistent version labels and a distinct offline cache
   for (const language of ['de','en','fr','nl','pl','cs','da','it','sk','tr']) {
     assert.ok(file('locales/'+language+'.js').includes('"footer.notice": "'+name+'"'));
   }
-  assert.match(file('sw.js'),/morelscout-shell-0\.8\.2-beta\./);
+  const shell = file('sw.js').match(/const cacheName = '(morelscout-shell-\d+\.\d+\.\d+-beta\.\d+)'/);
+  assert.ok(shell, 'Service worker must declare a versioned shell cache');
+  assert.ok(file('index.html').includes('<meta name="morelscout-shell" content="'+shell[1]+'">'), 'HTML and service worker shell versions must match');
 });
