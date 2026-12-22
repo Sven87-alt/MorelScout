@@ -111,7 +111,20 @@ async function render(){document.getElementById('profile-account-footer')?.remov
    terms.rel='noopener';
    form.append(terms);
    name=field(form,translateUi('ui.member-account.username'),'text','nickname');
- }if(name){name.minLength=2;name.maxLength=40;}const email=field(form,translateUi('ui.member-account.email'),'email','email');const password=field(form,translateUi('ui.member-account.password'),'password',mode==='signup'?'new-password':'current-password');password.minLength=8;let repeat;if(mode==='signup'){repeat=field(form,translateUi('ui.member-account.repeatPassword'),'password','new-password');repeat.minLength=8;}const submit=el('button',mode==='signup'?translateUi('ui.member-account.register'):translateUi('ui.member-account.signIn'));form.append(submit);form.onsubmit=e=>{e.preventDefault();run(submit,async()=>{if(mode==='signup'){if(password.value!==repeat.value)throw Error(translateUi('ui.member-account.passwordsDoNotMatch'));await json('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{body:{email:email.value,password:password.value,data:{username:name.value.trim()}}});mode='login';await render();status(translateUi('ui.member-account.confirmYourEmailAndThenSignIn'));}else{remember(await json('/auth/v1/token?grant_type=password',{body:{email:email.value,password:password.value}}));await render();}})()};root.append(form,btn(mode==='signup'?translateUi('ui.member-account.alreadyRegisteredSignIn'):translateUi('ui.member-account.createAccount'),()=>{mode=mode==='signup'?'login':'signup';render();}),privacyLink());}
+ }if(name){name.minLength=2;name.maxLength=40;}const email=field(form,translateUi('ui.member-account.email'),'email','email');const password=field(form,translateUi('ui.member-account.password'),'password',mode==='signup'?'new-password':'current-password');password.minLength=8;let repeat;if(mode==='signup'){repeat=field(form,translateUi('ui.member-account.repeatPassword'),'password','new-password');repeat.minLength=8;}const submit=el('button',mode==='signup'?translateUi('ui.member-account.register'):translateUi('ui.member-account.signIn'));form.append(submit);form.onsubmit=e=>{e.preventDefault();run(submit,async()=>{if(mode==='signup'){if(password.value!==repeat.value)throw Error(translateUi('ui.member-account.passwordsDoNotMatch'));await json('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{body:{email:email.value,password:password.value,data:{username:name.value.trim()}}});mode='login';await render();status(translateUi('ui.member-account.confirmYourEmailAndThenSignIn'));}else{remember(await json('/auth/v1/token?grant_type=password',{body:{email:email.value,password:password.value}}));await render();}})()};root.append(form);
+ if(mode==='login'){
+  const forgot=btn(language==='de'?'Passwort vergessen?':'Forgot password?',async()=>{
+   if(!email.reportValidity())return;
+   forgot.disabled=true;
+   try{
+    await json('/auth/v1/recover?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/reset-password.html'),{body:{email:email.value.trim()}});
+    status(language==='de'?'Falls ein Konto besteht, erhältst du eine E-Mail zum Zurücksetzen des Passworts.':'If an account exists, you will receive a password reset email.');
+   }catch{status(language==='de'?'Die Anfrage konnte nicht verarbeitet werden. Bitte später erneut versuchen.':'Unable to process request. Please try again later.');}
+   finally{forgot.disabled=false;}
+  });
+  forgot.className='secondary';root.append(forgot);
+ }
+ root.append(btn(mode==='signup'?translateUi('ui.member-account.alreadyRegisteredSignIn'):translateUi('ui.member-account.createAccount'),()=>{mode=mode==='signup'?'login':'signup';render();}),privacyLink());}
 const accountReady=restore().catch(()=>status(translateUi('ui.member-account.accountUnavailable')));
 export async function requireMember(){await accountReady;try{return await forumAccount();}catch{return null;}}
 export function openMemberMode(signup=false){mode=signup?'signup':'login';location.hash='profil';render();}
