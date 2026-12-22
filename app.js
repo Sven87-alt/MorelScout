@@ -2512,47 +2512,59 @@ $('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault(
 $('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('habitat-results-dialog').open)$('habitat-results-dialog').showModal();});
 
 
-// Content pinch zoom independent of browser display mode. Maps retain Leaflet gestures.
+// Visual pinch magnification without reflow. Leaflet retains its own gestures.
 (function installContentPinchZoom(){
-  if(!CSS.supports('zoom','2')) return;
   const main=document.querySelector('main');
   if(!main)return;
-  // Reserve pinch gestures for the content handler, but retain one-finger scrolling.
-  for(const section of main.querySelectorAll(':scope > section:not(#radar)')){
-    section.style.touchAction='pan-x pan-y';
+  let active=null,scale=1,x=0,y=0,gesture=null;
+  const excluded='.leaflet-container,dialog,input,textarea,select';
+  const sections=main.querySelectorAll(':scope > section:not(#radar)');
+  for(const section of sections)section.style.touchAction='pan-y';
+  const midpoint=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+  const distance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  function paint(){
+    if(!active)return;
+    const w=active.offsetWidth,h=active.offsetHeight;
+    x=Math.max(Math.min(0,innerWidth-w*scale),Math.min(0,x));
+    y=Math.max(Math.min(0,innerHeight-h*scale),Math.min(0,y));
+    active.style.transformOrigin='0 0';
+    active.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
   }
-  let gesture=null, active=null, scale=1;
-  const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
   function reset(){
-    if(active)active.style.removeProperty('zoom');
-    active=null;gesture=null;scale=1;
+    if(active){active.style.removeProperty('transform');active.style.removeProperty('transform-origin');active.style.touchAction='pan-y';}
+    active=null;scale=1;x=0;y=0;gesture=null;
   }
   window.addEventListener('hashchange',reset);
   window.addEventListener('pagehide',reset);
-  main.addEventListener('touchstart',event=>{
-    gesture=null;
-    if(event.touches.length!==2)return;
-    const section=event.target.closest('main > section');
-    if(!section || section.id==='radar' || event.target.closest('.leaflet-container,dialog,input,textarea,select'))return;
-    if(!Array.from(event.touches).every(touch=>section.contains(touch.target)&&!touch.target.closest('.leaflet-container,dialog,input,textarea,select')))return;
-    const start=distance(event.touches);
-    if(start<10)return;
-    if(active!==section){reset();active=section;}
-    if(event.cancelable)event.preventDefault();
-    gesture={start,scale};
+  main.addEventListener('touchstart',e=>{
+    const section=e.target.closest('main > section');
+    if(!section||section.id==='radar'||e.target.closest(excluded))return;
+    if(e.touches.length===2){
+      if(!Array.from(e.touches).every(t=>section.contains(t.target)&&!t.target.closest(excluded)))return;
+      if(active!==section){reset();active=section;}
+      const d=distance(e.touches);if(d<10)return;
+      const p=midpoint(e.touches),rect=active.getBoundingClientRect();
+      gesture={kind:'pinch',d,scale,ax:(p.x-rect.left)/scale,ay:(p.y-rect.top)/scale,left:rect.left-x,top:rect.top-y};
+      if(e.cancelable)e.preventDefault();
+    }else if(e.touches.length===1&&active===section&&scale>1){
+      gesture={kind:'pan',px:e.touches[0].clientX,py:e.touches[0].clientY,x,y};
+      if(e.cancelable)e.preventDefault();
+    }
   },{passive:false});
-  main.addEventListener('touchmove',event=>{
-    if(!gesture || event.touches.length!==2 || !active)return;
-    if(event.cancelable)event.preventDefault();
-    const raw=gesture.scale*distance(event.touches)/gesture.start;
-    const next=raw<1.04?1:Math.min(2.5,raw);
-    const y=(event.touches[0].clientY+event.touches[1].clientY)/2;
-    const top=active.getBoundingClientRect().top;
-    const anchor=(y-top)/scale;
-    scale=next;
-    if(scale===1)active.style.removeProperty('zoom');
-    else active.style.zoom=String(scale);
-    window.scrollBy(0,active.getBoundingClientRect().top+anchor*scale-y);
+  main.addEventListener('touchmove',e=>{
+    if(!gesture||!active)return;
+    if(gesture.kind==='pinch'&&e.touches.length===2){
+      if(e.cancelable)e.preventDefault();
+      const p=midpoint(e.touches),next=Math.max(1,Math.min(2.5,gesture.scale*distance(e.touches)/gesture.d));
+      scale=next<1.04?1:next;
+      x=scale===1?0:p.x-gesture.left-gesture.ax*scale;
+      y=scale===1?0:p.y-gesture.top-gesture.ay*scale;
+      active.style.touchAction=scale>1?'none':'pan-y';
+      paint();
+    }else if(gesture.kind==='pan'&&e.touches.length===1){
+      if(e.cancelable)e.preventDefault();
+      x=gesture.x+e.touches[0].clientX-gesture.px;y=gesture.y+e.touches[0].clientY-gesture.py;paint();
+    }
   },{passive:false});
-  for(const type of ['touchend','touchcancel'])main.addEventListener(type,()=>{gesture=null;},{passive:true});
+  for(const type of ['touchend','touchcancel'])main.addEventListener(type,()=>{gesture=null;if(scale===1)reset();},{passive:true});
 })();
