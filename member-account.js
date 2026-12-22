@@ -163,9 +163,14 @@ async function render(){document.getElementById('profile-account-footer')?.remov
    recovery.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{await json('/auth/v1/recover?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/reset-password.html'),{body:{email:address.value.trim()}});feedback.textContent=de?'Falls ein Konto besteht, erhältst du eine E-Mail.':'If an account exists, you will receive an email.';}catch{feedback.textContent=de?'Anfrage fehlgeschlagen. Bitte später erneut versuchen.':'Request failed. Please try again later.';}finally{send.disabled=false;}};
    root.replaceChildren(recovery);address.focus();
   });
-  forgot.className='secondary';root.append(forgot);
+  forgot.className='secondary';forgot.style.cssText='display:block;align-self:flex-end;background:transparent;border:0;color:#e5b957;font-size:.85rem;font-weight:400;padding:8px 0;min-height:44px;width:auto;text-align:right';form.insertBefore(forgot,submit);
  }
- root.append(btn(mode==='signup'?translateUi('ui.member-account.alreadyRegisteredSignIn'):translateUi('ui.member-account.createAccount'),()=>{mode=mode==='signup'?'login':'signup';render();}),privacyLink());}
+ const de=language==='de';const heading=root.querySelector('h2');if(heading){heading.style.color='#e5b957';heading.style.marginBottom='4px';const hint=el('p',mode==='signup'?(de?'Erstelle dein MorelScout-Konto.':'Create your MorelScout account.'):(de?'Melde dich mit deinen Zugangsdaten an.':'Sign in with your login details.'));hint.style.cssText='color:#b4c6b8;font-size:.9rem;margin:0 0 16px';heading.after(hint);}
+ form.style.cssText='display:flex;flex-direction:column;gap:12px;width:100%';submit.style.cssText='width:100%;margin:0;min-height:48px';email.placeholder=de?'E-Mail-Adresse eingeben':'Enter email address';password.placeholder=de?'Passwort eingeben':'Enter password';
+ const separator=el('div');separator.style.cssText='display:flex;align-items:center;gap:12px;margin:20px 0 12px;color:#b4c6b8;font-size:.85rem';for(const part of [0,1,2]){if(part===1)separator.append(el('span',mode==='signup'?(de?'Bereits registriert?':'Already registered?'):(de?'Noch kein Konto?':'No account yet?')));else{const line=el('span');line.style.cssText='flex:1;height:1px;background:#405b49';separator.append(line);}}
+ const switchMode=btn(mode==='signup'?translateUi('ui.member-account.alreadyRegisteredSignIn'):translateUi('ui.member-account.createAccount'),()=>{mode=mode==='signup'?'login':'signup';render();});switchMode.style.cssText='display:block;width:100%;background:transparent;color:#e5b957;border:1px solid #e5b957;border-radius:12px;min-height:48px;margin:0';
+ const privacy=privacyLink();privacy.style.cssText='display:block;text-align:center;color:#b4c6b8;font-size:.8rem;margin:16px 0 0';
+ root.append(separator,switchMode,privacy);}
 const accountReady=restore().catch(()=>status(translateUi('ui.member-account.accountUnavailable')));
 export async function requireMember(){await accountReady;try{return await forumAccount();}catch{return null;}}
 export function openMemberMode(signup=false){mode=signup?'signup':'login';location.hash='profil';render();}
