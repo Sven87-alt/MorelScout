@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "node prepare-assets.mjs",
-    "android:init": "npm run prepare && cap add android",
-    "android:sync": "npm run prepare && cap sync android"
+    "android:init": "npm run assets:prepare && cap add android",
+    "android:sync": "npm run assets:prepare && cap sync android",
+    "assets:prepare": "node prepare-assets.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0",
