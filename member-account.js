@@ -68,7 +68,15 @@ function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=
 function btn(text,fn){const n=el('button',text);n.type='button';n.onclick=fn;return n;}
 async function req(path,{method='POST',body,token,headers={}}={}){
  const response=await fetch(services.memberUrl+path,{method,headers:{apikey:services.memberKey,...(token?{Authorization:'Bearer '+token}:{}),...(body instanceof Blob?{'Content-Type':body.type}:{'Content-Type':'application/json'}),...headers},body:body===undefined?undefined:body instanceof Blob?body:JSON.stringify(body),cache:'no-store'});
- if(!response.ok)throw Error('HTTP '+response.status);
+ if(!response.ok){
+  let code='';
+  try{
+   const detail=await response.json();
+   const candidate=detail.error_code||detail.code||detail.error;
+   if(typeof candidate==='string' && /^[a-zA-Z0-9_-]{1,80}$/.test(candidate)) code=' / '+candidate;
+  }catch{}
+  throw Error('HTTP '+response.status+code);
+ }
  return response;
 }
 async function json(path,options){const res=await req(path,options);return res.json();}
