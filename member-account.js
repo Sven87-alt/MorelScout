@@ -83,12 +83,13 @@ function field(form,label,type,autocomplete){
  }else l.append(n);
  form.append(l);return n;
 }
+const accountBackStack=[];
 function accountBackScope(onBack){
  const marker=crypto.randomUUID();
- history.pushState({...history.state,memberBack:marker},'',location.href);
+ history.pushState({...history.state,memberBack:marker},'',location.href);accountBackStack.push(marker);
  let active=true;
- const cleanup=()=>{active=false;window.removeEventListener('popstate',pop);};
- const pop=()=>{if(active&&history.state?.memberBack!==marker){cleanup();onBack();}};
+ const cleanup=()=>{active=false;const i=accountBackStack.indexOf(marker);if(i>=0)accountBackStack.splice(i,1);window.removeEventListener('popstate',pop);};
+ const pop=()=>{if(active&&history.state?.memberBack!==marker&&accountBackStack.at(-1)===marker){cleanup();onBack();}};
  window.addEventListener('popstate',pop);
  return ()=>{if(!active)return;cleanup();if(history.state?.memberBack===marker)history.back();};
 }
@@ -96,29 +97,29 @@ function openCredentials(){
  if(!session)return;
  const de=language==='de',id=session.user.id;
  const dialog=el('dialog');dialog.style.cssText='width:min(92vw,480px);max-height:85dvh;overflow:auto;box-sizing:border-box;background:#122b20;color:#e8eee8;border:1px solid #405b49;border-radius:20px;padding:20px';
- let verified=null,verifiedAt=0;
+ let verified=null,verifiedAt=0,step='gate',leaveEdit=null;
  const body=el('div');body.style.cssText='display:grid;gap:14px';
  const header=el('div');header.style.cssText='display:flex;align-items:center;gap:12px;margin-bottom:16px';
- const back=btn('←',()=>dialog.close());back.setAttribute('aria-label',de?'Zurück':'Back');back.style.cssText='background:transparent;color:#e5b957;border:0;padding:8px;font-size:1.4rem';
+ const back=btn('←',()=>{if(step==='edit'&&leaveEdit){leaveEdit();leaveEdit=null;menu();}else dialog.close();});back.setAttribute('aria-label',de?'Zurück':'Back');back.style.cssText='background:transparent;color:#e5b957;border:0;padding:8px;font-size:1.4rem';
  const title=el('h2',de?'Zugangsdaten':'Login details');title.style.cssText='margin:0;color:#e5b957';header.append(back,title);dialog.append(header,body);
- const leave=accountBackScope(()=>dialog.close());dialog.addEventListener('close',()=>{leave();verified=null;dialog.remove();});document.body.append(dialog);dialog.showModal();
+ const leave=accountBackScope(()=>dialog.close());dialog.addEventListener('cancel',e=>{e.preventDefault();back.click();});dialog.addEventListener('close',()=>{if(leaveEdit){leaveEdit();leaveEdit=null;}else leave();verified=null;dialog.remove();});document.body.append(dialog);dialog.showModal();
  function card(){const box=el('div');box.style.cssText='border:1px solid #405b49;border-radius:14px;padding:14px;display:grid;gap:12px';return box;}
  function valid(){return verified&&session?.user?.id===id&&Date.now()-verifiedAt<300000;}
- function gate(){verified=null;body.replaceChildren();const box=card(),form=el('form');form.append(el('strong',de?'Identität bestätigen':'Confirm identity'),el('p',de?'Bestätige dein aktuelles Passwort.':'Confirm your current password.'));
+ function gate(){step='gate';verified=null;body.replaceChildren();const box=card(),form=el('form');form.append(el('strong',de?'Identität bestätigen':'Confirm identity'),el('p',de?'Bestätige dein aktuelles Passwort.':'Confirm your current password.'));
  const secret=field(form,de?'Aktuelles Passwort':'Current password','password','current-password');const submit=el('button',de?'Bestätigen':'Confirm');submit.style.width='100%';const msg=el('p');msg.setAttribute('role','status');form.append(submit,msg);box.append(form);body.append(box);
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await json('/auth/v1/token?grant_type=password',{body:{email:session.user.email,password:secret.value}});if(result.user?.id!==id||session?.user?.id!==id||!dialog.open)throw Error('Account changed');verified=result;verifiedAt=Date.now();remember(result);form.reset();menu();}catch{msg.textContent=de?'Bestätigung fehlgeschlagen.':'Verification failed.';}finally{submit.disabled=false;}};
  }
- function menu(){if(!valid()){gate();return;}body.replaceChildren();const box=card();
+ function menu(){step='menu';if(!valid()){gate();return;}body.replaceChildren();const box=card();
  for(const [symbol,label,description,kind] of [['✉',de?'E-Mail-Adresse ändern':'Change email address',de?'Hinterlegte Adresse aktualisieren':'Update email address','email'],['♙',de?'Passwort ändern':'Change password',de?'Neues Passwort festlegen':'Set new password','password']]){
  const row=btn('',()=>edit(kind));row.style.cssText='display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:#e8eee8;border:0;padding:10px 0;width:100%';const icon=el('span',symbol);icon.style.cssText='color:#e5b957;font-size:1.5rem';const copy=el('span');copy.style.cssText='display:grid;gap:4px;flex:1';copy.append(el('strong',label),el('small',description));const arrow=el('span','›');arrow.style.color='#e5b957';row.append(icon,copy,arrow);box.append(row);
  if(kind==='email'){const line=el('hr');line.style.cssText='border:0;border-top:1px solid #405b49;width:100%;margin:0';box.append(line);}
  }body.append(box);}
- function edit(kind){if(!valid()){gate();return;}body.replaceChildren();const box=card(),form=el('form');const emailMode=kind==='email';form.append(el('h3',emailMode?(de?'E-Mail-Adresse ändern':'Change email address'):(de?'Passwort ändern':'Change password')));
+ function edit(kind){if(!valid()){gate();return;}step='edit';leaveEdit=accountBackScope(()=>{leaveEdit=null;if(dialog.open){if(step==='done')dialog.close();else menu();}});body.replaceChildren();const box=card(),form=el('form');const emailMode=kind==='email';form.append(el('h3',emailMode?(de?'E-Mail-Adresse ändern':'Change email address'):(de?'Passwort ändern':'Change password')));
  if(emailMode)form.append(el('p',session.user.email||''));
  const value=field(form,emailMode?(de?'Neue E-Mail-Adresse':'New email address'):(de?'Neues Passwort':'New password'),emailMode?'email':'password',emailMode?'email':'new-password');let repeat;if(!emailMode){repeat=field(form,de?'Passwort bestätigen':'Confirm password','password','new-password');value.minLength=repeat.minLength=8;}
- const save=el('button',de?'Speichern':'Save');save.style.width='100%';const msg=el('p');msg.setAttribute('role','status');form.append(save,btn(de?'Zurück':'Back',menu),msg);box.append(form);body.append(box);
+ const save=el('button',de?'Speichern':'Save');save.style.width='100%';const msg=el('p');msg.setAttribute('role','status');form.append(save,btn(de?'Zurück':'Back',()=>back.click()),msg);box.append(form);body.append(box);
  form.onsubmit=async e=>{e.preventDefault();if(!valid()){gate();return;}if(repeat&&value.value!==repeat.value){msg.textContent=de?'Passwörter stimmen nicht überein.':'Passwords do not match.';return;}save.disabled=true;
- try{const updated=await json('/auth/v1/user'+(emailMode?'?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/'):''),{method:'PUT',token:verified.access_token,body:emailMode?{email:value.value.trim()}:{password:value.value}});if(session?.user?.id===id)remember({...verified,user:updated});verified=null;form.reset();body.replaceChildren(el('p',emailMode?(de?'Bitte prüfe beide E-Mail-Postfächer auf Bestätigungsnachrichten.':'Check both email inboxes for confirmation messages.'):(de?'Passwort geändert.':'Password changed.')),btn(de?'Schließen':'Close',()=>dialog.close()));}
+ try{const updated=await json('/auth/v1/user'+(emailMode?'?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/'):''),{method:'PUT',token:verified.access_token,body:emailMode?{email:value.value.trim()}:{password:value.value}});if(session?.user?.id===id)remember({...verified,user:updated});verified=null;step='done';form.reset();body.replaceChildren(el('p',emailMode?(de?'Bitte prüfe beide E-Mail-Postfächer auf Bestätigungsnachrichten.':'Check both email inboxes for confirmation messages.'):(de?'Passwort geändert.':'Password changed.')),btn(de?'Schließen':'Close',()=>{if(leaveEdit){const finish=()=>{window.removeEventListener('popstate',finish);dialog.close();};window.addEventListener('popstate',finish);leaveEdit();leaveEdit=null;}else dialog.close();}));}
  catch{msg.textContent=de?'Änderung fehlgeschlagen. Prüfe deine Angaben.':'Change failed. Check your details.';}finally{save.disabled=false;}
  };
  }
