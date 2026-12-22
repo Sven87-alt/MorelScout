@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 const here=dirname(fileURLToPath(import.meta.url));
 const root=resolve(here,'..'), out=join(here,'www');
 const dirs=['assets','bilder','photos','previews','locales','vendor','historical-data','morel-occurrences-deutschland','habitat-data','habitat-data-brandenburg','habitat-data-deutschland','habitat-data-birken-deutschland'];
-const allowed=/\.(?:js|html|css|json|geojson|webmanifest|png|jpe?g|webp|svg|gif|woff2?|ttf|avif)$/i;
+const allowed=/\.(?:js|html|css|json|geojson|csv|webmanifest|png|jpe?g|webp|svg|gif|woff2?|ttf|avif)$/i;
 const excluded=new Set(['sw.js']);
 await rm(out,{recursive:true,force:true}); await mkdir(out,{recursive:true});
 let count=0,bytes=0;
@@ -23,6 +23,10 @@ async function copy(rel){
 for(const entry of await readdir(root,{withFileTypes:true})){
  if(entry.name.startsWith('.')||entry.isSymbolicLink()) continue;
  if(entry.isFile()||dirs.includes(entry.name)) await copy(entry.name);
+}
+for(const required of ['historical-data/morelscout_historical_occurrences.csv','historical-data/gbif-0027699/manifest.json','historical-data/map-count.json','historical-data/swissfungi_regions.json']){
+ const info=await stat(join(out,required));
+ if(!info.isFile()||info.size===0) throw Error('Required radar dataset missing: '+required);
 }
 const html=await readFile(join(out,'index.html'),'utf8');
 if(!html.includes('pwa-bootstrap.js')) throw Error('Expected bootstrap missing');
