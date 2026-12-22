@@ -1,6 +1,7 @@
 import {readdir, cp, mkdir, rm, readFile, writeFile, stat} from 'node:fs/promises';
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import sharp from 'sharp';
 const here=dirname(fileURLToPath(import.meta.url));
 const root=resolve(here,'..'), out=join(here,'www');
 const dirs=['assets','bilder','photos','previews','locales','vendor','historical-data','morel-occurrences-deutschland','habitat-data','habitat-data-brandenburg','habitat-data-deutschland','habitat-data-birken-deutschland'];
@@ -17,7 +18,13 @@ async function copy(rel){
    await copy(join(rel,entry.name));
   }
  }else if(s.isFile()&&allowed.test(rel)&&!excluded.has(rel)){
-  await mkdir(dirname(dst),{recursive:true}); await cp(src,dst); count++; bytes+=s.size;
+  await mkdir(dirname(dst),{recursive:true});
+  if(/^assets[\\/]habitat-[^/]+\.png$/i.test(rel)){
+   const optimized=await sharp(src).resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true}).png({compressionLevel:9,adaptiveFiltering:true,palette:true,quality:95,dither:0.8}).toBuffer();
+   if(optimized.length<s.size){await writeFile(dst,optimized);console.log('Optimized '+rel+': '+s.size+' -> '+optimized.length);}
+   else await cp(src,dst);
+  }else await cp(src,dst);
+  count++; bytes+=(await stat(dst)).size;
  }
 }
 for(const entry of await readdir(root,{withFileTypes:true})){
