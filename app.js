@@ -2512,9 +2512,8 @@ $('legal-contact-form')?.addEventListener('submit',event=>{event.preventDefault(
 $('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('habitat-results-dialog').open)$('habitat-results-dialog').showModal();});
 
 
-// Content pinch zoom for installed browser shells. Maps retain Leaflet gestures.
+// Content pinch zoom independent of browser display mode. Maps retain Leaflet gestures.
 (function installContentPinchZoom(){
-  if(!matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches && !document.referrer.startsWith('android-app://')) return;
   if(!CSS.supports('zoom','2')) return;
   const main=document.querySelector('main');
   if(!main)return;
@@ -2536,7 +2535,6 @@ $('habitat-status').addEventListener('click',()=>{if(habitatItems.length&&!$('ha
     const section=event.target.closest('main > section');
     if(!section || section.id==='radar' || event.target.closest('.leaflet-container,dialog,input,textarea,select'))return;
     if(!Array.from(event.touches).every(touch=>section.contains(touch.target)&&!touch.target.closest('.leaflet-container,dialog,input,textarea,select')))return;
-    if((window.visualViewport?.scale||1)>1.01)return;
     const start=distance(event.touches);
     if(start<10)return;
     if(active!==section){reset();active=section;}
