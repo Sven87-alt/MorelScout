@@ -84,34 +84,36 @@ function field(form,label,type,autocomplete){
  form.append(l);return n;
 }
 function openCredentials(){
- const footer=document.getElementById('profile-account-footer');if(!footer||!session)return;
- const existing=document.getElementById('member-credentials');if(existing){existing.remove();document.getElementById('member-password-change')?.remove();return;}
- const de=language==='de',panel=el('div');panel.id='member-credentials';panel.style.cssText='display:grid;gap:10px';
- const gate=el('form');gate.append(el('h3',de?'Zugangsdaten bestätigen':'Confirm login details'),el('p',session.user.email||''));
- const secret=field(gate,de?'Aktuelles Passwort':'Current password','password','current-password');const proceed=el('button',de?'Bestätigen':'Confirm');const feedback=el('p');feedback.setAttribute('role','status');gate.append(proceed,btn(de?'Abbrechen':'Cancel',()=>panel.remove()),feedback);panel.append(gate);footer.prepend(panel);
- gate.onsubmit=async e=>{e.preventDefault();proceed.disabled=true;try{const id=session?.user?.id;const verified=await json('/auth/v1/token?grant_type=password',{body:{email:session.user.email,password:secret.value}});if(!id||verified.user?.id!==id||session?.user?.id!==id||!panel.isConnected)throw Error('Account changed');remember(verified);gate.reset();panel.replaceChildren();
- panel.append(el('h3',de?'Zugangsdaten ändern':'Change login details'),el('p',(de?'Aktuelle E-Mail: ':'Current email: ')+(session.user.email||'')),btn(de?'Passwort ändern':'Change password',openPasswordChange));
- const form=el('form');const email=field(form,de?'Neue E-Mail-Adresse':'New email address','email','email');const password=field(form,de?'Aktuelles Passwort':'Current password','password','current-password');const msg=el('p');msg.setAttribute('role','status');const save=el('button',de?'E-Mail-Adresse ändern':'Change email address');form.append(save,msg);
- form.onsubmit=async e=>{e.preventDefault();save.disabled=true;
- try{const id=session?.user?.id,old=session?.user?.email;if(!id||!old)throw Error('Missing session');const target=email.value.trim();if(target.toLowerCase()===old.toLowerCase()){msg.textContent=de?'Die E-Mail-Adresse ist unverändert.':'Email address is unchanged.';return;}const verified=await json('/auth/v1/token?grant_type=password',{body:{email:old,password:password.value}});if(verified.user?.id!==id||session?.user?.id!==id)throw Error('Account changed');const updated=await json('/auth/v1/user?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/'),{method:'PUT',token:verified.access_token,body:{email:target}});if(session?.user?.id===id)remember({...verified,user:updated});form.reset();msg.textContent=de?'Änderung angefordert. Bitte prüfe dein bisheriges und neues E-Mail-Postfach auf Bestätigungsnachrichten.':'Change requested. Check your old and new email inboxes for confirmation messages.';}
+ if(!session)return;
+ const de=language==='de',id=session.user.id;
+ const dialog=el('dialog');dialog.style.cssText='width:min(92vw,480px);max-height:85dvh;overflow:auto;box-sizing:border-box;background:#122b20;color:#e8eee8;border:1px solid #405b49;border-radius:20px;padding:20px';
+ let verified=null,verifiedAt=0;
+ const body=el('div');body.style.cssText='display:grid;gap:14px';
+ const header=el('div');header.style.cssText='display:flex;align-items:center;gap:12px;margin-bottom:16px';
+ const back=btn('←',()=>dialog.close());back.setAttribute('aria-label',de?'Zurück':'Back');back.style.cssText='background:transparent;color:#e5b957;border:0;padding:8px;font-size:1.4rem';
+ const title=el('h2',de?'Zugangsdaten':'Login details');title.style.cssText='margin:0;color:#e5b957';header.append(back,title);dialog.append(header,body);
+ dialog.addEventListener('close',()=>{verified=null;dialog.remove();});document.body.append(dialog);dialog.showModal();
+ function card(){const box=el('div');box.style.cssText='border:1px solid #405b49;border-radius:14px;padding:14px;display:grid;gap:12px';return box;}
+ function valid(){return verified&&session?.user?.id===id&&Date.now()-verifiedAt<300000;}
+ function gate(){verified=null;body.replaceChildren();const box=card(),form=el('form');form.append(el('strong',de?'Identität bestätigen':'Confirm identity'),el('p',de?'Bestätige dein aktuelles Passwort.':'Confirm your current password.'));
+ const secret=field(form,de?'Aktuelles Passwort':'Current password','password','current-password');const submit=el('button',de?'Bestätigen':'Confirm');submit.style.width='100%';const msg=el('p');msg.setAttribute('role','status');form.append(submit,msg);box.append(form);body.append(box);
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await json('/auth/v1/token?grant_type=password',{body:{email:session.user.email,password:secret.value}});if(result.user?.id!==id||session?.user?.id!==id||!dialog.open)throw Error('Account changed');verified=result;verifiedAt=Date.now();remember(result);form.reset();menu();}catch{msg.textContent=de?'Bestätigung fehlgeschlagen.':'Verification failed.';}finally{submit.disabled=false;}};
+ }
+ function menu(){if(!valid()){gate();return;}body.replaceChildren();const box=card();
+ for(const [symbol,label,description,kind] of [['✉',de?'E-Mail-Adresse ändern':'Change email address',de?'Hinterlegte Adresse aktualisieren':'Update email address','email'],['♙',de?'Passwort ändern':'Change password',de?'Neues Passwort festlegen':'Set new password','password']]){
+ const row=btn('',()=>edit(kind));row.style.cssText='display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:#e8eee8;border:0;padding:10px 0;width:100%';const icon=el('span',symbol);icon.style.cssText='color:#e5b957;font-size:1.5rem';const copy=el('span');copy.style.cssText='display:grid;gap:4px;flex:1';copy.append(el('strong',label),el('small',description));const arrow=el('span','›');arrow.style.color='#e5b957';row.append(icon,copy,arrow);box.append(row);
+ if(kind==='email'){const line=el('hr');line.style.cssText='border:0;border-top:1px solid #405b49;width:100%;margin:0';box.append(line);}
+ }body.append(box);}
+ function edit(kind){if(!valid()){gate();return;}body.replaceChildren();const box=card(),form=el('form');const emailMode=kind==='email';form.append(el('h3',emailMode?(de?'E-Mail-Adresse ändern':'Change email address'):(de?'Passwort ändern':'Change password')));
+ if(emailMode)form.append(el('p',session.user.email||''));
+ const value=field(form,emailMode?(de?'Neue E-Mail-Adresse':'New email address'):(de?'Neues Passwort':'New password'),emailMode?'email':'password',emailMode?'email':'new-password');let repeat;if(!emailMode){repeat=field(form,de?'Passwort bestätigen':'Confirm password','password','new-password');value.minLength=repeat.minLength=8;}
+ const save=el('button',de?'Speichern':'Save');save.style.width='100%';const msg=el('p');msg.setAttribute('role','status');form.append(save,btn(de?'Zurück':'Back',menu),msg);box.append(form);body.append(box);
+ form.onsubmit=async e=>{e.preventDefault();if(!valid()){gate();return;}if(repeat&&value.value!==repeat.value){msg.textContent=de?'Passwörter stimmen nicht überein.':'Passwords do not match.';return;}save.disabled=true;
+ try{const updated=await json('/auth/v1/user'+(emailMode?'?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/'):''),{method:'PUT',token:verified.access_token,body:emailMode?{email:value.value.trim()}:{password:value.value}});if(session?.user?.id===id)remember({...verified,user:updated});verified=null;form.reset();body.replaceChildren(el('p',emailMode?(de?'Bitte prüfe beide E-Mail-Postfächer auf Bestätigungsnachrichten.':'Check both email inboxes for confirmation messages.'):(de?'Passwort geändert.':'Password changed.')),btn(de?'Schließen':'Close',()=>dialog.close()));}
  catch{msg.textContent=de?'Änderung fehlgeschlagen. Prüfe deine Angaben.':'Change failed. Check your details.';}finally{save.disabled=false;}
- };panel.append(form,btn(de?'Schließen':'Close',()=>{panel.remove();document.getElementById('member-password-change')?.remove();}));
- }catch{feedback.textContent=de?'Bestätigung fehlgeschlagen. Prüfe dein Passwort.':'Verification failed. Check your password.';}finally{proceed.disabled=false;}};
-}
-function openPasswordChange(){
- const footer=document.getElementById('profile-account-footer');if(!footer||!session)return;
- if(document.getElementById('member-password-change'))return;
- const form=el('form');form.id='member-password-change';form.style.cssText='display:grid;gap:10px';
- const de=language==='de';form.append(el('h3',de?'Passwort ändern':'Change password'));
- const current=field(form,de?'Aktuelles Passwort':'Current password','password','current-password');
- const next=field(form,de?'Neues Passwort':'New password','password','new-password');
- const repeat=field(form,de?'Neues Passwort bestätigen':'Confirm new password','password','new-password');next.minLength=repeat.minLength=8;
- const msg=el('p');msg.setAttribute('role','status');const save=el('button',de?'Passwort speichern':'Save password');form.append(save,btn(de?'Abbrechen':'Cancel',()=>form.remove()),msg);
- form.onsubmit=async e=>{e.preventDefault();if(next.value!==repeat.value){msg.textContent=de?'Die Passwörter stimmen nicht überein.':'Passwords do not match.';return;}save.disabled=true;
- try{const id=session?.user?.id;const email=session?.user?.email;if(!id||!email)throw Error('Missing session');const verified=await json('/auth/v1/token?grant_type=password',{body:{email,password:current.value}});if(verified.user?.id!==id||session?.user?.id!==id)throw Error('Account changed');await json('/auth/v1/user',{method:'PUT',token:verified.access_token,body:{password:next.value}});remember(verified);form.reset();msg.textContent=de?'Passwort geändert.':'Password changed.';}
- catch{msg.textContent=de?'Passwortänderung fehlgeschlagen. Prüfe dein aktuelles Passwort und die Anforderungen.':'Password change failed. Check your current password and requirements.';}
- finally{save.disabled=false;}
- };footer.prepend(form);
+ };
+ }
+ gate();
 }
 function privacyLink() {
   const link = el('a', translateUi('ui.app.privacyData'));
