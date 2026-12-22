@@ -2,10 +2,10 @@ name: MorelScout Android prototype
 on:
   push:
     branches: [monetization]
-    paths:
-      - 'android-prototype/**'
-      - '.github/workflows/android-prototype.yml'
   workflow_dispatch:
+concurrency:
+  group: morelscout-android-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -38,6 +38,25 @@ jobs:
       - name: Build debug APK
         working-directory: android-prototype/android
         run: bash gradlew assembleDebug
+      - name: Measure APK compressed and installed asset sizes
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, collections, os
+          apk=next(pathlib.Path('android-prototype/android/app/build/outputs/apk/debug').glob('*.apk'))
+          groups=collections.defaultdict(lambda:[0,0])
+          with zipfile.ZipFile(apk) as z:
+              for f in z.infolist():
+                  parts=f.filename.split('/')
+                  key=parts[2] if f.filename.startswith('assets/public/') and len(parts)>2 else parts[0]
+                  groups[key][0]+=f.compress_size
+                  groups[key][1]+=f.file_size
+          lines=['# APK size audit',f'APK: {apk.stat().st_size/1e6:.2f} MB','| Group | Compressed MB | Uncompressed MB |','|---|---:|---:|']
+          for k,(a,b) in sorted(groups.items(),key=lambda x:-x[1][0])[:30]:
+              lines.append(f'| {k} | {a/1e6:.2f} | {b/1e6:.2f} |')
+          report='\n'.join(lines)
+          print(report)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(report+'\n')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: MorelScout-Android-debug
