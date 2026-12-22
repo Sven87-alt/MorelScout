@@ -72,7 +72,7 @@ async function req(path,{method='POST',body,token,headers={}}={}){
  return response;
 }
 async function json(path,options){const res=await req(path,options);return res.json();}
-function field(form,label,type,autocomplete){const l=el('label',label),n=el('input');n.type=type;n.autocomplete=autocomplete;n.required=true;l.append(n);form.append(l);return n;}
+function field(form,label,type,autocomplete){const l=el('label',label),n=el('input');n.type=type;n.autocomplete=autocomplete;n.required=true;l.append(n);if(type==='password'){const toggle=btn(language==='de'?'Passwort anzeigen':'Show password',()=>{const show=n.type==='password';n.type=show?'text':'password';toggle.textContent=language==='de'?(show?'Passwort verbergen':'Passwort anzeigen'):(show?'Hide password':'Show password');toggle.setAttribute('aria-pressed',String(show));});toggle.className='secondary';toggle.setAttribute('aria-pressed','false');l.append(toggle);}form.append(l);return n;}
 function privacyLink() {
   const link = el('a', translateUi('ui.app.privacyData'));
   link.href = language === 'tr' ? './datenschutz-tr.html' : './datenschutz.html';
