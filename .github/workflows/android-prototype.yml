@@ -1,0 +1,38 @@
+name: MorelScout Android prototype
+on:
+  push:
+    branches: [monetization]
+    paths:
+      - 'android-prototype/**'
+      - '.github/workflows/android-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        working-directory: android-prototype
+        run: npm install
+      - name: Generate Android project
+        working-directory: android-prototype
+        run: npm run android:init
+      - name: Build debug APK
+        working-directory: android-prototype/android
+        run: bash gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MorelScout-Android-debug
+          path: android-prototype/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
