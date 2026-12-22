@@ -71,6 +71,32 @@
     }, {once:true});
   }
 
+  // Local diagnostic display; no telemetry or user data is transmitted.
+  const profile = document.getElementById('profil');
+  if (profile) {
+    const details = document.createElement('details');
+    details.className = 'card';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Technische Diagnose / Diagnostics';
+    const output = document.createElement('pre');
+    output.style.whiteSpace = 'pre-wrap';
+    let workerVersion = 'unknown', maxTouches = 0, moves = 0, cancels = 0;
+    function render() {
+      const mode = ['standalone','fullscreen','minimal-ui','browser'].find(m => matchMedia('(display-mode: '+m+')').matches) || 'unknown';
+      output.textContent = ['Build: '+version,'Worker: '+workerVersion,'Mode: '+mode,'Android referrer: '+document.referrer.startsWith('android-app://'),'CSS zoom: '+CSS.supports('zoom','2'),'Touches: '+maxTouches,'Pinch moves: '+moves,'Touch cancels: '+cancels,'Viewport scale: '+(window.visualViewport?.scale || 1)].join('\n');
+    }
+    details.append(summary,output);
+    profile.append(details);
+    details.addEventListener('toggle',()=>{render();readControllerVersion();});
+    serviceWorker?.addEventListener('message',event=>{
+      if(event.source===serviceWorker.controller && event.data?.type==='morelscout-shell-version'){workerVersion=event.data.version;render();}
+    });
+    document.addEventListener('touchstart',event=>{maxTouches=Math.max(maxTouches,event.touches.length);if(details.open)render();},{capture:true,passive:true});
+    document.addEventListener('touchmove',event=>{if(event.touches.length===2)moves++;if(details.open)render();},{capture:true,passive:true});
+    document.addEventListener('touchcancel',()=>{cancels++;if(details.open)render();},{capture:true,passive:true});
+    render();
+  }
+
   // Keep the static start view usable if the application module cannot boot.
   setTimeout(() => {
     const main = document.querySelector('main');
