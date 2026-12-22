@@ -30,5 +30,7 @@ for(const required of ['historical-data/morelscout_historical_occurrences.csv','
 }
 const html=await readFile(join(out,'index.html'),'utf8');
 if(!html.includes('pwa-bootstrap.js')) throw Error('Expected bootstrap missing');
-await writeFile(join(out,'index.html'),html.replace(/<script\s+defer\s+src="pwa-bootstrap\.js"><\/script>/,''));
+await writeFile(join(out,'index.html'),html.replace(/<script\s+defer\s+src="pwa-bootstrap\.js"><\/script>/,'<script defer src="android-back.js"></script>'));
 console.log(JSON.stringify({files:count,sourceBytes:bytes,sourceMiB:Math.round(bytes/1048576*10)/10},null,2));
+
+await writeFile(join(out,'android-back.js'), "(()=>{\n const app=window.Capacitor?.Plugins?.App;\n if(!app)return;\n app.addListener('backButton',({canGoBack})=>{\n  const dialogs=[...document.querySelectorAll('dialog[open]')];\n  if(dialogs.length){const dialog=dialogs.at(-1);dialog.requestClose?dialog.requestClose():dialog.close();return;}\n  if(canGoBack){history.back();return;}\n  if(location.hash!=='#start'){location.hash='start';return;}\n  app.minimizeApp();\n });\n})();");
