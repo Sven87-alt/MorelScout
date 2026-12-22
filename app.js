@@ -857,9 +857,7 @@ function setJournalPoint(coords,source='map',accuracy=null) {
 }
 
 function memberPrompt(){if(document.getElementById('member-required-dialog'))return;const d=node('dialog');d.id='member-required-dialog';d.style.cssText='width:min(90vw,400px);background:#142a20;color:#e5eee7;border:1px solid #e8bc60;border-radius:16px;padding:20px;';d.append(node('h2','MorelScout'),node('p',language==='tr'?t('tr.ui.accountRequired'):language==='de'?'Für diese Funktion benötigst du ein kostenloses MorelScout-Profil.':language==='fr'?'Un compte MorelScout gratuit est nécessaire.':'A free MorelScout account is required.'),button(t('ui.member-account.register'),()=>{d.close();openMemberMode(true);}),button(t('ui.member-account.signIn'),()=>{d.close();openMemberMode(false);}),button(t('common.close'),()=>d.close()));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}
-let lastHistoryHash=location.hash;
 function route() {
-  lastHistoryHash=location.hash;
   const id = location.hash.slice(1);
   if(id==='fundbuch'){const host=$('fundbuch');const member=journalOwner;let invite=$('journal-member-invite');if(!invite){invite=card('MorelScout',node('p',language==='tr'?t('tr.journal.invite'):document.documentElement.lang.startsWith('de')?'Dokumentiere deine Pilzfunde mit einem kostenlosen MorelScout-Profil.':'Document your finds with a free MorelScout account.'),button(t('ui.member-account.register'),()=>openMemberMode(true)),button(t('ui.member-account.signIn'),()=>openMemberMode(false)));invite.id='journal-member-invite';host.prepend(invite);}for(const child of host.children){if(child===invite){child.hidden=!!member;continue;}if(!member){if(!child.hasAttribute('data-member-hidden')){child.dataset.memberHidden=String(child.hidden);child.hidden=true;}}else if(child.hasAttribute('data-member-hidden')){child.hidden=child.dataset.memberHidden==='true';delete child.dataset.memberHidden;}}}
   if(id.startsWith('arten/morelGuide')){history.replaceState(null,'','#wissen');return route();}
@@ -2440,14 +2438,7 @@ function syncJournalAccount() {
 
 window.addEventListener('morelscout-member-identity',syncJournalAccount);
 syncJournalAccount();
-// Render history traversal, including pushState routes, exactly once.
-window.addEventListener('popstate',()=>{
-  if(location.hash!==lastHistoryHash){lastHistoryHash=location.hash;route();}
-});
-window.addEventListener('hashchange',()=>{
-  if(location.hash!==lastHistoryHash){lastHistoryHash=location.hash;route();}
-});
-
+window.addEventListener('hashchange',route);
 window.addEventListener('morelscout-account-change',()=>{if(['#fundbuch','#community'].includes(location.hash))route();});
 window.addEventListener('focus',refreshSeason);
 setInterval(() => { if (activeMap === 'radar' && !document.hidden) refreshSeason(); },15*60000);
