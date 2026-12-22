@@ -83,6 +83,15 @@ function field(form,label,type,autocomplete){
  }else l.append(n);
  form.append(l);return n;
 }
+function accountBackScope(onBack){
+ const marker=crypto.randomUUID();
+ history.pushState({...history.state,memberBack:marker},'',location.href);
+ let active=true;
+ const cleanup=()=>{active=false;window.removeEventListener('popstate',pop);};
+ const pop=()=>{if(active&&history.state?.memberBack!==marker){cleanup();onBack();}};
+ window.addEventListener('popstate',pop);
+ return ()=>{if(!active)return;cleanup();if(history.state?.memberBack===marker)history.back();};
+}
 function openCredentials(){
  if(!session)return;
  const de=language==='de',id=session.user.id;
@@ -92,7 +101,7 @@ function openCredentials(){
  const header=el('div');header.style.cssText='display:flex;align-items:center;gap:12px;margin-bottom:16px';
  const back=btn('←',()=>dialog.close());back.setAttribute('aria-label',de?'Zurück':'Back');back.style.cssText='background:transparent;color:#e5b957;border:0;padding:8px;font-size:1.4rem';
  const title=el('h2',de?'Zugangsdaten':'Login details');title.style.cssText='margin:0;color:#e5b957';header.append(back,title);dialog.append(header,body);
- dialog.addEventListener('close',()=>{verified=null;dialog.remove();});document.body.append(dialog);dialog.showModal();
+ const leave=accountBackScope(()=>dialog.close());dialog.addEventListener('close',()=>{leave();verified=null;dialog.remove();});document.body.append(dialog);dialog.showModal();
  function card(){const box=el('div');box.style.cssText='border:1px solid #405b49;border-radius:14px;padding:14px;display:grid;gap:12px';return box;}
  function valid(){return verified&&session?.user?.id===id&&Date.now()-verifiedAt<300000;}
  function gate(){verified=null;body.replaceChildren();const box=card(),form=el('form');form.append(el('strong',de?'Identität bestätigen':'Confirm identity'),el('p',de?'Bestätige dein aktuelles Passwort.':'Confirm your current password.'));
@@ -156,10 +165,10 @@ async function render(){document.getElementById('profile-account-footer')?.remov
  }if(name){name.minLength=2;name.maxLength=40;}const email=field(form,translateUi('ui.member-account.email'),'email','email');const password=field(form,translateUi('ui.member-account.password'),'password',mode==='signup'?'new-password':'current-password');password.minLength=8;let repeat;if(mode==='signup'){repeat=field(form,translateUi('ui.member-account.repeatPassword'),'password','new-password');repeat.minLength=8;}const submit=el('button',mode==='signup'?translateUi('ui.member-account.register'):translateUi('ui.member-account.signIn'));form.append(submit);form.onsubmit=e=>{e.preventDefault();run(submit,async()=>{if(mode==='signup'){if(password.value!==repeat.value)throw Error(translateUi('ui.member-account.passwordsDoNotMatch'));await json('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{body:{email:email.value,password:password.value,data:{username:name.value.trim()}}});mode='login';await render();status(translateUi('ui.member-account.confirmYourEmailAndThenSignIn'));}else{remember(await json('/auth/v1/token?grant_type=password',{body:{email:email.value,password:password.value}}));await render();}})()};root.append(form);
  if(mode==='login'){
   const forgot=btn(language==='de'?'Passwort vergessen?':'Forgot password?',()=>{
-   const de=language==='de';const recovery=el('form');recovery.append(el('h3',de?'Passwort zurücksetzen':'Reset password'));
+   const leave=accountBackScope(()=>render());const de=language==='de';const recovery=el('form');recovery.append(el('h3',de?'Passwort zurücksetzen':'Reset password'));
    const address=field(recovery,de?'E-Mail-Adresse':'Email address','email','email');address.value=email.value;
    const send=el('button',de?'Wiederherstellungslink senden':'Send recovery link');const feedback=el('p');feedback.setAttribute('role','status');
-   recovery.append(send,btn(de?'Zurück zur Anmeldung':'Back to sign in',()=>render()),feedback);
+   recovery.append(send,btn(de?'Zurück zur Anmeldung':'Back to sign in',()=>{leave();render();}),feedback);
    recovery.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{await json('/auth/v1/recover?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/reset-password.html'),{body:{email:address.value.trim()}});feedback.textContent=de?'Falls ein Konto besteht, erhältst du eine E-Mail.':'If an account exists, you will receive an email.';}catch{feedback.textContent=de?'Anfrage fehlgeschlagen. Bitte später erneut versuchen.':'Request failed. Please try again later.';}finally{send.disabled=false;}};
    root.replaceChildren(recovery);address.focus();
   });
