@@ -87,12 +87,16 @@ function openCredentials(){
  const footer=document.getElementById('profile-account-footer');if(!footer||!session)return;
  const existing=document.getElementById('member-credentials');if(existing){existing.remove();document.getElementById('member-password-change')?.remove();return;}
  const de=language==='de',panel=el('div');panel.id='member-credentials';panel.style.cssText='display:grid;gap:10px';
+ const gate=el('form');gate.append(el('h3',de?'Zugangsdaten bestätigen':'Confirm login details'),el('p',session.user.email||''));
+ const secret=field(gate,de?'Aktuelles Passwort':'Current password','password','current-password');const proceed=el('button',de?'Bestätigen':'Confirm');const feedback=el('p');feedback.setAttribute('role','status');gate.append(proceed,btn(de?'Abbrechen':'Cancel',()=>panel.remove()),feedback);panel.append(gate);footer.prepend(panel);
+ gate.onsubmit=async e=>{e.preventDefault();proceed.disabled=true;try{const id=session?.user?.id;const verified=await json('/auth/v1/token?grant_type=password',{body:{email:session.user.email,password:secret.value}});if(!id||verified.user?.id!==id||session?.user?.id!==id||!panel.isConnected)throw Error('Account changed');remember(verified);gate.reset();panel.replaceChildren();
  panel.append(el('h3',de?'Zugangsdaten ändern':'Change login details'),el('p',(de?'Aktuelle E-Mail: ':'Current email: ')+(session.user.email||'')),btn(de?'Passwort ändern':'Change password',openPasswordChange));
  const form=el('form');const email=field(form,de?'Neue E-Mail-Adresse':'New email address','email','email');const password=field(form,de?'Aktuelles Passwort':'Current password','password','current-password');const msg=el('p');msg.setAttribute('role','status');const save=el('button',de?'E-Mail-Adresse ändern':'Change email address');form.append(save,msg);
  form.onsubmit=async e=>{e.preventDefault();save.disabled=true;
  try{const id=session?.user?.id,old=session?.user?.email;if(!id||!old)throw Error('Missing session');const target=email.value.trim();if(target.toLowerCase()===old.toLowerCase()){msg.textContent=de?'Die E-Mail-Adresse ist unverändert.':'Email address is unchanged.';return;}const verified=await json('/auth/v1/token?grant_type=password',{body:{email:old,password:password.value}});if(verified.user?.id!==id||session?.user?.id!==id)throw Error('Account changed');const updated=await json('/auth/v1/user?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/'),{method:'PUT',token:verified.access_token,body:{email:target}});if(session?.user?.id===id)remember({...verified,user:updated});form.reset();msg.textContent=de?'Änderung angefordert. Bitte prüfe dein bisheriges und neues E-Mail-Postfach auf Bestätigungsnachrichten.':'Change requested. Check your old and new email inboxes for confirmation messages.';}
  catch{msg.textContent=de?'Änderung fehlgeschlagen. Prüfe deine Angaben.':'Change failed. Check your details.';}finally{save.disabled=false;}
- };panel.append(form,btn(de?'Schließen':'Close',()=>{panel.remove();document.getElementById('member-password-change')?.remove();}));footer.prepend(panel);
+ };panel.append(form,btn(de?'Schließen':'Close',()=>{panel.remove();document.getElementById('member-password-change')?.remove();}));
+ }catch{feedback.textContent=de?'Bestätigung fehlgeschlagen. Prüfe dein Passwort.':'Verification failed. Check your password.';}finally{proceed.disabled=false;}};
 }
 function openPasswordChange(){
  const footer=document.getElementById('profile-account-footer');if(!footer||!session)return;
@@ -149,14 +153,13 @@ async function render(){document.getElementById('profile-account-footer')?.remov
    name=field(form,translateUi('ui.member-account.username'),'text','nickname');
  }if(name){name.minLength=2;name.maxLength=40;}const email=field(form,translateUi('ui.member-account.email'),'email','email');const password=field(form,translateUi('ui.member-account.password'),'password',mode==='signup'?'new-password':'current-password');password.minLength=8;let repeat;if(mode==='signup'){repeat=field(form,translateUi('ui.member-account.repeatPassword'),'password','new-password');repeat.minLength=8;}const submit=el('button',mode==='signup'?translateUi('ui.member-account.register'):translateUi('ui.member-account.signIn'));form.append(submit);form.onsubmit=e=>{e.preventDefault();run(submit,async()=>{if(mode==='signup'){if(password.value!==repeat.value)throw Error(translateUi('ui.member-account.passwordsDoNotMatch'));await json('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{body:{email:email.value,password:password.value,data:{username:name.value.trim()}}});mode='login';await render();status(translateUi('ui.member-account.confirmYourEmailAndThenSignIn'));}else{remember(await json('/auth/v1/token?grant_type=password',{body:{email:email.value,password:password.value}}));await render();}})()};root.append(form);
  if(mode==='login'){
-  const forgot=btn(language==='de'?'Passwort vergessen?':'Forgot password?',async()=>{
-   if(!email.reportValidity())return;
-   forgot.disabled=true;
-   try{
-    await json('/auth/v1/recover?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/reset-password.html'),{body:{email:email.value.trim()}});
-    status(language==='de'?'Falls ein Konto besteht, erhältst du eine E-Mail zum Zurücksetzen des Passworts.':'If an account exists, you will receive a password reset email.');
-   }catch{status(language==='de'?'Die Anfrage konnte nicht verarbeitet werden. Bitte später erneut versuchen.':'Unable to process request. Please try again later.');}
-   finally{forgot.disabled=false;}
+  const forgot=btn(language==='de'?'Passwort vergessen?':'Forgot password?',()=>{
+   const de=language==='de';const recovery=el('form');recovery.append(el('h3',de?'Passwort zurücksetzen':'Reset password'));
+   const address=field(recovery,de?'E-Mail-Adresse':'Email address','email','email');address.value=email.value;
+   const send=el('button',de?'Wiederherstellungslink senden':'Send recovery link');const feedback=el('p');feedback.setAttribute('role','status');
+   recovery.append(send,btn(de?'Zurück zur Anmeldung':'Back to sign in',()=>render()),feedback);
+   recovery.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{await json('/auth/v1/recover?redirect_to='+encodeURIComponent('https://sven87-alt.github.io/MorelScout/reset-password.html'),{body:{email:address.value.trim()}});feedback.textContent=de?'Falls ein Konto besteht, erhältst du eine E-Mail.':'If an account exists, you will receive an email.';}catch{feedback.textContent=de?'Anfrage fehlgeschlagen. Bitte später erneut versuchen.':'Request failed. Please try again later.';}finally{send.disabled=false;}};
+   root.replaceChildren(recovery);address.focus();
   });
   forgot.className='secondary';root.append(forgot);
  }
