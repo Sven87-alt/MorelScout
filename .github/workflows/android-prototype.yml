@@ -21,7 +21,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Check preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --list_installed
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Install dependencies
         working-directory: android-prototype
         run: npm install
