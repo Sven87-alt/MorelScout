@@ -8,6 +8,7 @@ async function change(file,pattern,value){
  await writeFile(file,s.replace(pattern,value));
 }
 const main='android/app/src/main/',r=main+'res/';
+await change('android/variables.gradle',/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 24');
 await change('android/variables.gradle',/((?:target|compile)SdkVersion\s*=\s*)\d+/g,(_,p)=>p+'36');
 await change('android/app/build.gradle',/versionCode\s+\d+/, 'versionCode 5');
 await change('android/app/build.gradle',/versionName\s+"[^"]+"/, 'versionName "0.9.0"');
