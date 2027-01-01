@@ -1,0 +1,49 @@
+name: MorelScout 0.9.0 packaging
+on:
+  push:
+    branches: ['production/0.9.0-5']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify the tested archive and reuse its optimized web assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Sven87-alt/MorelScout/actions/artifacts/17550241977/zip > "$RUNNER_TEMP/tested.zip"
+          echo "86422ea9bcb3e0b285e45225613902679e6ac6987c1d2e6f5be9b4cb760eef6f  $RUNNER_TEMP/tested.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/tested.zip" '*.apk' > "$RUNNER_TEMP/tested.apk"
+          unzip -q "$RUNNER_TEMP/tested.apk" 'assets/public/*' -d "$RUNNER_TEMP/source"
+          mv "$RUNNER_TEMP/source/assets/public" android-prototype/www
+      - name: Generate project
+        working-directory: android-prototype
+        run: |
+          npm ci
+          npx cap add android
+          node configure-android.mjs
+      - name: Build unsigned release and test package
+        working-directory: android-prototype/android
+        run: |
+          sed -i 's/debug { applicationIdSuffix ".test" }/debug { applicationIdSuffix ".test"; signingConfig null }/' app/build.gradle
+          bash gradlew bundleRelease assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MorelScout-090-local-signing
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            android-prototype/android/app/build/outputs/bundle/release/*.aab
+            android-prototype/android/app/build/outputs/apk/debug/*.apk

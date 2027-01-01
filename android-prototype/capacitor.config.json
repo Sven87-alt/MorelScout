@@ -1,6 +1,6 @@
 {
-  "appId": "dev.morelscout.prototype",
-  "appName": "MorelScout Prototype",
+  "appId": "app.morelscout.android",
+  "appName": "MorelScout",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

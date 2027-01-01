@@ -22,7 +22,7 @@ async function copy(rel){
   if(/^(assets|bilder|photos|previews)[\\/]/i.test(rel)&&/\.(png|jpe?g|webp)$/i.test(rel)&&s.size>80000){
    const image=sharp(src,{failOn:'error'});const meta=await image.metadata();
    if((meta.pages||1)===1){
-    const limit=rel.startsWith('previews/')||/^assets[\\/]habitat-/.test(rel)?1600:2048;
+    const limit=/^previews[\\/]/.test(rel)||/^assets[\\/]habitat-/.test(rel)?1600:2048;
     const pipeline=image.resize({width:limit,height:limit,fit:'inside',withoutEnlargement:true});
     const ext=rel.split('.').pop().toLowerCase();
     const optimized=await (ext==='png'?pipeline.png({compressionLevel:9,adaptiveFiltering:true,palette:true,quality:95,dither:0.8}):ext==='webp'?pipeline.webp({quality:88,effort:5}):pipeline.jpeg({quality:88,mozjpeg:true})).toBuffer();

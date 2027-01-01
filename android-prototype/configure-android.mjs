@@ -12,3 +12,5 @@ for(const permission of ['android.permission.ACCESS_COARSE_LOCATION','android.pe
  }
 }
 await writeFile(file,xml);
+
+await import('./production.mjs');
